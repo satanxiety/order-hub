@@ -2103,9 +2103,9 @@ function tasksAdminHTML(s){const L=(s.tasks||[]).slice().sort((a,b)=>(a.done?1:0
 
 /* ================= 🛡️ Güvenlik (admin) ================= */
 const SEC_TR={'bad-password':'Hatalı şifre denemeleri','bad-token':'Geçersiz oturum anahtarı','lockdown':'🔒 Kilit açıldı (15 dk)','honeypot-password':'🪤 Tuzak: yaygın şifre denendi','honeypot-api':'🪤 Tuzak: sahte API çağrıldı','unknown-fn':'Bilinmeyen istek','logout-all':'Tüm oturumlar kapatıldı','passwords-changed':'Şifreler değişti'};
-﻿/* ===== Order Hub v24 · 20-core.js =====
+/* ===== Order Hub v24 · 20-core.js =====
    Çekirdek: simge, çeviri ekleri, sunucu isteği, yerel önbellek, pencereler, kabuk (ray + üst çubuk + alt sekmeler), gezinme. */
-const VER='24.2';
+const VER='24.3';
 const isMobile=()=>window.matchMedia('(max-width:760px)').matches;
 const isWide=()=>window.matchMedia('(min-width:1180px)').matches;
 const ic=(n,c)=>`<svg class="ic${c?' '+c:''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -2414,7 +2414,7 @@ function loginView(){
    <div class="lg-form"><div class="lg-card">
      <div><h2>${esc(t('welcome_back'))}</h2><p class="hint" style="margin:6px 0 0">${esc(t('login_sub'))}</p></div>
      ${FAKE_HOST?`<div class="box note" style="font-weight:700">⚠️ Bu sayfa resmi Order Hub adresi değil (${esc(location.hostname)}). Şifreni GİRME. Doğru adres: ${OFFICIAL_HOST}</div>`:''}
-     <input id="hpu" name="username" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;min-height:0;opacity:0">
+     <input id="hpu" name="username" type="text" tabindex="-1" autocomplete="username" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;min-height:0;opacity:0">
      <label class="f">${esc(t('password'))}<div class="pw"><input id="pw" type="password" autocomplete="current-password"><button type="button" id="eye" aria-label="show">${ic('eye')}</button></div></label>
      <label class="chk"><input type="checkbox" id="rem" checked> ${esc(t('remember'))}</label>
      <button class="pri lg block" id="lb">${esc(t('login'))} ${ic('arrow')}</button>
@@ -2422,7 +2422,10 @@ function loginView(){
      <div class="seg" style="align-self:flex-start">${[['tr','TR'],['en','EN'],['zh','中文']].map(([l,n])=>`<button class="${S.lang===l?'on':''}" data-a="lang" data-l="${l}">${n}</button>`).join('')}</div>
    </div></div>`;
   $('#eye').onclick=()=>{const i=$('#pw');i.type=i.type==='password'?'text':'password';i.focus();};
-  const go=async()=>{if(FAKE_HOST)return;if($('#hpu').value){$('#msg').textContent=t('wrong');return;}
+  /* v24.3: #hpu artık bot tuzağı değil. Chrome aynı siteye birden çok şifreyi (admin + öğrenci) kullanıcı adıyla saklar ve
+     bu adı şifreden önceki metin kutusuna doldurur; eski tuzak bu yüzden doğru şifreyi sunucuya sormadan "yanlış" sayıyordu.
+     Kaba kuvvete karşı koruma sunucuda (1,5 sn bekleme, 30 hatada 15 dk kilit). */
+  const go=async()=>{if(FAKE_HOST)return;
     const pw=$('#pw').value;if(!pw)return;const b=$('#lb');b.disabled=true;$('#msg').textContent='';
     try{const r=await api('login',pw);S.pass=r.token||pw;S._init=false;S._al=false;await reload();forget();($('#rem')&&$('#rem').checked?store:sess).set('oh_pass',S.pass);cacheSave();afterLogin(true);}
     catch(e){if($('#msg'))$('#msg').textContent=/LOCKED/.test(e.message||'')?t('too_many'):/AUTH/.test(e.message||'')?t('wrong'):(e.message||String(e));setTimeout(()=>{if($('#lb'))$('#lb').disabled=false;},1500);}};
