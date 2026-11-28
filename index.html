@@ -684,6 +684,17 @@ body.dropping::after{content:'Bırak: tablo içe aktarılır, dosyalar ve klasö
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .taxbox{background:#3b1212;color:#fecaca}:root:not([data-theme="light"]) .taxbox .tx2{background:#1f0a0a;color:#fff}}
 :root[data-theme="dark"] .taxbox{background:#3b1212;color:#fecaca}
 :root[data-theme="dark"] .taxbox .tx2{background:#1f0a0a;color:#fff}
+/* v25.1 Kullanıcılar tablosu */
+.utbl-w{overflow-x:auto;margin:0 -4px}
+.utbl{width:100%;border-collapse:collapse;font-size:var(--f-s)}
+.utbl th{text-align:left;font-weight:650;color:var(--ink2);padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.utbl td{padding:10px 8px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.utbl .mono{font-family:var(--mono);white-space:nowrap}
+.utbl .uact{text-align:right;white-space:nowrap}
+.utbl .uact button+button{margin-left:6px}
+.ust{font-size:var(--f-xs);color:var(--ink2)}
+.ust.ok{color:var(--green,#2e9d57)}
+.ust.warn{color:var(--orange,#d9822b);font-weight:650}
 </style>
 </head>
 <body>
@@ -1737,16 +1748,17 @@ function studentForm(s){
     <label class="full">Odak / niş<input data-sf="focus" value="${esc(s.focus||'')}" placeholder="ör. Y2K giyim, takı"></label>
     <label>Durum<select data-sf="status">${[['active','Aktif'],['paused','Durduruldu (giriş kapalı)'],['archived','Arşiv (giriş kapalı)']].map(([v,l])=>`<option value="${v}" ${(s.status||'active')===v?'selected':''}>${l}</option>`).join('')}</select></label>
     <label>Kullanıcı adı${isNew?' (boş = mağaza adı)':''}<input data-sf="username" value="${esc(s.user||'')}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="ör. AylinStudio"></label>
-    <label>${isNew?'Öğrenci şifresi *':'Yeni şifre (boş = değişmez)'}<div class="pw"><input data-sf="newPass" type="password" autocomplete="new-password" placeholder="en az 8 karakter, harf ve rakam"><button type="button" id="sfeye">👁</button></div></label>
+    <label>${isNew?'Öğrenci şifresi *':'Yeni şifre (boş = değişmez)'}<div class="kv" style="flex-wrap:nowrap"><input data-sf="newPass" type="text" autocomplete="off" spellcheck="false" placeholder="en az 8 karakter, harf ve rakam" style="flex:1;min-width:0"><button type="button" id="sfgen">🎲</button></div></label>
+    <label class="chk"><input type="checkbox" id="sfmust" checked> İlk girişte kendi şifresini seçsin</label>
     <label class="full">🔒 Özel notların (öğrenci görmez)<textarea data-sf="notes" rows="3">${esc(s.notes||'')}</textarea></label></div>
    <div class="hint" style="margin-top:8px">Kullanıcı adını ve şifreyi sen belirlersin, öğrenciye kendin iletirsin. Öğrenci aynı Order Hub linkinden bunlarla girer; sadece kendi panelini ve kendi mağazasının siparişlerini görür. Kullanıcı adı: İngilizce harf, rakam, nokta, alt çizgi ya da tire.</div>
    <div class="err" id="sferr"></div>
    <div class="kv" style="justify-content:flex-end;margin-top:6px"><button id="sfc">Vazgeç</button><button class="pri" id="sfs">💾 Kaydet</button></div>`);
-  $('#sfeye').onclick=()=>{const i=$('#sheet [data-sf=newPass]');i.type=i.type==='password'?'text':'password';};
+  $('#sfgen').onclick=()=>{$('#sheet [data-sf=newPass]').value=genPass();};
   $('#sfc').onclick=closeModal;
   $('#sfs').onclick=async()=>{
     const d={};$$('#sheet [data-sf]').forEach(e=>d[e.dataset.sf]=e.value.trim());
-    if(!d.newPass)delete d.newPass;
+    if(!d.newPass)delete d.newPass;else d.mustChange=$('#sfmust').checked;
     if(!d.username)delete d.username;else if(!/^[A-Za-z0-9._-]{3,32}$/.test(d.username)){$('#sferr').textContent='Kullanıcı adı 3–32 karakter olmalı: İngilizce harf, rakam, nokta, alt çizgi ya da tire';return;}
     if(!d.name||!d.store){$('#sferr').textContent='Ad ve mağaza adı gerekli';return;}
     if(isNew&&!d.newPass){$('#sferr').textContent='Öğrenci şifresi gerekli';return;}
@@ -2104,10 +2116,10 @@ function tasksAdminHTML(s){const L=(s.tasks||[]).slice().sort((a,b)=>(a.done?1:0
 
 
 /* ================= 🛡️ Güvenlik (admin) ================= */
-const SEC_TR={'bad-password':'Hatalı şifre denemeleri','bad-token':'Geçersiz oturum anahtarı','lockdown':'🔒 Kilit açıldı (15 dk)','honeypot-password':'🪤 Tuzak: yaygın şifre denendi','honeypot-api':'🪤 Tuzak: sahte API çağrıldı','unknown-fn':'Bilinmeyen istek','logout-all':'Tüm oturumlar kapatıldı','passwords-changed':'Şifreler değişti','user-locked':'🔒 Hesap 15 dk kilitlendi','bad-proof':'🤖 Robot kontrolü geçmedi','user-saved':'Kullanıcı güncellendi'};
+const SEC_TR={'bad-password':'Hatalı şifre denemeleri','bad-token':'Geçersiz oturum anahtarı','lockdown':'🔒 Kilit açıldı (15 dk)','honeypot-password':'🪤 Tuzak: yaygın şifre denendi','honeypot-api':'🪤 Tuzak: sahte API çağrıldı','unknown-fn':'Bilinmeyen istek','logout-all':'Tüm oturumlar kapatıldı','passwords-changed':'Şifreler değişti','user-locked':'🔒 Hesap 15 dk kilitlendi','bad-proof':'🤖 Robot kontrolü geçmedi','user-saved':'Kullanıcı / şifre güncellendi'};
 /* ===== Order Hub v24 · 20-core.js =====
    Çekirdek: simge, çeviri ekleri, sunucu isteği, yerel önbellek, pencereler, kabuk (ray + üst çubuk + alt sekmeler), gezinme. */
-const VER='25';
+const VER='25.1';
 const isMobile=()=>window.matchMedia('(max-width:760px)').matches;
 const isWide=()=>window.matchMedia('(min-width:1180px)').matches;
 const ic=(n,c)=>`<svg class="ic${c?' '+c:''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -2204,11 +2216,11 @@ function cacheSave(){if(!store.get('oh_pass')||!S._load)return;clearTimeout(S._c
   S._cst=setTimeout(()=>cache.set(cacheKey(),{at:Date.now(),v:VER,load:S._load,cat:S.cat,files:S.files,mentor:S.mentor}),700);}
 
 /* ---------- pencereler ---------- */
-function modal(html,opt){opt=opt||{};const m=$('#modal'),s=$('#sheet');
+function modal(html,opt){opt=opt||{};if(S._mlock)return;const m=$('#modal'),s=$('#sheet');
   m.className='modal on'+(opt.cls?' '+opt.cls:'');
   s.innerHTML=`<button class="sheet-x" data-a="close" aria-label="${esc(t('close'))}">${ic('x')}</button>`+html;
   m.scrollTop=0;s.scrollTop=0;document.body.classList.add('lock');S._mc=opt.onClose||null;}
-function closeModal(){const m=$('#modal');if(!m.classList.contains('on'))return;
+function closeModal(force){const m=$('#modal');if(!m.classList.contains('on'))return;if(S._mlock&&force!==true)return;S._mlock=false;
   m.className='modal';$('#sheet').innerHTML='';document.body.classList.remove('lock');const f=S._mc;S._mc=null;if(f)f();}
 $('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal();});
 function ask(msg,opt){opt=opt||{};return new Promise(res=>{const d=$('#dlg');
@@ -2257,13 +2269,13 @@ const SPACE_FIRST={orders:'todo',coach:'sRoad',shop:'sProducts',club:'sAnn'};
 function spaceOf(v){const r=S.role;
   if(VIEWS[v])return r==='student'?'shop':'orders';
   if(r==='student'){if(['sRoad','sHw','sCheck','sSessions','sAudit'].includes(v))return 'coach';if(['sProducts','sCalc'].includes(v))return 'shop';if(['sAnn','sWins','sRes'].includes(v))return 'club';return v;}
-  if(r==='admin'){if(v==='health')return 'catalog';if(v==='calendar')return 'shops';if(v==='calc')return 'finance';if(['auto','security','help'].includes(v))return 'settings';}
+  if(r==='admin'){if(v==='health')return 'catalog';if(v==='calendar')return 'shops';if(v==='calc')return 'finance';if(['auto','security','help','users'].includes(v))return 'settings';}
   return v;}
 function subTabs(sp){const r=S.role;
   if(sp==='catalog'&&r==='admin')return [['catalog','Ürünler'],['health','Eksikler',healthCritical()]];
   if(sp==='shops')return [['shops','Mağazalar'],['calendar','Takvim ve kampanyalar',calendarItems(400).filter(e=>e.alert).length]];
   if(sp==='finance')return [['finance','Finans'],['calc','Kâr hesaplama']];
-  if(sp==='settings'&&r==='admin')return [['settings','Genel'],['auto','Otomasyon'],['security','Güvenlik'],['help','Yardım']];
+  if(sp==='settings'&&r==='admin')return [['settings','Genel'],['users','Kullanıcılar'],['auto','Otomasyon'],['security','Güvenlik'],['help','Yardım']];
   if(r!=='student')return [];
   const b=stuBadges();
   if(sp==='coach')return [['sRoad','Yol haritası'],['sHw','Ödevler',b.sHw],['sCheck','Haftalık rapor',b.sCheck],['sSessions','Görüşmeler',b.sSessions],['sAudit','Mağaza denetimi',b.sAudit]];
@@ -2284,7 +2296,7 @@ function validView(v){const r=S.role;
   if(VIEWS[v]||v==='settings')return true;
   if(r==='student')return STU_VIEWS.includes(v);
   if(v==='home'||v==='help')return true;
-  return r==='admin'&&['msgs','finance','catalog','calendar','mentor','calc','security','health','auto','shops'].includes(v);}
+  return r==='admin'&&['msgs','finance','catalog','calendar','mentor','calc','security','health','auto','shops','users'].includes(v);}
 function goView(v){
   if(!v)return;closeModal();
   if(v.indexOf('mentor:')===0){if(S.role!=='admin')return;S.view='mentor';S.mPanel=null;S.mSid=v.slice(7);S.mTab='gen';}
@@ -2470,7 +2482,7 @@ function loginView(){
       /* Sunucu sürümü: v25 öncesi sunucu kullanıcı adını tanımaz; o zaman eski usul yalnız şifre gönderilir. Böylece sayfa ve sunucu ayrı zamanlarda yayınlanabilir. */
       if(S.srvV===undefined){try{const st=await api('status');S.srvV=+(st&&st.v)||24;}catch(e){S.srvV=25;}}
       let r;if(S.srvV>=25){const pow=await powSolve(un);b.textContent=t('loading');r=await api('login',{u:un,p:pw,pow:pow});}
-      else{b.textContent=t('loading');r=await api('login',pw);}S.pass=r.token;S._init=false;S._al=false;await reload();forget();
+      else{b.textContent=t('loading');r=await api('login',pw);}S.pass=r.token;S._lastPw=pw;S._init=false;S._al=false;await reload();forget();
       (keep?store:sess).set('oh_pass',S.pass);if(keep)store.set('oh_user',r.user||un);else store.del('oh_user');cacheSave();afterLogin(true);}
     catch(e){const m=e.message||String(e);if($('#msg'))$('#msg').textContent=/LOCKED/.test(m)?t('too_many'):/AUTH/.test(m)?t('wrong_up'):/PROOF/.test(m)?t('proof_fail'):m;
       setTimeout(()=>{if($('#lb')){$('#lb').disabled=false;$('#lb').innerHTML=lbl;}},1500);}};
@@ -2501,6 +2513,9 @@ function softSync(ms){clearTimeout(S._ss);S._ss=setTimeout(async()=>{
   try{const d=await api('load',S.pass);applyLoad(d);cacheSave();if(!busy())render();else{S._shell=null;drawShell();}}catch(e){}},ms||2500);}
 function afterLogin(){
   if(S._al)return;S._al=true;
+  /* v25.1: yönetici şifre verdiyse öğrenci ilk girişte kendi şifresini seçer. Girişte yazılan şifre yalnız bunun için bellekte kalır. */
+  if(S.role==='student'&&S._load&&S._load.mustChange)setTimeout(()=>pwChangeModal(true),400);
+  else S._lastPw=null;
   syncReady();startPoll();
   if(S.role==='agent')return;
   Promise.all([loadCatalog(true).catch(()=>{}),loadMentor(true).catch(()=>{})]).then(()=>{
@@ -3037,33 +3052,78 @@ ACT.arun=async x=>{x.disabled=true;$('#ares').textContent='Çalışıyor…';try
 /* ---------- Güvenlik ---------- */
 VIEW.security=async function(){
   let d={log:[],fails:0,locked:false,sessions:{}};try{d=await api('getSecurity',S.pass);}catch(e){}
-  let U=null;try{U=await api('accountList',S.pass);S._users=U;}catch(e){}
   const traps=d.log.filter(x=>/honeypot/.test(x.kind)).length,ses=(d.sessions.admin||0)+(d.sessions.agent||0)+(d.sessions.student||0);
   return vhead('Ayarlar','Giriş denemeleri, açık oturumlar ve acil durum düğmesi.')+subtabsHTML()
    +`<div class="kpis"><div class="kpi ${d.locked?'red':'green'}"><span class="v" style="font-size:var(--f-xl)">${d.locked?'Kilitli':'Normal'}</span><span class="l">Giriş durumu</span></div><div class="kpi ${d.fails>=5?'orange':''}"><span class="v">${d.fails}</span><span class="l">Hatalı deneme (10 dk)</span></div><div class="kpi ${traps?'red':''}"><span class="v">${traps}</span><span class="l">Tuzak tetiklenmesi</span></div><div class="kpi"><span class="v">${ses}</span><span class="l">Açık oturum · yönetici ${d.sessions.admin||0} · Ivy ${d.sessions.agent||0} · öğrenci ${d.sessions.student||0}</span></div></div>
-   <div class="card"><h3>Kullanıcılar</h3><p class="hint" style="margin-top:0">Herkes bu kullanıcı adı ve şifreyle girer. Şifreleri sen belirlersin ve kişiye kendin iletirsin; burada gösterilmez.</p>
-     ${U?U.map(u=>`<div class="kvrow"><span><b>${esc(u.user||'—')}</b> <span class="hint">${esc(u.who)}</span></span><span style="display:flex;gap:8px;align-items:center;white-space:nowrap"><span class="hint">${!u.hasPass?'⚠️ şifre yok':!u.active?'giriş kapalı':'✓ açık'}</span><button data-a="userEdit" data-k="${esc(u.key)}">Düzenle</button></span></div>`).join(''):'<div class="hint">Liste yüklenemedi.</div>'}
-     <div class="hint" style="margin-top:8px">Yeni öğrenci hesabı Mentörlük › öğrenci formundan açılır.</div></div>
+   <div class="card"><h3>Kullanıcılar ve şifreler</h3><p class="hint" style="margin-top:0">Kullanıcı adları ve şifreler artık ayrı sekmede.</p><button data-v="users">Kullanıcılar sekmesini aç</button></div>
    <div class="cols"><div class="card"><h3>Kayıt</h3>${d.log.map(x=>`<div class="kvrow"><span>${esc(SEC_TR[x.kind]||x.kind)} <span class="hint">${esc(x.detail)}</span></span><span class="hint" style="white-space:nowrap">${esc(fmtDT(x.at))}</span></div>`).join('')||'<div class="hint">Temiz. Kayıt yok.</div>'}</div>
     <div><div class="card"><h3>Koruma</h3><div class="hint" style="line-height:1.9">✓ Giriş kullanıcı adı + şifreyle<br>✓ Robot kontrolü: tarayıcı girişten önce kısa bir hesap yapar (CAPTCHA yok)<br>✓ Aynı hesaba 5 hatalı şifrede o hesap 15 dakika kilitlenir<br>✓ Toplam 30 hatalı denemede bütün şifre girişleri 15 dakika kilitlenir<br>✓ Tarayıcılar şifre yerine oturum anahtarı saklar<br>✓ Tuzak şifreler ve sahte API uçları saldırganı yakalar<br>✓ Linklerde yalnız http ve https<br>✓ Başka sitede açılırsa ya da kopya sitede uyarı</div></div>
      <div class="card"><h3>Acil durum</h3><p class="hint">Şüphelenirsen bütün cihazlardaki oturumları kapat. Sen de dahil; yeniden giriş yaparsın.</p><button class="danger" data-a="secOut">${ic('lock')} Tüm oturumları kapat</button></div></div></div>`;
 };
-ACT.userEdit=x=>{const u=(S._users||[]).find(y=>y.key===x.dataset.k);if(!u)return;const me=u.key==='admin';
+/* ---------- v25.1: Kullanıcılar (yönetici): kullanıcı adı + şifre tablosu, şifre üretici ---------- */
+function genPass(){const C='bcdfghjkmnprstvyz',V='aeiu',D='23456789',r=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;};
+  const w=()=>{const s=C[r(C.length)]+V[r(V.length)]+C[r(C.length)]+V[r(V.length)];return s[0].toUpperCase()+s.slice(1);};
+  return w()+'-'+w()+'-'+D[r(D.length)]+D[r(D.length)];}
+const loginInfo=u=>`Order Hub: ${HUB_URL}\nKullanıcı adı: ${u.user}\nŞifre: ${u.pw}`;
+VIEW.users=async function(){
+  let U=null;try{U=await api('accountList',S.pass);S._users=U;}catch(e){}
+  const sh=!!S._pwShow,role={admin:'Yönetici',agent:'Tedarik',student:'Öğrenci'};
+  const st=u=>!u.hasPass?'<span class="ust warn">şifre yok</span>':!u.active?'<span class="ust">giriş kapalı</span>':u.mustChange?'<span class="ust">ilk girişte kendi şifresini seçecek</span>':'<span class="ust ok">açık</span>';
+  const pwc=u=>u.pw?`<span class="mono">${sh?esc(u.pw):'••••••••'}</span> <button class="sm" data-copy="${esc(u.pw)}" title="Şifreyi kopyala">${ic('copy','sm')}</button>`
+    :`<span class="hint">${u.hasPass?'henüz bilinmiyor':'—'}</span>`;
+  const rows=(U||[]).map(u=>`<tr><td><b>${esc(u.who)}</b><div class="hint">${esc(role[u.role]||u.role)}</div></td><td class="mono">${esc(u.user||'—')}</td><td>${pwc(u)}</td><td>${st(u)}</td>
+    <td class="uact"><button class="sm" data-a="userEdit" data-k="${esc(u.key)}">Düzenle</button>${u.pw&&u.user?`<button class="sm" data-a="userInfo" data-k="${esc(u.key)}">${ic('copy','sm')} Giriş bilgisi</button>`:''}</td></tr>`).join('');
+  return vhead('Ayarlar','Herkesin kullanıcı adı ve şifresi. Kişiye sen iletirsin.')+subtabsHTML()
+   +`<div class="card"><div class="kv" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Kullanıcılar</h3><button data-a="pwShow">${sh?'Şifreleri gizle':'Şifreleri göster'}</button></div>
+     ${U?`<div class="utbl-w"><table class="utbl"><thead><tr><th>Kim</th><th>Kullanıcı adı</th><th>Şifre</th><th>Durum</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="hint">Liste yüklenemedi (sunucu güncel değilse önce Apps Script güncellenmeli).</div>'}
+     <div class="hint" style="margin-top:10px;line-height:1.7">“Henüz bilinmiyor”: şifre bu tablodan önce belirlendi ve sistem yalnız özetini saklıyordu. Kişi bir sonraki girişinde ya da sen yeni şifre oluşturduğunda burada görünür.<br>Öğrenci kendi şifresini değiştirirse yenisi burada görünür ve sana bildirim gelir. Öğrenciye şifre değiştirme ekranında “bu şifreyi koçun görebilir” notu gösterilir.<br>Yeni öğrenci hesabı Mentörlük › öğrenci formundan açılır.</div></div>`;
+};
+ACT.pwShow=()=>{S._pwShow=!S._pwShow;render();};
+ACT.userInfo=x=>{const u=(S._users||[]).find(y=>y.key===x.dataset.k);if(u&&u.pw)copyText(loginInfo(u));};
+ACT.userEdit=x=>{const u=(S._users||[]).find(y=>y.key===x.dataset.k);if(!u)return;const me=u.key==='admin',stu=u.role==='student';
   modal(`<h2>${esc(u.who)}</h2>
    <div class="grid"><label class="full">Kullanıcı adı<input id="ue_u" value="${esc(u.user||'')}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="ör. Ivy"></label>
-    <label class="full">Yeni şifre (boş = değişmez)<div class="pw"><input id="ue_p" type="password" autocomplete="new-password" placeholder="en az 8 karakter, harf ve rakam"><button type="button" id="ue_eye">👁</button></div></label></div>
+    <label class="full">Şifre${u.pw?' (şu an: <span class="mono">'+esc(u.pw)+'</span>)':''}<div class="kv" style="flex-wrap:nowrap"><input id="ue_p" type="text" autocomplete="off" spellcheck="false" placeholder="boş = değişmez" style="flex:1;min-width:0"><button type="button" id="ue_gen">🎲 Oluştur</button></div></label>
+    ${stu?`<label class="chk full"><input type="checkbox" id="ue_m" ${u.mustChange?'checked':''}> İlk girişte kendi şifresini seçsin</label>`:''}</div>
    <div class="hint" style="margin-top:8px">Kullanıcı adı: 3–32 karakter, İngilizce harf, rakam, nokta, alt çizgi ya da tire. Büyük-küçük harf fark etmez.${me?' Kendi şifreni değiştirirsen diğer cihazlarında yeniden giriş yaparsın; bu cihaz açık kalır.':' Şifre değişirse kişinin açık oturumları kapanır.'}</div>
    <div class="err" id="ue_err"></div>
    <div class="kv" style="justify-content:flex-end;margin-top:6px"><button id="ue_c">Vazgeç</button><button class="pri" id="ue_s">Kaydet</button></div>`);
-  $('#ue_eye').onclick=()=>{const i=$('#ue_p');i.type=i.type==='password'?'text':'password';};
-  $('#ue_c').onclick=closeModal;
-  $('#ue_s').onclick=async()=>{const un=$('#ue_u').value.trim(),pw=$('#ue_p').value;
+  $('#ue_gen').onclick=()=>{$('#ue_p').value=genPass();if($('#ue_m'))$('#ue_m').checked=true;};
+  $('#ue_p').oninput=()=>{if($('#ue_m')&&$('#ue_p').value)$('#ue_m').checked=true;};
+  $('#ue_c').onclick=()=>closeModal();
+  $('#ue_s').onclick=async()=>{const un=$('#ue_u').value.trim(),pw=$('#ue_p').value.trim();
     if(!/^[A-Za-z0-9._-]{3,32}$/.test(un)){$('#ue_err').textContent='Kullanıcı adı 3–32 karakter olmalı: İngilizce harf, rakam, nokta, alt çizgi ya da tire';return;}
     if(pw&&pw.length<8){$('#ue_err').textContent='Şifre en az 8 karakter olmalı';return;}
     $('#ue_s').disabled=true;
-    try{S._users=await api('accountSave',S.pass,u.key,un,pw);if(me)store.get('oh_user')&&store.set('oh_user',un);closeModal();toast('✓ Kaydedildi'+(pw?' · şifreyi kişiye ilet':''));render();}
+    try{S._users=await api('accountSave',S.pass,u.key,un,pw,stu?{mustChange:!!($('#ue_m')&&$('#ue_m').checked)}:{});if(me&&store.get('oh_user'))store.set('oh_user',un);
+      const nu=(S._users||[]).find(y=>y.key===u.key);closeModal();render();
+      if(pw&&nu){modal(`<h2>✓ Kaydedildi</h2><p class="hint">Bu bilgiyi ${esc(u.who)} kişisine ilet:</p><div class="sharebox" style="white-space:pre-wrap">${esc(loginInfo(nu))}</div><div class="kv" style="justify-content:flex-end;margin-top:8px"><button class="pri" data-copy="${esc(loginInfo(nu))}">${ic('copy','sm')} Kopyala</button></div>`);}
+      else toast('✓ Kaydedildi');}
     catch(e){$('#ue_err').textContent=e.message||String(e);$('#ue_s').disabled=false;}};
 };
+/* ---------- v25.1: öğrenci kendi şifresini değiştirir (yönetici şifre verdiyse ilk girişte zorunlu) ---------- */
+function pwChangeModal(force){
+  const known=force&&S._lastPw;
+  modal(`<h2>${force?'Kendi şifreni belirle':'Şifremi değiştir'}</h2>
+   <p class="hint" style="margin-top:0">${force?'Koçunun verdiği geçici şifre yerine kendi şifreni seç. Bundan sonra bu şifreyle girersin.':'Yeni şifren hemen geçerli olur; diğer cihazlarında yeniden giriş yaparsın.'}</p>
+   <div class="box note" style="margin:10px 0">Bu şifreyi koçun da görebilir. Başka bir yerde (e-posta, banka, Etsy) kullandığın bir şifreyi seçme.</div>
+   <div class="grid">${known?'':'<label class="full">Mevcut şifre<input id="pc_o" type="password" autocomplete="current-password"></label>'}
+    <label class="full">Yeni şifre<div class="kv" style="flex-wrap:nowrap"><input id="pc_n" type="text" autocomplete="new-password" spellcheck="false" placeholder="en az 8 karakter, harf ve rakam" style="flex:1;min-width:0"><button type="button" id="pc_g">🎲 Benim için oluştur</button></div></label>
+    <label class="full">Yeni şifre (tekrar)<input id="pc_r" type="text" autocomplete="new-password" spellcheck="false"></label></div>
+   <div class="err" id="pc_e"></div>
+   <div class="kv" style="justify-content:flex-end;margin-top:6px">${force?'':'<button id="pc_c">Vazgeç</button>'}<button class="pri" id="pc_s">Şifremi kaydet</button></div>`);
+  if(force){S._mlock=true;const x=$('#sheet .sheet-x');if(x)x.remove();}
+  $('#pc_g').onclick=()=>{const g=genPass();$('#pc_n').value=g;$('#pc_r').value=g;};
+  if($('#pc_c'))$('#pc_c').onclick=()=>closeModal();
+  $('#pc_s').onclick=async()=>{const cur=known?S._lastPw:($('#pc_o')?$('#pc_o').value:''),n=$('#pc_n').value.trim(),r2=$('#pc_r').value.trim(),e=$('#pc_e');
+    if(!cur){e.textContent='Mevcut şifreni yaz';return;}
+    if(n.length<8){e.textContent='Yeni şifre en az 8 karakter olmalı';return;}
+    if(n!==r2){e.textContent='İki yeni şifre aynı değil';return;}
+    $('#pc_s').disabled=true;
+    try{await api('myPassword',S.pass,cur,n);S._lastPw=null;if(S._load)S._load.mustChange=false;closeModal(true);toast('✓ Şifren değişti. Bundan sonra yeni şifrenle gir.');}
+    catch(err){e.textContent=err.message||String(err);$('#pc_s').disabled=false;}};
+}
+ACT.myPass=()=>pwChangeModal(false);
 ACT.secOut=async()=>{if(!await ask('Tüm cihazlardaki oturumlar kapatılsın mı?',{danger:true}))return;try{const n=await api('logoutAll',S.pass);toast(n+' oturum kapatıldı');setTimeout(()=>{forget();cache.clear();location.reload();},1200);}catch(e){oops(e.message||e);}};
 
 /* ---------- Ayarlar ---------- */
@@ -3080,6 +3140,7 @@ VIEW.settings=async function(){
      <div class="card"><h3>${esc(nt('title'))}</h3><div id="nsetw"></div></div>
    </div><div>
      <div class="card"><h3>${esc(t('account'))}</h3><div class="setrow"><div><b>${esc(userName())}</b><div class="hint">${esc(t('role_'+S.role))}${S.role==='student'&&S.stores[0]?' · '+esc(S.stores[0]):''}</div></div><button data-a="logout">${ic('logout')} ${esc(t('logout'))}</button></div>
+       ${S.role==='student'?`<div class="setrow"><div><b>Şifre</b><div class="hint">Kendi şifreni değiştir</div></div><button data-a="myPass">Şifremi değiştir</button></div>`:''}
        <div class="hint" style="margin-top:8px">${t('a2hs')}</div></div>
      ${S.role!=='agent'?`<div class="card"><h3>Etsy senkron</h3><p class="hint">Siparişler${S.role==='student'?' ve ürünlerin':' ve ilanlar'} Etsy’den kendiliğinden gelsin.</p><button data-a="sync">${ic('refresh')} Kurulumu aç</button></div>`:''}
      ${S.role==='admin'?`<div class="card"><h3>Veri</h3><div class="kv"><button data-a="import">${ic('layers')} Toplu içe aktar</button>${S.sheetUrl?`<a class="linkbtn" href="${su(S.sheetUrl)}" target="_blank" rel="noopener">Google Sheets ${ic('ext','sm')}</a>`:''}</div><div class="hint" style="margin-top:8px">Sürüm ${VER}</div></div>`:`<div class="hint">Order Hub · sürüm ${VER}</div>`}
@@ -3845,7 +3906,8 @@ function palPages(){
     add('calendar','Takvim ve kampanyalar','takvim calendar kampanya indirim sale kupon',nav('calendar'));
     add('cap','Mentörlük','mentor ogrenci student',nav('mentor'));
     add('dollar','Kâr hesaplama','kar hesap calc profit fiyat',nav('calc'));
-    add('shield','Güvenlik','guvenlik security sifre oturum password',nav('security'));
+    add('shield','Güvenlik','guvenlik security oturum',nav('security'));
+    add('users','Kullanıcılar ve şifreler','kullanici sifre password users hesap',nav('users'));
     add('chat',t('nv_msgs'),'mesaj message ivy',nav('msgs'));
     add('plus','Yeni sipariş','yeni siparis ekle new order',()=>ACT.onew());
     add('refresh','Etsy senkron','etsy senkron sync yer imi bookmark',()=>syncModal());
