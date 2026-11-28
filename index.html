@@ -1723,7 +1723,7 @@ function genHTML(s){
     ${badgesHTML(s,false)}
     <div class="hcard"><h3>🔒 Özel notların <span class="hint">(öğrenci görmez)</span></h3><div style="white-space:pre-wrap;color:var(--ink2)">${esc(s.notes||'—')}</div></div></div>
    <div><div class="hcard"><h3>✅ Senin yapacakların</h3>${todo.length?todo.map(([tab,l])=>`<button class="todo-a" data-act="${tab==='edit'?'stuEdit':'mTab'}" data-t="${tab}">${l} →</button>`).join(''):'<div class="hint">Her şey güncel 👌</div>'}</div>
-    <div class="hcard"><h3>👤 Profil</h3>${kv('Program',esc(planName(s)))}${kv('Odak',esc(s.focus))}${kv('İletişim',esc(s.contact))}${kv('Başlangıç',esc(s.startDate))}${kv('Bitiş',esc(s.endDate))}${kv('Aylık hedef',s.goalMonthly?money(s.goalMonthly):'')}${kv('Sonraki görüşme',s.nextCall?esc(fmtDT(s.nextCall))+(s.callLink?` · <a href="${su(s.callLink)}" target="_blank">Katıl ↗</a>`:''):'')}${kv('Giriş',s.hasPass?'✓ şifre tanımlı':'⚠️ şifre yok')}${kv('Telefon bildirimi',s.topic?'✓ açık':'kapalı')}</div></div></div>`;
+    <div class="hcard"><h3>👤 Profil</h3>${kv('Program',esc(planName(s)))}${kv('Odak',esc(s.focus))}${kv('İletişim',esc(s.contact))}${kv('Başlangıç',esc(s.startDate))}${kv('Bitiş',esc(s.endDate))}${kv('Aylık hedef',s.goalMonthly?money(s.goalMonthly):'')}${kv('Sonraki görüşme',s.nextCall?esc(fmtDT(s.nextCall))+(s.callLink?` · <a href="${su(s.callLink)}" target="_blank">Katıl ↗</a>`:''):'')}${kv('Giriş',(s.user?'kullanıcı adı <b>'+esc(s.user)+'</b> · ':'')+(s.hasPass?'✓ şifre tanımlı':'⚠️ şifre yok'))}${kv('Telefon bildirimi',s.topic?'✓ açık':'kapalı')}</div></div></div>`;
 }
 function studentForm(s){
   s=Object.assign({},s||{});s.program=planName(s);const isNew=!s.id;
@@ -1736,9 +1736,10 @@ function studentForm(s){
     ${f('nextCall','Sonraki görüşme','datetime-local')}${f('callLink','Görüşme linki (Zoom / Meet)','url','https://')}
     <label class="full">Odak / niş<input data-sf="focus" value="${esc(s.focus||'')}" placeholder="ör. Y2K giyim, takı"></label>
     <label>Durum<select data-sf="status">${[['active','Aktif'],['paused','Durduruldu (giriş kapalı)'],['archived','Arşiv (giriş kapalı)']].map(([v,l])=>`<option value="${v}" ${(s.status||'active')===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label>Kullanıcı adı${isNew?' (boş = mağaza adı)':''}<input data-sf="username" value="${esc(s.user||'')}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="ör. AylinStudio"></label>
     <label>${isNew?'Öğrenci şifresi *':'Yeni şifre (boş = değişmez)'}<div class="pw"><input data-sf="newPass" type="password" autocomplete="new-password" placeholder="en az 8 karakter, harf ve rakam"><button type="button" id="sfeye">👁</button></div></label>
     <label class="full">🔒 Özel notların (öğrenci görmez)<textarea data-sf="notes" rows="3">${esc(s.notes||'')}</textarea></label></div>
-   <div class="hint" style="margin-top:8px">Şifreyi sen belirlersin ve öğrenciye kendin iletirsin. Öğrenci aynı Order Hub linkinden bu şifreyle girer; sadece kendi panelini ve kendi mağazasının siparişlerini görür.</div>
+   <div class="hint" style="margin-top:8px">Kullanıcı adını ve şifreyi sen belirlersin, öğrenciye kendin iletirsin. Öğrenci aynı Order Hub linkinden bunlarla girer; sadece kendi panelini ve kendi mağazasının siparişlerini görür. Kullanıcı adı: İngilizce harf, rakam, nokta, alt çizgi ya da tire.</div>
    <div class="err" id="sferr"></div>
    <div class="kv" style="justify-content:flex-end;margin-top:6px"><button id="sfc">Vazgeç</button><button class="pri" id="sfs">💾 Kaydet</button></div>`);
   $('#sfeye').onclick=()=>{const i=$('#sheet [data-sf=newPass]');i.type=i.type==='password'?'text':'password';};
@@ -1746,6 +1747,7 @@ function studentForm(s){
   $('#sfs').onclick=async()=>{
     const d={};$$('#sheet [data-sf]').forEach(e=>d[e.dataset.sf]=e.value.trim());
     if(!d.newPass)delete d.newPass;
+    if(!d.username)delete d.username;else if(!/^[A-Za-z0-9._-]{3,32}$/.test(d.username)){$('#sferr').textContent='Kullanıcı adı 3–32 karakter olmalı: İngilizce harf, rakam, nokta, alt çizgi ya da tire';return;}
     if(!d.name||!d.store){$('#sferr').textContent='Ad ve mağaza adı gerekli';return;}
     if(isNew&&!d.newPass){$('#sferr').textContent='Öğrenci şifresi gerekli';return;}
     $('#sfs').disabled=true;
@@ -1756,7 +1758,7 @@ function studentForm(s){
   };
 }
 function inviteText(s){
-  const tx=`Merhaba ${s.name.split(' ')[0]}! 🎓\nKoçluk panelin hazır:\n${HUB_URL}\n\nŞifreni ayrıca iletiyorum.\n\nPanelde: 🗺️ yol haritası, 📝 ödevler, 📈 haftalık rapor, 📅 görüşme notları, 🔍 mağaza denetimi, 💬 soru-cevap, 📎 kaynaklar ve 📦 Ivy’nin hazırladığı siparişlerin.\n\n📲 iPhone: linki Safari’de aç → Paylaş → Ana Ekrana Ekle.\n🔔 Sağ üstteki zilden telefon bildirimlerini aç.\n📈 Her Pazar haftalık raporunu girmeyi unutma!`;
+  const tx=`Merhaba ${s.name.split(' ')[0]}! 🎓\nKoçluk panelin hazır:\n${HUB_URL}\n\nKullanıcı adın: ${s.user||s.store}\nŞifreni ayrıca iletiyorum.\n\nPanelde: 🗺️ yol haritası, 📝 ödevler, 📈 haftalık rapor, 📅 görüşme notları, 🔍 mağaza denetimi, 💬 soru-cevap, 📎 kaynaklar ve 📦 Ivy’nin hazırladığı siparişlerin.\n\n📲 iPhone: linki Safari’de aç → Paylaş → Ana Ekrana Ekle.\n🔔 Sağ üstteki zilden telefon bildirimlerini aç.\n📈 Her Pazar haftalık raporunu girmeyi unutma!`;
   modal(`<h2>📤 Davet mesajı</h2><div class="hint">Şifre mesajda yok — onu ayrıca sen ilet.</div><div class="sharebox" style="margin-top:8px">${esc(tx)}</div>
    <div class="bigbtns" style="margin-top:12px"><button class="pri" id="ivs">📤 Paylaş</button><a class="wa" target="_blank" href="https://wa.me/?text=${encodeURIComponent(tx)}">WhatsApp</a><button id="ivc">📋 Kopyala</button></div>
    <div class="kv" style="justify-content:flex-end;margin-top:10px"><button id="ivx">${t('close')}</button></div>`);
@@ -2102,10 +2104,10 @@ function tasksAdminHTML(s){const L=(s.tasks||[]).slice().sort((a,b)=>(a.done?1:0
 
 
 /* ================= 🛡️ Güvenlik (admin) ================= */
-const SEC_TR={'bad-password':'Hatalı şifre denemeleri','bad-token':'Geçersiz oturum anahtarı','lockdown':'🔒 Kilit açıldı (15 dk)','honeypot-password':'🪤 Tuzak: yaygın şifre denendi','honeypot-api':'🪤 Tuzak: sahte API çağrıldı','unknown-fn':'Bilinmeyen istek','logout-all':'Tüm oturumlar kapatıldı','passwords-changed':'Şifreler değişti'};
+const SEC_TR={'bad-password':'Hatalı şifre denemeleri','bad-token':'Geçersiz oturum anahtarı','lockdown':'🔒 Kilit açıldı (15 dk)','honeypot-password':'🪤 Tuzak: yaygın şifre denendi','honeypot-api':'🪤 Tuzak: sahte API çağrıldı','unknown-fn':'Bilinmeyen istek','logout-all':'Tüm oturumlar kapatıldı','passwords-changed':'Şifreler değişti','user-locked':'🔒 Hesap 15 dk kilitlendi','bad-proof':'🤖 Robot kontrolü geçmedi','user-saved':'Kullanıcı güncellendi'};
 /* ===== Order Hub v24 · 20-core.js =====
    Çekirdek: simge, çeviri ekleri, sunucu isteği, yerel önbellek, pencereler, kabuk (ray + üst çubuk + alt sekmeler), gezinme. */
-const VER='24.3';
+const VER='25';
 const isMobile=()=>window.matchMedia('(max-width:760px)').matches;
 const isWide=()=>window.matchMedia('(min-width:1180px)').matches;
 const ic=(n,c)=>`<svg class="ic${c?' '+c:''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -2124,7 +2126,7 @@ Object.assign(T.tr,{nv_home:'Bugün',nv_orders:'Siparişler',nv_catalog:'Ürünl
  appearance:'Görünüm',theme:'Tema',th_auto:'Otomatik',th_light:'Açık',th_dark:'Koyu',accent:'Vurgu rengi',language:'Dil',account:'Hesap',logout_q:'Çıkış yapılsın mı?',
  offline:'Bağlantı kurulamadı. Son kaydedilen veriler gösteriliyor.',retry:'Tekrar dene',load_fail:'Veriler yüklenemedi',yes:'Evet',no:'Vazgeç',ok:'Tamam',
  photos_add:'Fotoğraf ekle',unread_n:'okunmamış mesaj',msg_open:'Mesajları aç',to_do_n:'yapılacak',urgent_n:'acil',wh_n:'depoda',
- welcome_back:'Tekrar hoş geldin',login_sub:'Şifreni gir. Rolün kendiliğinden tanınır.',
+ welcome_back:'Tekrar hoş geldin',login_sub:'Sana verilen kullanıcı adı ve şifreyle gir.',username:'Kullanıcı adı',wrong_up:'Kullanıcı adı ya da şifre yanlış.',need_both:'Kullanıcı adını ve şifreyi yaz.',checking:'Güvenlik kontrolü',proof_fail:'Güvenlik kontrolü tamamlanamadı. Tekrar dene.',
  lg_h:'Sipariş, ürün ve koçluk <mark>tek panoda</mark>.',lg_1:'Siparişler',lg_1s:'Aciliyet renkleri ve tek dokunuşla güncelleme',lg_2:'Ürünler',lg_2s:'1688 linkleri, beden eşleşmesi, dosyalar',lg_3:'Koçluk',lg_3s:'Yol haritası, ödev, haftalık rapor, mesaj',
  timeout:'Sunucu yanıt vermedi',too_many:'Çok fazla hatalı deneme. 15 dakika sonra tekrar dene.',o_count:'sipariş',none_here:'Burada sipariş yok',none_here_s:'Başka bir durumu seç ya da aramayı temizle.',
  tr_hint:'Ürün adı ve notları seçili dile çevirir'});
@@ -2140,7 +2142,7 @@ Object.assign(T.en,{nv_home:'Today',nv_orders:'Orders',nv_catalog:'Products',nv_
  appearance:'Appearance',theme:'Theme',th_auto:'Auto',th_light:'Light',th_dark:'Dark',accent:'Accent color',language:'Language',account:'Account',logout_q:'Log out?',
  offline:'No connection. Showing the last saved data.',retry:'Retry',load_fail:'Could not load data',yes:'Yes',no:'Cancel',ok:'OK',
  photos_add:'Add photos',unread_n:'unread messages',msg_open:'Open messages',to_do_n:'to do',urgent_n:'urgent',wh_n:'in warehouse',
- welcome_back:'Welcome back',login_sub:'Enter your password. Your role is detected automatically.',
+ welcome_back:'Welcome back',login_sub:'Sign in with the username and password you were given.',username:'Username',wrong_up:'Wrong username or password.',need_both:'Enter your username and password.',checking:'Security check',proof_fail:'The security check did not finish. Try again.',
  lg_h:'Orders, products and coaching <mark>in one place</mark>.',lg_1:'Orders',lg_1s:'Urgency colors and one-tap updates',lg_2:'Products',lg_2s:'1688 links, size mapping, files',lg_3:'Coaching',lg_3s:'Roadmap, homework, weekly report, chat',
  timeout:'The server did not respond',too_many:'Too many wrong attempts. Try again in 15 minutes.',o_count:'orders',none_here:'No orders here',none_here_s:'Pick another status or clear the search.',
  tr_hint:'Translates product names and notes'});
@@ -2156,7 +2158,7 @@ Object.assign(T.zh,{nv_home:'今天',nv_orders:'订单',nv_catalog:'产品',nv_s
  appearance:'外观',theme:'主题',th_auto:'自动',th_light:'浅色',th_dark:'深色',accent:'强调色',language:'语言',account:'账户',logout_q:'确定退出吗？',
  offline:'无法连接。显示上次保存的数据。',retry:'重试',load_fail:'数据加载失败',yes:'确定',no:'取消',ok:'好的',
  photos_add:'上传照片',unread_n:'条未读消息',msg_open:'打开消息',to_do_n:'待处理',urgent_n:'紧急',wh_n:'已到仓',
- welcome_back:'欢迎回来',login_sub:'输入密码，系统会自动识别你的身份。',
+ welcome_back:'欢迎回来',login_sub:'请用给你的用户名和密码登录。',username:'用户名',wrong_up:'用户名或密码错误。',need_both:'请输入用户名和密码。',checking:'安全检查',proof_fail:'安全检查没有完成，请再试一次。',
  lg_h:'订单、产品和辅导，<mark>一个面板</mark>。',lg_1:'订单',lg_1s:'紧急程度颜色，一键更新',lg_2:'产品',lg_2s:'1688链接、尺码对应、文件',lg_3:'辅导',lg_3s:'路线图、作业、周报、消息',
  timeout:'服务器没有响应',too_many:'错误次数过多，请15分钟后再试。',o_count:'个订单',none_here:'这里没有订单',none_here_s:'请选择其他状态或清除搜索。',
  tr_hint:'把产品名和备注翻译成当前语言'});
@@ -2405,32 +2407,75 @@ CHG.tr=x=>{S.tr=x.checked;S._shell=null;closeModal();render();};
 
 /* ---------- giriş, yükleme ---------- */
 function splash(){const lg=$('#login');lg.classList.add('on');lg.style.gridTemplateColumns='1fr';lg.innerHTML=`<div class="splash"><div><div class="spin"></div><p style="margin-top:16px">${esc(t('loading'))}</p></div></div>`;}
+/* ---------- v25: robot kontrolü (iş kanıtı) ----------
+   Sunucu (Code.gs powOk_) aynı hesabı yapar: SHA-256("ohpow1|<ms>|<kullanıcı adı küçük harf>|<n>") ilk POW_BITS bit sıfır olmalı.
+   Ortalama ~260 bin deneme: bilgisayarda bir saniyeden az, telefonda bir iki saniye. Sayfa donmasın diye parça parça çalışır. */
+const POW_BITS=18;
+const SHA_K=new Int32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+const SHA_W=new Int32Array(64);
+/* SHA-256: m = dolgusu yapılmış nb*64 baytlık Uint8Array. full=false iken yalnız ilk 32 bit (h0) döner (iş kanıtı için yeter). */
+function sha256blocks(m,nb,full){
+  let h0=0x6a09e667|0,h1=0xbb67ae85|0,h2=0x3c6ef372|0,h3=0xa54ff53a|0,h4=0x510e527f|0,h5=0x9b05688c|0,h6=0x1f83d9ab|0,h7=0x5be0cd19|0;const w=SHA_W,K=SHA_K;
+  for(let o=0;o<nb*64;o+=64){
+    for(let i=0;i<16;i++){const j=o+i*4;w[i]=(m[j]<<24)|(m[j+1]<<16)|(m[j+2]<<8)|m[j+3];}
+    for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];w[i]=(w[i-16]+(((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3))+w[i-7]+(((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10)))|0;}
+    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for(let i=0;i<64;i++){
+      const t1=(h+(((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)))+((e&f)^(~e&g))+K[i]+w[i])|0;
+      const t2=((((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)))+((a&b)^(a&c)^(b&c)))|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;}
+    h0=(h0+a)|0;h1=(h1+b)|0;h2=(h2+c)|0;h3=(h3+d)|0;h4=(h4+e)|0;h5=(h5+f)|0;h6=(h6+g)|0;h7=(h7+h)|0;}
+  return full?[h0,h1,h2,h3,h4,h5,h6,h7]:h0;
+}
+function shaPad(m,len){const nb=(len+9+63)>>6;m.fill(0,len,nb*64);m[len]=0x80;const bl=len*8;
+  m[nb*64-4]=(bl>>>24)&255;m[nb*64-3]=(bl>>>16)&255;m[nb*64-2]=(bl>>>8)&255;m[nb*64-1]=bl&255;return nb;}
+function sha256w(bytes,full){const m=new Uint8Array(((bytes.length+9+63)>>6)*64);m.set(bytes);return sha256blocks(m,shaPad(m,bytes.length),full);}
+async function powSolve(user){
+  const ts=Date.now(),pre=new TextEncoder().encode('ohpow1|'+ts+'|'+String(user).toLowerCase()+'|'),P=pre.length,m=new Uint8Array(192);m.set(pre);
+  const shift=32-POW_BITS;let lastL=-1,nb=1;
+  for(let n=0;n<60000000;){
+    const stop=n+50000;
+    for(;n<stop;n++){const ns=n.toString(36),L=P+ns.length;for(let i=0;i<ns.length;i++)m[P+i]=ns.charCodeAt(i);
+      if(L!==lastL){nb=shaPad(m,L);lastL=L;}
+      if((sha256blocks(m,nb,false)>>>shift)===0)return {ts:ts,n:ns};}
+    await new Promise(r=>setTimeout(r,0));   // ekran donmasın
+  }
+  throw new Error('PROOF');
+}
 function loginView(){
   S.role='';$('#shell').classList.remove('on');$('#tabbar').classList.remove('on');
   const lg=$('#login');lg.classList.add('on');lg.style.gridTemplateColumns='';
   const li=(icn,a,b)=>`<li><span class="ai">${ic(icn,'lg')}</span><span><b>${esc(t(a))}</b>${esc(t(b))}</span></li>`;
   lg.innerHTML=`<div class="lg-art"><div class="brand" style="padding:0"><div class="brand-mark">${ic('box')}</div><div><b>Order Hub</b></div></div>
      <h1>${t('lg_h')}</h1><ul>${li('box','lg_1','lg_1s')}${li('tag','lg_2','lg_2s')}${li('cap','lg_3','lg_3s')}</ul></div>
-   <div class="lg-form"><div class="lg-card">
+   <div class="lg-form"><form class="lg-card" id="lgf" autocomplete="on" novalidate>
      <div><h2>${esc(t('welcome_back'))}</h2><p class="hint" style="margin:6px 0 0">${esc(t('login_sub'))}</p></div>
      ${FAKE_HOST?`<div class="box note" style="font-weight:700">⚠️ Bu sayfa resmi Order Hub adresi değil (${esc(location.hostname)}). Şifreni GİRME. Doğru adres: ${OFFICIAL_HOST}</div>`:''}
-     <input id="hpu" name="username" type="text" tabindex="-1" autocomplete="username" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;min-height:0;opacity:0">
-     <label class="f">${esc(t('password'))}<div class="pw"><input id="pw" type="password" autocomplete="current-password"><button type="button" id="eye" aria-label="show">${ic('eye')}</button></div></label>
+     <label class="f">${esc(t('username'))}<input id="un" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32" value="${esc(store.get('oh_user')||'')}"></label>
+     <label class="f">${esc(t('password'))}<div class="pw"><input id="pw" name="password" type="password" autocomplete="current-password"><button type="button" id="eye" aria-label="show">${ic('eye')}</button></div></label>
      <label class="chk"><input type="checkbox" id="rem" checked> ${esc(t('remember'))}</label>
-     <button class="pri lg block" id="lb">${esc(t('login'))} ${ic('arrow')}</button>
+     <button type="submit" class="pri lg block" id="lb">${esc(t('login'))} ${ic('arrow')}</button>
      <div class="err" id="msg" role="alert"></div>
-     <div class="seg" style="align-self:flex-start">${[['tr','TR'],['en','EN'],['zh','中文']].map(([l,n])=>`<button class="${S.lang===l?'on':''}" data-a="lang" data-l="${l}">${n}</button>`).join('')}</div>
-   </div></div>`;
+     <div class="seg" style="align-self:flex-start">${[['tr','TR'],['en','EN'],['zh','中文']].map(([l,n])=>`<button type="button" class="${S.lang===l?'on':''}" data-a="lang" data-l="${l}">${n}</button>`).join('')}</div>
+   </form></div>`;
   $('#eye').onclick=()=>{const i=$('#pw');i.type=i.type==='password'?'text':'password';i.focus();};
-  /* v24.3: #hpu artık bot tuzağı değil. Chrome aynı siteye birden çok şifreyi (admin + öğrenci) kullanıcı adıyla saklar ve
-     bu adı şifreden önceki metin kutusuna doldurur; eski tuzak bu yüzden doğru şifreyi sunucuya sormadan "yanlış" sayıyordu.
-     Kaba kuvvete karşı koruma sunucuda (1,5 sn bekleme, 30 hatada 15 dk kilit). */
+  /* v25: kullanıcı adı + şifre + robot kontrolü. Sunucu: aynı hesaba 5 hatada o hesap 15 dk, toplam 30 hatada bütün şifre girişleri 15 dk kilitlenir. */
   const go=async()=>{if(FAKE_HOST)return;
-    const pw=$('#pw').value;if(!pw)return;const b=$('#lb');b.disabled=true;$('#msg').textContent='';
-    try{const r=await api('login',pw);S.pass=r.token||pw;S._init=false;S._al=false;await reload();forget();($('#rem')&&$('#rem').checked?store:sess).set('oh_pass',S.pass);cacheSave();afterLogin(true);}
-    catch(e){if($('#msg'))$('#msg').textContent=/LOCKED/.test(e.message||'')?t('too_many'):/AUTH/.test(e.message||'')?t('wrong'):(e.message||String(e));setTimeout(()=>{if($('#lb'))$('#lb').disabled=false;},1500);}};
-  $('#lb').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go();};
-  if(!isMobile())$('#pw').focus();
+    const un=$('#un').value.trim(),pw=$('#pw').value,b=$('#lb'),msg=$('#msg');
+    if(!un||!pw){msg.textContent=t('need_both');return;}
+    if(!/^[A-Za-z0-9._-]{3,32}$/.test(un)){msg.textContent=t('wrong_up');return;}
+    const keep=!!($('#rem')&&$('#rem').checked);   /* ekran yenilenince form kalkar: kutuyu önceden oku */
+    b.disabled=true;msg.textContent='';const lbl=b.innerHTML;b.textContent=t('checking')+'…';
+    try{
+      /* Sunucu sürümü: v25 öncesi sunucu kullanıcı adını tanımaz; o zaman eski usul yalnız şifre gönderilir. Böylece sayfa ve sunucu ayrı zamanlarda yayınlanabilir. */
+      if(S.srvV===undefined){try{const st=await api('status');S.srvV=+(st&&st.v)||24;}catch(e){S.srvV=25;}}
+      let r;if(S.srvV>=25){const pow=await powSolve(un);b.textContent=t('loading');r=await api('login',{u:un,p:pw,pow:pow});}
+      else{b.textContent=t('loading');r=await api('login',pw);}S.pass=r.token;S._init=false;S._al=false;await reload();forget();
+      (keep?store:sess).set('oh_pass',S.pass);if(keep)store.set('oh_user',r.user||un);else store.del('oh_user');cacheSave();afterLogin(true);}
+    catch(e){const m=e.message||String(e);if($('#msg'))$('#msg').textContent=/LOCKED/.test(m)?t('too_many'):/AUTH/.test(m)?t('wrong_up'):/PROOF/.test(m)?t('proof_fail'):m;
+      setTimeout(()=>{if($('#lb')){$('#lb').disabled=false;$('#lb').innerHTML=lbl;}},1500);}};
+  $('#lgf').onsubmit=e=>{e.preventDefault();go();};
+  if(!isMobile())($('#un').value?$('#pw'):$('#un')).focus();
 }
 function applyLoad(d){
   S._load=d;
@@ -2469,20 +2514,20 @@ async function boot(){
   if(!T[S.lang])S.lang='en';
   applyLang();applyTheme();
   S.catSort=store.get('oh_csort')||'new';S.catView=store.get('oh_cview')||'grid';
-  const p=savedPass();
+  let p=savedPass();
+  if(p&&!/^tk_/.test(p)){forget();p=null;}   /* v25: eski sürümün sakladığı düz şifre artık geçmez; giriş ekranı açılır */
   if(p){S.pass=p;
     const c=store.get('oh_pass')?await cache.get(cacheKey()):null;
     if(c&&c.load&&c.load.role){applyLoad(c.load);S.cat=c.cat||null;S.files=c.files||[];S.mentor=c.mentor||null;showShell();render();}
     else splash();
     try{await reload();afterLogin();
-      if(!/^tk_/.test(p)){api('login',p).then(r=>{if(r&&r.token){S.pass=r.token;(store.get('oh_pass')?store:sess).set('oh_pass',r.token);cacheSave();}}).catch(()=>{});}
     }catch(e){
       if(/AUTH|LOCKED/.test(e.message||'')){forget();cache.clear();loginView();}
       else if(S.role){toast(t('offline'),'err');afterLogin();}
       else{const lg=$('#login');lg.classList.add('on');lg.style.gridTemplateColumns='1fr';lg.innerHTML=`<div class="splash"><div>${emptyBox('alert',esc(t('load_fail')),esc(e.message||e),`<button class="pri" data-a="boot">${esc(t('retry'))}</button>`)}</div></div>`;}
     }
     return;}
-  let st={configured:true};try{st=await api('status');}catch(e){}
+  let st={configured:true};try{st=await api('status');S.srvV=+(st&&st.v)||24;}catch(e){}
   if(!st.configured){const lg=$('#login');lg.classList.add('on');lg.style.gridTemplateColumns='1fr';lg.innerHTML='<div class="splash"><div class="card">Setup: open the Apps Script link once to set the passwords.</div></div>';return;}
   loginView();
 }
@@ -2992,12 +3037,32 @@ ACT.arun=async x=>{x.disabled=true;$('#ares').textContent='Çalışıyor…';try
 /* ---------- Güvenlik ---------- */
 VIEW.security=async function(){
   let d={log:[],fails:0,locked:false,sessions:{}};try{d=await api('getSecurity',S.pass);}catch(e){}
+  let U=null;try{U=await api('accountList',S.pass);S._users=U;}catch(e){}
   const traps=d.log.filter(x=>/honeypot/.test(x.kind)).length,ses=(d.sessions.admin||0)+(d.sessions.agent||0)+(d.sessions.student||0);
   return vhead('Ayarlar','Giriş denemeleri, açık oturumlar ve acil durum düğmesi.')+subtabsHTML()
    +`<div class="kpis"><div class="kpi ${d.locked?'red':'green'}"><span class="v" style="font-size:var(--f-xl)">${d.locked?'Kilitli':'Normal'}</span><span class="l">Giriş durumu</span></div><div class="kpi ${d.fails>=5?'orange':''}"><span class="v">${d.fails}</span><span class="l">Hatalı deneme (10 dk)</span></div><div class="kpi ${traps?'red':''}"><span class="v">${traps}</span><span class="l">Tuzak tetiklenmesi</span></div><div class="kpi"><span class="v">${ses}</span><span class="l">Açık oturum · yönetici ${d.sessions.admin||0} · Ivy ${d.sessions.agent||0} · öğrenci ${d.sessions.student||0}</span></div></div>
+   <div class="card"><h3>Kullanıcılar</h3><p class="hint" style="margin-top:0">Herkes bu kullanıcı adı ve şifreyle girer. Şifreleri sen belirlersin ve kişiye kendin iletirsin; burada gösterilmez.</p>
+     ${U?U.map(u=>`<div class="kvrow"><span><b>${esc(u.user||'—')}</b> <span class="hint">${esc(u.who)}</span></span><span style="display:flex;gap:8px;align-items:center;white-space:nowrap"><span class="hint">${!u.hasPass?'⚠️ şifre yok':!u.active?'giriş kapalı':'✓ açık'}</span><button data-a="userEdit" data-k="${esc(u.key)}">Düzenle</button></span></div>`).join(''):'<div class="hint">Liste yüklenemedi.</div>'}
+     <div class="hint" style="margin-top:8px">Yeni öğrenci hesabı Mentörlük › öğrenci formundan açılır.</div></div>
    <div class="cols"><div class="card"><h3>Kayıt</h3>${d.log.map(x=>`<div class="kvrow"><span>${esc(SEC_TR[x.kind]||x.kind)} <span class="hint">${esc(x.detail)}</span></span><span class="hint" style="white-space:nowrap">${esc(fmtDT(x.at))}</span></div>`).join('')||'<div class="hint">Temiz. Kayıt yok.</div>'}</div>
-    <div><div class="card"><h3>Koruma</h3><div class="hint" style="line-height:1.9">✓ Tarayıcılar şifre yerine oturum anahtarı saklar<br>✓ 30 hatalı denemede şifre girişleri 15 dakika kilitlenir<br>✓ Tuzak şifreler ve sahte API uçları saldırganı yakalar<br>✓ Linklerde yalnız http ve https<br>✓ Başka sitede açılırsa ya da kopya sitede uyarı</div></div>
+    <div><div class="card"><h3>Koruma</h3><div class="hint" style="line-height:1.9">✓ Giriş kullanıcı adı + şifreyle<br>✓ Robot kontrolü: tarayıcı girişten önce kısa bir hesap yapar (CAPTCHA yok)<br>✓ Aynı hesaba 5 hatalı şifrede o hesap 15 dakika kilitlenir<br>✓ Toplam 30 hatalı denemede bütün şifre girişleri 15 dakika kilitlenir<br>✓ Tarayıcılar şifre yerine oturum anahtarı saklar<br>✓ Tuzak şifreler ve sahte API uçları saldırganı yakalar<br>✓ Linklerde yalnız http ve https<br>✓ Başka sitede açılırsa ya da kopya sitede uyarı</div></div>
      <div class="card"><h3>Acil durum</h3><p class="hint">Şüphelenirsen bütün cihazlardaki oturumları kapat. Sen de dahil; yeniden giriş yaparsın.</p><button class="danger" data-a="secOut">${ic('lock')} Tüm oturumları kapat</button></div></div></div>`;
+};
+ACT.userEdit=x=>{const u=(S._users||[]).find(y=>y.key===x.dataset.k);if(!u)return;const me=u.key==='admin';
+  modal(`<h2>${esc(u.who)}</h2>
+   <div class="grid"><label class="full">Kullanıcı adı<input id="ue_u" value="${esc(u.user||'')}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="ör. Ivy"></label>
+    <label class="full">Yeni şifre (boş = değişmez)<div class="pw"><input id="ue_p" type="password" autocomplete="new-password" placeholder="en az 8 karakter, harf ve rakam"><button type="button" id="ue_eye">👁</button></div></label></div>
+   <div class="hint" style="margin-top:8px">Kullanıcı adı: 3–32 karakter, İngilizce harf, rakam, nokta, alt çizgi ya da tire. Büyük-küçük harf fark etmez.${me?' Kendi şifreni değiştirirsen diğer cihazlarında yeniden giriş yaparsın; bu cihaz açık kalır.':' Şifre değişirse kişinin açık oturumları kapanır.'}</div>
+   <div class="err" id="ue_err"></div>
+   <div class="kv" style="justify-content:flex-end;margin-top:6px"><button id="ue_c">Vazgeç</button><button class="pri" id="ue_s">Kaydet</button></div>`);
+  $('#ue_eye').onclick=()=>{const i=$('#ue_p');i.type=i.type==='password'?'text':'password';};
+  $('#ue_c').onclick=closeModal;
+  $('#ue_s').onclick=async()=>{const un=$('#ue_u').value.trim(),pw=$('#ue_p').value;
+    if(!/^[A-Za-z0-9._-]{3,32}$/.test(un)){$('#ue_err').textContent='Kullanıcı adı 3–32 karakter olmalı: İngilizce harf, rakam, nokta, alt çizgi ya da tire';return;}
+    if(pw&&pw.length<8){$('#ue_err').textContent='Şifre en az 8 karakter olmalı';return;}
+    $('#ue_s').disabled=true;
+    try{S._users=await api('accountSave',S.pass,u.key,un,pw);if(me)store.get('oh_user')&&store.set('oh_user',un);closeModal();toast('✓ Kaydedildi'+(pw?' · şifreyi kişiye ilet':''));render();}
+    catch(e){$('#ue_err').textContent=e.message||String(e);$('#ue_s').disabled=false;}};
 };
 ACT.secOut=async()=>{if(!await ask('Tüm cihazlardaki oturumlar kapatılsın mı?',{danger:true}))return;try{const n=await api('logoutAll',S.pass);toast(n+' oturum kapatıldı');setTimeout(()=>{forget();cache.clear();location.reload();},1200);}catch(e){oops(e.message||e);}};
 
