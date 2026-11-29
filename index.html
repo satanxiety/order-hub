@@ -251,6 +251,7 @@ button.kpi:hover,button.sc:hover{border-color:var(--ink);background:var(--surfac
 .trust{background:var(--teal-bg);color:var(--teal)}.trust.dl{background:var(--green-bg);color:var(--green)}
 .warn{background:var(--orange-bg);color:var(--orange)}.gift{background:var(--pink-bg);color:var(--pink)}
 .mapc,.bmap{background:var(--violet-bg);color:var(--violet);white-space:normal}.mapc.warn{background:var(--red-bg);color:var(--red)}
+.chgb{display:inline-flex;align-items:center;min-height:24px;padding:2px var(--s2);border-radius:var(--r-s);font-size:var(--f-xs);font-weight:700;white-space:normal;background:var(--red-bg);color:var(--red)}
 .b1688{background:var(--orange-bg);color:var(--orange)}.b1688.no{background:var(--red-bg);color:var(--red)}.b1688.sku{background:var(--surface-3);color:var(--ink)}
 .stbadge{background:var(--green-bg);color:var(--green);border-radius:var(--pill);vertical-align:middle}.st-paused{background:var(--amber-bg);color:var(--amber)}.st-archived{background:var(--gray-bg);color:var(--gray)}
 .pbar{height:8px;background:var(--surface-3);border-radius:var(--pill);overflow:hidden;margin-top:var(--s1)}
@@ -1134,7 +1135,8 @@ window.addEventListener('message',async e=>{
   const L=d.orders||[];let c=0,u=0;
   S.oldBookmark=(d.v||1)<2;if(S.oldBookmark&&S.view==='finance')render();
   try{
-    for(let i=0;i<L.length;i+=40){const r=await api('importOrders',S.pass,L.slice(i,i+40),true);c+=r.created;u+=r.updated;}
+    const LG=ohsyncGuard(L);
+    for(let i=0;i<LG.length;i+=40){const r=await api('importOrders',S.pass,LG.slice(i,i+40),true);c+=r.created;u+=r.updated;}
     reply({ok:true,total:L.length,created:c,updated:u});
     S.lastSync={time:new Date(),store:(L[0]&&L[0].store)||'',created:c,updated:u};
     if(c){toast(`🆕 ${c} ${t('syncNew')} · Etsy`);if(S.pollNow)S.pollNow();else beep();}else toast(`🔄 Etsy ✓ (${u})`);
@@ -1162,9 +1164,17 @@ function mapLines(note){return String(note||'').split('\n').map(l=>l.trim()).fil
    ("XS US women's letter", "S (US 0-2)"). "XXS" ya da "S/M" içinde TUTMAZ. Özelliksiz satır ("Custom = ...") kelime olarak aranır.
    Hiç "Özellik: Değer" satırı olmayan eski notlarda önceki metin araması geçerlidir. */
 const SIZEY=/size|beden|length|numara|尺|码/;
+/* v25: müşteri sonradan beden/seçenek değiştirirse varyant satırının sonuna "[CHANGED: Size 3T → 4T]" yazılır.
+   Eşleşme yeni değeri kullanır; Etsy senkronu bu siparişin varyantını geri yazmaz (ohsyncGuard). */
+const CHG_RE=/\s*\[CHANGED:[^\]]*\]/gi;
+const vClean=v=>String(v||'').replace(CHG_RE,'');
+function vChanges(v){return (String(v||'').match(/\[CHANGED:[^\]]*\]/gi)||[]).map(x=>x.replace(/^\[CHANGED:\s*/i,'').replace(/\]$/,'').trim()).filter(Boolean);}
+function chgBadge(o){const c=vChanges(o.variant);return c.length?`<span class="chgb" title="Müşteri değişikliği · Customer change">✎ ${esc(c.join(' · '))}</span>`:'';}
+function ohsyncGuard(L){const by={};(S.orders||[]).forEach(o=>{if(o.etsyOrderId&&vChanges(o.variant).length)by[o.store+'|'+o.etsyOrderId]=1;});
+  return (L||[]).map(o=>{if(!by[o.store+'|'+o.etsyOrderId])return o;const x=Object.assign({},o);delete x.variant;return x;});}
 function varLines(variant){return String(variant||'').split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{
   const sku=(line.match(/\[SKU ([^\]]+)\]/)||[])[1]||'';
-  const body=line.replace(/\s*\[SKU [^\]]+\]/,'').trim();
+  const body=line.replace(/\s*\[SKU [^\]]+\]/,'').replace(CHG_RE,'').trim();
   const pairs=body?body.split(/,\s+(?=[^,:]{1,40}:\s)/).map(x=>{const i=x.indexOf(':');return i<0?{p:'',v:nrm(x.trim()),t:x.trim()}:{p:nrm(x.slice(0,i).trim()),v:nrm(x.slice(i+1).trim()),t:x.trim()};}).filter(x=>x.v):[];
   return {line,sku,body,pairs,raw:nrm(body)};});}
 function valHit(v,f){if(v===f)return true;return v.length>f.length&&v.startsWith(f)&&/[\s(\[（【:]/.test(v.charAt(f.length));}
@@ -2664,11 +2674,11 @@ function mapChip(o){const R=orderMap(o);if(!R.some(r=>r.to||r.miss))return '';
   return `<span class="mapc${warn?' warn':''}" title="${esc(t('supmap'))}">→ ${esc(txt)}${warn?' · '+esc(t('nomap')):''}</span>`;}
 function ocard(o){
   const st=o.status||'new',u=urg(o),ph=String(o.photos||'').split('\n').filter(Boolean)[0];
-  const vr=o.variant?String(TX(o.variant)).split('\n').join(' / '):'';
+  const vr=o.variant?String(TX(vClean(o.variant))).split('\n').join(' / '):'';
   return `<div class="oc u-${u} s-${esc(st)} ${S.cur===o.id?'on':''}" data-a="oopen" data-id="${esc(o.id)}" role="button" tabindex="0">
     ${ph?`<img class="th" src="${esc(thumb(ph,120))}" alt="" loading="lazy" decoding="async">`:`<span class="th">${ic('box')}</span>`}
     <div class="oc-b">${taxPaid(o)?`<div class="taxb">⚠ ${esc(t('tax_paid'))} · ${esc(taxShort(o))}</div>`:''}<div class="oc-t">${esc(TX(o.productName))||'—'}</div>
-      <div class="oc-m">${vr?`<b>${esc(vr)}</b>`:''}${S.role==='student'?'':mapChip(o)}<span>×${esc(o.qty||1)}</span><span>${flag(o.country)}</span>${S.store==='*'&&S.stores.length>1?`<span>${esc(o.store)}</span>`:''}<span>${esc(fmtDate(o.created))}</span></div></div>
+      <div class="oc-m">${vr?`<b>${esc(vr)}</b>`:''}${chgBadge(o)}${mapChip(o)}<span>×${esc(o.qty||1)}</span><span>${flag(o.country)}</span>${S.store==='*'&&S.stores.length>1?`<span>${esc(o.store)}</span>`:''}<span>${esc(fmtDate(o.created))}</span></div></div>
     <div class="oc-r"><div>${String(o.gift)==='true'?`<span class="gift">${t('gift')}</span>`:''}<span class="pill p-${esc(st)}">${t('st_'+st)}</span>${dueBadge(o)}</div>
       ${o.etsyOrderId?`<button class="ono" data-copy="${esc(o.etsyOrderId)}" title="${esc(t('orderNo'))} · ${esc(t('copy'))}">#${esc(o.etsyOrderId)} ${ic('copy','sm')}</button>`:''}</div>
   </div>`;
@@ -2688,6 +2698,7 @@ VIEW.orders=async function(){
   if(S.cur&&!A.some(o=>o.id===S.cur))S.cur=null;
   if(S.tr)await trFetch(A.slice(0,Math.max(S.olim,30)).flatMap(o=>[o.productName,o.variant,o.special,o.giftNote,o.agentNote]));
   const stu=S.role==='student';
+  if(stu&&!S.cat&&!S._catP)loadCatalog().then(()=>{if(VIEWS[S.view]&&!busy())render();});
   const tabs=stu?['todo','ordered','shippedDs','shipped','delivered','all']:ORD_TABS;
   const sort=S.sortSet?S.sort:(['todo','urgent','ordered'].includes(S.view)?'urgent':'new');
   const act=stu?`<button data-a="sync">${ic('refresh')} Etsy senkron</button><button class="pri" data-a="onew">${ic('plus')} Sipariş ekle</button>`
@@ -2748,9 +2759,10 @@ function orderDetail(o){
       <div><h2>${esc(TX(o.productName))||'—'}</h2>
         <div class="od-tags"><span class="pill p-${esc(st)}">${t('st_'+st)}</span>${dueBadge(o)}${String(o.gift)==='true'?`<span class="gift">${t('gift')}</span>`:''}${o.etsyOrderId?`<button class="ono" data-copy="${esc(o.etsyOrderId)}">#${esc(o.etsyOrderId)} ${ic('copy','sm')}</button>`:''}</div></div></div>
     ${taxPaid(o)?`<div class="taxbox"><div class="kv" style="justify-content:space-between"><b>⚠ ${esc(t('tax_paid'))} · ${esc(taxShort(o))}</b>${cpy(taxLine(o))}</div><div class="tx1">${esc(t('tax_do'))}</div><div class="tx2">${esc(taxLine(o))}</div><div class="tx3">${esc(t('tax_warn'))}</div></div>`:''}
-    <div class="oc-m" style="margin-top:12px">${o.variant?`<b>${esc(String(TX(o.variant)).split('\n').join(' / '))}</b>`:''}<span>×${esc(o.qty||1)}</span><span>${flag(o.country)}</span><span>${esc(o.store)}</span><span>${esc(t('ordDate'))}${esc(fmtDate(o.created))}</span></div>
+    <div class="oc-m" style="margin-top:12px">${o.variant?`<b>${esc(String(TX(vClean(o.variant))).split('\n').join(' / '))}</b>`:''}${chgBadge(o)}<span>×${esc(o.qty||1)}</span><span>${flag(o.country)}</span><span>${esc(o.store)}</span><span>${esc(t('ordDate'))}${esc(fmtDate(o.created))}</span></div>
     ${stu?'':`<div class="nextstep-b"><span class="ai acc">${ic('arrow','lg')}</span><span><b>${esc(t('next_step'))}</b>${esc(t(ns))}</span></div>`}
-    ${stu?'':supBox(o)}
+    ${supBox(o)}
+    ${S.role==='agent'||!o.variant||['shipped','delivered','cancelled'].includes(st)?'':`<div class="kv" style="margin-top:10px"><button data-a="ovar" data-id="${esc(o.id)}">${ic('edit')} Beden / seçenek değiştir</button></div>`}
     ${links?sec(esc(t('links')),`<div class="lk">${links}</div>`):''}
     ${o.special?sec(esc(t('special')),`<div class="box note">${esc(TX(o.special))}</div>`):''}
     ${o.giftNote?sec(esc(t('giftNote')),`<div class="box note">${esc(TX(o.giftNote))}</div>`):''}
@@ -2798,6 +2810,34 @@ ACT.osave=async x=>{const f=x.closest('[data-form]'),u={id:f.dataset.id};f.query
 ACT.oedit=x=>{const f=x.closest('[data-form]'),o=S.orders.find(r=>r.id===(x.dataset.id||(f&&f.dataset.id)));if(o)form(o);};
 ACT.oarch=async x=>{const f=x.closest('[data-form]');if(await ask(t('archive')+'?',{danger:true,yes:t('archive')}))await saveOrder({id:f.dataset.id,archived:'true'});};
 ACT.oprob=x=>{const o=S.orders.find(r=>r.id===x.dataset.id);if(o)orderProblem(o);};
+/* v25: müşteri beden/seçenek değişikliği (öğrenci + admin). Seçenekler ürünün tedarikçi notundaki Etsy değerlerinden gelir. */
+ACT.ovar=x=>{const o=S.orders.find(r=>r.id===x.dataset.id);if(o)varFix(o);};
+function varFix(o){
+  const raw=String(o.variant||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const parse=line=>{const sku=(line.match(/\[SKU ([^\]]+)\]/)||[])[1]||'';
+    const prev={};vChanges(line).join(' · ').split(' · ').forEach(c=>{const m=c.match(/^(.+?):\s*(.+?)\s*→\s*(.+)$/);if(m)prev[nrm(m[1].trim())]=m[2].trim();});
+    const body=line.replace(/\s*\[SKU [^\]]+\]/,'').replace(CHG_RE,'').trim();
+    const pairs=body?body.split(/,\s+(?=[^,:]{1,40}:\s)/).map(x=>{const i=x.indexOf(':');return i<0?{prop:'',val:x.trim()}:{prop:x.slice(0,i).trim(),val:x.slice(i+1).trim()};}):[];
+    const n=noteFor(o,varLines(line)[0]);
+    pairs.forEach(p=>{if(!p.prop)return;const fp=nrm(p.prop),opts=[];
+      mapLines(n&&n.s).forEach(m=>{const i=m.from.indexOf(':');if(i<0)return;const mp=nrm(m.from.slice(0,i).trim()),mv=m.from.slice(i+1).trim();
+        if(mv&&(mp.includes(fp)||fp.includes(mp))&&!opts.includes(mv))opts.push(mv);});
+      if(!opts.includes(p.val))opts.unshift(p.val);p.opts=opts;p.orig=prev[fp]||p.val;});
+    return {sku,pairs};};
+  const P=raw.map(parse);
+  const field=(p,i,j)=>p.opts.length>1?`<select data-vl="${i}" data-vp="${j}">${p.opts.map(v=>`<option ${v===p.val?'selected':''} value="${esc(v)}">${esc(v)}</option>`).join('')}</select>`
+    :`<input data-vl="${i}" data-vp="${j}" value="${esc(p.val)}" autocomplete="off">`;
+  modal(`<h2>Beden / seçenek değiştir</h2>
+   <p class="hint">Müşteri Etsy’de farklı beden ya da seçenek istediyse burada değiştir. Ivy yeni seçeneği görür, 1688 eşleşmesi buna göre güncellenir. Etsy senkronu bu değişikliği geri almaz.</p>
+   <div style="margin-top:14px">${P.map((L,i)=>`<div class="box" style="margin-bottom:10px">${L.sku?`<div class="k">SKU ${esc(L.sku)}</div>`:''}<div class="grid" style="margin-top:6px">${L.pairs.map((p,j)=>p.prop?`<label>${esc(p.prop)}${p.orig!==p.val?` <small>(ilk sipariş: ${esc(p.orig)})</small>`:''}${field(p,i,j)}</label>`:'').join('')}</div></div>`).join('')}</div>
+   <div class="kv" style="justify-content:flex-end;margin-top:16px"><button data-a="close">${esc(t('cancel'))}</button><button class="pri" id="vsv">${ic('check')} ${esc(t('save'))}</button></div>`);
+  $('#vsv').onclick=async()=>{
+    $$('#sheet [data-vl]').forEach(e=>{const p=P[+e.dataset.vl].pairs[+e.dataset.vp];if(p)p.val=String(e.value||'').trim()||p.val;});
+    const out=P.map(L=>{const ch=L.pairs.filter(p=>p.prop&&p.val!==p.orig).map(p=>`${p.prop}: ${p.orig} → ${p.val}`);
+      return L.pairs.map(p=>p.prop?p.prop+': '+p.val:p.val).join(', ')+(L.sku?` [SKU ${L.sku}]`:'')+(ch.length?` [CHANGED: ${ch.join(' · ')}]`:'');}).join('\n');
+    if(out===String(o.variant||'').trim()){closeModal();return;}
+    $('#vsv').disabled=true;await saveOrder({id:o.id,variant:out});};
+}
 ACT.onew=()=>form({store:S.store==='*'?(S.stores.find(s=>!shopMeta(s).closed)||S.stores[0]):S.store,qty:1,costCurrency:'CNY'});
 INP.od=x=>{const f=x.closest('[data-form]');if(f)f.classList.add('is-dirty');};
 CHG.od=INP.od;
@@ -3657,7 +3697,7 @@ ACT.impjson=()=>{
     $('#impgo').disabled=true;
     try{
       if(Array.isArray(list)&&list.length&&list[0].listingId){const n=await api('setListingMap',S.pass,list,false);$('#impr').textContent='İlan → 1688: '+n+' ✓';await loadCatalog(true);}
-      else{let c=0,u=0;for(let i=0;i<list.length;i+=40){const r=await api('importOrders',S.pass,list.slice(i,i+40),$('#impo').checked);c+=r.created;u+=r.updated;$('#impr').textContent=`${Math.min(i+40,list.length)}/${list.length} · yeni ${c} · güncellenen ${u}`;}
+      else{let c=0,u=0;list=ohsyncGuard(list);for(let i=0;i<list.length;i+=40){const r=await api('importOrders',S.pass,list.slice(i,i+40),$('#impo').checked);c+=r.created;u+=r.updated;$('#impr').textContent=`${Math.min(i+40,list.length)}/${list.length} · yeni ${c} · güncellenen ${u}`;}
         $('#impr').textContent+=' ✓';softSync(300);}
     }catch(e){$('#impr').textContent='Hata: '+(e.message||e);}
     if($('#impgo'))$('#impgo').disabled=false;};
