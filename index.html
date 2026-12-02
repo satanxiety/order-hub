@@ -1480,7 +1480,7 @@ function drawNotifSettings(){
 }
 
 /* ================= 🎓 Mentorship (admin ⇄ students) ================= */
-const STU_VIEWS=['sHome','sCal','sQa','sRoad','sHw','sCheck','sSessions','sAnn','sWins','sAudit','sCalc','sRes','sProducts','sFin','sLinks'];
+const STU_VIEWS=['sHome','sCal','sQa','sRoad','sHw','sCheck','sSessions','sAnn','sWins','sAudit','sCalc','sRes','sProducts','sFin','sLinks','atlas'];
 const STU_NAV={sHome:['🏠','Panom'],sRoad:['🗺️','Yol haritası'],sHw:['📝','Ödevler'],sCheck:['📈','Haftalık rapor'],sSessions:['🎥','Görüşmeler'],sAnn:['📢','Duyurular'],sWins:['🏆','Başarı duvarı'],sCalc:['💰','Kâr hesaplama'],sAudit:['🔍','Mağaza denetimi'],sQa:['💬','Mesajlar'],sCal:['📅','Takvim'],sRes:['📎','Kaynaklar'],sProducts:['🛍️','Ürünlerim']};
 const STATUS_TR={active:'Aktif',paused:'Durduruldu',archived:'Arşiv'};
 const AUDIT_CATS=[['thumb','📸 Kapak fotoğrafı & görseller'],['title','🔤 Başlıklar & anahtar kelimeler'],['tags','🏷️ 13 etiket & özellikler'],['desc','📝 Açıklama & ölçü tablosu'],['price','💰 Fiyat & kâr marjı'],['brand','🎨 Vitrin: logo, banner, About'],['policy','📦 Kargo, işlem süresi, politikalar'],['reviews','⭐ Yorumlar & müşteri iletişimi'],['ads','📣 Reklam & ROAS'],['range','🧺 Ürün çeşitliliği & ilan sayısı']];
@@ -2272,9 +2272,9 @@ function cycleTheme(){const th=store.get('oh_theme')||'auto',nx=th==='auto'?'lig
 
 /* ---------- gezinme modeli ---------- */
 const NAVS={
-  admin:[['home','home','nv_home'],['orders','box','nv_orders'],['catalog','tag','nv_catalog'],['shops','store','nv_shops'],['finance','chart','nv_finance'],['mentor','cap','nv_mentor'],['msgs','chat','nv_msgs'],['settings','sliders','nv_settings']],
+  admin:[['home','home','nv_home'],['orders','box','nv_orders'],['catalog','tag','nv_catalog'],['shops','store','nv_shops'],['finance','chart','nv_finance'],['atlas','globe','Atlas'],['mentor','cap','nv_mentor'],['msgs','chat','nv_msgs'],['settings','sliders','nv_settings']],
   agent:[['home','home','nv_home'],['orders','box','nv_orders'],['help','help','nv_help'],['settings','sliders','nv_settings']],
-  student:[['sHome','home','Panom'],['coach','route','Koçluk'],['shop','store','Mağazam'],['sQa','chat','Mesajlar'],['sCal','calendar','Takvim'],['club','trophy','Topluluk'],['settings','sliders','nv_settings']]
+  student:[['sHome','home','Panom'],['coach','route','Koçluk'],['shop','store','Mağazam'],['atlas','globe','Atlas'],['sQa','chat','Mesajlar'],['sCal','calendar','Takvim'],['club','trophy','Topluluk'],['settings','sliders','nv_settings']]
 };
 const TABS={admin:['home','orders','catalog','mentor'],agent:['home','orders','help'],student:['sHome','coach','shop','sQa']};
 const SPACE_FIRST={orders:'todo',coach:'sRoad',shop:'sProducts',club:'sAnn'};
@@ -2308,7 +2308,7 @@ function validView(v){const r=S.role;
   if(VIEWS[v]||v==='settings')return true;
   if(r==='student')return STU_VIEWS.includes(v);
   if(v==='home'||v==='help')return true;
-  return r==='admin'&&['msgs','finance','catalog','calendar','mentor','calc','security','health','auto','shops','users'].includes(v);}
+  return r==='admin'&&['msgs','finance','catalog','calendar','mentor','calc','security','health','auto','shops','users','atlas'].includes(v);}
 function goView(v){
   if(!v)return;closeModal();
   if(v.indexOf('mentor:')===0){if(S.role!=='admin')return;S.view='mentor';S.mPanel=null;S.mSid=v.slice(7);S.mTab='gen';}
@@ -3197,7 +3197,7 @@ async function fxPanel(stu){
   const upd=`<button class="pri" data-a="finupd">${ic('refresh')} Etsy’den güncelle</button>`;
   const old=S.oldBookmark?`<div class="box note" style="margin-bottom:16px">Etsy’deki yer imin eski sürüm; finans verisini çekemiyor. Ayarlar › Etsy senkron’dan düğmeyi yer imleri çubuğuna yeniden sürükle, Etsy sayfasını yenile ve yeni yer imine bas.</div>`:'';
   const head=vhead(stu?'Mağazam':esc(t('nv_finance')),stu?'Mağazanın satış, kesinti, reklam ve kâr durumu. Bu sayfayı sen ve mentörün görür.':'Satış, kesinti, reklam, maliyet, ürün kârlılığı ve nakit akışı.',storeSel+(sname==='*'?'':upd))+subtabsHTML()+old;
-  if(sname==='*')return (await fxOverview(head))+kureCard('*');
+  if(sname==='*')return fxOverview(head);
   const F=await fxLoad(sname),snap=F&&F.snapshot,data=snap&&snap.data;
   if(!data)return head+emptyBox('chart',esc(sname)+' için henüz finans verisi yok',stu?'Etsy’de Shop Manager’ı aç ve senkron yer imine bas. Sipariş senkronuyla birlikte finans verin de buraya gelir.':'Etsy’de bu mağazanın Shop Manager sayfasını aç ve senkron yer imine bas. Açılan Order Hub penceresinde bu sayfa kendiliğinden dolar.',stu?'':`<button data-a="sync">${ic('refresh')} Senkron kurulumu</button>`);
   const fx=await getFx(),cur=fxCurOf(data),f=n=>fxM(n,cur);
@@ -3276,7 +3276,6 @@ async function fxPanel(stu){
        <details style="margin-top:var(--s3)"><summary>Gün gün ödeme takvimi (${up.length} gün)</summary><div class="tscroll" style="max-height:340px;overflow:auto;margin-top:8px"><table class="ft fxp"><thead><tr><th>Tarih</th><th>Satış payı</th><th>Rezerv</th><th>Kümülatif</th></tr></thead><tbody>${calRows||'<tr><td colspan="4">Bekleyen ödeme yok</td></tr>'}</tbody></table></div></details>
        <p class="hint" style="margin-top:var(--s2)">Varsayımlar: reklam son 14 günün ortalamasıyla (${f(plan.a14)}/gün) sürer, açık siparişlerin tedarik maliyeti bugün ödenir. Etsy kuralı: satış 14 gün sonra serbest kalır, bir bölümü rezervde bekleyebilir; bankaya geçiş 1-3 iş günü.</p></div>
    </div>
-   ${kureCard(sname)}
    <div class="fx-grid">
      <div class="card fx-7"><h3>Öneriler</h3>${tips.map(([i1,t1,tx])=>`<div class="tip"><span class="tipi">${i1}</span><div><b>${esc(t1)}</b><div class="hint" style="color:var(--ink-2)">${esc(tx)}</div></div></div>`).join('')}
        ${stu?'':`<div class="box info" style="margin-top:12px"><b>Claude önerileri</b>${ins?` <span class="hint">(${new Date(F.insights.at).toLocaleString('tr-TR')})</span><div style="white-space:pre-wrap;margin-top:6px;color:var(--ink)">${esc(ins)}</div>`:`<div style="margin-top:4px">Henüz yok. Claude’a “finans panelini incele” de; buraya yazar.</div>`}</div>`}</div>
@@ -4545,7 +4544,9 @@ function kureFind(country){const K=kureLoad(),c=String(country||'').trim();if(!c
   return (iso&&K.by[iso])||K.nm[nrm(c).replace(/[^a-z]/g,'')]||K.nm[nrm(c.replace(/^the\s+/i,'')).replace(/[^a-z]/g,'')]||null;}
 /* ülke sayımları: sunucudan (arşivdekiler dahil); olmazsa ekrandaki siparişlerden */
 async function kureStats(store){
-  if(!KURE.geo||Date.now()-KURE.geoAt>10*60000){try{const r=await api('countryStats',S.pass);KURE.geo=r.by;KURE.geoH=r.hours||{};KURE.geoAt=Date.now();}catch(e){KURE.geo=null;}}
+  if(!KURE.geo||Date.now()-KURE.geoAt>10*60000){try{const r=await api('countryStats',S.pass);KURE.geo=r.by;KURE.geoH=r.hours||{};KURE.club=r.club||null;KURE.geoAt=Date.now();}catch(e){KURE.geo=null;}}
+  /* '@club' = bütün öğrenci mağazalarının isimsiz toplamı (sunucu mağaza adı göndermez) */
+  if(store==='@club')return {cnt:(KURE.club&&KURE.club.by)||{},hrs:(KURE.club&&KURE.club.hours)||{}};
   const out={},hrs={},addH=(c,h,n)=>{if(h>=0&&h<24){(hrs[c]=hrs[c]||new Array(24).fill(0))[h]+=n;}};
   if(KURE.geo){Object.keys(KURE.geo).forEach(s=>{if(store!=='*'&&s!==store)return;const m=KURE.geo[s],H=(KURE.geoH||{})[s]||{};
     Object.keys(m).forEach(c=>{out[c]=(out[c]||0)+m[c];(H[c]||[]).forEach((n,h)=>{if(n)addH(c,h,n);});});});}
@@ -4571,11 +4572,22 @@ function kurePeak(c){const z=kureTzOf(c)[0],off=kureNow(z)[2],tr=3,H=c.h||[],n=H
   if(n>=6){let bs=-1;for(let s=0;s<24;s++){const v=H[s]+H[(s+1)%24]+H[(s+2)%24]+H[(s+3)%24];if(v>bs){bs=v;best=s;}}best=((best+off)%24+24)%24;real=true;}
   const trS=((best-off+tr)%24+24)%24,nowL=kureNow(z)[0],inW=((nowL-best+24)%24)<4;
   return {loc:kureHM(best)+'–'+kureHM(best+4),tr:kureHM(trS)+'–'+kureHM(trS+4),real,inW,n};}
+const kureName=s=>s==='@club'?'Topluluk · bütün öğrenci mağazaları':s==='*'?'Tüm mağazalar':s;
+/* 🌍 Atlas: kendi sayfası. Yönetici mağaza mağaza seçer; öğrenci yalnız kendi mağazasını ve isimsiz topluluk toplamını görür. */
+VIEW.atlas=async function(){
+  const stu=S.role==='student',mine=stu?(S.stores[0]||''):'';
+  if(stu){if(S.atlasStore!=='@club')S.atlasStore=mine;}
+  else if(!S.atlasStore||(S.atlasStore!=='@club'&&!S.stores.includes(S.atlasStore)))S.atlasStore=S.stores[0]||'@club';
+  const opts=stu?[[mine,'Mağazam'],['@club','Topluluk (bütün öğrenciler)']]:S.stores.map(s=>[s,s]).concat([['@club','Bütün öğrenciler (toplu)']]);
+  const sel=`<select data-c="atlasstore">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v===S.atlasStore?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  return vhead('Atlas',stu?'Siparişlerinin gittiği ülkeler, oradaki saat ve satışın en yoğun olduğu saatler. “Topluluk” bütün öğrencilerin ulaştığı ülkeleri isimsiz gösterir.':'Mağazanın ulaştığı ülkeler, oradaki anlık saat ve siparişlerin en yoğun geldiği saatler.',sel)+kureCard(S.atlasStore);
+};
+CHG.atlasstore=x=>{S.atlasStore=x.value;render();};
 function kureCard(store){
   S._kureStore=store;
   return `<div class="kure" id="kure"><div class="kure-in">
     <div class="kure-cv"><canvas id="kurecv"></canvas>
-      <div class="kure-hd"><h3>Ulaşılan ülkeler</h3><div class="kure-big" id="kuren">…</div><div class="kure-sub" id="kures">${store==='*'?'Tüm mağazalar':esc(store)}</div></div>
+      <div class="kure-hd"><h3>Ulaşılan ülkeler</h3><div class="kure-big" id="kuren">…</div><div class="kure-sub" id="kures">${esc(kureName(store))}</div></div>
       <div class="kure-tip" id="kuretip"></div>
       <div class="kure-ctl"><button data-a="kurez" data-z="-1" title="Uzaklaş">−</button><button data-a="kurez" data-z="1" title="Yakınlaş">+</button><button data-a="kurep" id="kurepb" title="Dönmeyi durdur / başlat">⏸</button></div></div>
     <div class="kure-ls" id="kurels"><h4>Yükleniyor…</h4></div></div></div>`;
@@ -4589,7 +4601,7 @@ async function kureStart(){
     if(c){c.n+=stats[k];c.label=c.label||k;if(ST.hrs[k]){c.h=c.h||new Array(24).fill(0);ST.hrs[k].forEach((n,h)=>{c.h[h]+=n;});}}else unk.push(k);});
   const hit=K.L.filter(c=>c.n>0).sort((a,b)=>b.n-a.n),max=hit.length?hit[0].n:1;
   document.getElementById('kuren').textContent=hit.length+unk.length;
-  document.getElementById('kures').innerHTML=(store==='*'?'Tüm mağazalar':esc(store))+' · '+total+' sipariş · '+(hit.length+unk.length)+' ülke';
+  document.getElementById('kures').innerHTML=esc(kureName(store))+' · '+total+' sipariş · '+(hit.length+unk.length)+' ülke';
   const top3=hit.slice(0,3).reduce((a,c)=>a+c.n,0);
   document.getElementById('kurels').innerHTML=`<div class="kure-kpi"><div><b>${hit.length+unk.length}</b><span>ülke</span></div><div><b>${total}</b><span>sipariş</span></div><div><b>${hit[0]?esc(hit[0].label||hit[0].name):'—'}</b><span>en güçlü pazar</span></div><div><b>%${total?Math.round(top3/total*100):0}</b><span>ilk 3 ülkenin payı</span></div></div>
     ${hit.length?`<h4>Şu an orada saat kaç · satış ne zaman beklenir</h4>${hit.slice(0,5).map(c=>{const p=kurePeak(c);return `<div class="kure-t" data-a="kurego" data-iso="${esc(c.iso)}"><div><b>${esc(c.label||c.name)}</b> <span class="kure-clk" data-iso="${esc(c.iso)}">${kureClock(c)}</span></div>
@@ -4675,7 +4687,7 @@ ACT.kurego=x=>{const s=KURE.st,c=s&&kureLoad().by[x.dataset.iso];if(!c)return;co
   document.querySelectorAll('.kure-r.on').forEach(e=>e.classList.remove('on'));x.classList.add('on');};
 ACT.kurez=x=>{const s=KURE.st;if(s)s.zoom=Math.max(0.8,Math.min(3.2,s.zoom*(+x.dataset.z>0?1.25:0.8)));};
 ACT.kurep=()=>{const s=KURE.st;if(!s)return;s.auto=!s.auto;const b=document.getElementById('kurepb');if(b)b.textContent=s.auto?'⏸':'▶';};
-AFTER.finance=AFTER.sFin=()=>{kureStart().catch(()=>{});};
+AFTER.atlas=()=>{kureStart().catch(()=>{});};
 boot();
 </script>
 </body>
