@@ -191,7 +191,7 @@
       await waitReady();
       w.postMessage({ type: 'oh-finance', store, shopId: shop, at: Date.now(), ledger, pending, balance, stats }, HUB_ORIGIN);
       say('💰 finances sent (' + ledger.length + ' ledger rows) · reading listings…');
-      try { const listings = await readListings(); w.postMessage({ type: 'oh-listings', store, rows: listings }, HUB_ORIGIN); } catch (e) {}
+      try { const listings = await readListings(); w.postMessage({ type: 'oh-listings', store, shopId: shop, rows: listings }, HUB_ORIGIN); } catch (e) {}
       say('💰 finances + 📚 catalog sent · ' + hhmm(new Date()));
     } catch (err) { say('⚠ finance: ' + (err.message || err)); }
     finally { finBusy = false; }
@@ -215,7 +215,7 @@
       const recs = await readEtsy();
       if (!ready) say(recs.length + ' orders ready — log in to Order Hub (admin) in the other window…');
       await waitReady();
-      w.postMessage({ type: 'oh-etsy', v: 2, orders: recs }, HUB_ORIGIN);
+      w.postMessage({ type: 'oh-etsy', v: 3, shopId: shop, orders: recs }, HUB_ORIGIN);
       say(recs.length + ' orders sent, Order Hub is saving…');
     } catch (err) {
       say('⚠ ' + (err.message || err));

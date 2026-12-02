@@ -1108,7 +1108,8 @@ window.addEventListener('message',async e=>{
   const d=e.data||{};if(d.type!=='oh-finance')return;
   if(!/^https:\/\/([a-z]+\.)?etsy\.com$/.test(e.origin))return;
   if(!['admin','student'].includes(S.role))return;
-  const store=S.role==='student'?(S.stores[0]||d.store||''):(d.store||(S.finStore!=='*'&&S.finStore)||S.stores[0]||'');
+  let store=S.role==='student'?(S.stores[0]||d.store||''):(d.store||(S.finStore!=='*'&&S.finStore)||S.stores[0]||'');
+  if(S.role==='admin'&&d.store){try{store=await ohBind(d,d.store);}catch(err){toast('Finans atlandı: '+(err.message||err));return;}}
   const data={shopId:d.shopId,at:d.at,ledger:d.ledger||[],pending:d.pending||[],balance:d.balance||null,stats:d.stats||null};
   S._finGot=true;S.oldBookmark=false;
   try{const r=await api('saveFinance',S.pass,store,data);
@@ -1133,10 +1134,11 @@ window.addEventListener('message',async e=>{
   const reply=m=>{try{e.source.postMessage(Object.assign({type:'oh-res'},m),e.origin);}catch(x){}};
   if(!['admin','student'].includes(S.role)){reply({error:'log in to Order Hub (admin or student)'});return;}
   const L=d.orders||[];let c=0,u=0;
+  try{if(L.length){const st=await ohBind(d,L[0].store);L.forEach(o=>{o.store=st;});}}catch(err){reply({error:String(err.message||err)});return;}
   S.oldBookmark=(d.v||1)<2;if(S.oldBookmark&&(S.view==='finance'||S.view==='sFin'))render();
   try{
-    const LG=ohsyncGuard(L);
-    for(let i=0;i<LG.length;i+=40){const r=await api('importOrders',S.pass,LG.slice(i,i+40),true);c+=r.created;u+=r.updated;}
+    const LG=ohDelta(ohsyncGuard(L));
+    for(let i=0;i<LG.length;i+=40){const part=LG.slice(i,i+40);const r=await api('importOrders',S.pass,ohClean(part),true);ohSeen(part);c+=r.created;u+=r.updated;}
     reply({ok:true,total:L.length,created:c,updated:u});
     S.lastSync={time:new Date(),store:(L[0]&&L[0].store)||'',created:c,updated:u};
     if(c){toast(`🆕 ${c} ${t('syncNew')} · Etsy`);if(S.pollNow)S.pollNow();else beep();}else toast(`🔄 Etsy ✓ (${u})`);
@@ -1352,7 +1354,7 @@ window.addEventListener('message',async e=>{
   const d=e.data||{};if(d.type!=='oh-listings')return;
   if(!/^https:\/\/([a-z]+\.)?etsy\.com$/.test(e.origin))return;
   if(!['admin','student'].includes(S.role))return;
-  try{const r=await api('upsertListings',S.pass,d.store||'',d.rows||[]);await loadCatalog(true);toast('📚 Katalog: '+r.total+(r.added?' · +'+r.added+' yeni':''));if(['catalog','health','sProducts','home','shops'].includes(S.view))render();}
+  try{const st=await ohBind(d,d.store||'');const r=await api('upsertListings',S.pass,st,d.rows||[]);await loadCatalog(true);toast('📚 Katalog: '+r.total+(r.added?' · +'+r.added+' yeni':''));if(['catalog','health','sProducts','home','shops'].includes(S.view))render();}
   catch(err){toast('Katalog kaydedilemedi: '+(err.message||err));}
 });
 
@@ -1478,7 +1480,7 @@ function drawNotifSettings(){
 }
 
 /* ================= 🎓 Mentorship (admin ⇄ students) ================= */
-const STU_VIEWS=['sHome','sCal','sQa','sRoad','sHw','sCheck','sSessions','sAnn','sWins','sAudit','sCalc','sRes','sProducts','sFin'];
+const STU_VIEWS=['sHome','sCal','sQa','sRoad','sHw','sCheck','sSessions','sAnn','sWins','sAudit','sCalc','sRes','sProducts','sFin','sLinks'];
 const STU_NAV={sHome:['🏠','Panom'],sRoad:['🗺️','Yol haritası'],sHw:['📝','Ödevler'],sCheck:['📈','Haftalık rapor'],sSessions:['🎥','Görüşmeler'],sAnn:['📢','Duyurular'],sWins:['🏆','Başarı duvarı'],sCalc:['💰','Kâr hesaplama'],sAudit:['🔍','Mağaza denetimi'],sQa:['💬','Mesajlar'],sCal:['📅','Takvim'],sRes:['📎','Kaynaklar'],sProducts:['🛍️','Ürünlerim']};
 const STATUS_TR={active:'Aktif',paused:'Durduruldu',archived:'Arşiv'};
 const AUDIT_CATS=[['thumb','📸 Kapak fotoğrafı & görseller'],['title','🔤 Başlıklar & anahtar kelimeler'],['tags','🏷️ 13 etiket & özellikler'],['desc','📝 Açıklama & ölçü tablosu'],['price','💰 Fiyat & kâr marjı'],['brand','🎨 Vitrin: logo, banner, About'],['policy','📦 Kargo, işlem süresi, politikalar'],['reviews','⭐ Yorumlar & müşteri iletişimi'],['ads','📣 Reklam & ROAS'],['range','🧺 Ürün çeşitliliği & ilan sayısı']];
@@ -2278,7 +2280,7 @@ const TABS={admin:['home','orders','catalog','mentor'],agent:['home','orders','h
 const SPACE_FIRST={orders:'todo',coach:'sRoad',shop:'sProducts',club:'sAnn'};
 function spaceOf(v){const r=S.role;
   if(VIEWS[v])return r==='student'?'shop':'orders';
-  if(r==='student'){if(['sRoad','sHw','sCheck','sSessions','sAudit'].includes(v))return 'coach';if(['sProducts','sCalc','sFin'].includes(v))return 'shop';if(['sAnn','sWins','sRes'].includes(v))return 'club';return v;}
+  if(r==='student'){if(['sRoad','sHw','sCheck','sSessions','sAudit'].includes(v))return 'coach';if(['sProducts','sCalc','sFin','sLinks'].includes(v))return 'shop';if(['sAnn','sWins','sRes'].includes(v))return 'club';return v;}
   if(r==='admin'){if(v==='health')return 'catalog';if(v==='calendar')return 'shops';if(v==='calc')return 'finance';if(['auto','security','help','users'].includes(v))return 'settings';}
   return v;}
 function subTabs(sp){const r=S.role;
@@ -2289,7 +2291,7 @@ function subTabs(sp){const r=S.role;
   if(r!=='student')return [];
   const b=stuBadges();
   if(sp==='coach')return [['sRoad','Yol haritası'],['sHw','Ödevler',b.sHw],['sCheck','Haftalık rapor',b.sCheck],['sSessions','Görüşmeler',b.sSessions],['sAudit','Mağaza denetimi',b.sAudit]];
-  if(sp==='shop')return [['sProducts','Ürünlerim'],['all','Siparişlerim',counts().todo],['sFin','Finans'],['sCalc','Kâr hesaplama']];
+  if(sp==='shop')return [['sProducts','Ürünlerim'],['all','Siparişlerim',counts().todo],['sLinks','1688 linkleri'],['sFin','Finans'],['sCalc','Kâr hesaplama']];
   if(sp==='club')return [['sAnn','Duyurular',b.sAnn],['sWins','Başarı duvarı'],['sRes','Kaynaklar']];
   return [];}
 function navBadge(id){const r=S.role;
@@ -3279,8 +3281,9 @@ async function fxPanel(stu){
        ${stu?'':`<div class="box info" style="margin-top:12px"><b>Claude önerileri</b>${ins?` <span class="hint">(${new Date(F.insights.at).toLocaleString('tr-TR')})</span><div style="white-space:pre-wrap;margin-top:6px;color:var(--ink)">${esc(ins)}</div>`:`<div style="margin-top:4px">Henüz yok. Claude’a “finans panelini incele” de; buraya yazar.</div>`}</div>`}</div>
      <div class="fx-5" style="display:grid;gap:var(--s4);align-content:start">
        <div class="card" style="margin:0"><h3>Haftanın günleri <span class="hint">son 30 gün</span></h3><div class="tscroll"><table class="ft fxp"><thead><tr><th>Gün</th><th>Ziyaret</th><th>Sipariş</th><th>Dönüşüm</th><th>Getiri</th><th></th></tr></thead><tbody>${wkRows}</tbody></table></div></div>
-       <div class="card fx-soon" style="margin:0"><h3>Dropsure maliyet bağlantısı <span class="fx-tag b">yakında</span></h3>
-         <p class="hint" style="color:var(--ink-2)">Dropsure’daki gerçek ürün ve kargo maliyetleri buraya otomatik çekilecek; o zaman yukarıdaki kâr tahmin olmaktan çıkıp kesinleşecek.</p>
+       <div class="card" style="margin:0"><h3>Dropsure maliyet bağlantısı <span class="fx-tag b">hazır</span></h3>
+         <p class="hint" style="color:var(--ink-2)">Dropsure’daki takip numaralarını ve gerçek ürün + kargo maliyetlerini tek tuşla çek; kâr tahmin olmaktan çıkıp kesinleşir.</p>
+         <div style="margin:0 0 10px"><button class="pri" data-a="dssync">🚚 Dropsure senkron</button></div>
          <div class="kvrow"><span>Maliyeti kesin olan sipariş</span><b>${m.nKnown} / ${m.nKnown+m.nEst}</b></div>
          <div class="fx-bar" style="margin:6px 0 10px"><i style="width:${Math.round(cov*100)}%;background:var(--teal)"></i></div>
          <div class="kvrow"><span>Kesin maliyet</span><b>${f(m.costKnown)}</b></div><div class="kvrow"><span>Tahmini maliyet</span><b>${f(m.costEst)}</b></div>
@@ -3441,7 +3444,7 @@ VIEW.settings=async function(){
      <div class="card"><h3>${esc(t('account'))}</h3><div class="setrow"><div><b>${esc(userName())}</b><div class="hint">${esc(t('role_'+S.role))}${S.role==='student'&&S.stores[0]?' · '+esc(S.stores[0]):''}</div></div><button data-a="logout">${ic('logout')} ${esc(t('logout'))}</button></div>
        ${S.role==='student'?`<div class="setrow"><div><b>Şifre</b><div class="hint">Kendi şifreni değiştir</div></div><button data-a="myPass">Şifremi değiştir</button></div>`:''}
        <div class="hint" style="margin-top:8px">${t('a2hs')}</div></div>
-     ${S.role!=='agent'?`<div class="card"><h3>Etsy senkron</h3><p class="hint">Siparişler${S.role==='student'?' ve ürünlerin':' ve ilanlar'} Etsy’den kendiliğinden gelsin.</p><button data-a="sync">${ic('refresh')} Kurulumu aç</button></div>`:''}
+     ${S.role!=='agent'?`<div class="card"><h3>Etsy senkron</h3><p class="hint">Siparişler${S.role==='student'?' ve ürünlerin':' ve ilanlar'} Etsy’den kendiliğinden gelsin.</p><button data-a="sync">${ic('refresh')} Kurulumu aç</button></div><div class="card"><h3>Dropsure senkron</h3><p class="hint">Takip no, kargo firması ve gerçek maliyetler Dropsure’dan tek tuşla gelsin.</p><button data-a="dssync">🚚 Kurulumu aç</button></div>`:''}${S.role==='admin'?`<div class="card"><h3>Yedekler</h3><p class="hint">Veritabanı her gün kendiliğinden Drive’a yedeklenir.</p><button data-a="backups">💾 Yedekleri gör</button></div>`:''}
      ${S.role==='admin'?`<div class="card"><h3>Veri</h3><div class="kv"><button data-a="import">${ic('layers')} Toplu içe aktar</button>${S.sheetUrl?`<a class="linkbtn" href="${su(S.sheetUrl)}" target="_blank" rel="noopener">Google Sheets ${ic('ext','sm')}</a>`:''}</div><div class="hint" style="margin-top:8px">Sürüm ${VER}</div></div>`:`<div class="hint">Order Hub · sürüm ${VER}</div>`}
    </div></div>`;
 };
@@ -4229,6 +4232,265 @@ document.addEventListener('error',e=>{const el=e.target;if(el&&el.tagName==='IMG
 try{window.matchMedia('(min-width:1180px)').addEventListener('change',()=>{if(S.role&&VIEWS[S.view]&&!busy()){closeModal();render();}});}catch(e){}
 /* sekmeye geri dönünce veriyi sessizce tazele (2 dakikadan eskiyse) */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){S._hid=Date.now();return;}if(S.role&&S._hid&&Date.now()-S._hid>120000)softSync(300);});
+/* ================= v27 (02.12.2026): Dropsure senkron · mağaza bağı · akıllı Etsy senkronu · 1688 link sihirbazı · yedekler ================= */
+(function(){const st=document.createElement('style');st.textContent=`
+.ds-sum{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.ds-chip{padding:6px 12px;border-radius:999px;font-weight:700;font-size:13px;background:var(--bg-2,#f2f2f5)}
+.ds-chip.g{background:#e3f6ea;color:#11633a}.ds-chip.y{background:#fff3d6;color:#7a5200}.ds-chip.r{background:#fde4e4;color:#8f1d1d}
+.ds-t{width:100%;border-collapse:collapse;font-size:13px}.ds-t td,.ds-t th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ds-t th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3,#888)}.ds-t tr.y{background:#fffaf0}.ds-t tr.r{opacity:.75}
+.ds-why{font-size:12px;color:#7a5200}.ds-t tr.r .ds-why{color:#8f1d1d}.ds-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lw-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.lw-step{border:1.5px solid var(--line);border-radius:14px;padding:12px;position:relative}.lw-step.done{border-color:#2fa866;background:#f1fbf5}
+.lw-step b{display:block;margin-bottom:2px}.lw-n{position:absolute;top:-10px;left:12px;background:var(--ink,#111);color:#fff;border-radius:999px;width:22px;height:22px;display:grid;place-items:center;font-size:12px;font-weight:800}
+.lw-step.done .lw-n{background:#2fa866}
+.lw-bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}.lw-bar i{display:block;height:100%;background:linear-gradient(90deg,#6d4aff,#2fa866);transition:width .4s}
+.lw-row{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.lw-row img,.lw-row .lw-ph{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--line)}
+.lw-in{display:flex;gap:6px;margin-top:6px}.lw-in input{flex:1;min-width:0}.lw-row.ok{opacity:.55}.lw-row .lw-msg{font-size:12px;margin-top:3px}
+@media(prefers-color-scheme:dark){.ds-chip.g{background:#12351f;color:#8fe0b0}.ds-chip.y{background:#3a2c08;color:#ffd77a}.ds-chip.r{background:#3d1414;color:#ffaaaa}.ds-t tr.y{background:#2a2209}.lw-step.done{background:#10261a}}
+`;document.head.appendChild(st);})();
+
+/* ---------- Etsy mağazası -> hub mağazası bağı (yönetici bir öğrencinin Etsy hesabında senkron yapsa da doğru mağazaya yazılır) ---------- */
+S._bind={};
+async function ohBind(d,name){
+  const shopId=String((d&&d.shopId)||'').replace(/\D/g,''),key=shopId||('n:'+name);
+  if(S._bind[key])return S._bind[key];
+  let r;
+  try{r=await api('shopStore',S.pass,shopId,name);}
+  catch(e){if(/Unknown function/.test(String(e.message)))return name;throw e;}   /* sunucu henüz v27 değilse eski davranış */
+  if(r.bound){S._bind[key]=r.store;return r.store;}
+  /* yönetici + tanınmayan Etsy mağazası: hangi hub mağazasına yazılacağını bir kez sor */
+  if(S._bindAsk)throw new Error('Order Hub’da mağaza seçimi bekleniyor');
+  S._bindAsk=true;
+  const pick=await new Promise(res=>{
+    modal(`<h2>Bu Etsy mağazası hangisi?</h2><p>Etsy’den <b>${esc(name||shopId)}</b> adlı mağazanın verisi geldi; Order Hub’da bu adla bir mağaza yok. Yanlış mağazaya yazılmaması için bir kez seç, sonra hep hatırlanır.</p>
+      <label class="f">Order Hub mağazası<select id="bindsel"><option value="">— seç —</option>${(r.stores||[]).map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
+      <div class="kv" style="justify-content:flex-end"><button data-a="close">Vazgeç (bu senkronu atla)</button><button class="pri" id="bindok">Bağla</button></div>`,{onClose:()=>res('')});
+    $('#bindok').onclick=()=>{const v=$('#bindsel').value;if(!v){oops('Mağaza seç');return;}res(v);closeModal();};
+  });
+  S._bindAsk=false;
+  if(!pick)throw new Error('mağaza seçilmedi, senkron atlandı');
+  if(shopId)await api('shopBind',S.pass,shopId,pick);
+  S._bind[key]=pick;return pick;
+}
+/* ---------- akıllı senkron: değişmeyen siparişleri sunucuya yollama (mağaza sayısı arttıkça sunucu yükünü ~%90 azaltır) ---------- */
+S._seen={};
+const OH_SRC=['created','productName','productLink','variant','qty','buyerName','address','country','taxCode','orderValue','shipBy','gift','giftNote','special','photos'];
+function ohDelta(L){
+  const by={};(S.orders||[]).forEach(o=>{if(o.etsyOrderId)by[o.store+'|'+o.etsyOrderId]=o;});
+  const out=[];
+  L.forEach(o=>{
+    const key=o.store+'|'+o.etsyOrderId,h=JSON.stringify(OH_SRC.map(k=>o[k])).length+'|'+JSON.stringify([OH_SRC.map(k=>o[k]),o.status,o.agentNote]);
+    o.__h=h;
+    if(S._seen[key]===h)return;                      /* bu oturumda aynısı zaten yollandı */
+    const x=by[key];
+    if(x){
+      const diff=OH_SRC.some(k=>o[k]!==undefined&&o[k]!==''&&String(o[k])!==String(x[k]==null?'':x[k]))
+        ||(['shipped','delivered','cancelled'].includes(o.status)&&o.status!==x.status&&x.status!=='delivered'&&x.status!=='cancelled')
+        ||(o.agentNote&&String(x.agentNote||'').indexOf(o.agentNote)<0);
+      if(!diff){S._seen[key]=h;return;}
+    }
+    out.push(o);
+  });
+  return out;
+}
+const ohSeen=L=>L.forEach(o=>{if(o.__h)S._seen[o.store+'|'+o.etsyOrderId]=o.__h;});
+const ohClean=L=>L.map(o=>{const x=Object.assign({},o);delete x.__h;return x;});
+
+/* ---------- 🚚 Dropsure senkron ---------- */
+const DS_ORIGIN=/^https:\/\/([a-z0-9-]+\.)?dropsure\.com$/;
+const DS_CC={'United States':'US','Canada':'CA','United Kingdom':'GB','Australia':'AU','Germany':'DE','France':'FR','Italy':'IT','Spain':'ES','Netherlands':'NL','The Netherlands':'NL','Belgium':'BE','Austria':'AT','Switzerland':'CH','Ireland':'IE','Sweden':'SE','Norway':'NO','Denmark':'DK','Finland':'FI','Poland':'PL','Portugal':'PT','Greece':'GR','Czech Republic':'CZ','Czechia':'CZ','Hungary':'HU','Romania':'RO','New Zealand':'NZ','Japan':'JP','Singapore':'SG','Israel':'IL','Mexico':'MX','Brazil':'BR','Turkey':'TR','Türkiye':'TR','United Arab Emirates':'AE','Saudi Arabia':'SA','South Korea':'KR','Hong Kong':'HK','Luxembourg':'LU','Slovakia':'SK','Slovenia':'SI','Croatia':'HR','Bulgaria':'BG','Estonia':'EE','Latvia':'LV','Lithuania':'LT','Malta':'MT','Cyprus':'CY','Iceland':'IS','South Africa':'ZA','India':'IN','Malaysia':'MY','Philippines':'PH','Thailand':'TH','Chile':'CL','Puerto Rico':'PR'};
+const dsTok=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+const dsKey=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const dsMoney=x=>{x=String(x==null?'':x).trim();return /^\d{1,5}(\.\d{1,2})?$/.test(x)?+x:null;};
+function dsCarrier(trk,cc,line){
+  if(/^9[2-5]\d{20}$/.test(trk)||/^(420\d{5})?9[2-5]\d{20}$/.test(trk))return 'USPS';
+  if(/^1Z[A-Z0-9]{16}$/.test(trk))return 'UPS';
+  if(/^GF[A-Z]{2}/.test(trk))return 'GOFO Express';
+  if(/^SWX/.test(trk))return 'SwiftX';
+  if(/^UUS/.test(trk))return 'UniUni';
+  if(/^YT\d{16}$/.test(trk))return 'YunExpress';
+  if(/^[A-Z]{2}\d{9}[A-Z]{2}$/.test(trk))return 'Posta ('+trk.slice(-2)+')';
+  if(/^\d{16}$/.test(trk)&&cc==='CA')return 'Canada Post';
+  if(/^(JD|JJD)\d+/.test(trk))return 'DHL';
+  return ('Dropsure'+(line?' · '+line:'')).slice(0,40);
+}
+function dsPlan(rows){
+  const mine=S.orders||[],byE={};
+  mine.forEach(o=>{const e=String(o.etsyOrderId||'').trim();if(e)(byE[e]=byE[e]||[]).push(o);});
+  return rows.map(r=>{
+    const p={r,o:null,cls:'r',why:[],send:null,def:false};
+    const etsy=String(r.etsy||'').trim();
+    if(!/^\d{6,14}$/.test(etsy)){p.why.push('sipariş numarası okunamadı');return p;}
+    const c=byE[etsy]||[];
+    if(!c.length){p.kind='none';p.why.push(r.ds==='cancelled'?'Dropsure’da iptal · hub’da yok':'Order Hub’da bu numarayla sipariş yok (önce Etsy senkron)');return p;}
+    if(c.length>1){p.kind='dup';p.why.push('aynı numara hub’da '+c.length+' kayıtta: elle düzelt');return p;}
+    const o=p.o=c[0];
+    if(r.ds==='cancelled'){p.kind='skip';p.why.push('Dropsure’da iptal edilmiş · yazılmaz');return p;}
+    if(r.ds==='quoted'||r.ds==='quote_requested'){p.kind='skip';p.why.push('Dropsure’a henüz ödenmemiş · yazılacak maliyet yok');return p;}
+    if(o.status==='cancelled'){p.kind='skip';p.why.push('hub’da iptal');return p;}
+    /* doğrulama 2: alıcı adı · 3: mağaza · 4: ülke */
+    const T=new Set(dsTok(r.txt)),nm=dsTok(o.buyerName).filter(t=>t.length>=2);
+    const nameOk=nm.length&&T.size?nm.every(t=>T.has(t)):null;
+    const storeOk=!r.store||dsKey(r.store)===dsKey(o.store);
+    const hc=DS_CC[String(o.country||'').trim()],ccOk=!r.cc||!hc?null:hc===r.cc;
+    const warn=[];
+    if(nameOk===false)warn.push('alıcı adı farklı (hub: '+(o.buyerName||'—')+' · Dropsure: '+(r.txt||'—')+')');
+    if(nameOk===null)warn.push('alıcı adı karşılaştırılamadı');
+    if(!storeOk)warn.push('Dropsure mağazası “'+r.store+'”, hub mağazası “'+o.store+'”');
+    if(ccOk===false)warn.push('ülke farklı (hub: '+o.country+' · Dropsure: '+r.cc+')');
+    /* tutar denetimi */
+    const total=dsMoney(r.total),ship=dsMoney(r.ship),prod=dsMoney(r.prod)||0,tax=dsMoney(r.tax)||0,hcst=dsMoney(r.hc)||0,disc=dsMoney(r.disc)||0,amt=dsMoney(r.amt);
+    let costOk=total!==null&&ship!==null&&total>0&&total>=ship;
+    if(costOk&&amt!==null&&Math.abs(amt-total)>0.011){costOk=false;warn.push('toplam tutar iki yerde farklı ('+amt+' / '+total+')');}
+    if(costOk&&Math.abs(prod+ship+tax+hcst-disc-total)>0.03)warn.push('kalemler toplamı tutmuyor (ürün '+prod+' + kargo '+ship+' + vergi '+tax+' − indirim '+disc+' ≠ '+total+')');
+    if(!costOk&&!warn.length)warn.push('tutar okunamadı');
+    const trk=String(r.trk||'').toUpperCase(),cur={t:String(o.tracking||'').trim().toUpperCase(),p:String(o.costProduct||'').trim(),s:String(o.costShip||'').trim(),c:String(o.costCurrency||'USD').toUpperCase()};
+    const cp=costOk?(Math.round((total-ship)*100)/100).toFixed(2):'',cs=costOk?ship.toFixed(2):'';
+    const trkNew=trk&&cur.t!==trk,costNew=costOk&&!((+cur.p||0)===+cp&&(+cur.s||0)===+cs&&cur.c==='USD');
+    const conflict=[];
+    if(trkNew&&cur.t)conflict.push('hub’da başka takip no var: '+cur.t+' → '+trk);
+    if(costNew&&(cur.p||cur.s))conflict.push('hub’da başka maliyet var: '+(cur.p||0)+' + '+(cur.s||0)+' '+cur.c+' → '+cp+' + '+cs+' USD');
+    const stNew=(r.ds==='shipped'&&['new','ordered','warehouse','delayed','outofstock','problem'].includes(o.status||'new'))||(r.ds==='paid'&&(o.status||'new')==='new');
+    if(!trkNew&&!costNew&&!stNew){p.kind='same';p.cls='g';p.why.push('zaten güncel');return p;}
+    p.total=costOk?total:null;p.trk=trkNew?trk:'';p.carrier=trk?dsCarrier(trk,r.cc,r.line):'';
+    p.send={id:o.id,etsy,store:r.store||'',txt:String(r.txt||'').slice(0,200),tracking:trk,carrier:p.carrier,costProduct:cp,costShip:cs,
+      status:r.ds==='shipped'?'shipped':'ordered',
+      note:(costOk?'ödenen $'+total.toFixed(2)+' (ürün $'+prod.toFixed(2)+' + kargo $'+ship.toFixed(2)+(tax?' + vergi $'+tax.toFixed(2):'')+(hcst?' + H/C $'+hcst.toFixed(2):'')+(disc?' − indirim $'+disc.toFixed(2):'')+')':'')+(r.line?' · '+r.line:'')+(r.dsku?' · DS SKU '+r.dsku:'')};
+    p.kind='write';
+    if(warn.length||conflict.length){p.cls='y';p.why=warn.concat(conflict);p.needAck=warn.length>0;p.needForce=conflict.length>0;p.def=false;}
+    else{p.cls='g';p.def=true;p.why.push('sipariş no ✓ · alıcı adı ✓ · mağaza ✓'+(ccOk?' · ülke ✓':''));}
+    return p;
+  });
+}
+function dsModal(plan,meta){
+  const n=k=>plan.filter(p=>p.kind===k).length,W=plan.filter(p=>p.kind==='write'),G=W.filter(p=>p.cls==='g'),Y=W.filter(p=>p.cls==='y'),R=plan.filter(p=>['none','dup',undefined].includes(p.kind));
+  const fxr=(S.fx&&S.fx.USD)||0,tl=v=>v==null?'':'$'+v.toFixed(2)+(fxr?` <span class="hint">(${Math.round(v*fxr).toLocaleString('tr-TR')} ₺)</span>`:'');
+  const row=(p,i)=>`<tr class="${p.cls}"><td>${p.kind==='write'?`<input type="checkbox" data-dsi="${i}" ${p.def?'checked':''}>`:''}</td>
+    <td><b>#${esc(p.r.etsy)}</b><div class="hint">${esc(p.o?p.o.store:p.r.store||'')}</div></td>
+    <td>${esc(p.o?String(p.o.productName||'').split('\n')[0].slice(0,46):'—')}</td>
+    <td class="ds-num">${p.r.trk?esc(p.r.trk)+`<div class="hint">${esc(p.carrier||dsCarrier(p.r.trk,p.r.cc,p.r.line))}</div>`:'<span class="hint">takip yok</span>'}</td>
+    <td class="ds-num">${tl(dsMoney(p.r.total))}<div class="hint">kargo $${esc(p.r.ship||'0')}</div></td>
+    <td class="ds-why">${p.why.map(esc).join('<br>')}</td></tr>`;
+  const idx=p=>plan.indexOf(p);
+  const tbl=L=>`<div class="tscroll" style="max-height:44vh;overflow:auto"><table class="ds-t"><thead><tr><th></th><th>Sipariş</th><th>Ürün</th><th>Takip · kargo</th><th>Dropsure maliyeti</th><th>Doğrulama</th></tr></thead><tbody>${L.map(p=>row(p,idx(p))).join('')}</tbody></table></div>`;
+  const sum=W.filter(p=>p.def&&p.total).reduce((a,p)=>a+p.total,0);
+  modal(`<h2>🚚 Dropsure → Order Hub</h2>
+    <p class="hint">${plan.length} Dropsure siparişi okundu${meta.partial?' (uyarı: liste 200’den uzun, yalnız ilk bölüm)':''}. Hiçbir şey henüz yazılmadı. Yeşiller sipariş no + alıcı adı + mağaza ile doğrulandı; sarılar senin onayını bekliyor; kırmızılar yazılmaz. Sunucu her satırı yazmadan önce ikinci kez doğrular.</p>
+    <div class="ds-sum"><span class="ds-chip g">✓ ${G.length} doğrulandı</span><span class="ds-chip y">⚠ ${Y.length} onay bekliyor</span><span class="ds-chip r">✕ ${R.length} eşleşmedi</span><span class="ds-chip">${n('same')} zaten güncel</span><span class="ds-chip">${n('skip')} iptal / ödenmemiş</span></div>
+    ${Y.length?`<h3>Onay bekleyenler <span class="hint">doğruysa kutuyu işaretle</span></h3>${tbl(Y)}`:''}
+    ${G.length?`<details ${Y.length?'':'open'}><summary><b>Doğrulanan ${G.length} sipariş</b> · toplam ${tl(sum)}</summary>${tbl(G)}</details>`:''}
+    ${R.length?`<details><summary>Eşleşmeyen ${R.length} sipariş (yazılmaz)</summary>${tbl(R)}</details>`:''}
+    <div class="kv" style="justify-content:space-between;margin-top:14px"><span class="hint" id="dsmsg"></span><span><button data-a="close">Vazgeç</button> <button class="pri" id="dsgo" ${W.length?'':'disabled'}>Seçilenleri Order Hub’a yaz</button></span></div>`,{cls:'wide'});
+  const go=$('#dsgo');if(!go)return;
+  go.onclick=async()=>{
+    const sel=[...document.querySelectorAll('#sheet [data-dsi]:checked')].map(x=>plan[+x.dataset.dsi]).filter(Boolean);
+    if(!sel.length){oops('Seçili satır yok');return;}
+    go.disabled=true;let up=0,same=0;const ref=[];
+    try{
+      for(let i=0;i<sel.length;i+=40){
+        $('#dsmsg').textContent='Yazılıyor… '+Math.min(i+40,sel.length)+'/'+sel.length;
+        const r=await api('applyDropsure',S.pass,sel.slice(i,i+40).map(p=>Object.assign({},p.send,{ack:!!p.needAck,force:!!p.needForce})));
+        up+=r.updated;same+=r.same;(r.refused||[]).forEach(x=>ref.push('#'+x.etsy+': '+x.why));
+      }
+      const msg=up+' sipariş güncellendi'+(same?' · '+same+' zaten aynı':'')+(ref.length?' · '+ref.length+' reddedildi':'');
+      try{if(meta.src)meta.src.postMessage({type:'oh-ds-res',msg},meta.origin);}catch(e){}
+      await reload();
+      if(ref.length)modal(`<h2>Dropsure senkron bitti</h2><p>${esc(msg)}</p><div class="box warn"><b>Sunucunun reddettikleri</b><div style="white-space:pre-wrap;margin-top:6px">${esc(ref.join('\n'))}</div></div><div class="kv" style="justify-content:flex-end"><button class="pri" data-a="close">Tamam</button></div>`);
+      else{closeModal();toast('🚚 Dropsure: '+msg);}
+    }catch(e){go.disabled=false;$('#dsmsg').textContent='';oops('Yazılamadı: '+(e.message||e));}
+  };
+}
+window.addEventListener('message',e=>{
+  const d=e.data||{};if(!DS_ORIGIN.test(e.origin))return;
+  if(d.type==='oh-hello'&&['admin','student'].includes(S.role)){try{e.source.postMessage({type:'oh-ready'},e.origin);}catch(x){}return;}
+  if(d.type!=='oh-dropsure')return;
+  if(!['admin','student'].includes(S.role)){try{e.source.postMessage({type:'oh-ds-res',error:'Order Hub’a giriş yap'},e.origin);}catch(x){}return;}
+  const rows=(Array.isArray(d.rows)?d.rows:[]).slice(0,5000);
+  api('load',S.pass).then(L=>{applyLoad(L);return getFx().catch(()=>null);}).catch(()=>null).then(()=>{
+    dsModal(dsPlan(rows),{partial:!!d.partial,src:e.source,origin:e.origin});
+    try{e.source.postMessage({type:'oh-ds-res',msg:rows.length+' sipariş alındı · Order Hub’da önizleme açık'},e.origin);}catch(x){}
+  });
+});
+async function dsHelp(){
+  modal(`<h2>🚚 Dropsure senkron</h2>
+    <p>Dropsure’daki takip numaraları, kargo firması ve gerçek maliyetler (ürün + kargo, USD) tek tuşla siparişlere yazılır. Dropsure’da hiçbir şey değişmez.</p>
+    <ol style="line-height:1.8"><li>Aşağıdaki düğmeyi <b>yer imleri çubuğuna sürükle</b> (bir kez).</li><li><b>app.dropsure.com</b>’da giriş yapıp <i>Orders</i> sayfasını aç.</li><li>Yer imine bas. Order Hub’da önizleme açılır: yeşiller doğrulandı, sarıları sen onayla.</li><li><b>“Seçilenleri Order Hub’a yaz”</b>a bas. Finans paneli gerçek maliyetle güncellenir.</li></ol>
+    <div id="dsbml" style="margin:12px 0">…</div>
+    <p class="hint">Güvenlik: bir satır ancak Etsy sipariş numarası birebir aynıysa ve alıcı adı + mağaza tutuyorsa kendiliğinden yazılır. Hediye siparişlerinde ad farklıysa sarı gelir, sen işaretlemeden yazılmaz. Her yazma kayda geçer.</p>
+    <div class="kv" style="justify-content:flex-end"><button class="pri" data-a="close">Tamam</button></div>`);
+  const el=$('#dsbml');
+  try{const code=await (await fetch('dropsure-sync.js',{cache:'no-store'})).text();
+    el.innerHTML='<a class="bml">🚚 Dropsure → Order Hub</a>';const a=el.querySelector('a');a.setAttribute('href','javascript:'+encodeURIComponent(code));
+    a.onclick=ev=>{ev.preventDefault();toast('Bu düğmeyi yer imleri çubuğuna sürükle, sonra Dropsure sayfasında tıkla.');};
+  }catch(e){el.textContent='dropsure-sync.js: '+e.message;}
+}
+ACT.dssync=()=>dsHelp();
+
+/* ---------- 🔗 1688 link sihirbazı (öğrenci: Mağazam › 1688 linkleri) ---------- */
+const lwUrl=v=>{v=String(v||'').trim();const id=(v.match(/offer\/(\d{6,})/)||v.match(/offerId=(\d{6,})/)||v.match(/^(\d{9,})$/)||[])[1];
+  if(id)return 'https://detail.1688.com/offer/'+id+'.html';
+  return /^https?:\/\/[^\s]*(1688|taobao|tmall|alibaba|aliexpress)\.[a-z.]+\/\S+/i.test(v)?v.split(/\s/)[0].slice(0,500):'';};
+S.lwAll=false;
+VIEW.sLinks=async function(){
+  if(!S.cat)await loadCatalog().catch(()=>{});
+  const A=(S.cat||[]).filter(x=>!x.state||['active','draft'].includes(x.state)),done=A.filter(x=>String(x.links1688||'').trim()),todo=A.filter(x=>!String(x.links1688||'').trim());
+  todo.sort((a,b)=>(a.state==='active'?0:1)-(b.state==='active'?0:1));
+  const stats=catStats(),openNo=todo.filter(x=>(stats[x.listingId]||{}).open).length;
+  const pct=A.length?Math.round(done.length/A.length*100):0,syncAt=A.reduce((m,x)=>String(x.updatedAt||'')>m?String(x.updatedAt):m,'');
+  const s1=A.length>0,s2=!!syncAt&&(Date.now()-Date.parse(syncAt))<36*36e5,s3=A.length>0&&!todo.length;
+  const L=S.lwAll?todo.concat(done):todo;
+  const row=x=>{const has=String(x.links1688||'').trim();return `<div class="lw-row ${has?'ok':''}" data-lw="${esc(x.listingId)}">
+     ${x.image?`<img src="${esc(thumb(x.image,120))}" alt="" loading="lazy">`:'<span class="lw-ph"></span>'}
+     <div><b>${esc(String(x.title||x.sku||'Ürün').slice(0,90))}</b> <span class="hint">${esc(x.sku||'')}${x.state==='draft'?' · taslak':''}${(stats[x.listingId]||{}).open?' · <b style="color:#b3261e">'+stats[x.listingId].open+' açık sipariş bekliyor</b>':''}</span>
+       <div class="lw-in"><input type="url" inputmode="url" placeholder="1688 ürün linkini buraya yapıştır" value="${esc(has.split('\n')[0]||'')}" data-i="lwin" autocomplete="off"><button data-a="lwpaste" title="Panodan yapıştır">📋</button><button class="pri" data-a="lwsave">Kaydet</button></div>
+       <div class="lw-msg hint">${has?'✓ link kayıtlı':''}</div></div></div>`;};
+  return `<div class="vh"><div><h1>🔗 1688 linkleri</h1><p class="hint">Her ürünün tedarikçi linkini bir kez gir; siparişlerin o linkle kendiliğinden hazırlanır.</p></div></div>
+   <div class="card"><div class="kvrow"><span><b>${done.length} / ${A.length}</b> ürün linkli</span><b>%${pct}</b></div><div class="lw-bar" style="margin-top:8px"><i style="width:${pct}%"></i></div>
+     ${openNo?`<div class="box warn" style="margin-top:12px"><b>${openNo} linksiz üründe açık sipariş var.</b> Önce onları gir: en üstte duruyorlar.</div>`:''}
+     <div class="lw-steps">
+       <div class="lw-step ${s1?'done':''}"><span class="lw-n">${s1?'✓':'1'}</span><b>Ürünü Etsy’de yayınla</b><span class="hint">Taslak da olur; ilan Etsy’de görünsün.</span></div>
+       <div class="lw-step ${s2?'done':''}"><span class="lw-n">${s2?'✓':'2'}</span><b>Etsy senkrona bas</b><span class="hint">${syncAt?'Son eşitleme: '+esc(agoTR(Date.parse(syncAt))):'Henüz eşitlenmedi.'}</span><div style="margin-top:6px"><button data-a="sync">${ic('refresh')} Senkron</button></div></div>
+       <div class="lw-step ${s3?'done':''}"><span class="lw-n">${s3?'✓':'3'}</span><b>Linki yapıştır</b><span class="hint">1688’de ürün sayfasının adresini kopyala, aşağıdaki kutuya yapıştır. Yapıştırınca kendiliğinden kaydolur.</span></div>
+       <div class="lw-step ${s3?'done':''}"><span class="lw-n">${s3?'✓':'4'}</span><b>Bitti</b><span class="hint">Yeni siparişlerde link hazır gelir; beden eşleşmesini Ürünlerim’den ekleyebilirsin.</span></div>
+     </div></div>
+   <div class="card"><div class="kv" style="justify-content:space-between"><h3 style="margin:0">${S.lwAll?'Bütün ürünler':'Linki eksik ürünler'} <span class="hint">${L.length}</span></h3><button data-a="lwall">${S.lwAll?'Yalnız eksikleri göster':'Hepsini göster / düzelt'}</button></div>
+     ${L.length?L.slice(0,300).map(row).join(''):(A.length?'<div class="box info" style="margin-top:12px">🎉 Bütün ürünlerinin linki tamam.</div>':emptyBox('tag','Henüz ürün yok','Önce Etsy senkron yer imine bas; ürünlerin buraya gelir.',`<button data-a="sync">${ic('refresh')} Etsy senkron</button>`))}
+   </div>`;
+};
+async function lwSave(rowEl){
+  const id=rowEl.dataset.lw,inp=rowEl.querySelector('input'),msg=rowEl.querySelector('.lw-msg'),x=(S.cat||[]).find(p=>p.listingId===id);
+  if(!x)return;
+  const u=lwUrl(inp.value);
+  if(!u){msg.innerHTML='<span style="color:#b3261e">Bu bir 1688 ürün linki değil. Örnek: https://detail.1688.com/offer/123456789.html</span>';return;}
+  if(u===String(x.links1688||'').split('\n')[0]){msg.textContent='✓ link kayıtlı';return;}
+  const dup=(S.cat||[]).find(p=>p.listingId!==id&&String(p.links1688||'').split('\n').includes(u));
+  inp.value=u;msg.textContent='Kaydediliyor…';
+  try{const rest=String(x.links1688||'').split('\n').slice(1).filter(Boolean);
+    const r=await api('saveProduct',S.pass,{listingId:id,links1688:[u].concat(rest).join('\n')},true);
+    Object.assign(x,r.listing);S._cby=null;cacheSave();rowEl.classList.add('ok');
+    msg.innerHTML='✓ kaydedildi'+(r.orders?' · '+r.orders+' açık siparişe işlendi':'')+(dup?' · <span style="color:#7a5200">not: aynı link “'+esc(String(dup.title||dup.sku).slice(0,40))+'” ürününde de var</span>':'');
+    const bar=document.querySelector('.lw-bar i');if(bar){const A=(S.cat||[]).filter(p=>!p.state||['active','draft'].includes(p.state)),d=A.filter(p=>String(p.links1688||'').trim()).length;bar.style.width=(A.length?Math.round(d/A.length*100):0)+'%';}
+  }catch(e){msg.innerHTML='<span style="color:#b3261e">Kaydedilemedi: '+esc(e.message||e)+'</span>';}
+}
+ACT.lwsave=x=>lwSave(x.closest('[data-lw]'));
+ACT.lwall=()=>{S.lwAll=!S.lwAll;render();};
+ACT.lwpaste=async x=>{const row=x.closest('[data-lw]'),inp=row.querySelector('input');
+  try{const tx=await navigator.clipboard.readText();if(tx){inp.value=tx.trim();lwSave(row);}}catch(e){inp.focus();toast('Kutuya tıklayıp Ctrl+V ile yapıştır');}};
+document.addEventListener('paste',e=>{const inp=e.target&&e.target.closest&&e.target.closest('[data-lw] input');if(!inp)return;setTimeout(()=>{if(lwUrl(inp.value))lwSave(inp.closest('[data-lw]'));},60);});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const inp=e.target&&e.target.closest&&e.target.closest('[data-lw] input');if(inp){e.preventDefault();lwSave(inp.closest('[data-lw]'));}});
+INP.lwin=()=>{};
+
+/* ---------- 💾 Yedekler (yönetici) ---------- */
+ACT.backups=async()=>{
+  modal('<h2>💾 Yedekler</h2><p class="hint">Yükleniyor…</p>');
+  try{const b=await api('getBackups',S.pass);
+    modal(`<h2>💾 Yedekler</h2><p class="hint">Veritabanının tam kopyası her gün kendiliğinden Google Drive’a alınır (son 14 gün + 6 ay boyunca her ayın ilk yedeği). Son yedek: <b>${esc(b.last||'henüz yok')}</b>${b.counts?` · ${b.counts.orders} sipariş, ${b.counts.listings} ilan`:''}</p>
+      <div class="tscroll" style="max-height:40vh;overflow:auto"><table class="ds-t"><tbody>${(b.list||[]).map(x=>`<tr><td>${esc(x.name)}</td><td class="hint">${esc(new Date(x.at).toLocaleString('tr-TR'))}</td><td><a href="${esc(x.url)}" target="_blank" rel="noopener">Drive’da aç</a></td></tr>`).join('')||'<tr><td>Henüz yedek yok. İlki bu gece ya da aşağıdaki düğmeyle alınır.</td></tr>'}</tbody></table></div>
+      <div class="kv" style="justify-content:space-between;margin-top:12px"><a href="${esc(b.folderUrl)}" target="_blank" rel="noopener">Yedek klasörü</a><span><button id="bknow">Şimdi yedek al</button> <button class="pri" data-a="close">Tamam</button></span></div>`);
+    $('#bknow').onclick=async()=>{$('#bknow').disabled=true;toast('Yedek alınıyor… (20–60 sn)');try{toast('💾 '+await api('backupNow',S.pass));ACT.backups();}catch(e){oops(e.message||e);$('#bknow').disabled=false;}};
+  }catch(e){modal(`<h2>💾 Yedekler</h2><p>${esc(e.message||e)}</p>`);}
+};
 boot();
 </script>
 </body>
