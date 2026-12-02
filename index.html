@@ -2680,7 +2680,7 @@ function ocard(o){
   return `<div class="oc u-${u} s-${esc(st)} ${S.cur===o.id?'on':''}" data-a="oopen" data-id="${esc(o.id)}" role="button" tabindex="0">
     ${ph?`<img class="th" src="${esc(thumb(ph,120))}" alt="" loading="lazy" decoding="async">`:`<span class="th">${ic('box')}</span>`}
     <div class="oc-b">${taxPaid(o)?`<div class="taxb">⚠ ${esc(t('tax_paid'))} · ${esc(taxShort(o))}</div>`:''}<div class="oc-t">${esc(TX(o.productName))||'—'}</div>
-      <div class="oc-m">${vr?`<b>${esc(vr)}</b>`:''}${chgBadge(o)}${mapChip(o)}<span>×${esc(o.qty||1)}</span><span>${flag(o.country)}</span>${S.store==='*'&&S.stores.length>1?`<span>${esc(o.store)}</span>`:''}<span>${esc(fmtDate(o.created))}</span></div></div>
+      <div class="oc-m">${vr?`<b>${esc(vr)}</b>`:''}${chgBadge(o)}${mapChip(o)}${agChip(o)}<span>×${esc(o.qty||1)}</span><span>${flag(o.country)}</span>${S.store==='*'&&S.stores.length>1?`<span>${esc(o.store)}</span>`:''}<span>${esc(fmtDate(o.created))}</span></div></div>
     <div class="oc-r"><div>${String(o.gift)==='true'?`<span class="gift">${t('gift')}</span>`:''}<span class="pill p-${esc(st)}">${t('st_'+st)}</span>${dueBadge(o)}</div>
       ${o.etsyOrderId?`<button class="ono" data-copy="${esc(o.etsyOrderId)}" title="${esc(t('orderNo'))} · ${esc(t('copy'))}">#${esc(o.etsyOrderId)} ${ic('copy','sm')}</button>`:''}</div>
   </div>`;
@@ -2764,6 +2764,7 @@ function orderDetail(o){
     <div class="oc-m" style="margin-top:12px">${o.variant?`<b>${esc(String(TX(vClean(o.variant))).split('\n').join(' / '))}</b>`:''}${chgBadge(o)}<span>×${esc(o.qty||1)}</span><span>${flag(o.country)}</span><span>${esc(o.store)}</span><span>${esc(t('ordDate'))}${esc(fmtDate(o.created))}</span></div>
     ${stu?'':`<div class="nextstep-b"><span class="ai acc">${ic('arrow','lg')}</span><span><b>${esc(t('next_step'))}</b>${esc(t(ns))}</span></div>`}
     ${supBox(o)}
+    ${agRow(o)}
     ${S.role==='agent'||!o.variant||['shipped','delivered','cancelled'].includes(st)?'':`<div class="kv" style="margin-top:10px"><button data-a="ovar" data-id="${esc(o.id)}">${ic('edit')} Beden / seçenek değiştir</button></div>`}
     ${links?sec(esc(t('links')),`<div class="lk">${links}</div>`):''}
     ${o.special?sec(esc(t('special')),`<div class="box note">${esc(TX(o.special))}</div>`):''}
@@ -3444,7 +3445,7 @@ VIEW.settings=async function(){
      <div class="card"><h3>${esc(t('account'))}</h3><div class="setrow"><div><b>${esc(userName())}</b><div class="hint">${esc(t('role_'+S.role))}${S.role==='student'&&S.stores[0]?' · '+esc(S.stores[0]):''}</div></div><button data-a="logout">${ic('logout')} ${esc(t('logout'))}</button></div>
        ${S.role==='student'?`<div class="setrow"><div><b>Şifre</b><div class="hint">Kendi şifreni değiştir</div></div><button data-a="myPass">Şifremi değiştir</button></div>`:''}
        <div class="hint" style="margin-top:8px">${t('a2hs')}</div></div>
-     ${S.role!=='agent'?`<div class="card"><h3>Etsy senkron</h3><p class="hint">Siparişler${S.role==='student'?' ve ürünlerin':' ve ilanlar'} Etsy’den kendiliğinden gelsin.</p><button data-a="sync">${ic('refresh')} Kurulumu aç</button></div><div class="card"><h3>Dropsure senkron</h3><p class="hint">Takip no, kargo firması ve gerçek maliyetler Dropsure’dan tek tuşla gelsin.</p><button data-a="dssync">🚚 Kurulumu aç</button></div>`:''}${S.role==='admin'?`<div class="card"><h3>Yedekler</h3><p class="hint">Veritabanı her gün kendiliğinden Drive’a yedeklenir.</p><button data-a="backups">💾 Yedekleri gör</button></div>`:''}
+     ${S.role!=='agent'?`<div class="card"><h3>Etsy senkron</h3><p class="hint">Siparişler${S.role==='student'?' ve ürünlerin':' ve ilanlar'} Etsy’den kendiliğinden gelsin.</p><button data-a="sync">${ic('refresh')} Kurulumu aç</button></div><div class="card"><h3>Dropsure senkron</h3><p class="hint">Takip no, kargo firması ve gerçek maliyetler Dropsure’dan tek tuşla gelsin.</p><button data-a="dssync">🚚 Kurulumu aç</button></div>`:''}${S.role==='admin'?`<div class="card"><h3>Yedekler</h3><p class="hint">Veritabanı her gün kendiliğinden Drive’a yedeklenir.</p><button data-a="backups">💾 Yedekleri gör</button></div><div class="card"><h3>Tedarik ajanları</h3><p class="hint">Varsayılan ajan Ivy. Ek ajan ekle; siparişleri tek tek başka ajana ver.</p><button data-a="agents">👤 Ajanları yönet</button></div>`:''}
      ${S.role==='admin'?`<div class="card"><h3>Veri</h3><div class="kv"><button data-a="import">${ic('layers')} Toplu içe aktar</button>${S.sheetUrl?`<a class="linkbtn" href="${su(S.sheetUrl)}" target="_blank" rel="noopener">Google Sheets ${ic('ext','sm')}</a>`:''}</div><div class="hint" style="margin-top:8px">Sürüm ${VER}</div></div>`:`<div class="hint">Order Hub · sürüm ${VER}</div>`}
    </div></div>`;
 };
@@ -5028,7 +5029,7 @@ async function kokpitView(){
      ${nextMs?`<p class="hint" style="margin-top:10px">Sıradaki hedef: <b>${nextMs[1]}</b></p>`:''}
      ${stats.rank?`<div class="box info" style="margin-top:10px">Son 30 günde <b>${stats.rank.n30}</b> siparişle <b>${stats.rank.of} öğrenci mağazası içinde ${stats.rank.rank}.</b> sıradasın.${stats.rank.rank>1?` Birinci ${stats.rank.top} siparişte.`:' Zirvedesin.'}</div>`:''}
      <h3 style="margin-top:14px">Bu haftanın rakamları <span class="hint">haftalık rapora yaz</span></h3>
-     <div class="kvrow"><span>Sipariş</span><b>${stats.tot.n7}</b></div>${wk?`<div class="kvrow"><span>Ciro</span><b>${fxM(wk.gross,wk.cur)}</b></div><div class="kvrow"><span>Reklam</span><b>${fxM(-wk.ads,wk.cur)}</b></div><div class="kvrow"><span>Net kâr</span><b>${fxM(wk.profit,wk.cur)}</b></div>`:''}
+     <div class="kvrow"><span>Sipariş (pazartesiden beri)</span><b>${wk?wk.n:stats.tot.n7}</b></div>${wk?`<div class="kvrow"><span>Ciro</span><b>${fxM(wk.gross,wk.cur)}</b></div><div class="kvrow"><span>Reklam</span><b>${fxM(-wk.ads,wk.cur)}</b></div><div class="kvrow"><span>Net kâr</span><b>${fxM(wk.profit,wk.cur)}</b></div>`:''}
      <div class="kv" style="margin-top:8px"><button data-copy="${esc('Bu hafta: '+stats.tot.n7+' sipariş'+(wk?', ciro '+fxM(wk.gross,wk.cur)+', reklam '+fxM(-wk.ads,wk.cur)+', net kâr '+fxM(wk.profit,wk.cur):'')+'. Geçen hafta '+stats.tot.p7+' sipariş.')}">Rakamları kopyala</button>${stu?`<button data-v="sCheck">Haftalık rapora git</button>`:''}</div></div>`;
   const pulse=stu?'':`<div class="card dc-12"><h3>Mentör uyarı ekranı <span class="hint">bütün mağazalar</span></h3><div id="kpulse"><button data-a="kpulse">Nabzı getir</button> <span class="hint">kim senkron yapmadı, kimin siparişi düştü, kim gecikiyor</span></div></div>`;
   return head+hero+`<div class="dc-grid">${todo}${badge}${adCard}${cashCard}${beCard}${pulse}</div>`;
@@ -5213,6 +5214,45 @@ async function ptRecurSave(L){try{S.pt[S.ptStore]=await api('partnerSave',S.pass
 ACT.ptradd=()=>{const d=S.pt[S.ptStore]||{},a=parseFloat(String($('#ptr_amt').value).replace(',','.'));if(!(a>0)){oops('Tutarı yaz');return;}
   ptRecurSave((d.recur||[]).concat([{who:$('#ptr_who').value,cat:$('#ptr_cat').value,amount:a,day:$('#ptr_day').value,note:$('#ptr_note').value}]));};
 ACT.ptrdel=x=>{const d=S.pt[S.ptStore]||{};ptRecurSave((d.recur||[]).filter(r=>r.id!==x.dataset.id));};
+/* ================= v30 (02.12.2026): 👤 çoklu tedarik ajanı =================
+   Varsayılan ajan Ivy her siparişi görür. Yönetici bir siparişi başka ajana verirse Ivy o siparişi artık görmez;
+   ek ajan yalnız kendine verilen siparişleri görür. Ajanlar birbirinin adını, siparişini, mesajını görmez (süzme sunucuda). */
+const agList=()=>((S._load&&S._load.agents)||[{id:'',name:'Ivy',def:true}]);
+const agNameOf=o=>{const a=String((o&&o.agent)||'');return a?((agList().find(x=>x.id===a)||{}).name||'?'):'';};
+function agChip(o){if(S.role!=='admin')return '';const n=agNameOf(o);return n?`<span class="dc-tag" title="Bu siparişi yalnız ${esc(n)} görüyor">👤 ${esc(n)}</span>`:'';}
+function agRow(o){if(S.role!=='admin'||(agList().length<2&&!o.agent))return '';const n=agNameOf(o);
+  return `<div class="kv" style="margin-top:10px"><span class="hint">Tedarik ajanı:</span> <b>${esc(n||'Ivy')}</b>${n?'':' <span class="hint">(varsayılan)</span>'}<button data-a="oagent" data-id="${esc(o.id)}">👤 Ajanı değiştir</button></div>`;}
+ACT.oagent=x=>{const o=S.orders.find(r=>r.id===x.dataset.id);if(!o)return;const cur=String(o.agent||'');
+  modal(`<h2>👤 Bu siparişi kim hazırlasın?</h2><p class="hint">Seçtiğin ajan dışındakiler bu siparişi göremez. Ajanlar birbirinden haberdar olmaz.</p>
+    ${agList().filter(a=>!a.off||a.id===cur).map(a=>`<div class="kp-todo" data-a="oagentset" data-id="${esc(o.id)}" data-ag="${esc(a.id)}"><b class="c">${a.id===cur?'✓':'👤'}</b><span><b>${esc(a.name)}</b><small>${a.def?'varsayılan ajan · her yeni sipariş önce ona düşer':'ek ajan · yalnız verdiğin siparişleri görür'}</small></span></div>`).join('')}
+    <div class="box note" style="margin-top:12px">Not: sipariş Etsy’den geldiği anda varsayılan ajana (Ivy) görünür ve bildirimi ona gider. Ajanı değiştirdiğin anda onun listesinden kalkar.</div>
+    <div class="kv" style="justify-content:flex-end;margin-top:12px"><button data-a="close">Vazgeç</button></div>`);};
+ACT.oagentset=async x=>{const id=x.dataset.id,ag=x.dataset.ag,o=S.orders.find(r=>r.id===id);if(!o)return;if(String(o.agent||'')===ag){closeModal();return;}
+  closeModal(true);await saveOrder({id,agent:ag});};
+/* ajan yönetimi (Ayarlar) */
+ACT.agents=async()=>{
+  modal('<h2>👤 Tedarik ajanları</h2><p class="hint">Yükleniyor…</p>');
+  let p;try{p=await api('agentPreview',S.pass);}catch(e){modal(`<h2>👤 Tedarik ajanları</h2><p>${esc(e.message||e)}</p>`);return;}
+  if(S._load)S._load.agents=p.agents;
+  modal(`<h2>👤 Tedarik ajanları</h2><p class="hint">Her yeni sipariş varsayılan ajana (Ivy) düşer. Siparişin içindeki “Ajanı değiştir” ile başka ajana verirsin; o andan sonra yalnız o ajan görür.</p>
+    ${dcT(['Ajan','Kullanıcı adı','Gördüğü açık sipariş','Durum',''],p.agents.map(a=>`<tr><td><b>${esc(a.name)}</b>${a.def?' <span class="hint">varsayılan</span>':''}</td><td>${esc(a.def?'':a.user||'')}</td><td>${p.counts[a.id]||0}</td><td>${a.off?'<span class="dc-tag r">kapalı</span>':'<span class="dc-tag g">açık</span>'}</td><td>${a.def?'':`<button data-a="agtoggle" data-id="${esc(a.id)}" data-off="${a.off?'0':'1'}">${a.off?'Aç':'Kapat'}</button>`}</td></tr>`),'')}
+    <h3 style="margin-top:16px">Yeni ajan ekle</h3>
+    <div class="pt-form"><label class="f">Adı (panelde böyle görünür)<input id="ag_name" placeholder="örn. Mr. Li"></label><label class="f">Kullanıcı adı<input id="ag_user" placeholder="örn. mrli" autocomplete="off"></label><button class="pri" data-a="agadd">Ekle</button></div>
+    <p class="hint" style="margin-top:8px">Şifreyi sunucu rastgele üretir; <b>Ayarlar › Kullanıcılar</b>’da o ajanın satırında görürsün ve oradan değiştirebilirsin. Ajan giriş yaptığında yalnız kendi siparişlerini görür.</p>
+    <div class="kv" style="justify-content:flex-end;margin-top:8px"><button class="pri" data-a="close">Tamam</button></div>`,{cls:'wide'});
+};
+ACT.agadd=async x=>{const name=$('#ag_name').value.trim(),user=$('#ag_user').value.trim();if(!name){oops('Ajanın adını yaz');return;}
+  x.disabled=true;try{const L=await api('agentSave',S.pass,{name,user});if(S._load)S._load.agents=L;toast('Ajan eklendi ✓ · şifresi Ayarlar › Kullanıcılar’da');ACT.agents();}catch(e){x.disabled=false;oops(e.message||e);}};
+ACT.agtoggle=async x=>{try{const L=await api('agentSave',S.pass,{id:x.dataset.id,off:x.dataset.off==='1'});if(S._load)S._load.agents=L;ACT.agents();}catch(e){oops(e.message||e);}};
+/* ek ajan girişinde panelde başka ajan adı görünmesin: çeviri metinleri ve ekrandaki yazılar kendi adına çevrilir */
+(function(){const applyLoad0=applyLoad;
+  applyLoad=function(d){applyLoad0(d);
+    if(d&&d.role==='agent'&&d.agentName&&d.agentName!=='Ivy'&&!S._agSwap){S._agSwap=d.agentName;const nm=d.agentName;
+      ['tr','en','zh'].forEach(l=>{const o=T[l]||{};Object.keys(o).forEach(k=>{if(typeof o[k]==='string'&&o[k].indexOf('Ivy')>=0)o[k]=o[k].replace(/Ivy/g,nm);});});
+      const fix=n=>{if(n.nodeType===3){if(n.nodeValue.indexOf('Ivy')>=0)n.nodeValue=n.nodeValue.replace(/Ivy/g,nm);}else if(n.nodeType===1&&!/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.tagName)){for(const c of n.childNodes)fix(c);['title','placeholder','aria-label'].forEach(a=>{const v=n.getAttribute&&n.getAttribute(a);if(v&&v.indexOf('Ivy')>=0)n.setAttribute(a,v.replace(/Ivy/g,nm));});}};
+      try{fix(document.body);new MutationObserver(ms=>{ms.forEach(m=>{m.addedNodes.forEach(fix);if(m.type==='characterData')fix(m.target);});}).observe(document.body,{childList:true,subtree:true,characterData:true});}catch(e){}
+    }};
+})();
 boot();
 </script>
 </body>
