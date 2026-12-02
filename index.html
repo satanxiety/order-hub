@@ -1480,7 +1480,7 @@ function drawNotifSettings(){
 }
 
 /* ================= 🎓 Mentorship (admin ⇄ students) ================= */
-const STU_VIEWS=['sHome','sCal','sQa','sRoad','sHw','sCheck','sSessions','sAnn','sWins','sAudit','sCalc','sRes','sProducts','sFin','sLinks','atlas'];
+const STU_VIEWS=['sHome','sCal','sQa','sRoad','sHw','sCheck','sSessions','sAnn','sWins','sAudit','sCalc','sRes','sProducts','sFin','sLinks','atlas','sDs','sOrtak'];
 const STU_NAV={sHome:['🏠','Panom'],sRoad:['🗺️','Yol haritası'],sHw:['📝','Ödevler'],sCheck:['📈','Haftalık rapor'],sSessions:['🎥','Görüşmeler'],sAnn:['📢','Duyurular'],sWins:['🏆','Başarı duvarı'],sCalc:['💰','Kâr hesaplama'],sAudit:['🔍','Mağaza denetimi'],sQa:['💬','Mesajlar'],sCal:['📅','Takvim'],sRes:['📎','Kaynaklar'],sProducts:['🛍️','Ürünlerim']};
 const STATUS_TR={active:'Aktif',paused:'Durduruldu',archived:'Arşiv'};
 const AUDIT_CATS=[['thumb','📸 Kapak fotoğrafı & görseller'],['title','🔤 Başlıklar & anahtar kelimeler'],['tags','🏷️ 13 etiket & özellikler'],['desc','📝 Açıklama & ölçü tablosu'],['price','💰 Fiyat & kâr marjı'],['brand','🎨 Vitrin: logo, banner, About'],['policy','📦 Kargo, işlem süresi, politikalar'],['reviews','⭐ Yorumlar & müşteri iletişimi'],['ads','📣 Reklam & ROAS'],['range','🧺 Ürün çeşitliliği & ilan sayısı']];
@@ -2280,18 +2280,18 @@ const TABS={admin:['home','orders','catalog','mentor'],agent:['home','orders','h
 const SPACE_FIRST={orders:'todo',coach:'sRoad',shop:'sProducts',club:'sAnn'};
 function spaceOf(v){const r=S.role;
   if(VIEWS[v])return r==='student'?'shop':'orders';
-  if(r==='student'){if(['sRoad','sHw','sCheck','sSessions','sAudit'].includes(v))return 'coach';if(['sProducts','sCalc','sFin','sLinks'].includes(v))return 'shop';if(['sAnn','sWins','sRes'].includes(v))return 'club';return v;}
-  if(r==='admin'){if(v==='health')return 'catalog';if(v==='calendar')return 'shops';if(v==='calc')return 'finance';if(['auto','security','help','users'].includes(v))return 'settings';}
+  if(r==='student'){if(['sRoad','sHw','sCheck','sSessions','sAudit'].includes(v))return 'coach';if(['sProducts','sCalc','sFin','sLinks','sDs','sOrtak'].includes(v))return 'shop';if(['sAnn','sWins','sRes'].includes(v))return 'club';return v;}
+  if(r==='admin'){if(v==='health')return 'catalog';if(v==='calendar')return 'shops';if(['calc','dsc','ortak'].includes(v))return 'finance';if(['auto','security','help','users'].includes(v))return 'settings';}
   return v;}
 function subTabs(sp){const r=S.role;
   if(sp==='catalog'&&r==='admin')return [['catalog','Ürünler'],['health','Eksikler',healthCritical()]];
   if(sp==='shops')return [['shops','Mağazalar'],['calendar','Takvim ve kampanyalar',calendarItems(400).filter(e=>e.alert).length]];
-  if(sp==='finance')return [['finance','Finans'],['calc','Kâr hesaplama']];
+  if(sp==='finance')return [['finance','Finans'],['dsc','Dropsure'],['ortak','Ortaklık'],['calc','Kâr hesaplama']];
   if(sp==='settings'&&r==='admin')return [['settings','Genel'],['users','Kullanıcılar'],['auto','Otomasyon'],['security','Güvenlik'],['help','Yardım']];
   if(r!=='student')return [];
   const b=stuBadges();
   if(sp==='coach')return [['sRoad','Yol haritası'],['sHw','Ödevler',b.sHw],['sCheck','Haftalık rapor',b.sCheck],['sSessions','Görüşmeler',b.sSessions],['sAudit','Mağaza denetimi',b.sAudit]];
-  if(sp==='shop')return [['sProducts','Ürünlerim'],['all','Siparişlerim',counts().todo],['sLinks','1688 linkleri'],['sFin','Finans'],['sCalc','Kâr hesaplama']];
+  if(sp==='shop')return [['sProducts','Ürünlerim'],['all','Siparişlerim',counts().todo],['sLinks','1688 linkleri'],['sFin','Finans'],['sDs','Dropsure'],['sOrtak','Ortaklık'],['sCalc','Kâr hesaplama']];
   if(sp==='club')return [['sAnn','Duyurular',b.sAnn],['sWins','Başarı duvarı'],['sRes','Kaynaklar']];
   return [];}
 function navBadge(id){const r=S.role;
@@ -2308,7 +2308,7 @@ function validView(v){const r=S.role;
   if(VIEWS[v]||v==='settings')return true;
   if(r==='student')return STU_VIEWS.includes(v);
   if(v==='home'||v==='help')return true;
-  return r==='admin'&&['msgs','finance','catalog','calendar','mentor','calc','security','health','auto','shops','users','atlas'].includes(v);}
+  return r==='admin'&&['msgs','finance','catalog','calendar','mentor','calc','security','health','auto','shops','users','atlas','dsc','ortak'].includes(v);}
 function goView(v){
   if(!v)return;closeModal();
   if(v.indexOf('mentor:')===0){if(S.role!=='admin')return;S.view='mentor';S.mPanel=null;S.mSid=v.slice(7);S.mTab='gen';}
@@ -4407,9 +4407,22 @@ window.addEventListener('message',e=>{
   if(d.type!=='oh-dropsure')return;
   if(!['admin','student'].includes(S.role)){try{e.source.postMessage({type:'oh-ds-res',error:'Order Hub’a giriş yap'},e.origin);}catch(x){}return;}
   const rows=(Array.isArray(d.rows)?d.rows:[]).slice(0,5000);
-  api('load',S.pass).then(L=>{applyLoad(L);return getFx().catch(()=>null);}).catch(()=>null).then(()=>{
-    dsModal(dsPlan(rows),{partial:!!d.partial,src:e.source,origin:e.origin});
-    try{e.source.postMessage({type:'oh-ds-res',msg:rows.length+' sipariş alındı · Order Hub’da önizleme açık'},e.origin);}catch(x){}
+  const say=m=>{try{e.source.postMessage(Object.assign({type:'oh-ds-res'},m),e.origin);}catch(x){}};
+  api('load',S.pass).then(L=>{applyLoad(L);return getFx().catch(()=>null);}).catch(()=>null).then(async()=>{
+    /* v28: okunan listeyi mağaza mağaza kaydet (ödeme kuyruğu, eksik / çift / iptal denetimleri bunu kullanır; müşteri adı gitmez) */
+    try{const by={};rows.forEach(r=>{const st=S.role==='student'?S.stores[0]:S.stores.find(s=>dsKey(s)===dsKey(r.store));if(st)(by[st]=by[st]||[]).push(r);});
+      for(const st of Object.keys(by)){const r=await api('saveDropsure',S.pass,st,by[st]);if(S.dss)S.dss[st]={store:st,at:r.at,rows:by[st]};}}catch(x){}
+    const plan=dsPlan(rows);
+    if(d.auto){   /* kendiliğinden senkron: yalnız tam doğrulanan (yeşil) satırlar yazılır, sarılar bildirim olur */
+      const G=plan.filter(p=>p.kind==='write'&&p.cls==='g'),Y=plan.filter(p=>p.kind==='write'&&p.cls==='y').length;let up=0;
+      try{for(let i=0;i<G.length;i+=40){const r=await api('applyDropsure',S.pass,G.slice(i,i+40).map(p=>Object.assign({},p.send,{ack:false,force:false})));up+=r.updated;}
+        if(up){await reload();toast('🚚 Dropsure (otomatik): '+up+' sipariş güncellendi');}
+        else if(['dsc','sDs'].includes(S.view)&&!busy())render();
+        if(Y)toast('🚚 Dropsure: '+Y+' sipariş onayını bekliyor (Dropsure senkrona elle bas)');
+        say({msg:'otomatik · '+up+' güncellendi'+(Y?' · '+Y+' onay bekliyor':'')});}catch(err){say({error:String(err.message||err)});}
+      return;}
+    dsModal(plan,{partial:!!d.partial,src:e.source,origin:e.origin});
+    say({msg:rows.length+' sipariş alındı · Order Hub’da önizleme açık'});
   });
 });
 async function dsHelp(){
@@ -4607,7 +4620,8 @@ async function kureStart(){
     ${hit.length?`<h4>Şu an orada saat kaç · satış ne zaman beklenir</h4>${hit.slice(0,5).map(c=>{const p=kurePeak(c);return `<div class="kure-t" data-a="kurego" data-iso="${esc(c.iso)}"><div><b>${esc(c.label||c.name)}</b> <span class="kure-clk" data-iso="${esc(c.iso)}">${kureClock(c)}</span></div>
         <div class="kure-sub">En yoğun: <b style="color:#7df9d0">TR ${p.tr}</b> <small>(orada ${p.loc}${p.real?'':' · tahmin'})</small>${p.inW?' <span class="kure-live">şimdi yoğun saat</span>':''}</div></div>`;}).join('')}
       ${(()=>{const tr=new Array(24).fill(0);allH.forEach((n,h)=>{tr[(h+3)%24]+=n;});const mx=Math.max(1,...tr),nowT=(new Date().getUTCHours()+3)%24,sum=tr.reduce((a,b)=>a+b,0);
-        return sum>=6?`<h4 style="margin-top:14px">Siparişler günün hangi saatinde geliyor <small style="text-transform:none;letter-spacing:0">(Türkiye saati)</small></h4><div class="kure-h">${tr.map((n,h)=>`<i class="${h===nowT?'now':''}" style="height:${Math.max(3,Math.round(n/mx*100))}%" title="${kureHM(h)} · ${n} sipariş"></i>`).join('')}</div><div class="kure-hx"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>`:'';})()}`:''}
+        return sum>=6?`<h4 style="margin-top:14px">Siparişler günün hangi saatinde geliyor <small style="text-transform:none;letter-spacing:0">(Türkiye saati)</small></h4><div class="kure-h">${tr.map((n,h)=>`<i class="${h===nowT?'now':''}" style="height:${Math.max(3,Math.round(n/mx*100))}%" title="${kureHM(h)} · ${n} sipariş"></i>`).join('')}</div><div class="kure-hx"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>${(()=>{let b=0,bs=-1;for(let s=0;s<24;s++){const v=tr[s]+tr[(s+1)%24]+tr[(s+2)%24]+tr[(s+3)%24];if(v>bs){bs=v;b=s;}}
+          return `<div class="kure-t" style="cursor:default;margin-top:8px"><b>Reklam ve paylaşım saati</b><div class="kure-sub">Siparişlerin %${Math.round(bs/sum*100)}’i <b style="color:#7df9d0">TR ${kureHM(b)}–${kureHM(b+4)}</b> arasında geliyor. Etsy reklamı saat seçtirmez; günlük bütçeyi bu aralıktan önce artır, sosyal medya paylaşımını ve indirim duyurusunu bu saatlere koy.</div></div>`;})()}`:'';})()}`:''}
     <h4 style="margin-top:14px">Ülkeler</h4>${hit.map(c=>`<div class="kure-r" data-a="kurego" data-iso="${esc(c.iso)}"><span>${flag(c.label||c.name)}</span><div>${esc(c.label||c.name)} <small class="kure-clk" data-iso="${esc(c.iso)}">${kureClock(c)}</small><i style="width:${Math.max(4,Math.round(c.n/max*100))}%"></i></div><span><b class="n">${c.n}</b> <small>%${Math.round(c.n/total*100)}</small></span></div>`).join('')||'<div class="kure-sub">Henüz sipariş yok. İlk sipariş geldiğinde ülke burada parlayacak.</div>'}
     ${unk.length?`<div class="kure-sub" style="margin-top:10px">Haritada bulunamayan: ${unk.map(esc).join(', ')}</div>`:''}`;
   clearInterval(KURE.clk);KURE.clk=setInterval(()=>{if(!cv.isConnected){clearInterval(KURE.clk);return;}document.querySelectorAll('.kure-clk').forEach(e=>{const c=K.by[e.dataset.iso];if(c)e.textContent=kureClock(c);});},30000);
@@ -4688,6 +4702,218 @@ ACT.kurego=x=>{const s=KURE.st,c=s&&kureLoad().by[x.dataset.iso];if(!c)return;co
 ACT.kurez=x=>{const s=KURE.st;if(s)s.zoom=Math.max(0.8,Math.min(3.2,s.zoom*(+x.dataset.z>0?1.25:0.8)));};
 ACT.kurep=()=>{const s=KURE.st;if(!s)return;s.auto=!s.auto;const b=document.getElementById('kurepb');if(b)b.textContent=s.auto?'⏸':'▶';};
 AFTER.atlas=()=>{kureStart().catch(()=>{});};
+/* ================= v28 (02.12.2026): 🤝 Ortaklık defteri · 🚚 Dropsure merkezi ================= */
+(function(){const st=document.createElement('style');st.textContent=`
+.dc-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:16px}.dc-grid>.card{margin:0}
+.dc-12{grid-column:span 12}.dc-8{grid-column:span 8}.dc-6{grid-column:span 6}.dc-4{grid-column:span 4}
+@media(max-width:1000px){.dc-8,.dc-6,.dc-4{grid-column:span 12}}
+.dc-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.dc-kpi>div{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface)}
+.dc-kpi b{display:block;font-size:24px;line-height:1.15}.dc-kpi span{font-size:12px;color:var(--ink-2)}.dc-kpi small{display:block;color:var(--ink-2);margin-top:2px}
+.dc-pos{color:var(--green)}.dc-neg{color:#c62828}.dc-tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;background:var(--orange-bg);color:var(--orange)}
+.dc-tag.r{background:#fde4e4;color:#8f1d1d}.dc-tag.g{background:var(--green-bg);color:var(--green)}
+.dc-ok{color:var(--ink-2);font-size:13px;padding:6px 0}
+.pt-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.pt-p{border:1.5px solid var(--line);border-radius:18px;padding:16px;background:var(--surface)}
+.pt-p h4{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.pt-bal{font-size:26px;font-weight:800;line-height:1.1}.pt-row{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2);margin-top:4px}
+.pt-pay{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--green-bg);margin-top:8px;font-weight:600}
+.pt-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
+.pt-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}.pt-bar i{display:block;height:100%;background:var(--teal)}
+`;document.head.appendChild(st);})();
+
+const usd=n=>(n<0?'−':'')+'$'+Math.abs(n||0).toFixed(2);
+const usdTl=(n,fx)=>usd(n)+(fx&&fx.USD?` <span class="hint">(${tl(n*fx.USD)})</span>`:'');
+const dcT=(head,rows,empty)=>rows.length?`<div class="tscroll" style="max-height:360px;overflow:auto"><table class="ds-t"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:`<div class="dc-ok">✓ ${empty}</div>`;
+const dcName=o=>esc(String((o&&o.productName)||'—').split('\n')[0].replace(/^\d+×\s*/,'').slice(0,44));
+
+/* ============ 🤝 Ortaklık ============ */
+S.pt={};S.ptStore=null;
+const PT_CATS=['Kargo','Ürün / tedarik','Reklam','Etsy ücreti','Yazılım / abonelik','Diğer'];
+async function ptLoad(st,force){if(!S.pt[st]||force)S.pt[st]=await api('partnerLoad',S.pass,st);return S.pt[st];}
+function ptCalc(d){
+  const P=d.partners||[],E=d.entries||[],tot=P.reduce((a,p)=>a+(+p.share||0),0),sh={};
+  P.forEach(p=>{sh[p.id]=tot>0?(+p.share||0)/tot:1/Math.max(1,P.length);});
+  const r={};P.forEach(p=>{r[p.id]={p,paid:0,taken:0,sent:0,got:0,cats:{}};});
+  let exp=0,taken=0;
+  E.forEach(e=>{const v=e.amount*(e.rate||1),x=r[e.who];if(!x)return;
+    if(e.kind==='gider'){x.paid+=v;exp+=v;x.cats[e.cat||'Diğer']=(x.cats[e.cat||'Diğer']||0)+v;}
+    else if(e.kind==='aldi'){x.taken+=v;taken+=v;}
+    else if(e.kind==='transfer'){x.sent+=v;if(r[e.to])r[e.to].got+=v;}});
+  /* bakiye > 0: ortaklar ona borçlu · < 0: o ortaklara borçlu */
+  const L=P.map(p=>{const x=r[p.id];x.share=sh[p.id];x.fairExp=exp*sh[p.id];x.fairTake=taken*sh[p.id];x.bal=(x.paid-x.fairExp)-(x.taken-x.fairTake)+x.sent-x.got;return x;});
+  const deb=L.filter(x=>x.bal<-0.5).map(x=>({n:x.p.name,v:-x.bal})).sort((a,b)=>b.v-a.v),cre=L.filter(x=>x.bal>0.5).map(x=>({n:x.p.name,v:x.bal})).sort((a,b)=>b.v-a.v),pay=[];
+  let i=0,j=0;while(i<deb.length&&j<cre.length){const v=Math.min(deb[i].v,cre[j].v);pay.push([deb[i].n,cre[j].n,v]);deb[i].v-=v;cre[j].v-=v;if(deb[i].v<0.5)i++;if(cre[j].v<0.5)j++;}
+  const cats={};E.forEach(e=>{if(e.kind==='gider')cats[e.cat||'Diğer']=(cats[e.cat||'Diğer']||0)+e.amount*(e.rate||1);});
+  return {L,exp,taken,pay,cats};
+}
+async function ptView(stu){
+  const mine=stu?(S.stores[0]||''):'';
+  if(stu)S.ptStore=mine;else if(!S.ptStore||!S.stores.includes(S.ptStore))S.ptStore=S.stores[0]||'';
+  const st=S.ptStore,sel=stu?'':`<select data-c="ptstore">${S.stores.map(s=>`<option ${s===st?'selected':''}>${esc(s)}</option>`).join('')}</select>`;
+  const head=vhead('Ortaklık','Mağazayı birlikte açanlar için hesap defteri: kim cebinden ne ödedi, kim ne aldı, kim kime ne kadar borçlu.',sel)+subtabsHTML();
+  let d;try{d=await ptLoad(st);}catch(e){return head+emptyBox('users','Ortaklık defteri açılamadı',esc(e.message||e));}
+  const fx=await getFx(),c=ptCalc(d),P=d.partners||[],nm=id=>(P.find(p=>p.id===id)||{}).name||'?';
+  const setup=`<div class="card"><h3>Ortaklar <span class="hint">pay boş bırakılırsa eşit bölünür</span></h3>
+    <div id="ptps">${(P.length?P:[{id:'',name:'',share:''},{id:'',name:'',share:''}]).map(p=>`<div class="kv" style="margin-bottom:6px" data-ptp="${esc(p.id)}"><input placeholder="Ortağın adı (örn. Furkan)" value="${esc(p.name)}" style="flex:2"><input type="number" min="0" max="100" step="1" placeholder="Pay %" value="${esc(p.share||'')}" style="flex:1"></div>`).join('')}</div>
+    <div class="kv"><button data-a="ptaddp">+ Ortak ekle</button><button class="pri" data-a="ptsavep">Ortakları kaydet</button></div></div>`;
+  if(!P.length)return head+`<div class="box info" style="margin-bottom:16px"><b>Başlamak için ortakların adını yaz.</b> Sonra her ödeme tek satırda girilir: “Furkan · Kargo · 5.000 ₺”. Panel kimin ne kadar ödediğini ve kimin kime borçlu olduğunu kendisi hesaplar.</div>`+setup;
+  const today=new Date(Date.now()+3*36e5).toISOString().slice(0,10);
+  const form=`<div class="card"><h3>Yeni kayıt</h3><div class="pt-form">
+     <label class="f">Kim<select id="pt_who">${P.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>
+     <label class="f">Ne yaptı<select id="pt_kind" data-c="ptkind"><option value="gider">Mağaza için ödedi</option><option value="aldi">Mağazadan para aldı</option><option value="transfer">Ortağına ödedi</option></select></label>
+     <label class="f" id="pt_catw">Ne için<select id="pt_cat">${PT_CATS.map(x=>`<option>${x}</option>`).join('')}</select></label>
+     <label class="f" id="pt_tow" style="display:none">Kime<select id="pt_to">${P.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>
+     <label class="f">Tutar<input id="pt_amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="5000"></label>
+     <label class="f">Para birimi<select id="pt_cur"><option value="TRY">₺ TL</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option></select></label>
+     <label class="f">Tarih<input id="pt_date" type="date" value="${today}"></label>
+     <label class="f" style="grid-column:span 2">Not<input id="pt_note" placeholder="örn. Kasım Dropsure ödemesi"></label>
+     <button class="pri" data-a="ptadd">Kaydet</button></div>
+     <p class="hint" style="margin-top:8px">Dolar ve euro girişleri o günün kuruyla TL’ye çevrilip saklanır ($1 = ${fx.USD?fx.USD.toFixed(2):'?'} ₺); sonradan kur değişse de hesap oynamaz.</p></div>`;
+  const people=`<div class="pt-people">${c.L.map(x=>`<div class="pt-p"><h4>${esc(x.p.name)} <span class="hint">pay %${Math.round(x.share*100)}</span></h4>
+      <div class="pt-bal ${x.bal>0.5?'dc-pos':x.bal<-0.5?'dc-neg':''}">${x.bal>0.5?'+':''}${tl(x.bal)}</div><div class="hint">${x.bal>0.5?'alacaklı':x.bal<-0.5?'borçlu':'hesap denk'}</div>
+      <div class="pt-row"><span>Cebinden ödedi</span><b>${tl(x.paid)}</b></div><div class="pt-row"><span>Payına düşen gider</span><b>${tl(x.fairExp)}</b></div>
+      ${c.taken?`<div class="pt-row"><span>Mağazadan aldı</span><b>${tl(x.taken)}</b></div>`:''}${x.sent||x.got?`<div class="pt-row"><span>Ortağa ödedi / aldı</span><b>${tl(x.sent)} / ${tl(x.got)}</b></div>`:''}
+      <div class="pt-bar"><i style="width:${c.exp?Math.round(x.paid/c.exp*100):0}%"></i></div><div class="hint">giderlerin %${c.exp?Math.round(x.paid/c.exp*100):0}’ini ödedi</div></div>`).join('')}</div>`;
+  const settle=`<div class="card"><h3>Hesaplaşma <span class="hint">herkesin eşitlenmesi için</span></h3>${c.pay.length?c.pay.map(([a,b,v])=>`<div class="pt-pay">💸 <span><b>${esc(a)}</b> → <b>${esc(b)}</b></span><span style="margin-left:auto">${tl(v)}</span></div>`).join(''):'<div class="dc-ok">✓ Kimse kimseye borçlu değil.</div>'}
+     <div class="kvrow" style="margin-top:12px"><span>Toplam ortak gider</span><b>${tl(c.exp)}</b></div>${c.taken?`<div class="kvrow"><span>Mağazadan alınan toplam</span><b>${tl(c.taken)}</b></div>`:''}
+     ${Object.keys(c.cats).sort((a,b)=>c.cats[b]-c.cats[a]).map(k=>`<div class="kvrow"><span>${esc(k)}</span><b>${tl(c.cats[k])} <span class="hint">%${Math.round(c.cats[k]/c.exp*100)}</span></b></div>`).join('')}</div>`;
+  const KT={gider:'ödedi',aldi:'mağazadan aldı',transfer:'ortağına ödedi'};
+  const rows=(d.entries||[]).slice().sort((a,b)=>(b.date+b.at).localeCompare(a.date+a.at)).slice(0,400).map(e=>`<tr><td>${esc(e.date.split('-').reverse().join('.'))}</td><td><b>${esc(nm(e.who))}</b></td><td>${KT[e.kind]||''}${e.kind==='transfer'?' → <b>'+esc(nm(e.to))+'</b>':e.kind==='gider'?' · '+esc(e.cat||''):''}</td>
+     <td class="ds-num"><b>${e.cur==='TRY'?tl(e.amount):esc(e.amount.toFixed(2)+' '+e.cur)}</b>${e.cur!=='TRY'?`<div class="hint">${tl(e.amount*e.rate)} · kur ${e.rate}</div>`:''}</td><td class="hint">${esc(e.note||'')}</td><td><button data-a="ptdel" data-id="${esc(e.id)}" title="Sil">✕</button></td></tr>`);
+  return head+people+`<div class="dc-grid"><div class="dc-6">${settle}</div><div class="dc-6">${form}</div>
+    <div class="card dc-12"><h3>Kayıtlar <span class="hint">${(d.entries||[]).length}</span></h3>${dcT(['Tarih','Kim','İşlem','Tutar','Not',''],rows,'Henüz kayıt yok. İlk ödemeyi yukarıdan gir.')}</div>
+    <div class="dc-12"><details><summary>Ortakları ve payları düzenle</summary>${setup}</details></div></div>`;
+}
+VIEW.ortak=()=>ptView(false);VIEW.sOrtak=()=>ptView(true);
+CHG.ptstore=x=>{S.ptStore=x.value;render();};
+CHG.ptkind=x=>{$('#pt_catw').style.display=x.value==='gider'?'':'none';$('#pt_tow').style.display=x.value==='transfer'?'':'none';};
+ACT.ptaddp=()=>{const w=$('#ptps');if(w.children.length>=8){oops('En çok 8 ortak');return;}const d=document.createElement('div');d.className='kv';d.style.marginBottom='6px';d.dataset.ptp='';d.innerHTML='<input placeholder="Ortağın adı" style="flex:2"><input type="number" min="0" max="100" step="1" placeholder="Pay %" style="flex:1">';w.appendChild(d);d.querySelector('input').focus();};
+ACT.ptsavep=async()=>{const L=[...document.querySelectorAll('#ptps [data-ptp]')].map(r=>{const i=r.querySelectorAll('input');return {id:r.dataset.ptp,name:i[0].value.trim(),share:i[1].value};}).filter(x=>x.name);
+  if(!L.length){oops('En az bir ortak adı yaz');return;}
+  try{S.pt[S.ptStore]=await api('partnerSave',S.pass,S.ptStore,'partners',{partners:L});toast('Ortaklar kaydedildi ✓');render();}catch(e){oops(e.message||e);}};
+ACT.ptadd=async x=>{const fx=await getFx(),cur=$('#pt_cur').value,p={who:$('#pt_who').value,kind:$('#pt_kind').value,cat:$('#pt_cat').value,to:$('#pt_to').value,amount:$('#pt_amt').value,cur,rate:cur==='TRY'?1:+(fx[cur]||0).toFixed(4),date:$('#pt_date').value,note:$('#pt_note').value};
+  if(!(parseFloat(String(p.amount).replace(',','.'))>0)){oops('Tutarı yaz');return;}
+  x.disabled=true;try{S.pt[S.ptStore]=await api('partnerSave',S.pass,S.ptStore,'add',p);toast('Kaydedildi ✓');render();}catch(e){x.disabled=false;oops(e.message||e);}};
+ACT.ptdel=async x=>{if(!await ask('Bu kayıt silinsin mi?',{yes:'Sil',danger:true}))return;try{S.pt[S.ptStore]=await api('partnerSave',S.pass,S.ptStore,'del',{id:x.dataset.id});toast('Silindi');render();}catch(e){oops(e.message||e);}};
+
+/* ============ 🚚 Dropsure merkezi ============ */
+S.dss={};S.dscStore=null;S.dsLim=+(store.get('oh_dslim')||60);
+async function dssLoad(st,force){if(!S.dss[st]||force){try{S.dss[st]=(await api('getDropsure',S.pass,st))||{rows:[]};}catch(e){S.dss[st]={rows:[],error:e.message};}}return S.dss[st];}
+const dsNoteOf=o=>String(o.agentNote||'').split('\n').find(l=>/^Dropsure:/.test(l))||'';
+const dsN=(s,re)=>{const m=String(s).match(re);return m?+m[1]:0;};
+function dsParse(o){const n=dsNoteOf(o);if(!n)return null;
+  return {paid:dsN(n,/ödenen \$([\d.]+)/),prod:dsN(n,/ürün \$([\d.]+)/),ship:dsN(n,/kargo \$([\d.]+)/),tax:dsN(n,/vergi \$([\d.]+)/),extra:dsN(n,/ek ücret \$([\d.]+)/),line:((n.match(/\) · ([^·]+?)(?: · DS SKU|$)/)||[])[1]||'').trim(),dsku:((n.match(/DS SKU (.+)$/)||[])[1]||'').trim()};}
+const dsLogAt=(o,re)=>{const l=String(o.log||'').split('\n').find(x=>re.test(x));const t=l?Date.parse(l.slice(0,16)+':00Z'):0;return t||0;};
+const dsOV=(o,re)=>{const m=String(o.orderValue||'').match(re);return m?+m[1].replace(/,/g,''):0;};
+const dsSku=o=>{const L=String(o.variant||'').split('\n');return L.length===1?((L[0].match(/\[SKU ([^\]]+)\]/)||[])[1]||''):'';};
+function dscCalc(st,data,fx,snap){
+  const O=(S.orders||[]).filter(o=>o.store===st),now=Date.now(),cur=data?fxCurOf(data):'USD',k=((fx[cur]||1)/(fx.USD||1));   /* mağaza para birimi -> USD */
+  const R={};if(data)(data.ledger||[]).forEach(x=>{if(!x.rid)return;const r=R[x.rid]||(R[x.rid]={net:0,gross:0});if(x.cat==='sale'){r.net+=x.net||0;r.gross+=(x.amt||0)+(x.tax||0);}else if(x.cat==='refund')r.net+=x.net||0;});
+  const rows=[];let paidAll=0,paidMonth=0,extraM=0,extraN=0,profit=0,rev=0,cost=0;const ym=new Date().toISOString().slice(0,7);
+  O.forEach(o=>{const c=(+o.costProduct||0)+(+o.costShip||0);if(!(c>0)||String(o.costCurrency||'').toUpperCase()!=='USD'||o.status==='cancelled')return;
+    const d=dsParse(o),r=R[String(o.etsyOrderId)];let net,est=false;
+    if(r)net=r.net*k;else{const it=dsOV(o,/\$([\d.,]+) items/),sh=dsOV(o,/\+ \$([\d.,]+) shipping/);net=(it+sh)*0.87;est=true;}
+    const x={o,cost:c,ship:+o.costShip||0,net,est,p:net-c,ratio:net>0?c/net:9,d};rows.push(x);
+    paidAll+=c;if(String(o.created).slice(0,7)===ym)paidMonth+=c;profit+=x.p;rev+=net;cost+=c;
+    if(d&&d.extra&&String(o.created).slice(0,7)===ym){extraM+=d.extra;extraN++;}});
+  rows.sort((a,b)=>String(b.o.created).localeCompare(String(a.o.created)));
+  const lim=S.dsLim/100,loss=rows.filter(x=>x.ratio>lim);
+  /* Dropsure anlık görüntüsü */
+  const SR=(snap&&snap.rows)||[],byE={};SR.forEach(r=>{(byE[r.etsy]=byE[r.etsy]||[]).push(r);});
+  const hub={};O.forEach(o=>{if(o.etsyOrderId)hub[String(o.etsyOrderId)]=o;});
+  const unpaid=SR.filter(r=>r.ds==='quoted'||r.ds==='quote_requested').map(r=>({r,o:hub[r.etsy],amt:+r.total||+r.amt||0})).sort((a,b)=>String((a.o&&a.o.shipBy)||'9').localeCompare(String((b.o&&b.o.shipBy)||'9')));
+  const debt=unpaid.reduce((a,x)=>a+x.amt,0);
+  const missing=snap&&SR.length?O.filter(o=>(o.status||'new')==='new'&&o.etsyOrderId&&!byE[String(o.etsyOrderId)]&&(now-Date.parse(o.created))>6*36e5&&(now-Date.parse(o.created))<45*864e5):[];
+  const dup=Object.keys(byE).filter(e=>byE[e].filter(r=>r.ds!=='cancelled').length>1);
+  const cancel=O.filter(o=>o.status==='cancelled'&&(byE[String(o.etsyOrderId)]||[]).some(r=>r.ds!=='cancelled'));
+  /* kargo / teslimat */
+  const bridge=O.filter(o=>String(o.tracking||'').trim()&&o.status==='shipped'&&!/^Etsy: shipped/m.test(String(o.agentNote||'')));
+  const stuck=O.filter(o=>o.status==='ordered'&&!String(o.tracking||'').trim()&&dsNoteOf(o)&&(now-Date.parse(o.created))>6*864e5);
+  const C={};rows.forEach(x=>{const c=x.o.country||'?',g=C[c]||(C[c]={c,n:0,ship:0,buyer:0,net:0,p:0,dd:0,dn:0});g.n++;g.ship+=x.ship;g.buyer+=dsOV(x.o,/\+ \$([\d.,]+) shipping/);g.net+=x.net;g.p+=x.p;
+    const t1=dsLogAt(x.o,/tracking=|status=shipped/),t2=x.o.status==='delivered'?dsLogAt(x.o,/status=delivered/):0;if(t1&&t2&&t2>t1){g.dd+=(t2-t1)/864e5;g.dn++;}});
+  const countries=Object.values(C).sort((a,b)=>b.n-a.n);
+  const way=O.filter(o=>o.status==='shipped'&&String(o.tracking||'').trim()).map(o=>{const g=C[o.country||'?'],t1=dsLogAt(o,/tracking=|status=shipped/)||Date.parse(o.created),avg=g&&g.dn?g.dd/g.dn:0;return {o,t1,days:(now-t1)/864e5,eta:avg?new Date(t1+avg*864e5):null,avg};}).sort((a,b)=>b.days-a.days);
+  const Lh={};rows.forEach(x=>{const l=(x.o.carrier||'?');const g=Lh[l]||(Lh[l]={l,n:0,ship:0,dd:0,dn:0});g.n++;g.ship+=x.ship;const t1=dsLogAt(x.o,/tracking=|status=shipped/),t2=x.o.status==='delivered'?dsLogAt(x.o,/status=delivered/):0;if(t1&&t2&&t2>t1){g.dd+=(t2-t1)/864e5;g.dn++;}});
+  const taxDup=rows.filter(x=>String(x.o.taxCode||'').trim()&&x.d&&x.d.tax>0);
+  /* SKU defteri + fiyat değişimi */
+  const SK={},PR={};rows.slice().reverse().forEach(x=>{const s=dsSku(x.o),d=x.d;if(!d||!d.dsku||/,/.test(d.dsku))return;
+    if(s){const key=s+' · '+String(x.o.variant||'').replace(/\s*\[SKU[^\]]*\]/,'').slice(0,60);(SK[key]=SK[key]||{}),(SK[key][d.dsku]=(SK[key][d.dsku]||0)+1);}
+    if(d.prod>0&&(+x.o.qty||1)===1)(PR[d.dsku]=PR[d.dsku]||[]).push({v:d.prod,o:x.o});});
+  const skuBad=Object.keys(SK).filter(k=>Object.keys(SK[k]).length>1).map(k=>({k,m:SK[k]}));
+  const priceUp=Object.keys(PR).map(s=>{const a=PR[s];if(a.length<2)return null;const last=a[a.length-1].v,prev=a[a.length-2].v;return last>prev*1.03?{s,prev,last,o:a[a.length-1].o}:null;}).filter(Boolean);
+  /* ürün kârı (simülatör için) */
+  const PD={};rows.forEach(x=>{const id=(String(x.o.productLink||'').match(/listing\/(\d+)/)||[])[1]||dcName(x.o),g=PD[id]||(PD[id]={id,name:String(x.o.productName||'').split('\n')[0],n:0,net:0,cost:0,items:0});g.n++;g.net+=x.net;g.cost+=x.cost;g.items+=dsOV(x.o,/\$([\d.,]+) items/);});
+  const prods=Object.values(PD).map(g=>{g.p=g.net-g.cost;g.m=g.net?g.p/g.net:0;return g;}).sort((a,b)=>b.p-a.p);
+  return {O,rows,paidAll,paidMonth,extraM,extraN,profit,rev,cost,loss,unpaid,debt,missing,dup,cancel,bridge,stuck,countries,way,lines:Object.values(Lh).sort((a,b)=>b.n-a.n),taxDup,skuBad,skuN:Object.keys(SK).length,priceUp,prods,snapAt:snap&&snap.at,hasSnap:!!(snap&&SR.length),cur,k};
+}
+async function dscView(stu){
+  const mine=stu?(S.stores[0]||''):'';
+  if(stu)S.dscStore=mine;else if(!S.dscStore||!S.stores.includes(S.dscStore))S.dscStore=(S.finStore&&S.finStore!=='*'&&S.stores.includes(S.finStore))?S.finStore:(S.stores[0]||'');
+  const st=S.dscStore,sel=stu?'':`<select data-c="dscstore">${S.stores.map(s=>`<option ${s===st?'selected':''}>${esc(s)}</option>`).join('')}</select>`;
+  const head=vhead('Dropsure','Ödeme kuyruğu, sipariş başına gerçek kâr, kargo ve teslimat takibi, uyarılar.',sel+`<button class="pri" data-a="dssync">🚚 Dropsure senkron</button>`)+subtabsHTML();
+  const fx=await getFx(),F=await fxLoad(st),data=F&&F.snapshot&&F.snapshot.data,snap=await dssLoad(st),m=dscCalc(st,data,fx,snap);
+  if(!m.rows.length&&!m.hasSnap)return head+emptyBox('box',esc(st)+' için henüz Dropsure verisi yok','Dropsure’da Orders sayfasını aç ve senkron yer imine bas. Takip numaraları ve gerçek maliyetler geldikçe bu sayfa dolar.',`<button class="pri" data-a="dssync">🚚 Kurulumu aç</button>`);
+  const cal=data?payCalendar(data):null,k=m.k,d2=d=>new Date(d).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
+  const due=o=>{if(!o||!o.shipBy)return '';const dd=Math.ceil((Date.parse(o.shipBy)-Date.now())/864e5);return dd<0?`<span class="dc-tag r">${-dd} gün gecikti</span>`:dd<=1?'<span class="dc-tag r">bugün ödenmeli</span>':`<span class="dc-tag">${dd} gün</span>`;};
+  const alerts=[];const A=(n,t,c)=>{if(n)alerts.push(`<span class="ds-chip ${c||'y'}">${n} ${t}</span>`);};
+  A(m.unpaid.length,'ödenmemiş','r');A(m.loss.length,'zarar / düşük kâr','r');A(m.bridge.length,'takip Etsy’ye girilmemiş');A(m.stuck.length,'takılan sipariş');A(m.missing.length,'Dropsure’a düşmemiş','r');A(m.dup.length,'çift sipariş','r');A(m.cancel.length,'iptal ama Dropsure’da açık','r');A(m.taxDup.length,'çift vergi şüphesi','r');A(m.priceUp.length,'maliyet artışı');A(m.skuBad.length,'SKU uyuşmazlığı');
+  const kpi=`<div class="dc-kpi">
+    <div><span>Ödenmemiş Dropsure borcu</span><b class="${m.debt?'dc-neg':''}">${usd(m.debt)}</b><small>${tl(m.debt*fx.USD)} · ${m.unpaid.length} sipariş</small></div>
+    <div><span>Bu ay Dropsure’a ödenen</span><b>${usd(m.paidMonth)}</b><small>${tl(m.paidMonth*fx.USD)} · toplam ${usd(m.paidAll)}</small></div>
+    <div><span>Gerçek kâr (maliyeti kesin ${m.rows.length} sipariş)</span><b class="${m.profit>=0?'dc-pos':'dc-neg'}">${usd(m.profit)}</b><small>${tl(m.profit*fx.USD)} · reklam hariç</small></div>
+    <div><span>Maliyet oranı</span><b>${m.rev?Math.round(m.cost/m.rev*100):0}%</b><small>Etsy net gelirinin Dropsure’a giden kısmı</small></div>
+    <div><span>Bu ay ek ücret</span><b>${usd(m.extraM)}</b><small>${m.extraN} siparişte Dropsure ek ücreti</small></div></div>
+    <div class="ds-sum">${alerts.join('')||'<span class="ds-chip g">✓ Uyarı yok</span>'}<span class="hint" style="align-self:center">${m.snapAt?'Dropsure son okuma: '+esc(agoTR(Date.parse(m.snapAt))):'Dropsure listesi henüz kaydedilmedi: senkrona bir kez bas.'}</span></div>`;
+  /* kartlar */
+  const queue=dcT(['Sipariş','Ürün','Son kargo','Tutar'],m.unpaid.map(x=>`<tr><td><b data-copy="${esc(x.r.etsy)}">#${esc(x.r.etsy)}</b></td><td>${dcName(x.o)}</td><td>${x.o&&x.o.shipBy?d2(x.o.shipBy)+' ':''}${due(x.o)}</td><td class="ds-num">${usdTl(x.amt,fx)}</td></tr>`),'Dropsure’da ödenmeyi bekleyen sipariş yok.');
+  let cash='';if(cal&&cal.list.length){const up=cal.list.filter(r=>r.date>=new Date(Date.now()-864e5)).slice(0,6),need=m.debt*fx.USD/(fx[m.cur]||1);let cum=0,ok=null;up.forEach(r=>{cum+=r.total;if(ok===null&&cum>=need)ok=r.date;});
+    cash=`<div class="kvrow"><span>Dropsure’a gereken</span><b>${usdTl(m.debt,fx)}</b></div>${up.map(r=>`<div class="kvrow"><span>${d2(r.date)} Etsy’den serbest kalacak</span><b>${fxM(r.total,m.cur)}</b></div>`).join('')}
+      <div class="box ${m.debt&&ok===null?'warn':'info'}" style="margin-top:10px">${!m.debt?'Ödenmemiş borç yok.':ok?`Bekleyen Etsy ödemeleri borcu <b>${d2(ok)}</b> itibarıyla karşılıyor.`:'Önümüzdeki Etsy ödemeleri bu borcu karşılamıyor; ödemeyi böl ya da ek nakit ayır.'}</div>`;}
+  else cash='<div class="dc-ok">Etsy finans verisi gelince burada “hangi gün ne yatıyor, Dropsure’a ne lazım” karşılaştırması görünür.</div>';
+  const prof=dcT(['Sipariş','Ürün','Etsy net','Dropsure','Kâr','Oran'],m.rows.slice(0,60).map(x=>`<tr><td><b>#${esc(x.o.etsyOrderId)}</b><div class="hint">${esc(String(x.o.created).slice(0,10))} ${flag(x.o.country)}</div></td><td>${dcName(x.o)}</td><td class="ds-num">${usd(x.net)}${x.est?' <span class="hint">tahmini</span>':''}</td><td class="ds-num">${usd(x.cost)}<div class="hint">kargo ${usd(x.ship)}</div></td><td class="ds-num"><b class="${x.p>=0?'dc-pos':'dc-neg'}">${usd(x.p)}</b></td><td>${x.ratio>S.dsLim/100?`<span class="dc-tag r">%${Math.round(x.ratio*100)}</span>`:'%'+Math.round(x.ratio*100)}</td></tr>`),'Maliyeti Dropsure’dan gelen sipariş yok.');
+  const lossB=`<div class="kv" style="margin-bottom:8px"><span class="hint">Maliyet, Etsy net gelirinin şu oranını geçerse uyar:</span><input type="number" min="20" max="150" step="5" value="${S.dsLim}" data-c="dslim" style="width:80px"> %</div>`;
+  const cT=dcT(['Ülke','Sipariş','Ort. kargo maliyeti','Alıcının ödediği kargo','Ort. Etsy net','Ort. kâr','Ort. teslim'],m.countries.map(g=>`<tr><td>${flag(g.c)} ${esc(g.c)}</td><td>${g.n}</td><td class="ds-num">${usd(g.ship/g.n)}</td><td class="ds-num">${usd(g.buyer/g.n)}</td><td class="ds-num">${usd(g.net/g.n)}</td><td class="ds-num"><b class="${g.p>=0?'dc-pos':'dc-neg'}">${usd(g.p/g.n)}</b></td><td>${g.dn?(g.dd/g.dn).toFixed(1)+' gün':'—'}</td></tr>`),'Henüz veri yok.');
+  const lT=dcT(['Kargo','Sipariş','Ort. maliyet','Ort. teslim'],m.lines.map(g=>`<tr><td>${esc(g.l)}</td><td>${g.n}</td><td class="ds-num">${usd(g.ship/g.n)}</td><td>${g.dn?(g.dd/g.dn).toFixed(1)+' gün ('+g.dn+')':'—'}</td></tr>`),'Henüz veri yok.');
+  const wT=dcT(['Sipariş','Ülke','Takip','Yolda','Tahmini teslim'],m.way.slice(0,40).map(x=>`<tr><td><b>#${esc(x.o.etsyOrderId)}</b></td><td>${flag(x.o.country)}</td><td class="ds-num"><span data-copy="${esc(x.o.tracking)}">${esc(x.o.tracking)}</span><div class="hint">${esc(x.o.carrier||'')}</div></td><td>${Math.floor(x.days)} gün${x.avg&&x.days>x.avg*1.5?' <span class="dc-tag r">gecikiyor</span>':''}</td><td>${x.eta?d2(x.eta):'<span class="hint">veri birikiyor</span>'}</td></tr>`),'Yolda sipariş yok.');
+  const bT=dcT(['Sipariş','Ürün','Takip no (kopyalamak için tıkla)',''],m.bridge.map(o=>`<tr><td><b>#${esc(o.etsyOrderId)}</b></td><td>${dcName(o)}</td><td class="ds-num"><b data-copy="${esc(o.tracking)}">${esc(o.tracking)}</b><div class="hint">${esc(o.carrier||'')}</div></td><td><a href="https://www.etsy.com/your/orders/sold?order_id=${esc(o.etsyOrderId)}" target="_blank" rel="noopener">Etsy’de aç</a></td></tr>`),'Takip numarası olan her sipariş Etsy’de de kargolanmış görünüyor.');
+  const sT=dcT(['Sipariş','Ürün','Sipariş tarihi','Bekleme'],m.stuck.map(o=>`<tr><td><b>#${esc(o.etsyOrderId)}</b></td><td>${dcName(o)}</td><td>${d2(o.created)}</td><td><span class="dc-tag r">${Math.floor((Date.now()-Date.parse(o.created))/864e5)} gün</span></td></tr>`),'Ödenip de 6 günden uzun takipsiz kalan sipariş yok.');
+  const oList=(L,why)=>L.map(o=>`<tr><td><b data-copy="${esc(o.etsyOrderId)}">#${esc(o.etsyOrderId)}</b></td><td>${dcName(o)}</td><td class="ds-why">${why}</td></tr>`);
+  const warnRows=oList(m.missing,'Etsy’de var, Dropsure listesinde yok: Dropsure’da “Sync Order” yap').concat(m.dup.map(e=>`<tr><td><b data-copy="${esc(e)}">#${esc(e)}</b></td><td>${dcName(m.O.find(o=>String(o.etsyOrderId)===e))}</td><td class="ds-why">Dropsure’da iki kez açılmış: ödemeden önce birini iptal et</td></tr>`),oList(m.cancel,'Etsy’de iptal, Dropsure’da hâlâ açık: iptal et, ödendiyse iade iste'),m.taxDup.map(x=>`<tr><td><b>#${esc(x.o.etsyOrderId)}</b></td><td>${dcName(x.o)}</td><td class="ds-why">Vergiyi Etsy tahsil etmiş, Dropsure’da ayrıca ${usd(x.d.tax)} vergi görünüyor</td></tr>`),m.priceUp.map(x=>`<tr><td><b>${esc(x.s)}</b></td><td>${dcName(x.o)}</td><td class="ds-why">Ürün maliyeti ${usd(x.prev)} → ${usd(x.last)} (%${Math.round((x.last/x.prev-1)*100)} artış). Aynı kâr için Etsy fiyatını yaklaşık ${usd((x.last-x.prev)/0.75)} artır.</td></tr>`),m.skuBad.map(x=>`<tr><td><b>${esc(x.k.split(' · ')[0])}</b></td><td>${esc(x.k.split(' · ').slice(1).join(' · '))}</td><td class="ds-why">Aynı ürün/seçenek farklı Dropsure SKU’larıyla gitmiş: ${esc(Object.keys(x.m).map(s=>s+' ×'+x.m[s]).join(', '))}. Yanlış ürün gitmiş olabilir.</td></tr>`));
+  const sim=m.prods.length?`<div class="pt-form"><label class="f" style="grid-column:span 2">Ürün<select id="sim_p" data-c="dssim">${m.prods.map((g,i)=>`<option value="${i}">${esc(String(g.name).slice(0,60))} (${g.n})</option>`).join('')}</select></label>
+     <label class="f">İndirim %<input id="sim_d" type="number" min="0" max="80" step="5" value="30" data-i="dssim"></label><label class="f">Etsy kesintisi %<input id="sim_f" type="number" min="5" max="40" step="1" value="${Math.round((1-Math.min(0.95,m.rows.reduce((a,x)=>a+x.net,0)/Math.max(1,m.rows.reduce((a,x)=>a+dsOV(x.o,/\$([\d.,]+) items/)+dsOV(x.o,/\+ \$([\d.,]+) shipping/),0))))*100)||15}" data-i="dssim"></label></div><div id="sim_out" style="margin-top:12px"></div>`:'<div class="dc-ok">Maliyeti bilinen ürün olunca burada indirim senaryosu hesaplanır.</div>';
+  S._sim=m.prods;
+  const pT=dcT(['Ürün','Sipariş','Etsy net','Dropsure','Kâr','Marj','Öneri'],m.prods.slice(0,40).map(g=>`<tr><td>${esc(String(g.name).slice(0,48))}</td><td>${g.n}</td><td class="ds-num">${usd(g.net)}</td><td class="ds-num">${usd(g.cost)}</td><td class="ds-num"><b class="${g.p>=0?'dc-pos':'dc-neg'}">${usd(g.p)}</b></td><td>%${Math.round(g.m*100)}</td><td>${g.m<0.1?'<span class="dc-tag r">reklamı kapat / fiyatı artır</span>':g.m>0.35&&g.n>=2?'<span class="dc-tag g">reklama yüklen</span>':'<span class="hint">izle</span>'}</td></tr>`),'Henüz veri yok.');
+  return head+kpi+`<div class="dc-grid">
+    <div class="card dc-6"><h3>Ödeme kuyruğu <span class="hint">son kargo tarihine göre</span></h3>${m.hasSnap?queue:'<div class="dc-ok">Dropsure senkronuna bir kez basınca ödenmemiş siparişler burada sıralanır.</div>'}</div>
+    <div class="card dc-6"><h3>Nakit eşleştirme <span class="hint">Etsy’den yatacak ↔ Dropsure borcu</span></h3>${cash}</div>
+    <div class="card dc-12"><h3>Dikkat isteyenler <span class="hint">eksik, çift, iptal, vergi, maliyet artışı, SKU</span></h3>${dcT(['Sipariş / SKU','Ürün','Ne yapmalı'],warnRows,'Eksik, çift ya da çakışan sipariş yok.')}</div>
+    <div class="card dc-6"><h3>Takip numarası köprüsü <span class="hint">Dropsure’da var, Etsy’ye girilmemiş</span></h3>${bT}</div>
+    <div class="card dc-6"><h3>Takılan siparişler <span class="hint">ödendi, takip çıkmadı</span></h3>${sT}</div>
+    <div class="card dc-12"><h3>Sipariş başına gerçek kâr <span class="hint">Etsy net − Dropsure, reklam hariç</span></h3>${lossB}${prof}</div>
+    <div class="card dc-12"><h3>Ürün kârlılığı <span class="hint">gerçek Dropsure maliyetiyle</span></h3>${pT}</div>
+    <div class="card dc-8"><h3>Ülke kârlılığı ve gerçek kargo</h3>${cT}</div>
+    <div class="card dc-4"><h3>Kargo karnesi</h3>${lT}</div>
+    <div class="card dc-6"><h3>Yoldaki siparişler <span class="hint">tahmini teslim</span></h3>${wT}</div>
+    <div class="card dc-6"><h3>Fiyat simülatörü <span class="hint">indirimde kalan kâr</span></h3>${sim}</div>
+    ${stu?'':`<div class="card dc-12"><h3>Bütün mağazalar karnesi</h3><div id="dskarne"><button data-a="dskarne">Karneyi getir</button> <span class="hint">her mağazanın maliyet oranı, borcu, takılan ve linksiz ürünleri</span></div></div>`}</div>`;
+}
+VIEW.dsc=()=>dscView(false);VIEW.sDs=()=>dscView(true);
+function dsSim(){const o=$('#sim_out'),g=(S._sim||[])[+($('#sim_p')||{}).value||0];if(!o||!g)return;
+  const disc=Math.max(0,Math.min(90,+$('#sim_d').value||0))/100,fee=Math.max(0,Math.min(60,+$('#sim_f').value||0))/100,avgItems=g.items/g.n,avgCost=g.cost/g.n;
+  /* geçmiş siparişlerdeki ortalama ödenen ürün tutarı zaten o günkü indirimle; liste fiyatını bilmediğimiz için "bugünkü satış fiyatı" üzerinden ek indirim hesaplanır */
+  const price=avgItems*(1-disc),net=price*(1-fee),p=net-avgCost,be=avgCost/(1-fee);
+  o.innerHTML=`<div class="kvrow"><span>Ortalama satış tutarı (geçmiş siparişler)</span><b>${usd(avgItems)}</b></div><div class="kvrow"><span>%${Math.round(disc*100)} ek indirimle satış</span><b>${usd(price)}</b></div><div class="kvrow"><span>Etsy kesintisi sonrası</span><b>${usd(net)}</b></div><div class="kvrow"><span>Ortalama Dropsure maliyeti</span><b>${usd(avgCost)}</b></div>
+    <div class="kvrow"><span>Sipariş başına kalan kâr</span><b class="${p>=0?'dc-pos':'dc-neg'}" style="font-size:20px">${usd(p)}</b></div><div class="box ${p<0?'warn':'info'}" style="margin-top:8px">${p<0?'Bu indirimde zarar ediyorsun.':'Bu indirimde kârdasın.'} Başa baş satış tutarı: <b>${usd(be)}</b> (bundan düşüğü zarar).</div>`;}
+AFTER.dsc=AFTER.sDs=()=>dsSim();CHG.dssim=()=>dsSim();INP.dssim=()=>dsSim();
+CHG.dscstore=x=>{S.dscStore=x.value;render();};
+CHG.dslim=x=>{S.dsLim=Math.max(20,Math.min(150,+x.value||60));store.set('oh_dslim',String(S.dsLim));render();};
+ACT.dskarne=async x=>{const w=$('#dskarne');w.innerHTML='<span class="hint">Yükleniyor…</span>';const fx=await getFx(),rows=[];
+  if(!S.cat)await loadCatalog().catch(()=>{});
+  for(const st of S.stores){const F=await fxLoad(st),data=F&&F.snapshot&&F.snapshot.data,snap=await dssLoad(st),m=dscCalc(st,data,fx,snap);
+    const nol=(S.cat||[]).filter(c=>c.store===st&&c.state==='active'&&!String(c.links1688||'').trim()).length,late=m.O.filter(o=>['new','ordered'].includes(o.status||'new')&&o.shipBy&&Date.parse(o.shipBy)<Date.now()&&!String(o.tracking||'').trim()).length;
+    rows.push(`<tr><td><b>${esc(st)}</b></td><td>${m.rows.length}</td><td>${m.rev?'%'+Math.round(m.cost/m.rev*100):'—'}</td><td class="ds-num"><b class="${m.profit>=0?'dc-pos':'dc-neg'}">${m.rows.length?usd(m.profit):'—'}</b></td><td class="ds-num">${m.hasSnap?usd(m.debt):'<span class="hint">senkron yok</span>'}</td><td>${m.stuck.length||'—'}</td><td>${late?`<span class="dc-tag r">${late}</span>`:'—'}</td><td>${nol||'—'}</td></tr>`);}
+  w.innerHTML=dcT(['Mağaza','Maliyetli sipariş','Maliyet oranı','Gerçek kâr','Dropsure borcu','Takılan','Geciken','Linksiz ürün'],rows,'Mağaza yok.');};
 boot();
 </script>
 </body>

@@ -85,24 +85,28 @@
     return { rows, partial: got >= 200 && !pf };
   }
   let busy = false;
-  async function round() {
+  async function round(auto) {
+    auto = auto === true;
     if (busy) return; busy = true;
     try {
+      if (auto && (!w || w.closed)) { say('Order Hub penceresi kapalı — otomatik senkron için “Yeniden oku”ya bas.'); return; }
       if (!w || w.closed) { w = window.open(HUB + '#dropsure-sync', 'ohsync'); ready = false; startHello(); }
       if (!w) { say('⚠ Açılır pencere engellendi: app.dropsure.com için izin ver, sonra “Yeniden oku”.'); return; }
       const R = await readAll();
       if (!R.rows.length) { say('⚠ Sipariş satırı bulunamadı. Dropsure’da Orders sayfasını aç ve tekrar dene.'); return; }
       if (!ready) say(R.rows.length + ' sipariş okundu — diğer pencerede Order Hub’a giriş yap…');
       await waitReady();
-      w.postMessage({ type: 'oh-dropsure', v: 1, at: Date.now(), partial: R.partial, account: T(document.querySelector('.user-name,.username,.navbar .dropdown-toggle')).slice(0, 60), rows: R.rows }, HUB_ORIGIN);
-      say(R.rows.length + ' sipariş gönderildi. Order Hub penceresinde önizlemeyi kontrol edip “Uygula”ya bas.');
-      try { w.focus(); } catch (e) {}
+      w.postMessage({ type: 'oh-dropsure', v: 2, auto: auto, at: Date.now(), partial: R.partial, account: T(document.querySelector('.user-name,.username,.navbar .dropdown-toggle')).slice(0, 60), rows: R.rows }, HUB_ORIGIN);
+      if (auto) say(R.rows.length + ' sipariş otomatik gönderildi…');
+      else { say(R.rows.length + ' sipariş gönderildi. Order Hub penceresinde önizlemeyi kontrol edip “Seçilenleri yaz”a bas.'); try { w.focus(); } catch (e) {} }
     } catch (err) { say('⚠ ' + (err.message || err)); }
     finally { busy = false; }
   }
-  window.__ohDS = { now: round };
-  box.querySelector('#__dsnow').onclick = round;
-  box.querySelector('#__dsx').onclick = () => { window.__ohDS = null; box.remove(); };
+  /* v28: sekme açık kaldıkça 30 dakikada bir kendiliğinden okur (yalnız tam doğrulanan satırlar yazılır) */
+  const autoTimer = setInterval(() => round(true), 30 * 60000);
+  window.__ohDS = { now: () => round(false) };
+  box.querySelector('#__dsnow').onclick = () => round(false);
+  box.querySelector('#__dsx').onclick = () => { clearInterval(autoTimer); window.__ohDS = null; box.remove(); };
   if (!w) say('⚠ Açılır pencere engellendi: app.dropsure.com için izin ver, sonra “Yeniden oku”.');
   round();
 })();
