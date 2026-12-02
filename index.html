@@ -1098,7 +1098,7 @@ function svgDaily(D){
 function requestFinance(){
   if(S.oldBookmark){render();toast('⚠️ Yer imin eski sürüm — yeniden sürükle');return;}
   const src=(S.etsySrc&&!S.etsySrc.closed)?S.etsySrc:window.opener;
-  if(src&&!src.closed){try{src.postMessage({type:'oh-req-finance'},'*');toast('🔄 Etsy’den isteniyor… (20–40 sn)');clearTimeout(S._finTO);S._finTO=setTimeout(()=>{if(!S._finGot){S.oldBookmark=true;if(S.view==='finance')render();}},90000);S._finGot=false;return;}catch(e){}}
+  if(src&&!src.closed){try{src.postMessage({type:'oh-req-finance'},'*');toast('🔄 Etsy’den isteniyor… (20–40 sn)');clearTimeout(S._finTO);S._finTO=setTimeout(()=>{if(!S._finGot){S.oldBookmark=true;if(S.view==='finance'||S.view==='sFin')render();}},90000);S._finGot=false;return;}catch(e){}}
   modal(`<h2>🔄 Güncelle</h2><p>Güncel veri Etsy sekmesinden gelir. Bu Order Hub penceresi Etsy’den açılmadığı için doğrudan isteyemiyorum.</p>
    <ol style="line-height:1.7"><li>Etsy’de Shop Manager’ı aç.</li><li>Yer imindeki <b>📦 Etsy → Order Hub</b>’a bas.</li><li>Açılan Order Hub penceresinde 📊 Finans’a gel; “🔄 Güncelle” artık her basışta doğrudan çalışır (ve saatte bir kendiliğinden yenilenir).</li></ol>
    <div class="kv" style="justify-content:flex-end"><button class="pri" id="mok">Tamam</button></div>`);
@@ -1107,13 +1107,13 @@ function requestFinance(){
 window.addEventListener('message',async e=>{
   const d=e.data||{};if(d.type!=='oh-finance')return;
   if(!/^https:\/\/([a-z]+\.)?etsy\.com$/.test(e.origin))return;
-  if(S.role!=='admin')return;
-  const store=d.store||S.finStore||S.stores[0]||'';
+  if(!['admin','student'].includes(S.role))return;
+  const store=S.role==='student'?(S.stores[0]||d.store||''):(d.store||(S.finStore!=='*'&&S.finStore)||S.stores[0]||'');
   const data={shopId:d.shopId,at:d.at,ledger:d.ledger||[],pending:d.pending||[],balance:d.balance||null,stats:d.stats||null};
   S._finGot=true;S.oldBookmark=false;
   try{const r=await api('saveFinance',S.pass,store,data);
     S.fin[store]=Object.assign({},S.fin[store]||{},{snapshot:{store,savedAt:r.savedAt,data}});
-    toast('💰 Finans güncellendi · '+store);if(S.view==='finance')render();}
+    toast('💰 Finans güncellendi · '+store);if(S.view==='finance'||S.view==='sFin')render();}
   catch(err){toast('Finans kaydedilemedi: '+(err.message||err));}
 });
 
@@ -1133,7 +1133,7 @@ window.addEventListener('message',async e=>{
   const reply=m=>{try{e.source.postMessage(Object.assign({type:'oh-res'},m),e.origin);}catch(x){}};
   if(!['admin','student'].includes(S.role)){reply({error:'log in to Order Hub (admin or student)'});return;}
   const L=d.orders||[];let c=0,u=0;
-  S.oldBookmark=(d.v||1)<2;if(S.oldBookmark&&S.view==='finance')render();
+  S.oldBookmark=(d.v||1)<2;if(S.oldBookmark&&(S.view==='finance'||S.view==='sFin'))render();
   try{
     const LG=ohsyncGuard(L);
     for(let i=0;i<LG.length;i+=40){const r=await api('importOrders',S.pass,LG.slice(i,i+40),true);c+=r.created;u+=r.updated;}
@@ -1478,7 +1478,7 @@ function drawNotifSettings(){
 }
 
 /* ================= 🎓 Mentorship (admin ⇄ students) ================= */
-const STU_VIEWS=['sHome','sCal','sQa','sRoad','sHw','sCheck','sSessions','sAnn','sWins','sAudit','sCalc','sRes','sProducts'];
+const STU_VIEWS=['sHome','sCal','sQa','sRoad','sHw','sCheck','sSessions','sAnn','sWins','sAudit','sCalc','sRes','sProducts','sFin'];
 const STU_NAV={sHome:['🏠','Panom'],sRoad:['🗺️','Yol haritası'],sHw:['📝','Ödevler'],sCheck:['📈','Haftalık rapor'],sSessions:['🎥','Görüşmeler'],sAnn:['📢','Duyurular'],sWins:['🏆','Başarı duvarı'],sCalc:['💰','Kâr hesaplama'],sAudit:['🔍','Mağaza denetimi'],sQa:['💬','Mesajlar'],sCal:['📅','Takvim'],sRes:['📎','Kaynaklar'],sProducts:['🛍️','Ürünlerim']};
 const STATUS_TR={active:'Aktif',paused:'Durduruldu',archived:'Arşiv'};
 const AUDIT_CATS=[['thumb','📸 Kapak fotoğrafı & görseller'],['title','🔤 Başlıklar & anahtar kelimeler'],['tags','🏷️ 13 etiket & özellikler'],['desc','📝 Açıklama & ölçü tablosu'],['price','💰 Fiyat & kâr marjı'],['brand','🎨 Vitrin: logo, banner, About'],['policy','📦 Kargo, işlem süresi, politikalar'],['reviews','⭐ Yorumlar & müşteri iletişimi'],['ads','📣 Reklam & ROAS'],['range','🧺 Ürün çeşitliliği & ilan sayısı']];
@@ -2278,7 +2278,7 @@ const TABS={admin:['home','orders','catalog','mentor'],agent:['home','orders','h
 const SPACE_FIRST={orders:'todo',coach:'sRoad',shop:'sProducts',club:'sAnn'};
 function spaceOf(v){const r=S.role;
   if(VIEWS[v])return r==='student'?'shop':'orders';
-  if(r==='student'){if(['sRoad','sHw','sCheck','sSessions','sAudit'].includes(v))return 'coach';if(['sProducts','sCalc'].includes(v))return 'shop';if(['sAnn','sWins','sRes'].includes(v))return 'club';return v;}
+  if(r==='student'){if(['sRoad','sHw','sCheck','sSessions','sAudit'].includes(v))return 'coach';if(['sProducts','sCalc','sFin'].includes(v))return 'shop';if(['sAnn','sWins','sRes'].includes(v))return 'club';return v;}
   if(r==='admin'){if(v==='health')return 'catalog';if(v==='calendar')return 'shops';if(v==='calc')return 'finance';if(['auto','security','help','users'].includes(v))return 'settings';}
   return v;}
 function subTabs(sp){const r=S.role;
@@ -2289,7 +2289,7 @@ function subTabs(sp){const r=S.role;
   if(r!=='student')return [];
   const b=stuBadges();
   if(sp==='coach')return [['sRoad','Yol haritası'],['sHw','Ödevler',b.sHw],['sCheck','Haftalık rapor',b.sCheck],['sSessions','Görüşmeler',b.sSessions],['sAudit','Mağaza denetimi',b.sAudit]];
-  if(sp==='shop')return [['sProducts','Ürünlerim'],['all','Siparişlerim',counts().todo],['sCalc','Kâr hesaplama']];
+  if(sp==='shop')return [['sProducts','Ürünlerim'],['all','Siparişlerim',counts().todo],['sFin','Finans'],['sCalc','Kâr hesaplama']];
   if(sp==='club')return [['sAnn','Duyurular',b.sAnn],['sWins','Başarı duvarı'],['sRes','Kaynaklar']];
   return [];}
 function navBadge(id){const r=S.role;
@@ -2985,59 +2985,318 @@ function alertsHTML(max){
   return `<div class="card warnc"><b>Yaklaşan özel günler</b>${al.map(e=>`<div style="margin-top:6px"><b>${e.days===0?'Bugün':e.days+' gün sonra'}:</b> ${esc(e.name)} · <span style="color:var(--ink-2)">${esc(e.prod)}</span></div>`).join('')}</div>`;
 }
 
-/* ---------- Finans ---------- */
-VIEW.finance=async function(){
-  if(!S.finStore||!S.stores.includes(S.finStore))S.finStore=(S.store!=='*'&&S.store)||S.stores.find(s=>!shopMeta(s).closed&&!stuStores().has(s))||S.stores[0]||'';
-  const store=S.finStore;
-  if(!S.fin[store]){try{S.fin[store]=await api('getFinance',S.pass,store);}catch(e){S.fin[store]={error:e.message};}}
-  const F=S.fin[store],snap=F&&F.snapshot,data=snap&&snap.data;
-  const storeSel=`<select data-c="finstore">${S.stores.map(s=>`<option ${s===store?'selected':''}>${esc(s)}</option>`).join('')}</select>`;
+/* ---------- Finans v26 (02.12.2026): panel, ürün kârlılığı, reklam planlayıcı, nakit akışı, tüm mağazalar özeti, öğrenci görünümü ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.fx-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s4);margin-bottom:var(--s4)}
+.fx-grid>.card{margin:0;min-width:0}
+.fx-4{grid-column:span 4}.fx-5{grid-column:span 5}.fx-6{grid-column:span 6}.fx-7{grid-column:span 7}.fx-8{grid-column:span 8}.fx-12{grid-column:span 12}
+@media(max-width:1000px){.fx-4,.fx-5,.fx-6,.fx-7,.fx-8{grid-column:span 12}}
+.fx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3);margin-bottom:var(--s4)}
+@media(max-width:900px){.fx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fx-k{position:relative;overflow:hidden;padding:var(--s4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);display:flex;flex-direction:column;gap:2px;min-height:112px}
+.fx-k .l{font-size:var(--f-xs);color:var(--mute);font-weight:650;letter-spacing:.04em;text-transform:uppercase}
+.fx-k .v{font:800 var(--f-xl)/1.1 var(--font-d);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.fx-k small{font-size:var(--f-xs);color:var(--mute)}
+.fx-k svg{position:absolute;right:0;bottom:0;width:60%;height:38px;opacity:.55;pointer-events:none}
+.fx-k.fx-hero{background:var(--ink);border-color:var(--ink);color:var(--bg)}.fx-k.fx-hero .l,.fx-k.fx-hero small{color:var(--bg);opacity:.7}
+.fx-d{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:var(--pill);background:var(--surface-3);color:var(--ink-2);margin-left:6px;vertical-align:middle}
+.fx-d.up{background:var(--green-bg);color:var(--green)}.fx-d.dn{background:var(--red-bg);color:var(--red)}
+.fx-leg{display:flex;gap:var(--s3);flex-wrap:wrap;font-size:var(--f-xs);color:var(--mute);margin-top:var(--s2)}
+.fx-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.fx-bar{height:8px;border-radius:var(--pill);background:var(--surface-3);overflow:hidden;min-width:60px}
+.fx-bar>i{display:block;height:100%;border-radius:var(--pill)}
+.fx-p{display:flex;align-items:center;gap:var(--s2);min-width:0}
+.fx-p img,.fx-p .ph{width:36px;height:36px;border-radius:var(--r-s);object-fit:cover;background:var(--surface-3);flex:none}
+.fx-p b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.fx-meter{position:relative;height:14px;border-radius:var(--pill);background:linear-gradient(90deg,var(--green-bg),var(--amber-bg) 60%,var(--red-bg));margin:var(--s3) 0 var(--s5)}
+.fx-meter .m{position:absolute;top:-4px;width:3px;height:22px;border-radius:2px;background:var(--ink)}
+.fx-meter .t{position:absolute;top:-4px;width:3px;height:22px;border-radius:2px;background:var(--green)}
+.fx-meter span{position:absolute;top:22px;font-size:10px;font-weight:700;transform:translateX(-50%);white-space:nowrap;color:var(--ink-2)}
+.fx-plan{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:var(--s3)}
+.fx-plan div{text-align:center;font-size:11px;color:var(--mute)}
+.fx-plan .b{height:64px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:4px}
+.fx-plan .b i{display:block;width:70%;border-radius:6px 6px 2px 2px;background:var(--blue)}
+.fx-plan b{display:block;color:var(--ink);font-size:var(--f-xs)}
+.fx-soon{border:1.5px dashed var(--line);background:transparent}
+.fx-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:var(--r-s)}
+.fx-tag.g{background:var(--green-bg);color:var(--green)}.fx-tag.r{background:var(--red-bg);color:var(--red)}.fx-tag.y{background:var(--amber-bg);color:var(--amber)}.fx-tag.b{background:var(--blue-bg);color:var(--blue)}
+.fx-big{font:800 var(--f-2xl)/1.05 var(--font-d);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ft.fxp td{vertical-align:middle}.ft.fxp td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ft.fxo tbody tr{cursor:pointer}.ft.fxo tbody tr:hover td{background:var(--surface-2)}
+</style>`);
+const FXSYM={TRY:'₺',USD:'$',EUR:'€',GBP:'£',CAD:'C$',AUD:'A$'};
+const fxCurOf=data=>{const c={};(data.ledger||[]).forEach(x=>{if(x.cur)c[x.cur]=(c[x.cur]||0)+1;});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||'TRY';};
+const fxM=(n,cur)=>(n<0?'−':'')+Math.abs(Math.round(n||0)).toLocaleString('tr-TR')+' '+(FXSYM[cur]||cur||'₺');
+const fxK=n=>{const a=Math.abs(n);return (n<0?'−':'')+(a>=1e6?(a/1e6).toFixed(1).replace('.',',')+'M':a>=1e3?(a/1e3).toFixed(a>=1e4?0:1).replace('.',',')+'B':String(Math.round(a)));};
+const fxDay=86400;
+const fxSod=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()/1000;};
+function fxRange(){
+  const r=S.finRange||'30',now=Date.now()/1000;
+  if(r==='all')return {from:0,to:now+fxDay,prev:null,label:'Tüm zamanlar'};
+  if(/^\d+$/.test(r)){const n=+r,to=fxSod()+fxDay,from=to-n*fxDay;return {from,to,prev:[from-n*fxDay,from],label:'Son '+n+' gün'};}
+  const y=+r.slice(0,4),m=+r.slice(5,7);const from=new Date(y,m-1,1).getTime()/1000,to=new Date(y,m,1).getTime()/1000;
+  return {from,to,prev:[new Date(y,m-2,1).getTime()/1000,from],label:monLabel(r)};
+}
+/* Bir dönemin bütün hesabı. Ürün kırılımı: defterdeki satış satırı → sipariş (etsyOrderId) → ilan. Reklam ilanlara ciro oranında paylaştırılır (Etsy defteri ilan bazında reklam vermez). */
+function fxCalc(data,sname,from,to,fx,cur){
+  const L=(data.ledger||[]).filter(x=>x.d>=from&&x.d<to);
+  const by={};L.forEach(x=>{(by[x.cat]=by[x.cat]||[]).push(x);});
+  const s=(c,k)=>(by[c]||[]).reduce((a,x)=>a+(x[k]||0),0);
+  const r={gross:s('sale','amt')+s('sale','tax'),saleFee:s('sale','fee'),otherFee:s('fee','net'),ads:s('marketing','net'),refunds:s('refund','net'),deposits:-s('deposit','net'),n:(by.sale||[]).length};
+  r.fees=r.saleFee+r.otherFee;r.etsyNet=s('sale','net')+r.otherFee+r.ads+r.refunds;
+  const O={};S.orders.forEach(o=>{if(o.store===sname)O[String(o.etsyOrderId)]=o;});
+  const cst=o=>{const c=costTRY(o,fx);return c>0?c/(fx[cur]||1):0;};
+  const RV={},FE={},RF={};
+  (by.sale||[]).forEach(x=>{RV[x.rid]=(RV[x.rid]||0)+x.amt+x.tax;FE[x.rid]=(FE[x.rid]||0)+(x.fee||0);});
+  (by.refund||[]).forEach(x=>{if(x.rid)RF[x.rid]=(RF[x.rid]||0)+(x.net||0);});
+  let kc=0,kr=0;Object.keys(RV).forEach(id=>{const o=O[id];if(!o)return;const c=cst(o);if(c>0){kc+=c;kr+=RV[id];}});
+  r.costRatio=kr>0?kc/kr:0.35;r.ratioReal=kr>0;
+  const P={};let known=0,est=0,nKnown=0,nEst=0,nNoOrder=0;
+  Object.keys(RV).forEach(id=>{
+    const o=O[id],rv=RV[id],canc=!!(o&&o.status==='cancelled');
+    let c=o?cst(o):0,isEst=false;
+    if(c>0){known+=c;nKnown++;}else if(!canc){c=rv*r.costRatio;isEst=true;est+=c;nEst++;}else c=0;
+    if(!o)nNoOrder++;
+    const names=o?String(o.productName||'').split('\n').filter(Boolean):[],links=o?String(o.productLink||'').split('\n').filter(Boolean):[],ph=o?String(o.photos||'').split('\n').filter(Boolean):[];
+    const k=Math.max(1,names.length);
+    for(let i=0;i<k;i++){
+      const lid=((links[i]||links[links.length-1]||'').match(/listing\/(\d+)/)||[])[1]||'';
+      const nm=String(names[i]||'').replace(/^\d+×\s*/,'');
+      const key=o?(lid||nm||'?'):'_';
+      const p=P[key]||(P[key]={key,id:lid,name:o?nm:'Order Hub’da kaydı olmayan satışlar',img:ph[i]||ph[0]||'',n:0,rev:0,fee:0,cost:0,est:0,refund:0,rn:0});
+      p.n++;p.rev+=rv/k;p.fee+=(FE[id]||0)/k;p.cost+=c/k;if(isEst)p.est+=c/k;if(RF[id]){p.refund+=RF[id]/k;p.rn++;}
+    }
+  });
+  r.costKnown=known;r.costEst=est;r.cost=known+est;r.nKnown=nKnown;r.nEst=nEst;r.nNoOrder=nNoOrder;
+  r.profit=r.etsyNet-r.cost;r.margin=r.gross?r.profit/r.gross:NaN;r.aov=r.n?r.gross/r.n:0;r.roas=r.ads?r.gross/-r.ads:0;
+  r.products=Object.values(P).map(p=>{p.ads=r.gross?r.ads*p.rev/r.gross:0;p.profit=p.rev+p.fee+p.ads+p.refund-p.cost;p.margin=p.rev?p.profit/p.rev:NaN;return p;}).sort((a,b)=>b.profit-a.profit);
+  return r;
+}
+function fxDaily(data,from,to,ratio){
+  const led=data.ledger||[];if(!from){from=led.reduce((a,x)=>Math.min(a,x.d),Date.now()/1000);}
+  const a=new Date(from*1000);a.setHours(0,0,0,0);const end=Math.min(to,fxSod()+fxDay);
+  const n=Math.max(1,Math.round((end-a.getTime()/1000)/fxDay)),step=n>120?7:1,out=[],idx={};
+  for(let i=0;i<n;i+=step){const d=new Date(a);d.setDate(a.getDate()+i);const o={d,sales:0,ads:0,fees:0,refunds:0,orders:0};out.push(o);for(let j=0;j<step;j++){const e=new Date(d);e.setDate(d.getDate()+j);idx[dayKey(e)]=o;}}
+  led.forEach(x=>{if(x.d<from||x.d>=to)return;const o=idx[dayKey(new Date(x.d*1000))];if(!o)return;
+    if(x.cat==='sale'){o.sales+=x.amt+x.tax;o.fees+=x.fee||0;o.orders++;}else if(x.cat==='marketing')o.ads+=-x.net;else if(x.cat==='fee')o.fees+=x.net;else if(x.cat==='refund')o.refunds+=x.net;});
+  out.forEach(o=>{o.profit=o.sales+o.fees-o.ads+o.refunds-o.sales*ratio;});
+  out.step=step;return out;
+}
+const fxSpark=(vals,col)=>{const n=vals.length;if(n<2)return '';const mx=Math.max(...vals),mn=Math.min(...vals),sp=(mx-mn)||1;
+  const pts=vals.map((v,i)=>`${(i/(n-1)*100).toFixed(1)},${(34-(v-mn)/sp*30).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 100 38" preserveAspectRatio="none"><polyline points="0,38 ${pts} 100,38" style="fill:var(--${col}-bg);stroke:none"/><polyline points="${pts}" fill="none" style="stroke:var(--${col})" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;};
+function fxChartMain(D,cur){
+  const W=760,H=250,pl=44,pr=8,pt=10,pb=24,n=D.length,bw=(W-pl-pr)/n;
+  const mx=Math.max(1,...D.map(d=>Math.max(d.sales,d.ads,d.profit))),mn=Math.min(0,...D.map(d=>d.profit));
+  const y=v=>pt+(mx-v)/(mx-mn)*(H-pt-pb);
+  const grid=[0,.25,.5,.75,1].map(f=>{const v=mn+(mx-mn)*f;return `<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line-2)"/><text x="${pl-6}" y="${y(v)+3}" font-size="10" text-anchor="end" style="fill:var(--soft)">${fxK(v)}</text>`;}).join('');
+  const lab=d=>d.d.getDate()+'.'+(d.d.getMonth()+1);
+  const bars=D.map((d,i)=>`<rect x="${(pl+i*bw+bw*.15).toFixed(1)}" y="${y(d.sales).toFixed(1)}" width="${Math.max(1,bw*.7).toFixed(1)}" height="${Math.max(0,y(0)-y(d.sales)).toFixed(1)}" rx="2" style="fill:var(--bar)"><title>${lab(d)}${D.step>1?' haftası':''}: ${fxM(d.sales,cur)} satış · ${d.orders} sipariş · ${fxM(d.ads,cur)} reklam · tahmini kâr ${fxM(d.profit,cur)}</title></rect>`).join('');
+  const ln=k=>D.map((d,i)=>`${(pl+i*bw+bw/2).toFixed(1)},${y(d[k]).toFixed(1)}`).join(' ');
+  const every=Math.ceil(n/10);
+  const xl=D.map((d,i)=>i%every===0||i===n-1?`<text x="${(pl+i*bw+bw/2).toFixed(1)}" y="${H-6}" font-size="10" text-anchor="middle" style="fill:var(--soft)">${lab(d)}</text>`:'').join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${grid}<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" style="stroke:var(--line-3)"/>${bars}<polyline points="${ln('ads')}" fill="none" style="stroke:var(--orange)" stroke-width="2"/><polyline points="${ln('profit')}" fill="none" style="stroke:var(--green)" stroke-width="2.2" stroke-dasharray="1 0"/>${xl}</svg>
+   <div class="fx-leg"><span><i style="background:var(--bar)"></i>Satış (vergi hariç)</span><span><i style="background:var(--orange)"></i>Reklam harcaması</span><span><i style="background:var(--green)"></i>Tahmini kâr</span>${D.step>1?'<span>· haftalık toplamlar</span>':''}</div>`;
+}
+function fxWaterfall(m,cur){
+  const st=[['Brüt satış',m.gross,'blue',1],['Etsy ücretleri',m.fees,'orange'],['Reklam',m.ads,'orange'],['İadeler',m.refunds,'red'],['Ürün + kargo',-m.cost,'violet'],['Net kâr',m.profit,m.profit>=0?'green':'red',1]];
+  const W=560,H=300,pl=6,pr=6,pt=26,pb=42,bw=(W-pl-pr)/st.length;
+  let run=0;const seg=st.map(([l,v,c,tot])=>{let a,b;if(tot){a=0;b=v;run=v;}else{a=run;b=run+v;run=b;}return {l,v,c,a,b};});
+  const mx=Math.max(1,...seg.map(s=>Math.max(s.a,s.b))),mn=Math.min(0,...seg.map(s=>Math.min(s.a,s.b)));
+  const y=v=>pt+(mx-v)/(mx-mn)*(H-pt-pb);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" style="stroke:var(--line-3)"/>${seg.map((s,i)=>{const top=Math.min(y(s.a),y(s.b)),h=Math.max(2,Math.abs(y(s.a)-y(s.b))),x=pl+i*bw+bw*.16,w=bw*.68;
+    const con=i<seg.length-1?`<line x1="${x+w}" x2="${pl+(i+1)*bw+bw*.16}" y1="${y(s.b)}" y2="${y(s.b)}" style="stroke:var(--line-3)" stroke-dasharray="3 3"/>`:'';
+    return `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="5" style="fill:var(--${s.c})"><title>${s.l}: ${fxM(s.v,cur)}</title></rect>${con}
+      <text x="${(x+w/2).toFixed(1)}" y="${(top-6).toFixed(1)}" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--ink)">${fxK(s.v)}</text>
+      <text x="${(x+w/2).toFixed(1)}" y="${H-20}" font-size="11" text-anchor="middle" style="fill:var(--mute)">${s.l}</text>
+      <text x="${(x+w/2).toFixed(1)}" y="${H-6}" font-size="10" text-anchor="middle" style="fill:var(--soft)">${m.gross&&i?pct(Math.abs(s.v)/m.gross):''}</text>`;}).join('')}</svg>`;
+}
+/* 30 günlük nakit projeksiyonu: Etsy’den serbest kalan para − tahmini reklam − (bugün) açık siparişlerin tedarik maliyeti */
+function fxCash(data,cal,adsDaily,openCost){
+  const start=new Date();start.setHours(0,0,0,0);const rel={};cal.list.forEach(r=>{rel[dayKey(r.date)]=r;});
+  let bal=(data.balance&&data.balance.current)||0;const out=[];
+  for(let i=0;i<30;i++){const d=new Date(start);d.setDate(start.getDate()+i);const r=rel[dayKey(d)]||{sale:0,reserve:0};
+    const inn=r.sale+r.reserve,outv=adsDaily+(i===0?openCost:0);bal+=inn-outv;out.push({d,sale:r.sale,reserve:r.reserve,inn,out:outv,bal});}
+  return out;
+}
+function fxChartCash(C,cur){
+  const W=760,H=230,pl=44,pr=8,pt=10,pb=24,n=C.length,bw=(W-pl-pr)/n;
+  const mx=Math.max(1,...C.map(c=>Math.max(c.inn,c.bal))),mn=Math.min(0,...C.map(c=>c.bal));
+  const y=v=>pt+(mx-v)/(mx-mn)*(H-pt-pb);
+  const grid=[0,.5,1].map(f=>{const v=mn+(mx-mn)*f;return `<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line-2)"/><text x="${pl-6}" y="${y(v)+3}" font-size="10" text-anchor="end" style="fill:var(--soft)">${fxK(v)}</text>`;}).join('');
+  const lab=c=>c.d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
+  const bars=C.map((c,i)=>{const x=pl+i*bw+bw*.15,w=Math.max(1,bw*.7),ys=y(c.sale),yr=y(c.sale+c.reserve);
+    return `<rect x="${x.toFixed(1)}" y="${ys.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,y(0)-ys).toFixed(1)}" rx="2" style="fill:var(--teal)"><title>${lab(c)}: ${fxM(c.sale,cur)} satış payı serbest kalır</title></rect>`+(c.reserve?`<rect x="${x.toFixed(1)}" y="${yr.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,ys-yr).toFixed(1)}" rx="2" style="fill:var(--violet)"><title>${lab(c)}: ${fxM(c.reserve,cur)} rezerv serbest kalır</title></rect>`:'');}).join('');
+  const line=C.map((c,i)=>`${(pl+i*bw+bw/2).toFixed(1)},${y(c.bal).toFixed(1)}`).join(' ');
+  const xl=C.map((c,i)=>i%5===0||i===n-1?`<text x="${(pl+i*bw+bw/2).toFixed(1)}" y="${H-6}" font-size="10" text-anchor="middle" style="fill:var(--soft)">${c.d.getDate()}.${c.d.getMonth()+1}</text>`:'').join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${grid}<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" style="stroke:var(--line-3)"/>${bars}<polyline points="${line}" fill="none" style="stroke:var(--ink)" stroke-width="2"/>${xl}</svg>
+   <div class="fx-leg"><span><i style="background:var(--teal)"></i>Serbest kalan satış payı</span><span><i style="background:var(--violet)"></i>Serbest kalan rezerv</span><span><i style="background:var(--ink)"></i>Kümülatif nakit (reklam ve açık sipariş maliyeti düşülmüş)</span></div>`;
+}
+/* Reklam planlayıcı: son 30 günün reklam öncesi katkı marjından hedef kârı düşer, kalan pay reklama ayrılabilir. */
+function fxAdPlan(data,sname,fx,cur){
+  const to=fxSod()+fxDay,b=fxCalc(data,sname,to-30*fxDay,to,fx,cur);
+  const target=Math.min(60,Math.max(0,+(S.finTarget==null?15:S.finTarget)))/100;
+  const cm=b.gross?(b.gross+b.fees+b.refunds-b.cost)/b.gross:NaN;
+  const D14=fxDaily(data,to-14*fxDay,to,b.costRatio),g14=D14.reduce((a,d)=>a+d.sales,0)/14,a14=D14.reduce((a,d)=>a+d.ads,0)/14;
+  const maxShare=isFinite(cm)?Math.max(0,cm-target):0,curShare=b.gross?-b.ads/b.gross:0;
+  const W=weekdayStats(data),tot=W.reduce((a,w)=>a+w.avgO,0);
+  return {b,target,cm,maxShare,curShare,g14,a14,rec:maxShare*g14,beRoas:cm>0?1/cm:0,tRoas:maxShare>0?1/maxShare:0,
+    week:[1,2,3,4,5,6,0].map(i=>({day:['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'][W[i].day],w:tot?W[i].avgO/tot:1/7}))};
+}
+function fxTips(m,plan,cal,data,cur,openN,openCost){
+  const T=[],f=n=>fxM(n,cur);
+  if(!m.gross){T.push(['💤','Bu dönemde satış yok','Dönemi değiştir ya da Etsy’den güncelle.']);return T;}
+  const dlt=plan.rec-plan.a14;
+  if(!isFinite(plan.cm))T.push(['ℹ️','Reklam planı için veri az','Son 30 günde satış olmadığı için reklam payı hesaplanamadı.']);
+  else if(plan.cm<=plan.target)T.push(['🛑','Reklam bu marjla zarar yazdırır',`Reklam öncesi katkı marjı ${pct(plan.cm)}; hedef kâr ${pct(plan.target)}. Önce fiyatı artır ya da maliyeti düşür, reklamı en kârlı 3-5 ürüne daralt.`]);
+  else if(dlt>plan.g14*0.01)T.push(['📈','Reklamı artırabilirsin',`Günlük ${f(plan.a14)} harcıyorsun; hedef kârı koruyarak ${f(plan.rec)}’ye kadar çıkabilirsin (+${f(dlt)}/gün). Artışı kademeli yap, getiri ${plan.tRoas.toFixed(1)}×’in altına düşerse geri çek.`]);
+  else if(dlt<-plan.g14*0.01)T.push(['✂️','Reklamı kıs',`Günlük ${f(plan.a14)} harcıyorsun; hedef kâr için üst sınır ${f(plan.rec)} (${f(-dlt)}/gün fazla). Satış getirmeyen ilanların reklamını kapat.`]);
+  else T.push(['✅','Reklam bütçesi dengede',`Günlük ${f(plan.a14)} harcama, hedef kârla uyumlu.`]);
+  const lose=m.products.filter(p=>p.key!=='_'&&p.profit<0);
+  if(lose.length)T.push(['🔻',`${lose.length} ürün zarar yazıyor`,lose.slice(-3).reverse().map(p=>`${p.name.slice(0,40)} (${f(p.profit)})`).join(' · ')+'. Fiyatı artır, indirimi azalt ya da reklamını kapat.']);
+  const star=m.products.filter(p=>p.key!=='_'&&p.n>=2&&p.margin>0.2&&p.est<=p.cost*0.5).slice(0,3);
+  if(star.length)T.push(['⭐','Kâr yıldızları',star.map(p=>`${p.name.slice(0,40)} (${pct(p.margin)} marj, ${p.n} satış)`).join(' · ')+'. Reklam bütçesini ve yeni varyasyonları bunlara kaydır.']);
+  const top=m.products.filter(p=>p.profit>0),tp=top.reduce((a,p)=>a+p.profit,0);
+  if(top.length>=5){let c=0,k=0;for(const p of top){c+=p.profit;k++;if(c>=tp*0.8)break;}T.push(['🎯','Kârın yoğunlaştığı yer',`Kârın %80’i ${k} üründen geliyor (${top.length} kârlı ürün içinde). Bu ürünlerin stok, fotoğraf ve teslim süresini öncelikle koru.`]);}
+  const rr=m.gross?-m.refunds/m.gross:0;if(rr>0.05)T.push(['↩️','İade oranı yüksek',`İadeler cironun ${pct(rr)}’i. En çok iade alan ürünlerin beden tablosunu ve açıklamasını gözden geçir.`]);
+  if(m.nEst)T.push(['🧾','Maliyeti girilmemiş siparişler',`${m.nEst} siparişte maliyet tahmini (${m.ratioReal?'girilen siparişlerin ortalaması':'varsayılan'} ${pct(m.costRatio)}). Gerçek maliyetler girildikçe kâr kesinleşir.`]);
+  const now=new Date();const in14=cal.list.filter(r=>r.date>=now&&(r.date-now)<14*864e5).reduce((a,r)=>a+r.total,0);
+  if(openN)T.push([in14+((data.balance&&data.balance.current)||0)>=openCost?'💸':'⚠️','Nakit ve tedarik',`${openN} açık siparişin tahmini tedarik maliyeti ${f(openCost)}. Çekilebilir bakiye ile 14 günde serbest kalacak tutar ${f(in14+((data.balance&&data.balance.current)||0))}.`]);
+  upcomingEvents().slice(0,2).forEach(e=>T.push(['📅',e.name,`${e.date.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})} (${e.days} gün sonra) → ${e.act}. Reklam başlangıcı: ${e.start.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}.`]));
+  return T;
+}
+async function fxLoad(st){if(!S.fin[st]){try{S.fin[st]=await api('getFinance',S.pass,st);}catch(e){S.fin[st]={error:e.message};}}return S.fin[st];}
+/* Yönetici: tüm mağazalar (kendi mağazaların + öğrenciler) tek tabloda */
+async function fxOverview(head){
+  const fx=await getFx(),stu=stuStores(),to=fxSod()+fxDay;
+  await Promise.all(S.stores.map(fxLoad));
+  let tg=0,tp=0,ta=0,tpend=0,t14=0;
+  const rows=S.stores.map(st=>{const F=S.fin[st],snap=F&&F.snapshot,data=snap&&snap.data;
+    const tag=stu.has(st)?'<span class="fx-tag b">öğrenci</span>':shopMeta(st).closed?'<span class="fx-tag y">kapalı</span>':'';
+    if(!data)return `<tr data-a="finpick" data-s="${esc(st)}"><td><b>${esc(st)}</b> ${tag}</td><td colspan="9" style="color:var(--mute)">Finans verisi yok: ${stu.has(st)?'öğrencinin senkron yer imini bir kez çalıştırması gerekiyor':'Etsy sekmesinde senkron yer imini çalıştır'}</td></tr>`;
+    const cur=fxCurOf(data),m=fxCalc(data,st,to-30*fxDay,to,fx,cur),cal=payCalendar(data),now=new Date();
+    const in14=cal.list.filter(r=>r.date>=now&&(r.date-now)<14*864e5).reduce((a,r)=>a+r.total,0),k=fx[cur]||1,age=(Date.now()-new Date(snap.savedAt))/36e5;
+    tg+=m.gross*k;tp+=m.profit*k;ta+=-m.ads*k;tpend+=((data.balance&&data.balance.pending)||0)*k;t14+=in14*k;
+    return `<tr data-a="finpick" data-s="${esc(st)}"><td><b>${esc(st)}</b> ${tag}</td><td class="num">${fxM(m.gross,cur)}</td><td class="num">${m.n}</td><td class="num">${fxM(m.etsyNet,cur)}</td><td class="num">${fxM(-m.ads,cur)}${m.roas?` <small style="color:var(--mute)">${m.roas.toFixed(1)}×</small>`:''}</td>
+      <td class="num" style="font-weight:700;color:var(--${m.profit>=0?'green':'red'})">${fxM(m.profit,cur)}</td><td class="num">${pct(m.margin)}</td><td class="num">${fxM((data.balance&&data.balance.pending)||0,cur)}</td><td class="num">${fxM(in14,cur)}</td><td class="num"><span class="chip ${age>36?'r':''}">${age<1?'şimdi':age<48?Math.round(age)+' sa önce':Math.round(age/24)+' gün önce'}</span></td></tr>`;}).join('');
+  return head+`<div class="fx-kpis">
+     <div class="fx-k fx-hero"><span class="l">Toplam ciro · 30 gün</span><span class="v">${tl(tg)}</span><small>${S.stores.length} mağaza, ₺ karşılığı</small></div>
+     <div class="fx-k"><span class="l">Tahmini kâr</span><span class="v" style="color:var(--${tp>=0?'green':'red'})">${tl(tp)}</span><small>marj ${pct(tg?tp/tg:NaN)}</small></div>
+     <div class="fx-k"><span class="l">Reklam</span><span class="v" style="color:var(--orange)">${tl(ta)}</span><small>${ta?(tg/ta).toFixed(1)+'× getiri':'reklam yok'}</small></div>
+     <div class="fx-k"><span class="l">Etsy’de bekleyen</span><span class="v">${tl(tpend)}</span><small>14 günde serbest: ${tl(t14)}</small></div></div>
+   <div class="card"><h3>Mağazalar <span class="hint">son 30 gün · satıra tıkla, ayrıntısı açılsın</span></h3><div class="tscroll"><table class="ft fxp fxo"><thead><tr><th>Mağaza</th><th>Ciro</th><th>Satış</th><th>Etsy net</th><th>Reklam</th><th>Tahmini kâr</th><th>Marj</th><th>Bekleyen</th><th>14 günde serbest</th><th>Veri</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <p class="hint" style="margin-top:8px">Öğrenci mağazalarının verisi, öğrenci kendi Etsy sekmesinde senkron yer imini çalıştırdıkça güncellenir. Her mağaza kendi para biriminde; üstteki toplamlar güncel kurla ₺’ye çevrildi.</p></div>`;
+}
+async function fxPanel(stu){
+  if(stu)S.finStore=S.stores[0]||'';
+  else if(S.finStore!=='*'&&(!S.finStore||!S.stores.includes(S.finStore)))S.finStore=(S.store!=='*'&&S.store)||'*';
+  const sname=S.finStore;
+  const storeSel=stu?'':`<select data-c="finstore"><option value="*" ${sname==='*'?'selected':''}>Tüm mağazalar (özet)</option>${S.stores.map(s=>`<option ${s===sname?'selected':''}>${esc(s)}</option>`).join('')}</select>`;
   const upd=`<button class="pri" data-a="finupd">${ic('refresh')} Etsy’den güncelle</button>`;
-  const old=S.oldBookmark?`<div class="box note" style="margin-bottom:16px">Etsy’deki yer imin eski sürüm; finans verisini çekemiyor. Ayarlar › Etsy senkron’dan düğmeyi yer imleri çubuğuna yeniden sürükle (eskisini sil), Etsy sayfasını yenile ve yeni yer imine bas.</div>`:'';
-  const head=vhead(esc(t('nv_finance')),'Satış, kesinti, reklam, maliyet ve tahmini kâr. Bu sayfayı yalnız sen görürsün.',storeSel+upd)+subtabsHTML()+old;
-  if(!data)return head+emptyBox('chart',esc(store)+' için henüz finans verisi yok','Etsy’de bu mağazanın Shop Manager sayfasını aç ve senkron yer imine bas. Açılan Order Hub penceresinde bu sayfa kendiliğinden dolar.',`<button data-a="sync">${ic('refresh')} Senkron kurulumu</button>`);
-  const fx=await getFx();
+  const old=S.oldBookmark?`<div class="box note" style="margin-bottom:16px">Etsy’deki yer imin eski sürüm; finans verisini çekemiyor. Ayarlar › Etsy senkron’dan düğmeyi yer imleri çubuğuna yeniden sürükle, Etsy sayfasını yenile ve yeni yer imine bas.</div>`:'';
+  const head=vhead(stu?'Mağazam':esc(t('nv_finance')),stu?'Mağazanın satış, kesinti, reklam ve kâr durumu. Bu sayfayı sen ve mentörün görür.':'Satış, kesinti, reklam, maliyet, ürün kârlılığı ve nakit akışı.',storeSel+(sname==='*'?'':upd))+subtabsHTML()+old;
+  if(sname==='*')return fxOverview(head);
+  const F=await fxLoad(sname),snap=F&&F.snapshot,data=snap&&snap.data;
+  if(!data)return head+emptyBox('chart',esc(sname)+' için henüz finans verisi yok',stu?'Etsy’de Shop Manager’ı aç ve senkron yer imine bas. Sipariş senkronuyla birlikte finans verin de buraya gelir.':'Etsy’de bu mağazanın Shop Manager sayfasını aç ve senkron yer imine bas. Açılan Order Hub penceresinde bu sayfa kendiliğinden dolar.',stu?'':`<button data-a="sync">${ic('refresh')} Senkron kurulumu</button>`);
+  const fx=await getFx(),cur=fxCurOf(data),f=n=>fxM(n,cur);
   const months=[...new Set(data.ledger.map(x=>ymOf(x.d)))].sort().reverse();
-  if(!S.finMonth||(S.finMonth!=='all'&&!months.includes(S.finMonth)))S.finMonth=months[0];
-  const m=finCalc(data,store,S.finMonth,fx),cal=payCalendar(data),bal=data.balance||{};
+  if(!S.finRange||(!/^\d+$/.test(S.finRange)&&S.finRange!=='all'&&!months.includes(S.finRange)))S.finRange='30';
+  const R=fxRange(),m=fxCalc(data,sname,R.from,R.to,fx,cur),pv=R.prev?fxCalc(data,sname,R.prev[0],R.prev[1],fx,cur):null;
+  const D=fxDaily(data,R.from,R.to,m.costRatio),cal=payCalendar(data),bal=data.balance||{},plan=fxAdPlan(data,sname,fx,cur);
   const age=(Date.now()-new Date(snap.savedAt))/36e5;
-  const kpi=(l,v,c,sub)=>`<div class="kpi ${c||''}"><span class="v" style="font-size:var(--f-xl)">${v}</span><span class="l">${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
-  const now=new Date();now.setHours(0,0,0,0);
-  const calRows=cal.list.filter(r=>r.date>=now).map(r=>`<tr><td>${r.date.toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'short'})}</td><td style="text-align:right">${r.sale?tl(r.sale):'—'}</td><td style="text-align:right;color:var(--mute)">${r.reserve?tl(r.reserve):'—'}</td><td style="text-align:right;font-weight:700">${tl(r.cum)}</td></tr>`).join('');
-  const W=weekdayStats(data),ord=[1,2,3,4,5,6,0];
-  const wkRows=ord.map(i=>W[i]).map(w=>`<tr><td>${TRDAY[w.day]}</td><td style="text-align:right">${Math.round(w.avgV)}</td><td style="text-align:right">${w.avgO.toFixed(1)}</td><td style="text-align:right">${pct(w.conv)}</td><td style="text-align:right">${w.ads?w.roas.toFixed(1)+'×':'—'}</td></tr>`).join('');
-  const rec=recommendations(data,store,fx,cal),ins=F.insights&&F.insights.text,diff=(bal.pending!=null)?cal.sum-bal.pending:0;
+  const open=S.orders.filter(o=>o.store===sname&&['new','ordered'].includes(o.status));
+  const openCost=open.reduce((a,o)=>{const c=costTRY(o,fx);return a+(c>0?c/(fx[cur]||1):(plan.b.aov||m.aov||0)*plan.b.costRatio);},0);
+  const C=fxCash(data,cal,plan.a14,openCost),now=new Date();now.setHours(0,0,0,0);
   const in14=cal.list.filter(r=>r.date>=now&&(r.date-now)<14*864e5).reduce((a,r)=>a+r.total,0);
-  return head+`<div class="tool"><select data-c="finmonth">${['all',...months].map(x=>`<option value="${x}" ${x===S.finMonth?'selected':''}>${monLabel(x)}</option>`).join('')}</select>
+  const dl=(a,b,inv)=>{if(!pv||!isFinite(a)||!isFinite(b)||!b)return '';const ch=(a-b)/Math.abs(b);if(Math.abs(ch)<0.005||Math.abs(ch)>5)return '';const good=inv?ch<0:ch>0;return `<span class="fx-d ${good?'up':'dn'}" title="önceki döneme göre">${ch>0?'▲':'▼'} ${Math.abs(Math.round(ch*100))}%</span>`;};
+  const K=(l,v,sub,o)=>`<div class="fx-k ${o&&o.hero?'fx-hero':''}"><span class="l">${l}</span><span class="v" ${o&&o.col?`style="color:var(--${o.col})"`:''}>${v}${(o&&o.d)||''}</span><small>${sub||''}</small>${(o&&o.sp)||''}</div>`;
+  const kpis=`<div class="fx-kpis">
+    ${K('Net kâr'+(m.nEst?' (tahmini)':''),f(m.profit),`marj ${pct(m.margin)} · ${m.nEst?m.nEst+' siparişte maliyet tahmini':'tüm maliyetler girilmiş'}`,{hero:1,d:dl(m.profit,pv&&pv.profit)})}
+    ${K('Brüt satış',f(m.gross),`${m.n} satış · ort. sepet ${f(m.aov)}`,{d:dl(m.gross,pv&&pv.gross),sp:fxSpark(D.map(d=>d.sales),'blue')})}
+    ${K('Reklam',f(-m.ads),m.ads?`getiri ${m.roas.toFixed(1)}× · cironun ${pct(-m.ads/m.gross)}’i`:'reklam harcaması yok',{col:'orange',d:dl(-m.ads,pv&&-pv.ads,1),sp:fxSpark(D.map(d=>d.ads),'orange')})}
+    ${K('Etsy ücretleri',f(-m.fees),m.gross?`cironun ${pct(-m.fees/m.gross)}’i`:'',{d:dl(-m.fees,pv&&-pv.fees,1)})}
+    ${K('İadeler',f(-m.refunds),m.gross?`cironun ${pct(-m.refunds/m.gross)}’i`:'',{col:m.refunds?'red':'',d:dl(-m.refunds,pv&&-pv.refunds,1)})}
+    ${K('Ürün + kargo maliyeti',f(m.cost),`girilen ${f(m.costKnown)} · tahmini ${f(m.costEst)}`,{col:'violet'})}
+    ${K('Etsy net',f(m.etsyNet),'satış − ücret − reklam − iade',{col:'teal',d:dl(m.etsyNet,pv&&pv.etsyNet),sp:fxSpark(D.map(d=>d.sales+d.fees-d.ads+d.refunds),'teal')})}
+    ${K('Çekilebilir / bekleyen',f(bal.current||0),`bekleyen ${f(bal.pending||0)} · 14 günde serbest ${f(in14)}`)}</div>`;
+  /* ürün kârlılığı */
+  const PR=m.products,maxAbs=Math.max(1,...PR.map(p=>Math.abs(p.profit))),lim=S.finAllP?PR.length:12;
+  const ptag=p=>p.key==='_'?'<span class="fx-tag y">eşleşmedi</span>':p.profit<0?'<span class="fx-tag r">zarar</span>':p.est>p.cost*0.5?'<span class="fx-tag b">maliyet gir</span>':p.margin>0.25&&p.n>=2?'<span class="fx-tag g">yıldız</span>':p.margin<0.08?'<span class="fx-tag y">ince marj</span>':'';
+  const prow=p=>`<tr><td><div class="fx-p">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<div style="min-width:0"><b title="${esc(p.name)}">${esc(p.name||'—')}</b>${ptag(p)}</div></div></td>
+    <td class="num">${p.n}</td><td class="num">${f(p.rev)}</td><td class="num" style="color:var(--mute)">${f(p.fee)}</td><td class="num" style="color:var(--mute)">${f(p.ads)}</td><td class="num" style="color:var(--mute)">${f(-p.cost)}${p.est?'<small title="içinde tahmini maliyet var"> ~</small>':''}</td><td class="num" style="color:var(--mute)">${p.refund?f(p.refund):'—'}</td>
+    <td class="num" style="font-weight:700;color:var(--${p.profit>=0?'green':'red'})">${f(p.profit)}</td><td class="num">${pct(p.margin)}</td>
+    <td style="width:110px"><div class="fx-bar"><i style="width:${Math.round(Math.abs(p.profit)/maxAbs*100)}%;background:var(--${p.profit>=0?'green':'red'})"></i></div></td></tr>`;
+  const ptab=PR.length?`<div class="tscroll"><table class="ft fxp"><thead><tr><th>Ürün</th><th>Satış</th><th>Ciro</th><th>Etsy ücreti</th><th>Reklam payı</th><th>Maliyet</th><th>İade</th><th>Kâr</th><th>Marj</th><th></th></tr></thead><tbody>${PR.slice(0,lim).map(prow).join('')}${!S.finAllP&&PR.length>lim+3?`<tr><td colspan="10" style="text-align:center;color:var(--mute)">… ${PR.length-lim-3} ürün daha …</td></tr>`+PR.slice(-3).map(prow).join(''):!S.finAllP?PR.slice(lim).map(prow).join(''):''}</tbody></table></div>
+    ${PR.length>15?`<div class="kv" style="margin-top:8px"><button data-a="finallp">${S.finAllP?'En iyi ve en kötüleri göster':'Tüm '+PR.length+' ürünü göster'}</button></div>`:''}
+    <p class="hint" style="margin-top:8px">Reklam payı: Etsy defteri reklamı ilan bazında vermediği için toplam reklam, ürünlere ciro oranında paylaştırıldı. “~” işaretli maliyetler tahmindir (maliyeti girilmemiş siparişlerde cironun ${pct(m.costRatio)}’i).</p>`:'<div class="hint">Bu dönemde satış yok.</div>';
+  /* reklam planlayıcı */
+  const scale=Math.max(0.3,plan.maxShare*1.6,plan.curShare*1.3),pos=v=>Math.min(100,Math.max(0,v/scale*100)).toFixed(1);
+  const dlt=plan.rec-plan.a14;
+  const adCard=`<div class="card fx-5"><h3>Reklam planlayıcı <span class="hint">son 30 gün verisiyle</span></h3>
+    <div class="kvrow"><span>Hedef net kâr marjı</span><b>${pct(plan.target)}</b></div>
+    <input type="range" min="0" max="40" step="1" value="${Math.round(plan.target*100)}" data-c="fintarget" style="width:100%" aria-label="Hedef net kâr marjı">
+    <div style="margin-top:var(--s3)"><div class="hint">Güvenle harcanabilecek günlük reklam</div><div class="fx-big" style="color:var(--${plan.rec>0?'green':'red'})">${f(plan.rec)}<small style="font:500 var(--f-s) var(--font);color:var(--mute)"> / gün</small></div>
+      <div class="hint">şu an ${f(plan.a14)}/gün ${isFinite(plan.cm)?(Math.abs(dlt)<plan.g14*0.01?'· dengede':dlt>0?`· <b style="color:var(--green)">+${f(dlt)} artırılabilir</b>`:`· <b style="color:var(--red)">${f(-dlt)} fazla</b>`):''}</div></div>
+    <div class="fx-meter" title="Reklamın cirodaki payı"><div class="m" style="left:${pos(plan.curShare)}%"></div><span style="left:${pos(plan.curShare)}%">şimdi ${pct(plan.curShare)}</span><div class="t" style="left:${pos(plan.maxShare)}%"></div><span style="left:${pos(plan.maxShare)}%;top:-18px;color:var(--green)">üst sınır ${pct(plan.maxShare)}</span></div>
+    <div class="kvrow"><span>Reklam öncesi katkı marjı</span><b>${pct(plan.cm)}</b></div>
+    <div class="kvrow"><span>Başabaş reklam getirisi</span><b>${plan.beRoas?plan.beRoas.toFixed(1)+'×':'—'}</b></div>
+    <div class="kvrow"><span>Hedef için gereken getiri</span><b>${plan.tRoas?plan.tRoas.toFixed(1)+'×':'—'}</b></div>
+    <div class="kvrow"><span>Şu anki getiri</span><b style="color:var(--${plan.b.roas&&plan.tRoas&&plan.b.roas<plan.tRoas?'red':'green'})">${plan.b.roas?plan.b.roas.toFixed(1)+'×':'—'}</b></div>
+    <div class="hint" style="margin-top:var(--s3)">Haftalık dağılım önerisi (${f(plan.rec*7)}/hafta, sipariş yoğunluğuna göre)</div>
+    <div class="fx-plan">${plan.week.map(w=>`<div><div class="b"><i style="height:${Math.max(6,Math.round(w.w/Math.max(...plan.week.map(x=>x.w),0.01)*100))}%"></i></div><b>${fxK(plan.rec*7*w.w)}</b>${w.day}</div>`).join('')}</div>
+    <p class="hint" style="margin-top:var(--s3)">Hesap: (ciro − Etsy ücreti − iade − ürün ve kargo maliyeti) ÷ ciro = katkı marjı. Bundan hedef kârı düşünce kalan pay reklama ayrılabilir. Maliyetlerin bir kısmı tahminiyse sonuç da tahmindir.</p></div>`;
+  /* ödeme takvimi */
+  const up=cal.list.filter(r=>r.date>=now);
+  const calRows=up.slice(0,40).map(r=>`<tr><td>${r.date.toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'short'})}</td><td class="num">${r.sale?f(r.sale):'—'}</td><td class="num" style="color:var(--mute)">${r.reserve?f(r.reserve):'—'}</td><td class="num" style="font-weight:700">${f(r.cum)}</td></tr>`).join('');
+  const minBal=C.reduce((a,c)=>Math.min(a,c.bal),Infinity),minDay=C.find(c=>c.bal===minBal);
+  const W=weekdayStats(data),wk=[1,2,3,4,5,6,0].map(i=>W[i]),mxO=Math.max(0.01,...wk.map(w=>w.avgO));
+  const wkRows=wk.map(w=>`<tr><td>${TRDAY[w.day]}</td><td class="num">${Math.round(w.avgV)}</td><td class="num">${w.avgO.toFixed(1).replace('.',',')}</td><td class="num">${pct(w.conv)}</td><td class="num">${w.ads?w.roas.toFixed(1).replace('.',',')+'×':'—'}</td><td style="width:90px"><div class="fx-bar"><i style="width:${Math.round(w.avgO/mxO*100)}%;background:var(--blue)"></i></div></td></tr>`).join('');
+  const tips=fxTips(m,plan,cal,data,cur,open.length,openCost),ins=F.insights&&F.insights.text;
+  const cov=m.nKnown+m.nEst?m.nKnown/(m.nKnown+m.nEst):0;
+  return head+`<div class="tool"><select data-c="finrange">${[['30','Son 30 gün'],['90','Son 90 gün'],...months.map(x=>[x,monLabel(x)]),['all','Tüm zamanlar']].map(([v,l])=>`<option value="${v}" ${v===S.finRange?'selected':''}>${l}</option>`).join('')}</select>
      <span class="chip ${age>24?'r':''}">Son güncelleme ${new Date(snap.savedAt).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${age>24?' · eski':''}</span>
-     <span class="chip">1 $ = ${fx.USD.toFixed(2)} ₺ · 1 ¥ = ${fx.CNY.toFixed(2)} ₺${fx.live?'':' (tahmini)'}</span></div>
+     <span class="chip">Para birimi ${esc(cur)}${cur!=='TRY'?` · 1 ${esc(cur)} = ${(fx[cur]||0).toFixed(2)} ₺`:` · 1 $ = ${fx.USD.toFixed(2)} ₺`}${fx.live?'':' (tahmini kur)'}</span>${pv?'<span class="chip">▲▼ önceki aynı uzunluktaki döneme göre</span>':''}</div>
    ${bal.cardProblem?`<div class="box note" style="margin-bottom:16px">Etsy kartını çekemiyor (Finances › Payment settings). Ücretler bakiyeden düşülüyor.</div>`:''}
-   <div class="kpis">
-     ${kpi('Brüt satış (vergi hariç)',tl(m.gross),'blue',`${m.salesCount} satış · ort. sepet ${tl(m.aov)}`)}
-     ${kpi('Etsy ücretleri',tl(m.fees),'orange',`işlem ve ödeme ${tl(m.saleFee)} · diğer ${tl(m.otherFee)}`)}
-     ${kpi('Reklam (Etsy Ads)',tl(m.ads),'orange',m.gross?`satışın ${pct(-m.ads/m.gross)}’i`:'')}
-     ${kpi('İadeler',tl(m.refunds),m.refunds?'red':'','')}
-     ${kpi('Etsy net',tl(m.etsyNet),'teal','satış − ücret − reklam − iade')}
-     ${kpi('Ürün ve kargo maliyeti',tl(-m.cost),'orange',`girilen ${tl(m.costKnown)} + tahmini ${tl(m.costEst)} (${m.costMissing} sipariş)`)}
-     ${kpi('Tahmini kâr',tl(m.profit),m.profit>=0?'green':'red',`marj ${pct(m.margin)}`)}
-     ${kpi('Kargo / teslim / iptal',`${m.shipped} / ${m.delivered} / ${m.cancelled}`,'',`bankaya geçen ${tl(m.deposits)}`)}</div>
-   <div class="card"><h3>Ödeme takvimi</h3>
-     <div class="kpis">${kpi('Çekilebilir',tl(bal.current),'teal',bal.schedule?`otomatik transfer: ${bal.schedule==='Daily'?'her gün':esc(bal.schedule)}`:'')}${kpi('Bekleyen',tl(bal.pending),'blue',bal.pendingFees!=null?`içinde kesinti ${tl(bal.pendingFees)}`:'')}${kpi('Toplam',tl(bal.total),'','')}${kpi('Önümüzdeki 14 gün',tl(in14),'teal','serbest kalacak')}</div>
-     <div class="fin2"><div class="tscroll" style="max-height:360px;overflow:auto"><table class="ft"><thead><tr><th>Tarih</th><th>Satış payı</th><th>%30 rezerv</th><th>Kümülatif</th></tr></thead><tbody>${calRows||'<tr><td colspan="4">Bekleyen ödeme yok</td></tr>'}</tbody></table></div>
-       <div><div class="k">Haftalık</div>${Object.keys(cal.weeks).sort().map(k=>`<div class="kvrow"><span>${new Date(k).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} haftası</span><b>${tl(cal.weeks[k])}</b></div>`).join('')||'<div class="hint">—</div>'}
-         <div class="k" style="margin-top:12px">Aylık</div>${Object.keys(cal.months).sort().map(k=>`<div class="kvrow"><span>${monLabel(k)}</span><b>${tl(cal.months[k])}</b></div>`).join('')||'<div class="hint">—</div>'}
-         ${Math.abs(diff)>1?`<p class="hint" style="margin-top:12px">Takvim toplamı ${tl(cal.sum)}; Etsy “Pending” ${tl(bal.pending)}. Aradaki ${tl(diff)} reklam ve ücret kesintisi olarak bakiyeden düşülecek.</p>`:''}
-         <p class="hint" style="margin-top:12px">Etsy kuralı: satış 14 gün sonra serbest kalır, %30’u 45 gün rezervde durur. Bankaya geçiş 1–3 iş günü.</p></div></div></div>
-   <div class="cols"><div>
-     <div class="card"><h3>Son 30 gün: satış ve reklam</h3>${svgDaily(dailySeries(data,30))}</div>
-     <div class="card"><h3>Haftanın günleri <span class="hint">son 30 gün</span></h3><div class="tscroll"><table class="ft"><thead><tr><th>Gün</th><th>Ort. ziyaret</th><th>Ort. sipariş</th><th>Dönüşüm</th><th>Reklam getirisi</th></tr></thead><tbody>${wkRows}</tbody></table></div>
-       ${data.stats?`<p class="hint" style="margin-top:8px">Etsy istatistik: ${esc(data.stats.start||'')} – ${esc(data.stats.end||'')} · toplam ziyaret ${esc((data.stats.series.visits||{}).total||'')} · sipariş ${esc((data.stats.series.orders||{}).total||'')}</p>`:''}</div>
-   </div><div class="card"><h3>Öneriler</h3>${rec.map(([icn,t1,tx])=>`<div class="tip"><span class="tipi">${icn}</span><div><b>${esc(t1)}</b><div class="hint" style="color:var(--ink-2)">${esc(tx)}</div></div></div>`).join('')}
-     <div class="box info" style="margin-top:12px"><b>Claude önerileri</b>${ins?` <span class="hint">(${new Date(F.insights.at).toLocaleString('tr-TR')})</span><div style="white-space:pre-wrap;margin-top:6px;color:var(--ink)">${esc(ins)}</div>`:`<div style="margin-top:4px">Henüz yok. Claude’a “finans panelini incele” de; buraya yazar.</div>`}</div></div></div>`;
-};
+   ${kpis}
+   <div class="fx-grid">
+     <div class="card fx-7"><h3>Satış, reklam ve kâr <span class="hint">${esc(R.label)}</span></h3>${fxChartMain(D,cur)}</div>
+     <div class="card fx-5"><h3>Para nereye gidiyor? <span class="hint">${esc(R.label)}</span></h3>${m.gross?fxWaterfall(m,cur):'<div class="hint">Bu dönemde satış yok.</div>'}<p class="hint">Brüt satıştan başlayıp her kalemin ciroyu ne kadar erittiğini gösterir; alttaki yüzdeler cirodaki paydır.</p></div>
+   </div>
+   <div class="card" style="margin-bottom:var(--s4)"><h3>Ürün kârlılığı <span class="hint">${esc(R.label)} · ${PR.length} ürün · kâra göre sıralı</span></h3>${ptab}</div>
+   <div class="fx-grid">
+     ${adCard}
+     <div class="card fx-7"><h3>Nakit akışı <span class="hint">önümüzdeki 30 gün</span></h3>${fxChartCash(C,cur)}
+       <div class="fx-kpis" style="margin:var(--s4) 0 0">
+         <div class="fx-k" style="min-height:0"><span class="l">Çekilebilir</span><span class="v" style="color:var(--teal)">${f(bal.current||0)}</span><small>${bal.schedule?'otomatik transfer: '+(bal.schedule==='Daily'?'her gün':esc(bal.schedule)):''}</small></div>
+         <div class="fx-k" style="min-height:0"><span class="l">14 günde serbest</span><span class="v">${f(in14)}</span><small>Etsy’de bekleyen ${f(bal.pending||0)}</small></div>
+         <div class="fx-k" style="min-height:0"><span class="l">Açık sipariş maliyeti</span><span class="v" style="color:var(--orange)">${f(openCost)}</span><small>${open.length} sipariş tedarik bekliyor</small></div>
+         <div class="fx-k" style="min-height:0"><span class="l">En düşük nakit</span><span class="v" style="color:var(--${minBal<0?'red':'green'})">${f(minBal)}</span><small>${minDay?minDay.d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'}):''}${minBal<0?' · ödemeleri böl':''}</small></div></div>
+       <details style="margin-top:var(--s3)"><summary>Gün gün ödeme takvimi (${up.length} gün)</summary><div class="tscroll" style="max-height:340px;overflow:auto;margin-top:8px"><table class="ft fxp"><thead><tr><th>Tarih</th><th>Satış payı</th><th>Rezerv</th><th>Kümülatif</th></tr></thead><tbody>${calRows||'<tr><td colspan="4">Bekleyen ödeme yok</td></tr>'}</tbody></table></div></details>
+       <p class="hint" style="margin-top:var(--s2)">Varsayımlar: reklam son 14 günün ortalamasıyla (${f(plan.a14)}/gün) sürer, açık siparişlerin tedarik maliyeti bugün ödenir. Etsy kuralı: satış 14 gün sonra serbest kalır, bir bölümü rezervde bekleyebilir; bankaya geçiş 1-3 iş günü.</p></div>
+   </div>
+   <div class="fx-grid">
+     <div class="card fx-7"><h3>Öneriler</h3>${tips.map(([i1,t1,tx])=>`<div class="tip"><span class="tipi">${i1}</span><div><b>${esc(t1)}</b><div class="hint" style="color:var(--ink-2)">${esc(tx)}</div></div></div>`).join('')}
+       ${stu?'':`<div class="box info" style="margin-top:12px"><b>Claude önerileri</b>${ins?` <span class="hint">(${new Date(F.insights.at).toLocaleString('tr-TR')})</span><div style="white-space:pre-wrap;margin-top:6px;color:var(--ink)">${esc(ins)}</div>`:`<div style="margin-top:4px">Henüz yok. Claude’a “finans panelini incele” de; buraya yazar.</div>`}</div>`}</div>
+     <div class="fx-5" style="display:grid;gap:var(--s4);align-content:start">
+       <div class="card" style="margin:0"><h3>Haftanın günleri <span class="hint">son 30 gün</span></h3><div class="tscroll"><table class="ft fxp"><thead><tr><th>Gün</th><th>Ziyaret</th><th>Sipariş</th><th>Dönüşüm</th><th>Getiri</th><th></th></tr></thead><tbody>${wkRows}</tbody></table></div></div>
+       <div class="card fx-soon" style="margin:0"><h3>Dropsure maliyet bağlantısı <span class="fx-tag b">yakında</span></h3>
+         <p class="hint" style="color:var(--ink-2)">Dropsure’daki gerçek ürün ve kargo maliyetleri buraya otomatik çekilecek; o zaman yukarıdaki kâr tahmin olmaktan çıkıp kesinleşecek.</p>
+         <div class="kvrow"><span>Maliyeti kesin olan sipariş</span><b>${m.nKnown} / ${m.nKnown+m.nEst}</b></div>
+         <div class="fx-bar" style="margin:6px 0 10px"><i style="width:${Math.round(cov*100)}%;background:var(--teal)"></i></div>
+         <div class="kvrow"><span>Kesin maliyet</span><b>${f(m.costKnown)}</b></div><div class="kvrow"><span>Tahmini maliyet</span><b>${f(m.costEst)}</b></div>
+         <div class="kvrow"><span>Net kâr (kesinleşen kısım)</span><b>—</b></div></div>
+     </div>
+   </div>`;
+}
+VIEW.finance=async function(){return fxPanel(false);};
+VIEW.sFin=async function(){return fxPanel(true);};
 ACT.finupd=()=>requestFinance();
-CHG.finmonth=x=>{S.finMonth=x.value;render();};
-CHG.finstore=x=>{S.finStore=x.value;S.finMonth=null;render();};
+ACT.finallp=()=>{S.finAllP=!S.finAllP;render();};
+ACT.finpick=x=>{S.finStore=x.dataset.s;render();};
+CHG.finrange=x=>{S.finRange=x.value;render();};
+CHG.finstore=x=>{S.finStore=x.value;S.finAllP=false;render();};
+CHG.fintarget=x=>{S.finTarget=+x.value;try{localStorage.setItem('oh_fintarget',String(S.finTarget));}catch(e){}render();};
+try{const v=localStorage.getItem('oh_fintarget');if(v!==null&&v!=='')S.finTarget=+v;}catch(e){}
 VIEW.calc=async function(){return vhead(esc(t('nv_finance')),'Bir ürünün satış başına net kârını ve hedef kâr için gereken liste fiyatını hesaplar.')+subtabsHTML()+calcHTML();};
 
 /* ---------- Eksikler ---------- */
