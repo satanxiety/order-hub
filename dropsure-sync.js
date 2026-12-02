@@ -59,7 +59,9 @@
   }
   function shape(o) {
     const trk = (o.trk.match(/[A-Z0-9]{10,40}/g) || []).sort((a, b) => b.length - a.length)[0] || '';
-    const paid = o.ps === '已付款' || o.smp === 'True' || /^(Paid|Completed)/i.test(o.st);
+    /* DİKKAT (02.12 canlı doğrulama): "Paid" yazısı ve data-pstatus Etsy tarafının durumudur. Dropsure'a ödendiğini
+       YALNIZ data-smpstatus="True" gösterir ("Pay" düğmesi olan satırlar henüz ödenmemiştir). */
+    const paid = o.smp === 'True' && !/\bPay\b/.test(o.act);
     const ds = o.ful === '已取消' || /Cancell?ed/i.test(o.act) || /^Cancell?ed/i.test(o.st) ? 'cancelled' : paid ? (trk ? 'shipped' : 'paid') : /Pay /.test(o.act) ? 'quoted' : 'quote_requested';
     /* Customer hücresi: "Ad Soyad US 2026/12/2 13:12:05" -> ad + ülke kodu */
     const cm = o.cust.match(/^(.*?)\s+([A-Z]{2})\s+\d{4}\/\d{1,2}\/\d{1,2}/);
