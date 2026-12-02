@@ -4342,7 +4342,7 @@ function dsPlan(rows){
     /* tutar denetimi */
     const total=dsMoney(r.total),ship=dsMoney(r.ship),prod=dsMoney(r.prod)||0,tax=dsMoney(r.tax)||0,hcst=dsMoney(r.hc)||0,disc=dsMoney(r.disc)||0,amt=dsMoney(r.amt);
     let costOk=total!==null&&ship!==null&&total>0&&total>=ship;
-    if(costOk&&amt!==null&&Math.abs(amt-total)>0.011){costOk=false;warn.push('toplam tutar iki yerde farklı ('+amt+' / '+total+')');}
+    /* not: data-amount "ödenecek kalan tutar"dır (ödenmiş siparişte 0), toplamla karşılaştırılmaz */
     if(costOk&&Math.abs(prod+ship+tax+hcst-disc-total)>0.03)warn.push('kalemler toplamı tutmuyor (ürün '+prod+' + kargo '+ship+' + vergi '+tax+' − indirim '+disc+' ≠ '+total+')');
     if(!costOk&&!warn.length)warn.push('tutar okunamadı');
     const trk=String(r.trk||'').toUpperCase(),cur={t:String(o.tracking||'').trim().toUpperCase(),p:String(o.costProduct||'').trim(),s:String(o.costShip||'').trim(),c:String(o.costCurrency||'USD').toUpperCase()};
