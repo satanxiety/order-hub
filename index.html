@@ -4516,6 +4516,11 @@ const KURE_DATA='[["FJ","Fiji",["Republic of Fiji"],178.0,-17.8,[[1800,-161,0,-5
 .kure-r{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:7px 8px;border-radius:10px;cursor:pointer;font-size:13.5px}
 .kure-r:hover,.kure-r.on{background:#ffffff12}.kure-r i{display:block;height:4px;border-radius:9px;background:linear-gradient(90deg,#7df9d0,#7aa8ff);margin-top:4px}
 .kure-r small{color:#aeb7dd}.kure-r b.n{font-variant-numeric:tabular-nums}
+.kure-t{padding:8px 10px;border-radius:12px;background:#ffffff0a;margin-bottom:6px;cursor:pointer;font-size:13.5px}.kure-t:hover{background:#ffffff14}
+.kure-clk{color:#cfd6ff;font-variant-numeric:tabular-nums;font-size:12.5px;white-space:nowrap}.kure-t .kure-clk{float:right}
+.kure-live{background:#1f7a55;color:#d8ffee;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:4px}
+.kure-h{display:flex;align-items:flex-end;gap:2px;height:64px;margin-top:6px}.kure-h i{flex:1;background:linear-gradient(180deg,#7aa8ff,#3b4a8f);border-radius:3px 3px 0 0;margin:0}
+.kure-h i.now{background:linear-gradient(180deg,#7df9d0,#1f9a72);box-shadow:0 0 10px #7df9d0aa}.kure-hx{display:flex;justify-content:space-between;font-size:10.5px;color:#aeb7dd;margin-top:3px}
 .kure-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.kure-kpi div{background:#ffffff0d;border-radius:12px;padding:10px}
 .kure-kpi b{display:block;font-size:20px}.kure-kpi span{font-size:11.5px;color:#aeb7dd}
 @media(max-width:900px){.kure-in{grid-template-columns:1fr}.kure-ls{border-left:0;border-top:1px solid #ffffff14;max-height:340px}.kure-cv{min-height:380px}.kure-big{font-size:44px}}
@@ -4540,12 +4545,32 @@ function kureFind(country){const K=kureLoad(),c=String(country||'').trim();if(!c
   return (iso&&K.by[iso])||K.nm[nrm(c).replace(/[^a-z]/g,'')]||K.nm[nrm(c.replace(/^the\s+/i,'')).replace(/[^a-z]/g,'')]||null;}
 /* ülke sayımları: sunucudan (arşivdekiler dahil); olmazsa ekrandaki siparişlerden */
 async function kureStats(store){
-  if(!KURE.geo||Date.now()-KURE.geoAt>10*60000){try{KURE.geo=(await api('countryStats',S.pass)).by;KURE.geoAt=Date.now();}catch(e){KURE.geo=null;}}
-  const out={};
-  if(KURE.geo){Object.keys(KURE.geo).forEach(s=>{if(store!=='*'&&s!==store)return;const m=KURE.geo[s];Object.keys(m).forEach(c=>{out[c]=(out[c]||0)+m[c];});});}
-  else (S.orders||[]).forEach(o=>{if((store==='*'||o.store===store)&&o.country&&o.status!=='cancelled')out[o.country]=(out[o.country]||0)+1;});
-  return out;
+  if(!KURE.geo||Date.now()-KURE.geoAt>10*60000){try{const r=await api('countryStats',S.pass);KURE.geo=r.by;KURE.geoH=r.hours||{};KURE.geoAt=Date.now();}catch(e){KURE.geo=null;}}
+  const out={},hrs={},addH=(c,h,n)=>{if(h>=0&&h<24){(hrs[c]=hrs[c]||new Array(24).fill(0))[h]+=n;}};
+  if(KURE.geo){Object.keys(KURE.geo).forEach(s=>{if(store!=='*'&&s!==store)return;const m=KURE.geo[s],H=(KURE.geoH||{})[s]||{};
+    Object.keys(m).forEach(c=>{out[c]=(out[c]||0)+m[c];(H[c]||[]).forEach((n,h)=>{if(n)addH(c,h,n);});});});}
+  else (S.orders||[]).forEach(o=>{if((store==='*'||o.store===store)&&o.country&&o.status!=='cancelled'){out[o.country]=(out[o.country]||0)+1;const d=new Date(o.created);if(!isNaN(d))addH(o.country,d.getUTCHours(),1);}});
+  return {cnt:out,hrs};
 }
+/* ---- saatler: ülke -> saat dilimi; sipariş saatleri UTC saat dağılımından ---- */
+const KURE_TZ={US:[['Doğu','America/New_York'],['Batı','America/Los_Angeles']],CA:[['Toronto','America/Toronto'],['Vancouver','America/Vancouver']],AU:[['Sidney','Australia/Sydney'],['Perth','Australia/Perth']],
+  GB:'Europe/London',IE:'Europe/Dublin',DE:'Europe/Berlin',FR:'Europe/Paris',IT:'Europe/Rome',ES:'Europe/Madrid',NL:'Europe/Amsterdam',BE:'Europe/Brussels',AT:'Europe/Vienna',CH:'Europe/Zurich',LU:'Europe/Luxembourg',
+  SE:'Europe/Stockholm',NO:'Europe/Oslo',DK:'Europe/Copenhagen',FI:'Europe/Helsinki',PL:'Europe/Warsaw',PT:'Europe/Lisbon',GR:'Europe/Athens',CZ:'Europe/Prague',SK:'Europe/Bratislava',HU:'Europe/Budapest',RO:'Europe/Bucharest',
+  SI:'Europe/Ljubljana',HR:'Europe/Zagreb',BG:'Europe/Sofia',EE:'Europe/Tallinn',LV:'Europe/Riga',LT:'Europe/Vilnius',MT:'Europe/Malta',CY:'Asia/Nicosia',IS:'Atlantic/Reykjavik',TR:'Europe/Istanbul',
+  NZ:'Pacific/Auckland',JP:'Asia/Tokyo',SG:'Asia/Singapore',IL:'Asia/Jerusalem',AE:'Asia/Dubai',SA:'Asia/Riyadh',KR:'Asia/Seoul',HK:'Asia/Hong_Kong',IN:'Asia/Kolkata',MY:'Asia/Kuala_Lumpur',PH:'Asia/Manila',TH:'Asia/Bangkok',
+  MX:'America/Mexico_City',BR:'America/Sao_Paulo',CL:'America/Santiago',ZA:'Africa/Johannesburg',PR:'America/Puerto_Rico'};
+const kureTzOf=c=>{const z=KURE_TZ[c.iso];return z?(typeof z==='string'?[['',z]]:z):[['',null,Math.round(c.lx/15)]];};
+function kureNow(z){const d=new Date();   /* [saat, dakika, UTC'den fark (saat)] */
+  if(z[1]){try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:z[1],hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d),h=+p.find(x=>x.type==='hour').value,m=+p.find(x=>x.type==='minute').value;
+    let off=h+m/60-(d.getUTCHours()+d.getUTCMinutes()/60);off=((off+36)%24)-12;return [h,m,Math.round(off*2)/2];}catch(e){}}
+  const off=z[2]||0,t=(d.getUTCHours()+off+24)%24;return [t,d.getUTCMinutes(),off];}
+const kureHM=(h,m)=>String(Math.floor((h%24+24)%24)).padStart(2,'0')+':'+String(m||0).padStart(2,'0');
+function kureClock(c){return kureTzOf(c).map(z=>{const n=kureNow(z),night=n[0]<7||n[0]>=22;return (z[0]?z[0]+' ':'')+kureHM(n[0],n[1])+(night?' 🌙':' ☀️');}).join(' · ');}
+/* en yoğun 4 saatlik pencere: sipariş verisi yeterliyse gerçek, değilse akşam 19–23 yerel (tahmin) */
+function kurePeak(c){const z=kureTzOf(c)[0],off=kureNow(z)[2],tr=3,H=c.h||[],n=H.reduce((a,b)=>a+b,0);let best=19,real=false;
+  if(n>=6){let bs=-1;for(let s=0;s<24;s++){const v=H[s]+H[(s+1)%24]+H[(s+2)%24]+H[(s+3)%24];if(v>bs){bs=v;best=s;}}best=((best+off)%24+24)%24;real=true;}
+  const trS=((best-off+tr)%24+24)%24,nowL=kureNow(z)[0],inW=((nowL-best+24)%24)<4;
+  return {loc:kureHM(best)+'–'+kureHM(best+4),tr:kureHM(trS)+'–'+kureHM(trS+4),real,inW,n};}
 function kureCard(store){
   S._kureStore=store;
   return `<div class="kure" id="kure"><div class="kure-in">
@@ -4557,17 +4582,23 @@ function kureCard(store){
 }
 async function kureStart(){
   const cv=document.getElementById('kurecv');if(!cv)return;
-  const K=kureLoad(),store=S._kureStore||'*',stats=await kureStats(store);
+  const K=kureLoad(),store=S._kureStore||'*',ST=await kureStats(store),stats=ST.cnt;
   if(!cv.isConnected)return;
-  K.L.forEach(c=>{c.n=0;});const unk=[];let total=0;
-  Object.keys(stats).forEach(k=>{const c=kureFind(k);total+=stats[k];if(c){c.n+=stats[k];c.label=c.label||k;}else unk.push(k);});
+  K.L.forEach(c=>{c.n=0;c.h=null;});const unk=[];let total=0;const allH=new Array(24).fill(0);
+  Object.keys(stats).forEach(k=>{const c=kureFind(k);total+=stats[k];(ST.hrs[k]||[]).forEach((n,h)=>{allH[h]+=n;});
+    if(c){c.n+=stats[k];c.label=c.label||k;if(ST.hrs[k]){c.h=c.h||new Array(24).fill(0);ST.hrs[k].forEach((n,h)=>{c.h[h]+=n;});}}else unk.push(k);});
   const hit=K.L.filter(c=>c.n>0).sort((a,b)=>b.n-a.n),max=hit.length?hit[0].n:1;
   document.getElementById('kuren').textContent=hit.length+unk.length;
   document.getElementById('kures').innerHTML=(store==='*'?'Tüm mağazalar':esc(store))+' · '+total+' sipariş · '+(hit.length+unk.length)+' ülke';
   const top3=hit.slice(0,3).reduce((a,c)=>a+c.n,0);
   document.getElementById('kurels').innerHTML=`<div class="kure-kpi"><div><b>${hit.length+unk.length}</b><span>ülke</span></div><div><b>${total}</b><span>sipariş</span></div><div><b>${hit[0]?esc(hit[0].label||hit[0].name):'—'}</b><span>en güçlü pazar</span></div><div><b>%${total?Math.round(top3/total*100):0}</b><span>ilk 3 ülkenin payı</span></div></div>
-    <h4>Ülkeler</h4>${hit.map(c=>`<div class="kure-r" data-a="kurego" data-iso="${esc(c.iso)}"><span>${flag(c.label||c.name)}</span><div>${esc(c.label||c.name)}<i style="width:${Math.max(4,Math.round(c.n/max*100))}%"></i></div><span><b class="n">${c.n}</b> <small>%${Math.round(c.n/total*100)}</small></span></div>`).join('')||'<div class="kure-sub">Henüz sipariş yok. İlk sipariş geldiğinde ülke burada parlayacak.</div>'}
+    ${hit.length?`<h4>Şu an orada saat kaç · satış ne zaman beklenir</h4>${hit.slice(0,5).map(c=>{const p=kurePeak(c);return `<div class="kure-t" data-a="kurego" data-iso="${esc(c.iso)}"><div><b>${esc(c.label||c.name)}</b> <span class="kure-clk" data-iso="${esc(c.iso)}">${kureClock(c)}</span></div>
+        <div class="kure-sub">En yoğun: <b style="color:#7df9d0">TR ${p.tr}</b> <small>(orada ${p.loc}${p.real?'':' · tahmin'})</small>${p.inW?' <span class="kure-live">şimdi yoğun saat</span>':''}</div></div>`;}).join('')}
+      ${(()=>{const tr=new Array(24).fill(0);allH.forEach((n,h)=>{tr[(h+3)%24]+=n;});const mx=Math.max(1,...tr),nowT=(new Date().getUTCHours()+3)%24,sum=tr.reduce((a,b)=>a+b,0);
+        return sum>=6?`<h4 style="margin-top:14px">Siparişler günün hangi saatinde geliyor <small style="text-transform:none;letter-spacing:0">(Türkiye saati)</small></h4><div class="kure-h">${tr.map((n,h)=>`<i class="${h===nowT?'now':''}" style="height:${Math.max(3,Math.round(n/mx*100))}%" title="${kureHM(h)} · ${n} sipariş"></i>`).join('')}</div><div class="kure-hx"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>`:'';})()}`:''}
+    <h4 style="margin-top:14px">Ülkeler</h4>${hit.map(c=>`<div class="kure-r" data-a="kurego" data-iso="${esc(c.iso)}"><span>${flag(c.label||c.name)}</span><div>${esc(c.label||c.name)} <small class="kure-clk" data-iso="${esc(c.iso)}">${kureClock(c)}</small><i style="width:${Math.max(4,Math.round(c.n/max*100))}%"></i></div><span><b class="n">${c.n}</b> <small>%${Math.round(c.n/total*100)}</small></span></div>`).join('')||'<div class="kure-sub">Henüz sipariş yok. İlk sipariş geldiğinde ülke burada parlayacak.</div>'}
     ${unk.length?`<div class="kure-sub" style="margin-top:10px">Haritada bulunamayan: ${unk.map(esc).join(', ')}</div>`:''}`;
+  clearInterval(KURE.clk);KURE.clk=setInterval(()=>{if(!cv.isConnected){clearInterval(KURE.clk);return;}document.querySelectorAll('.kure-clk').forEach(e=>{const c=K.by[e.dataset.iso];if(c)e.textContent=kureClock(c);});},30000);
   /* --- durum --- */
   const R=Math.PI/180,s=KURE.st={cv,lam:hit[0]?hit[0].lx*R:-0.3,phi:hit[0]?Math.max(-0.6,Math.min(0.6,hit[0].ly*R*0.6)):0.3,zoom:1,auto:true,drag:null,tLam:null,tPhi:null,hover:null,t0:performance.now(),hit,max};
   const ctx=cv.getContext('2d');
