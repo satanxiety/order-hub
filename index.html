@@ -1480,7 +1480,7 @@ function drawNotifSettings(){
 }
 
 /* ================= 🎓 Mentorship (admin ⇄ students) ================= */
-const STU_VIEWS=['sHome','sCal','sQa','sRoad','sHw','sCheck','sSessions','sAnn','sWins','sAudit','sCalc','sRes','sProducts','sFin','sLinks','atlas','sDs','sOrtak'];
+const STU_VIEWS=['sHome','sCal','sQa','sRoad','sHw','sCheck','sSessions','sAnn','sWins','sAudit','sCalc','sRes','sProducts','sFin','sLinks','atlas','sDs','sOrtak','kokpit','lab','ops','tpl'];
 const STU_NAV={sHome:['🏠','Panom'],sRoad:['🗺️','Yol haritası'],sHw:['📝','Ödevler'],sCheck:['📈','Haftalık rapor'],sSessions:['🎥','Görüşmeler'],sAnn:['📢','Duyurular'],sWins:['🏆','Başarı duvarı'],sCalc:['💰','Kâr hesaplama'],sAudit:['🔍','Mağaza denetimi'],sQa:['💬','Mesajlar'],sCal:['📅','Takvim'],sRes:['📎','Kaynaklar'],sProducts:['🛍️','Ürünlerim']};
 const STATUS_TR={active:'Aktif',paused:'Durduruldu',archived:'Arşiv'};
 const AUDIT_CATS=[['thumb','📸 Kapak fotoğrafı & görseller'],['title','🔤 Başlıklar & anahtar kelimeler'],['tags','🏷️ 13 etiket & özellikler'],['desc','📝 Açıklama & ölçü tablosu'],['price','💰 Fiyat & kâr marjı'],['brand','🎨 Vitrin: logo, banner, About'],['policy','📦 Kargo, işlem süresi, politikalar'],['reviews','⭐ Yorumlar & müşteri iletişimi'],['ads','📣 Reklam & ROAS'],['range','🧺 Ürün çeşitliliği & ilan sayısı']];
@@ -2272,18 +2272,18 @@ function cycleTheme(){const th=store.get('oh_theme')||'auto',nx=th==='auto'?'lig
 
 /* ---------- gezinme modeli ---------- */
 const NAVS={
-  admin:[['home','home','nv_home'],['orders','box','nv_orders'],['catalog','tag','nv_catalog'],['shops','store','nv_shops'],['finance','chart','nv_finance'],['atlas','globe','Atlas'],['mentor','cap','nv_mentor'],['msgs','chat','nv_msgs'],['settings','sliders','nv_settings']],
+  admin:[['home','home','nv_home'],['kokpit','target','Kokpit'],['orders','box','nv_orders'],['catalog','tag','nv_catalog'],['shops','store','nv_shops'],['finance','chart','nv_finance'],['atlas','globe','Atlas'],['mentor','cap','nv_mentor'],['msgs','chat','nv_msgs'],['settings','sliders','nv_settings']],
   agent:[['home','home','nv_home'],['orders','box','nv_orders'],['help','help','nv_help'],['settings','sliders','nv_settings']],
-  student:[['sHome','home','Panom'],['coach','route','Koçluk'],['shop','store','Mağazam'],['atlas','globe','Atlas'],['sQa','chat','Mesajlar'],['sCal','calendar','Takvim'],['club','trophy','Topluluk'],['settings','sliders','nv_settings']]
+  student:[['sHome','home','Panom'],['kokpit','target','Kokpit'],['coach','route','Koçluk'],['shop','store','Mağazam'],['atlas','globe','Atlas'],['sQa','chat','Mesajlar'],['sCal','calendar','Takvim'],['club','trophy','Topluluk'],['settings','sliders','nv_settings']]
 };
 const TABS={admin:['home','orders','catalog','mentor'],agent:['home','orders','help'],student:['sHome','coach','shop','sQa']};
 const SPACE_FIRST={orders:'todo',coach:'sRoad',shop:'sProducts',club:'sAnn'};
-function spaceOf(v){const r=S.role;
+function spaceOf(v){const r=S.role;if(['lab','ops','tpl'].includes(v)&&r!=='agent')return 'kokpit';
   if(VIEWS[v])return r==='student'?'shop':'orders';
   if(r==='student'){if(['sRoad','sHw','sCheck','sSessions','sAudit'].includes(v))return 'coach';if(['sProducts','sCalc','sFin','sLinks','sDs','sOrtak'].includes(v))return 'shop';if(['sAnn','sWins','sRes'].includes(v))return 'club';return v;}
   if(r==='admin'){if(v==='health')return 'catalog';if(v==='calendar')return 'shops';if(['calc','dsc','ortak'].includes(v))return 'finance';if(['auto','security','help','users'].includes(v))return 'settings';}
   return v;}
-function subTabs(sp){const r=S.role;
+function subTabs(sp){const r=S.role;if(sp==='kokpit')return [['kokpit','Kokpit'],['lab','Ürün analizi'],['ops','Operasyon'],['tpl','Mesaj şablonları']];
   if(sp==='catalog'&&r==='admin')return [['catalog','Ürünler'],['health','Eksikler',healthCritical()]];
   if(sp==='shops')return [['shops','Mağazalar'],['calendar','Takvim ve kampanyalar',calendarItems(400).filter(e=>e.alert).length]];
   if(sp==='finance')return [['finance','Finans'],['dsc','Dropsure'],['ortak','Ortaklık'],['calc','Kâr hesaplama']];
@@ -2308,7 +2308,7 @@ function validView(v){const r=S.role;
   if(VIEWS[v]||v==='settings')return true;
   if(r==='student')return STU_VIEWS.includes(v);
   if(v==='home'||v==='help')return true;
-  return r==='admin'&&['msgs','finance','catalog','calendar','mentor','calc','security','health','auto','shops','users','atlas','dsc','ortak'].includes(v);}
+  return r==='admin'&&['msgs','finance','catalog','calendar','mentor','calc','security','health','auto','shops','users','atlas','dsc','ortak','kokpit','lab','ops','tpl'].includes(v);}
 function goView(v){
   if(!v)return;closeModal();
   if(v.indexOf('mentor:')===0){if(S.role!=='admin')return;S.view='mentor';S.mPanel=null;S.mSid=v.slice(7);S.mTab='gen';}
@@ -4671,6 +4671,8 @@ async function kureStart(){
       const g2=ctx.createRadialGradient(cx-Rd*0.45,cy-Rd*0.5,0,cx,cy,Rd*1.05);g2.addColorStop(0,'rgba(255,255,255,.16)');g2.addColorStop(0.5,'rgba(255,255,255,0)');g2.addColorStop(1,'rgba(0,0,10,.42)');ctx.fillStyle=g2;ctx.fillRect(cx-Rd,cy-Rd,Rd*2,Rd*2);
       ctx.restore();
       /* işaretler + etiketler */
+      /* son 24 saatte sipariş gelen ülkeler: turuncu sinyal (v29 canlı akış) */
+      (s.fresh||[]).forEach((c,i)=>{ll(c.lx,c.ly);if(P[2]<=0.08)return;const x=cx+P[0]*Rd,y=cy-P[1]*Rd,ph=(now/1100+i*0.31)%1;ctx.strokeStyle='rgba(255,207,107,'+(1-ph)+')';ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(x,y,8+ph*38,0,7);ctx.stroke();});
       s.pts=[];ctx.textAlign='center';ctx.font='600 12px system-ui,-apple-system,Segoe UI,sans-serif';
       s.hit.forEach((c,i)=>{ll(c.lx,c.ly);if(P[2]<=0.08)return;const x=cx+P[0]*Rd,y=cy-P[1]*Rd,r=4+9*Math.sqrt(c.n/s.max),ph=(now/1400+i*0.37)%1;
         s.pts.push([x,y,c]);
@@ -4914,6 +4916,303 @@ ACT.dskarne=async x=>{const w=$('#dskarne');w.innerHTML='<span class="hint">Yük
     const nol=(S.cat||[]).filter(c=>c.store===st&&c.state==='active'&&!String(c.links1688||'').trim()).length,late=m.O.filter(o=>['new','ordered'].includes(o.status||'new')&&o.shipBy&&Date.parse(o.shipBy)<Date.now()&&!String(o.tracking||'').trim()).length;
     rows.push(`<tr><td><b>${esc(st)}</b></td><td>${m.rows.length}</td><td>${m.rev?'%'+Math.round(m.cost/m.rev*100):'—'}</td><td class="ds-num"><b class="${m.profit>=0?'dc-pos':'dc-neg'}">${m.rows.length?usd(m.profit):'—'}</b></td><td class="ds-num">${m.hasSnap?usd(m.debt):'<span class="hint">senkron yok</span>'}</td><td>${m.stuck.length||'—'}</td><td>${late?`<span class="dc-tag r">${late}</span>`:'—'}</td><td>${nol||'—'}</td></tr>`);}
   w.innerHTML=dcT(['Mağaza','Maliyetli sipariş','Maliyet oranı','Gerçek kâr','Dropsure borcu','Takılan','Geciken','Linksiz ürün'],rows,'Mağaza yok.');};
+/* ================= v29 (02.12.2026): 🧭 Kokpit · 🔬 Ürün analizi · 🛠 Operasyon · ✉️ Mesaj şablonları ================= */
+(function(){const st=document.createElement('style');st.textContent=`
+.kp-hero{border-radius:22px;padding:22px 24px;color:#eef2ff;background:radial-gradient(900px 400px at 15% 0%,#26327a 0%,#0e1330 60%,#070914 100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;box-shadow:0 16px 44px #0005}
+.kp-hero .kp-n{font-size:38px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}.kp-hero span{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:#aab6f5}
+.kp-hero small{display:block;color:#aeb7dd;margin-top:4px}.kp-up{color:#7df9d0}.kp-dn{color:#ff9d9d}
+.kp-goal{grid-column:1/-1}.kp-goal .lw-bar{background:#ffffff1c;height:12px}.kp-goal .kv{justify-content:space-between;color:#cfd6ff;font-size:13px;margin-bottom:6px}
+.kp-goal input{width:120px;background:#ffffff14;border:1px solid #ffffff2a;color:#fff;border-radius:8px;padding:3px 8px}
+@media(max-width:800px){.kp-hero{grid-template-columns:1fr}.kp-hero .kp-n{font-size:30px}}
+.kp-todo{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;border:1px solid var(--line);margin-top:8px;cursor:pointer;background:var(--surface)}
+.kp-todo:hover{border-color:var(--ink-2)}.kp-todo b.c{min-width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--orange-bg);color:var(--orange);font-size:15px}
+.kp-todo.r b.c{background:#fde4e4;color:#8f1d1d}.kp-todo span{flex:1}.kp-todo small{color:var(--ink-2);display:block}
+.kp-bars{display:flex;align-items:flex-end;gap:3px;height:90px}.kp-bars i{flex:1;border-radius:3px 3px 0 0;background:var(--teal);min-height:2px;position:relative}
+.kp-bars i.neg{background:#d9534f}.kp-bars i.ad{background:var(--orange);opacity:.75}
+.kp-badges{display:flex;flex-wrap:wrap;gap:8px}.kp-badge{border-radius:14px;padding:8px 12px;border:1.5px solid var(--line);font-size:13px;opacity:.45}
+.kp-badge.on{opacity:1;border-color:#2fa866;background:var(--green-bg)}.kp-badge b{display:block}
+.lab-score{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;font-weight:800;color:#fff}
+.ops-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media(max-width:1000px){.ops-board{grid-template-columns:1fr}}
+.ops-col{background:var(--bg-2,#f4f4f7);border-radius:16px;padding:10px;min-height:120px}.ops-col h4{margin:4px 6px 8px;font-size:13px;display:flex;justify-content:space-between}
+.ops-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer;font-size:13px}.ops-card:hover{border-color:var(--ink-2)}
+.otl{position:relative;margin:14px 0 0 10px;padding-left:22px;border-left:2px solid var(--line)}.otl>div{position:relative;padding:0 0 16px}
+.otl>div:before{content:'';position:absolute;left:-29px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--line);border:2px solid var(--surface)}
+.otl>div.done:before{background:#2fa866}.otl small{color:var(--ink-2);display:block}
+.kure-feed{position:absolute;left:22px;bottom:16px;display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:60%}
+.kure-feed div{background:#0d1230cc;border:1px solid #3b4a8f;border-radius:999px;padding:5px 12px;font-size:12.5px;color:#e8ecff;animation:kfeed .6s ease both}
+.kure-feed div b{color:#ffcf6b}@keyframes kfeed{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+`;document.head.appendChild(st);})();
+
+S.ost={};S.kStore=null;S.kTarget=+(store.get('oh_ktarget')||0);
+async function ostLoad(st,force){if(!S.ost[st]||force||Date.now()-S.ost[st]._t>10*60000){try{S.ost[st]=await api('orderStats',S.pass,st);}catch(e){S.ost[st]={L:{},V:{},countries:{},days:{},tot:{n:0,n7:0,p7:0,n30:0},rep:{buyers:0,repeat:0,orders:0,after:[]},rank:null,error:e.message};}S.ost[st]._t=Date.now();}return S.ost[st];}
+function kStoreSel(viewKey){const stu=S.role==='student';if(stu){S.kStore=S.stores[0]||'';return '';}
+  if(!S.kStore||!S.stores.includes(S.kStore))S.kStore=(S.dscStore&&S.stores.includes(S.dscStore))?S.dscStore:(S.stores[0]||'');
+  return `<select data-c="kstore">${S.stores.map(s=>`<option ${s===S.kStore?'selected':''}>${esc(s)}</option>`).join('')}</select>`;}
+CHG.kstore=x=>{S.kStore=x.value;S.dscStore=x.value;render();};
+const trDay=t=>new Date(t+3*36e5).toISOString().slice(0,10);
+/* dönem kârı: Etsy net (satış + ücret + reklam + iade) − maliyet (kesin Dropsure, yoksa oranla tahmin) · mağaza para biriminde */
+function kProfit(data,st,fx,from,to){
+  const cur=fxCurOf(data),O={};S.orders.forEach(o=>{if(o.store===st)O[String(o.etsyOrderId)]=o;});
+  const cst=o=>{const c=costTRY(o,fx);return c>0?c/(fx[cur]||1):0;};
+  let kc=0,kr=0;(data.ledger||[]).forEach(x=>{if(x.cat==='sale'&&x.rid&&O[x.rid]){const c=cst(O[x.rid]);if(c>0){kc+=c;kr+=x.amt+x.tax;}}});
+  const ratio=kr>0?kc/kr:0.35;let net=0,cost=0,ads=0,n=0,gross=0,est=0;
+  (data.ledger||[]).forEach(x=>{const t=x.d*1000;if(t<from||t>=to)return;
+    if(x.cat==='sale'){net+=x.net||0;n++;gross+=(x.amt||0)+(x.tax||0);const o=O[x.rid];let c=o?cst(o):0;if(!(c>0)&&!(o&&o.status==='cancelled')){c=((x.amt||0)+(x.tax||0))*ratio;est++;}cost+=c;}
+    else if(x.cat==='fee'||x.cat==='refund')net+=x.net||0;
+    else if(x.cat==='marketing'){net+=x.net||0;ads+=x.net||0;}});
+  return {profit:net-cost,net,cost,ads,n,gross,est,cur,ratio};
+}
+async function kokpitView(){
+  const sel=kStoreSel(),st=S.kStore,stu=S.role==='student';
+  const head=vhead('Kokpit','Bugünün işleri, canlı kâr, nakit ve hedef tek ekranda.',sel)+subtabsHTML();
+  const fx=await getFx(),F=await fxLoad(st),data=F&&F.snapshot&&F.snapshot.data,snap=await dssLoad(st),stats=await ostLoad(st),m=dscCalc(st,data,fx,snap);
+  const now=Date.now(),d0=Date.parse(trDay(now)+'T00:00:00+03:00'),dow=(new Date(d0+3*36e5).getUTCDay()+6)%7,w0=d0-dow*864e5,mo0=Date.parse(trDay(now).slice(0,8)+'01T00:00:00+03:00');
+  let hero='',adCard='',cashCard='',beCard='';
+  if(data){
+    const cur=fxCurOf(data),f=n=>fxM(n,cur),T=kProfit(data,st,fx,d0,now+1),W=kProfit(data,st,fx,w0,now+1),M=kProfit(data,st,fx,mo0,now+1),Y=kProfit(data,st,fx,d0-864e5,d0),PW=kProfit(data,st,fx,w0-7*864e5,w0);
+    const cls=v=>v>=0?'kp-up':'kp-dn',tgt=S.kTarget,pc=tgt>0?Math.max(0,Math.min(100,Math.round(M.profit/tgt*100))):0,dim=new Date(new Date(mo0+3*36e5).getUTCFullYear(),new Date(mo0+3*36e5).getUTCMonth()+1,0).getDate(),dom=Math.max(1,Math.round((now-mo0)/864e5));
+    hero=`<div class="kp-hero">
+      <div><span>Bugün net kâr</span><div class="kp-n ${cls(T.profit)}">${f(T.profit)}</div><small>${T.n} sipariş · dün ${f(Y.profit)}</small></div>
+      <div><span>Bu hafta</span><div class="kp-n ${cls(W.profit)}">${f(W.profit)}</div><small>${W.n} sipariş · geçen hafta ${f(PW.profit)}</small></div>
+      <div><span>Bu ay</span><div class="kp-n ${cls(M.profit)}">${f(M.profit)}</div><small>${M.n} sipariş · reklam ${f(-M.ads)}${M.est?` · ${M.est} siparişin maliyeti tahmini`:''}</small></div>
+      <div class="kp-goal"><div class="kv"><span>Aylık net kâr hedefi: <input type="number" min="0" step="500" value="${tgt||''}" placeholder="örn. 50000" data-c="ktarget"> ${esc(FXSYM[cur]||cur)}</span><span>${tgt>0?`%${pc} · bu hızla ay sonu tahmini <b>${f(M.profit/dom*dim)}</b>`:'Hedef yaz, ilerleme çubuğu dolsun.'}</span></div><div class="lw-bar"><i style="width:${pc}%"></i></div></div></div>`;
+    /* reklam getirisi: son 14 gün */
+    const days=[];for(let i=13;i>=0;i--){const a=d0-i*864e5,P=kProfit(data,st,fx,a,a+864e5);days.push({a,ad:-P.ads,p:P.profit+(-P.ads)*0+0,before:P.profit-P.ads,profit:P.profit,n:P.n});}
+    const mx=Math.max(1,...days.map(d=>Math.max(Math.abs(d.profit),d.ad))),bad=days.filter(d=>d.ad>0&&d.profit<0).length,adSum=days.reduce((a,d)=>a+d.ad,0),prSum=days.reduce((a,d)=>a+d.profit,0);
+    adCard=`<div class="card dc-6"><h3>Reklam getirisi <span class="hint">son 14 gün · gün gün</span></h3>
+      <div class="kp-bars">${days.map(d=>`<i class="${d.profit<0?'neg':''}" style="height:${Math.round(Math.abs(d.profit)/mx*100)}%" title="${new Date(d.a).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} · kâr ${f(d.profit)} · reklam ${f(d.ad)} · ${d.n} sipariş"></i><i class="ad" style="height:${Math.round(d.ad/mx*100)}%"></i>`).join('')}</div>
+      <div class="hint" style="margin-top:6px">Yeşil/kırmızı: günün net kârı · turuncu: o günün reklam harcaması</div>
+      <div class="kvrow" style="margin-top:8px"><span>14 günde reklam</span><b>${f(adSum)}</b></div><div class="kvrow"><span>14 günde net kâr (reklam düşülmüş)</span><b class="${prSum>=0?'dc-pos':'dc-neg'}">${f(prSum)}</b></div>
+      <div class="box ${bad>=4||prSum<0?'warn':'info'}" style="margin-top:8px">${adSum<=0?'Bu dönemde reklam harcaması yok.':bad?`${bad} günde reklam harcandı ama gün zararla kapandı.${bad>=4?' Bütçeyi düşür ya da zarar eden ürünlerin reklamını kapat (Dropsure › Ürün kârlılığı).':''}`:`Reklam harcanan her günde kâr var. Her 1 ₺ reklam ${(prSum/adSum).toFixed(1)} ₺ net kâr bıraktı.`}</div></div>`;
+    /* 30 günlük nakit */
+    const cal=payCalendar(data),ads14=adSum/14,debt=m.debt*fx.USD/(fx[cur]||1),bal=(data.balance&&data.balance.current)||0;let c=bal-debt,minV=c,minD=0;const pts=[c];
+    for(let i=1;i<=30;i++){const a=d0+i*864e5,k=dayKey(new Date(a));const r=cal.list.find(x=>dayKey(x.date)===k);c+=(r?r.total:0)-ads14;pts.push(c);if(c<minV){minV=c;minD=i;}}
+    const lo=Math.min(0,...pts),hi=Math.max(1,...pts),X=i=>(i/30*600).toFixed(1),Yv=v=>(120-(v-lo)/(hi-lo)*110).toFixed(1),neg=pts.findIndex(v=>v<0);
+    cashCard=`<div class="card dc-6"><h3>30 günlük nakit tahmini</h3>
+      <svg viewBox="0 0 600 126" style="width:100%;height:auto"><line x1="0" x2="600" y1="${Yv(0)}" y2="${Yv(0)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/><polyline fill="none" stroke="var(--teal)" stroke-width="3" stroke-linejoin="round" points="${pts.map((v,i)=>X(i)+','+Yv(v)).join(' ')}"/></svg>
+      <div class="kvrow"><span>Bugün: Etsy’de çekilebilir − Dropsure borcu</span><b>${f(bal-debt)}</b></div><div class="kvrow"><span>30 günde Etsy’den serbest kalacak</span><b>${f(cal.list.filter(r=>r.date>=new Date(d0)&&r.date<new Date(d0+31*864e5)).reduce((a,r)=>a+r.total,0))}</b></div><div class="kvrow"><span>Reklam (günlük ort. ${f(ads14)})</span><b>−${f(ads14*30)}</b></div><div class="kvrow"><span>30. gün tahmini kasa</span><b class="${pts[30]>=0?'dc-pos':'dc-neg'}">${f(pts[30])}</b></div>
+      <div class="box ${neg>=0?'warn':'info'}" style="margin-top:8px">${neg>=0?`Kasa ${neg===0?'bugün':neg+'. günde'} eksiye düşüyor (en düşük ${f(minV)}). Dropsure ödemesini böl ya da reklamı kıs.`:'30 gün boyunca kasa artıda kalıyor.'} <span class="hint">Yeni siparişlerin geliri ve maliyeti dahil değil; yalnız bugünden görünenler.</span></div></div>`;
+    /* başa baş */
+    let pd=null;try{pd=await ptLoad(st);}catch(e){}
+    const ymk=trDay(now).slice(0,7),fixed=pd?(pd.entries||[]).filter(e=>e.kind==='gider'&&e.date.slice(0,7)===ymk&&!/^(Kargo|Ürün)/.test(e.cat||'')).reduce((a,e)=>a+e.amount*(e.rate||1),0)/(fx[cur]||1):0;
+    const avgP=m.rows.length?(m.profit/m.rows.length)/m.k:0,need=avgP>0?Math.ceil(fixed/avgP):0,left=Math.max(0,need-M.n);
+    beCard=`<div class="card dc-6"><h3>Başa baş çizgisi <span class="hint">bu ay</span></h3>
+      <div class="kvrow"><span>Ayın sabit giderleri (Ortaklık defteri; kargo ve ürün hariç)</span><b>${f(fixed)}</b></div><div class="kvrow"><span>Sipariş başına ortalama gerçek kâr</span><b>${avgP?f(avgP):'—'}</b></div><div class="kvrow"><span>Giderleri çıkarmak için gereken sipariş</span><b>${need||'—'}</b></div><div class="kvrow"><span>Bu ay gelen sipariş</span><b>${M.n}</b></div>
+      <div class="lw-bar" style="margin:8px 0"><i style="width:${need?Math.min(100,Math.round(M.n/need*100)):fixed?0:100}%"></i></div>
+      <div class="box ${left?'note':'info'}">${!fixed?'Bu ay Ortaklık defterinde sabit gider yok. Abonelik, reklam dışı masraf gibi giderleri oraya yazınca burada kaç sipariş gerektiği çıkar.':!avgP?'Ortalama kâr için Dropsure maliyeti gerekli.':left?`Sabit giderleri karşılamaya <b>${left} sipariş</b> kaldı.`:'Bu ayın sabit giderleri karşılandı; bundan sonrası kâr.'}</div></div>`;
+  } else hero=`<div class="box note">Bu mağazanın Etsy finans verisi henüz yok; kâr sayacı, reklam getirisi ve nakit tahmini Etsy senkronundan sonra dolar. Yapılacaklar ve uyarılar aşağıda çalışıyor.</div>`;
+  /* yapılacaklar */
+  const O=m.O,late=O.filter(o=>['new','ordered','warehouse'].includes(o.status||'new')&&o.shipBy&&Date.parse(o.shipBy)<now&&!String(o.tracking||'').trim()),fresh=O.filter(o=>(o.status||'new')==='new');
+  if(!S.cat)await loadCatalog().catch(()=>{});
+  const cs=catStats(),nol=(S.cat||[]).filter(c=>c.store===st&&!String(c.links1688||'').trim()&&(cs[c.listingId]||{}).open).length;
+  const dueSoon=m.unpaid.filter(x=>x.o&&x.o.shipBy&&(Date.parse(x.o.shipBy)-now)<2*864e5).length;
+  const star=Object.keys(stats.L||{}).map(id=>Object.assign({id},stats.L[id])).filter(x=>x.d3>=3&&x.d3>Math.max(1,(x.d30-x.d3)/27*3)*2);
+  const TD=[];const td=(n,t,s,v,red)=>{if(n)TD.push(`<div class="kp-todo ${red?'r':''}" data-v="${v}"><b class="c">${n}</b><span>${t}<small>${s}</small></span>${ic('right')}</div>`);};
+  td(late.length,'Geciken sipariş','Son kargo tarihi geçti, takip numarası yok','urgent',true);
+  td(m.unpaid.length,'Dropsure’da ödenecek sipariş',usd(m.debt)+' · '+tl(m.debt*fx.USD)+(dueSoon?' · '+dueSoon+' tanesi bugün/yarın ödenmeli':''),stu?'sDs':'dsc',dueSoon>0);
+  td(m.bridge.length,'Etsy’ye girilecek takip numarası','Dropsure kargoladı, Etsy’de hâlâ kargolanmadı görünüyor',stu?'sDs':'dsc');
+  td(m.missing.length,'Dropsure’a düşmemiş sipariş','Etsy’de var, Dropsure listesinde yok',stu?'sDs':'dsc',true);
+  td(m.stuck.length,'Takılan sipariş','Ödendi, 6+ gündür takip çıkmadı',stu?'sDs':'dsc');
+  td(fresh.length,'Yeni sipariş','Henüz işleme alınmadı','todo');
+  td(nol,'Açık siparişi olan linksiz ürün','1688 linkini gir',stu?'sLinks':'health',true);
+  td(m.cancel.length+m.dup.length+m.taxDup.length,'Dropsure uyarısı','İptal, çift sipariş ya da çift vergi',stu?'sDs':'dsc',true);
+  if(!stu)td(S.unread||0,'Okunmamış mesaj','Ivy’den','msgs');
+  const todo=`<div class="card dc-6"><h3>Bugün yapılacaklar <span class="hint">${TD.length?TD.length+' başlık':''}</span></h3>${TD.join('')||'<div class="dc-ok">✓ Bekleyen iş yok. Güzel gün.</div>'}
+     ${star.length?`<div class="box info" style="margin-top:10px"><b>⭐ Hızlanan ürün</b>${star.map(x=>`<div>${esc(String(x.name).slice(0,60))}: son 3 günde <b>${x.d3}</b> sipariş (30 günde ${x.d30}). Stok ve reklamı kontrol et.</div>`).join('')}</div>`:''}</div>`;
+  /* kilometre taşları + sıralama + haftalık rakamlar */
+  const gUsd=data?(data.ledger||[]).filter(x=>x.cat==='sale').reduce((a,x)=>a+x.amt+x.tax,0)*m.k:0,nC=Object.keys(stats.countries||{}).filter(c=>c!=='?').length,nL=(S.cat||[]).filter(c=>c.store===st).length,tn=stats.tot.n;
+  const MS=[['🌱','İlk ilan',nL>=1],['🎉','İlk satış',tn>=1],['🔟','10 satış',tn>=10],['🚀','50 satış',tn>=50],['💯','100 satış',tn>=100],['💵','İlk 1.000 $',gUsd>=1000],['💰','5.000 $',gUsd>=5000],['🌍','5 ülke',nC>=5],['🗺️','10 ülke',nC>=10],['🔁','Tekrar alan müşteri',stats.rep.repeat>=1]];
+  const nextMs=MS.find(x=>!x[2]);
+  const wk=data?kProfit(data,st,fx,w0,now+1):null;
+  const badge=`<div class="card dc-6"><h3>Yolculuk <span class="hint">${MS.filter(x=>x[2]).length}/${MS.length} rozet</span></h3><div class="kp-badges">${MS.map(x=>`<div class="kp-badge ${x[2]?'on':''}"><b>${x[0]} ${x[1]}</b></div>`).join('')}</div>
+     ${nextMs?`<p class="hint" style="margin-top:10px">Sıradaki hedef: <b>${nextMs[1]}</b></p>`:''}
+     ${stats.rank?`<div class="box info" style="margin-top:10px">Son 30 günde <b>${stats.rank.n30}</b> siparişle <b>${stats.rank.of} öğrenci mağazası içinde ${stats.rank.rank}.</b> sıradasın.${stats.rank.rank>1?` Birinci ${stats.rank.top} siparişte.`:' Zirvedesin.'}</div>`:''}
+     <h3 style="margin-top:14px">Bu haftanın rakamları <span class="hint">haftalık rapora yaz</span></h3>
+     <div class="kvrow"><span>Sipariş</span><b>${stats.tot.n7}</b></div>${wk?`<div class="kvrow"><span>Ciro</span><b>${fxM(wk.gross,wk.cur)}</b></div><div class="kvrow"><span>Reklam</span><b>${fxM(-wk.ads,wk.cur)}</b></div><div class="kvrow"><span>Net kâr</span><b>${fxM(wk.profit,wk.cur)}</b></div>`:''}
+     <div class="kv" style="margin-top:8px"><button data-copy="${esc('Bu hafta: '+stats.tot.n7+' sipariş'+(wk?', ciro '+fxM(wk.gross,wk.cur)+', reklam '+fxM(-wk.ads,wk.cur)+', net kâr '+fxM(wk.profit,wk.cur):'')+'. Geçen hafta '+stats.tot.p7+' sipariş.')}">Rakamları kopyala</button>${stu?`<button data-v="sCheck">Haftalık rapora git</button>`:''}</div></div>`;
+  const pulse=stu?'':`<div class="card dc-12"><h3>Mentör uyarı ekranı <span class="hint">bütün mağazalar</span></h3><div id="kpulse"><button data-a="kpulse">Nabzı getir</button> <span class="hint">kim senkron yapmadı, kimin siparişi düştü, kim gecikiyor</span></div></div>`;
+  return head+hero+`<div class="dc-grid">${todo}${badge}${adCard}${cashCard}${beCard}${pulse}</div>`;
+}
+VIEW.kokpit=()=>kokpitView();
+CHG.ktarget=x=>{S.kTarget=Math.max(0,+x.value||0);store.set('oh_ktarget',String(S.kTarget));render();};
+ACT.kpulse=async()=>{const w=$('#kpulse');w.innerHTML='<span class="hint">Yükleniyor…</span>';
+  try{const p=await api('storePulse',S.pass);if(!S.cat)await loadCatalog().catch(()=>{});
+    const rows=S.stores.map(st=>{const g=p.stores[st]||{n7:0,p7:0,n30:0,last:'',late:0,open:0},sy=(S.cat||[]).filter(c=>c.store===st).reduce((a,c)=>String(c.updatedAt||'')>a?String(c.updatedAt):a,''),sd=sy?(Date.now()-Date.parse(sy))/864e5:99,W=[];
+      if(sd>7)W.push(`<span class="dc-tag r">${sy?Math.floor(sd)+' gündür senkron yok':'hiç senkron yok'}</span>`);if(g.p7>=3&&g.n7<g.p7*0.5)W.push('<span class="dc-tag r">sipariş yarıdan fazla düştü</span>');if(g.late)W.push(`<span class="dc-tag r">${g.late} geciken</span>`);if(g.n7>g.p7*1.5&&g.n7>=3)W.push('<span class="dc-tag g">yükselişte</span>');
+      return `<tr><td><b>${esc(st)}</b>${p.students[st]?`<div class="hint">${esc(p.students[st])}</div>`:''}</td><td>${g.n7} <span class="hint">(önceki ${g.p7})</span></td><td>${g.n30}</td><td>${g.open}</td><td>${g.last?esc(agoTR(Date.parse(g.last))):'—'}</td><td>${sy?esc(agoTR(Date.parse(sy))):'—'}</td><td>${W.join(' ')||'<span class="hint">sorun yok</span>'}</td></tr>`;});
+    w.innerHTML=dcT(['Mağaza','Son 7 gün','30 gün','Açık','Son sipariş','Son senkron','Uyarı'],rows,'Mağaza yok.');
+  }catch(e){w.innerHTML='<span class="hint">'+esc(e.message||e)+'</span>';}};
+
+/* ============ 🔬 Ürün analizi ============ */
+const SEASON=[['Sevgililer Günü',2,14],['Paskalya',3,28],['Anneler Günü (ABD)',5,9],['Babalar Günü',6,20],['Okula dönüş',8,15],['Cadılar Bayramı',10,31],['Black Friday',11,26],['Noel',12,25]];
+function labScore(c,L){const t=String(c.title||''),R=[];let s=0;
+  if(t.length>=70&&t.length<=140)s+=15;else R.push(t.length<70?'başlık kısa ('+t.length+' karakter; 70–140 ideal)':'başlık çok uzun');
+  if(String(c.sku||'').trim())s+=10;else R.push('stok kodu yok');
+  if(c.image)s+=10;else R.push('kapak görseli yok');
+  if(String(c.price||'').trim())s+=5;else R.push('fiyat görünmüyor');
+  if(String(c.links1688||'').trim())s+=20;else R.push('1688 linki yok');
+  if(String(c.supNote||'').trim())s+=15;else R.push('beden / seçenek eşleşmesi yok');
+  if(L&&L.d90>0)s+=15;else R.push('90 gündür satış yok');
+  if(L&&L.d30>0)s+=10;else if(L&&L.d90>0)R.push('30 gündür satış yok');
+  return {s,R};}
+async function labView(){
+  const sel=kStoreSel(),st=S.kStore,stu=S.role==='student';
+  const head=vhead('Ürün analizi','İlan sağlığı, satmayan ilanlar, beden ve renk dağılımı, iade haritası, sezon takvimi.',sel)+subtabsHTML();
+  if(!S.cat)await loadCatalog().catch(()=>{});
+  const stats=await ostLoad(st),fx=await getFx(),F=await fxLoad(st),data=F&&F.snapshot&&F.snapshot.data;
+  const C=(S.cat||[]).filter(c=>c.store===st&&(c.state==='active'||!c.state)),L=stats.L||{},now=Date.now();
+  const sc=C.map(c=>({c,x:labScore(c,L[c.listingId])})).sort((a,b)=>a.x.s-b.x.s),avg=sc.length?Math.round(sc.reduce((a,x)=>a+x.x.s,0)/sc.length):0;
+  const col=s=>s>=80?'#2fa866':s>=55?'#d9912b':'#d9534f';
+  const hT=dcT(['Puan','İlan','Eksikler'],sc.slice(0,60).map(({c,x})=>`<tr><td><span class="lab-score" style="background:${col(x.s)}">${x.s}</span></td><td><a href="${esc(c.url||'#')}" target="_blank" rel="noopener">${esc(String(c.title||c.sku).slice(0,64))}</a><div class="hint">${esc(c.sku||'')}</div></td><td class="ds-why">${x.R.map(esc).join(' · ')||'✓ eksik yok'}</td></tr>`),'Aktif ilan yok.');
+  const dead=C.map(c=>{const l=L[c.listingId],d=l&&l.last?(now-Date.parse(l.last))/864e5:null;return {c,d};}).filter(x=>x.d===null||x.d>30).sort((a,b)=>(b.d===null?9999:b.d)-(a.d===null?9999:a.d));
+  const dn=k=>dead.filter(x=>k==='never'?x.d===null:(x.d!==null&&x.d>k)).length;
+  const dT=dcT(['İlan','Son satış','Öneri'],dead.slice(0,60).map(({c,d})=>`<tr><td><a href="${esc(c.url||'#')}" target="_blank" rel="noopener">${esc(String(c.title||c.sku).slice(0,60))}</a></td><td>${d===null?'<span class="dc-tag r">hiç satmadı</span>':Math.floor(d)+' gün önce'}</td><td class="ds-why">${d===null?'Kapak fotoğrafını ve ilk 3 etiketi değiştir; 30 gün daha satmazsa kapat':d>90?'Kapat ya da tamamen yenile (yeni fotoğraf, yeni başlık)':d>60?'Fiyatı düşür ya da indirime al':'Kapak fotoğrafını yenile'}</td></tr>`),'30 günden uzun satmayan aktif ilan yok.');
+  /* varyant */
+  const top=Object.keys(stats.V||{}).map(id=>({id,n:Object.values(stats.V[id]).reduce((a,b)=>a+b,0),name:(L[id]||{}).name||id})).sort((a,b)=>b.n-a.n).slice(0,30);
+  S._labV=stats.V;S._labTop=top;
+  const vSel=top.length?`<select id="lab_v" data-c="labv">${top.map((t,i)=>`<option value="${i}">${esc(String(t.name).slice(0,60))} (${t.n})</option>`).join('')}</select><div id="lab_vo" style="margin-top:10px"></div>`:'<div class="dc-ok">Henüz satış verisi yok.</div>';
+  /* iade / iptal */
+  const RF={};if(data)(data.ledger||[]).forEach(x=>{if(x.cat==='refund'&&x.rid)RF[x.rid]=(RF[x.rid]||0)+(x.net||0);});
+  const cur=data?fxCurOf(data):'TRY',byP={};
+  S.orders.filter(o=>o.store===st).forEach(o=>{const k=String(o.productName||'').split('\n')[0].replace(/^\d+×\s*/,'').slice(0,60),g=byP[k]||(byP[k]={k,n:0,c:0,r:0,ra:0,v:{}});g.n++;const bad=o.status==='cancelled',rf=RF[String(o.etsyOrderId)];if(bad)g.c++;if(rf){g.r++;g.ra+=rf;}
+    if(bad||rf){const v=String(o.variant||'').replace(/\s*\[(SKU|CHANGED)[^\]]*\]/g,'').split('\n')[0].slice(0,40);if(v)g.v[v]=(g.v[v]||0)+1;}});
+  const badP=Object.values(byP).filter(g=>g.c+g.r>0).sort((a,b)=>(b.c+b.r)-(a.c+a.r));
+  const rT=dcT(['Ürün','Sipariş','İptal','İade','İade tutarı','Hangi seçenek'],badP.slice(0,30).map(g=>`<tr><td>${esc(g.k)}</td><td>${g.n}</td><td>${g.c||'—'}</td><td>${g.r||'—'}</td><td class="ds-num">${g.ra?fxM(g.ra,cur):'—'}</td><td class="hint">${esc(Object.keys(g.v).map(v=>v+' ×'+g.v[v]).join(' · '))}</td></tr>`),'İptal ya da iade yok.');
+  const cT=dcT(['Ülke','Sipariş','İptal','Oran'],Object.keys(stats.countries||{}).map(c=>({c,g:stats.countries[c]})).filter(x=>x.g.c>0).sort((a,b)=>b.g.c-a.g.c).map(({c,g})=>`<tr><td>${flag(c)} ${esc(c)}</td><td>${g.n}</td><td>${g.c}</td><td>%${Math.round(g.c/g.n*100)}</td></tr>`),'İptal olan ülke yok.');
+  const rp=stats.rep||{buyers:0,repeat:0,orders:0,after:[]};
+  /* sezon */
+  const y=new Date().getFullYear(),sez=SEASON.map(([n,mo,d])=>{let dt=new Date(y,mo-1,d);if(dt.getTime()<now-864e5)dt=new Date(y+1,mo-1,d);const left=Math.ceil((dt-now)/864e5);return {n,dt,left,pub:left-56,last:left-18};}).sort((a,b)=>a.left-b.left);
+  const sT=dcT(['Tarih','Kalan','İlanı yayınla','Son sipariş (kargo payı)','Durum'],sez.map(s=>`<tr><td><b>${esc(s.n)}</b><div class="hint">${s.dt.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}</div></td><td>${s.left} gün</td><td>${s.pub>0?s.pub+' gün içinde':'<span class="dc-tag r">süre geçti</span>'}</td><td>${s.last>0?s.last+' gün sonra kapanır':'<span class="dc-tag r">kapandı</span>'}</td><td>${s.last<=0?'<span class="hint">bu yıl için geç; kargo yetişmez</span>':s.pub<=0?'<span class="dc-tag">ilanlar yayında olmalı; reklamı aç</span>':s.pub<=21?'<span class="dc-tag">ilanları şimdi hazırla</span>':'<span class="hint">zamanı var</span>'}</td></tr>`),'');
+  return head+`<div class="dc-kpi"><div><span>İlan sağlık ortalaması</span><b style="color:${col(avg)}">${avg}/100</b><small>${C.length} aktif ilan</small></div>
+     <div><span>Satmayan ilan</span><b>${dead.length}</b><small>30+ gün: ${dn(30)} · 60+: ${dn(60)} · 90+: ${dn(90)} · hiç: ${dn('never')}</small></div>
+     <div><span>Tekrar alan müşteri</span><b>%${rp.buyers?Math.round(rp.repeat/rp.buyers*100):0}</b><small>${rp.repeat} / ${rp.buyers} müşteri geri geldi</small></div>
+     <div><span>İptal + iade</span><b>${badP.reduce((a,g)=>a+g.c+g.r,0)}</b><small>${badP.length} üründe</small></div></div>
+   <div class="dc-grid">
+    <div class="card dc-12"><h3>İlan sağlık puanı <span class="hint">en düşükten başlar</span></h3><p class="hint">Puan hub’daki bilgiyle hesaplanır: başlık, stok kodu, kapak, fiyat, 1688 linki, beden eşleşmesi ve son satış. Fotoğraf sayısı ve etiketler Etsy’den hub’a gelmediği için puana dahil değil.</p>${hT}</div>
+    <div class="card dc-6"><h3>Satmayan ilanlar</h3>${dT}</div>
+    <div class="card dc-6"><h3>Beden ve renk dağılımı</h3>${vSel}</div>
+    <div class="card dc-8"><h3>İade ve iptal haritası <span class="hint">ürün ve seçenek</span></h3>${rT}</div>
+    <div class="card dc-4"><h3>İptal: ülke</h3>${cT}
+      <h3 style="margin-top:14px">Geri gelen müşteri ilk ne almıştı</h3>${rp.after.length?rp.after.map(([k,n])=>`<div class="kvrow"><span>${esc(k)}</span><b>${n}</b></div>`).join(''):'<div class="dc-ok">Henüz tekrar alan müşteri yok.</div>'}</div>
+    <div class="card dc-12"><h3>Sezon takvimi <span class="hint">ilan 8 hafta önce yayında, son sipariş 18 gün önce</span></h3>${sT}</div></div>`;
+}
+VIEW.lab=()=>labView();
+function labV(){const o=$('#lab_vo'),t=(S._labTop||[])[+($('#lab_v')||{}).value||0];if(!o||!t)return;const m=S._labV[t.id]||{},K=Object.keys(m).sort((a,b)=>m[b]-m[a]),mx=Math.max(1,...K.map(k=>m[k]));
+  o.innerHTML=K.map(k=>`<div class="kvrow"><span>${esc(k)}</span><b>${m[k]}</b></div><div class="pt-bar" style="margin:2px 0 8px"><i style="width:${Math.round(m[k]/mx*100)}%"></i></div>`).join('')+`<p class="hint">Hiç satmayan seçenekler burada görünmez: ilandaki seçenek listesiyle karşılaştır, satmayanları kaldır ya da fotoğrafını öne al.</p>`;}
+CHG.labv=()=>labV();AFTER.lab=()=>labV();
+
+/* ============ 🛠 Operasyon: sorunlu sipariş panosu + sipariş zaman çizelgesi ============ */
+async function opsView(){
+  const sel=kStoreSel(),st=S.kStore;
+  const head=vhead('Operasyon','Sorunlu siparişler çözülene kadar burada durur. Karta tıkla: siparişin zaman çizelgesi açılır.',sel+`<input id="ops_q" placeholder="Sipariş no ile zaman çizelgesi" style="width:230px" data-c="opsq">`)+subtabsHTML();
+  const fx=await getFx(),F=await fxLoad(st),data=F&&F.snapshot&&F.snapshot.data,snap=await dssLoad(st),m=dscCalc(st,data,fx,snap),now=Date.now();
+  const RF={};if(data)(data.ledger||[]).forEach(x=>{if(x.cat==='refund'&&x.rid)RF[x.rid]=1;});
+  const late=m.O.filter(o=>['new','ordered','warehouse'].includes(o.status||'new')&&o.shipBy&&Date.parse(o.shipBy)<now&&!String(o.tracking||'').trim());
+  const longW=m.way.filter(x=>x.days>(x.avg?x.avg*1.5:21));
+  const prob=m.O.filter(o=>['delayed','outofstock','problem'].includes(o.status)||(RF[String(o.etsyOrderId)]&&o.status!=='cancelled'&&(now-Date.parse(o.created))<45*864e5));
+  const card=(o,sub)=>`<div class="ops-card" data-a="otl" data-id="${esc(o.id)}"><b>#${esc(o.etsyOrderId||o.id)}</b> ${flag(o.country)}<div>${dcName(o)}</div><div class="hint">${sub}</div></div>`;
+  const colH=(t,L,fn,empty)=>`<div class="ops-col"><h4><span>${t}</span><b>${L.length}</b></h4>${L.slice(0,30).map(fn).join('')||`<div class="dc-ok" style="padding:6px">✓ ${empty}</div>`}</div>`;
+  return head+`<div class="ops-board">
+    ${colH('🔥 Geciken',late,o=>card(o,Math.floor((now-Date.parse(o.shipBy))/864e5)+' gün gecikti · takip yok'),'Geciken yok')}
+    ${colH('⏳ Takılan',m.stuck,o=>card(o,'Ödendi, '+Math.floor((now-Date.parse(o.created))/864e5)+' gündür takip çıkmadı'),'Takılan yok')}
+    ${colH('🚚 Yolda uzun',longW,x=>card(x.o,Math.floor(x.days)+' gündür yolda'+(x.avg?' (ortalama '+x.avg.toFixed(0)+')':'')),'Yolda geciken yok')}
+    ${colH('⚠️ Sorun / iade',prob,o=>card(o,RF[String(o.etsyOrderId)]?'iade yapıldı':t('st_'+o.status)),'Sorunlu sipariş yok')}</div>`;
+}
+VIEW.ops=()=>opsView();
+function otlModal(o){
+  const now=Date.now(),t0=Date.parse(o.created),tp=dsLogAt(o,/dropsure sync.*(costProduct|status=ordered)|status=ordered/),tt=dsLogAt(o,/tracking=|status=shipped/),td=o.status==='delivered'?dsLogAt(o,/status=delivered/):0,d=dsParse(o);
+  const dd=(a,b)=>a&&b&&b>a?' · '+((b-a)/864e5).toFixed(1)+' gün':'',fd=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  const step=(done,ttl,sub)=>`<div class="${done?'done':''}"><b>${ttl}</b><small>${sub}</small></div>`;
+  modal(`<h2>#${esc(o.etsyOrderId||o.id)} ${flag(o.country)}</h2><p>${dcName(o)} <span class="hint">${esc(o.store)}</span></p>
+    <div class="otl">${step(true,'Sipariş geldi',fd(t0))}
+     ${step(!!tp||!!d,'Tedarikçiye verildi / ödendi',tp?fd(tp)+dd(t0,tp):(d?'Dropsure maliyeti işlendi':'henüz değil · '+Math.floor((now-t0)/864e5)+' gündür bekliyor'))}
+     ${step(!!tt||!!String(o.tracking||'').trim(),'Kargoya verildi',String(o.tracking||'').trim()?esc(o.tracking)+' · '+esc(o.carrier||'')+(tt?' · '+fd(tt)+dd(tp||t0,tt):''):'takip numarası yok')}
+     ${step(/^Etsy: shipped/m.test(String(o.agentNote||'')),'Etsy’de kargolandı işaretlendi',/^Etsy: shipped/m.test(String(o.agentNote||''))?'tamam':'Etsy’ye takip numarası girilmemiş')}
+     ${step(o.status==='delivered','Teslim edildi',o.status==='delivered'?(td?fd(td)+dd(tt,td):'teslim edildi'):(tt?Math.floor((now-tt)/864e5)+' gündür yolda':'—'))}</div>
+    <div class="kvrow"><span>Toplam süre</span><b>${((( td||now)-t0)/864e5).toFixed(1)} gün${td?'':' (devam ediyor)'}</b></div>${o.shipBy?`<div class="kvrow"><span>Etsy son kargo tarihi</span><b>${new Date(o.shipBy).toLocaleDateString('tr-TR')}</b></div>`:''}
+    ${d?`<div class="kvrow"><span>Dropsure</span><b>${usd(d.paid)}</b></div>`:''}
+    <div class="kv" style="justify-content:flex-end;margin-top:12px"><button data-a="otltpl" data-id="${esc(o.id)}">✉️ Mesaj şablonu</button><button class="pri" data-a="close">Tamam</button></div>`);
+}
+ACT.otl=x=>{const o=S.orders.find(r=>r.id===x.dataset.id);if(o)otlModal(o);};
+CHG.opsq=x=>{const q=x.value.replace(/\D/g,'');if(!q)return;const o=S.orders.find(r=>String(r.etsyOrderId)===q);if(o)otlModal(o);else oops('Bu numarayla sipariş bulunamadı');};
+ACT.otltpl=x=>{S.tplOrder=x.dataset.id;closeModal();goView('tpl');};
+
+/* ============ ✉️ Mesaj şablonları (kopyala, Etsy’de sen gönderirsin) ============ */
+const TPL=[
+ ['Kargoya verildi','Hi {name},\n\nGood news: your order has shipped! Tracking number: {tracking} ({carrier}).\nTracking usually starts updating within 2-4 days after the parcel is scanned.\n\nThank you for your order!'],
+ ['Gecikme özrü','Hi {name},\n\nThank you for your patience. Your order ({product}) is taking a little longer than expected on our side, and I am sorry about the delay. It is being prepared now and I will send the tracking number as soon as it ships.\n\nIf you need it by a specific date, please let me know and I will do my best.'],
+ ['Kargo yolda, sabır','Hi {name},\n\nI checked your parcel: it is in transit (tracking {tracking}). International parcels can show no updates for several days while they travel between countries; this is normal.\nEstimated arrival: {eta}. If it has not arrived by then, message me and I will sort it out for you.'],
+ ['Beden sorusu','Hi {name},\n\nHappy to help with sizing! Could you tell me the height and weight (or the usual size) of the person who will wear it? I will recommend the best size from our chart.'],
+ ['Adres doğrulama','Hi {name},\n\nBefore I ship your order, could you please confirm that this delivery address is complete and correct (including apartment number and postcode)? Thank you!'],
+ ['İade / değişim','Hi {name},\n\nI am sorry it was not quite right. Please send me a photo of the item and tell me what is wrong, and I will offer you the best solution right away (replacement or refund).'],
+ ['Yorum rica','Hi {name},\n\nI hope you love your order! If you have a moment, a review on Etsy would mean a lot to our small shop. Thank you so much for your support.']];
+async function tplView(){
+  const o=S.tplOrder?S.orders.find(r=>r.id===S.tplOrder):null;
+  const head=vhead('Mesaj şablonları','Sipariş numarasını yaz, şablonu seç; bilgiler kendiliğinden dolar. Metni kopyalayıp Etsy’de sen gönderirsin.')+subtabsHTML();
+  return head+`<div class="card"><div class="pt-form"><label class="f">Sipariş no<input id="tpl_q" value="${esc(o?o.etsyOrderId:'')}" placeholder="örn. 4262102474" data-c="tplq"></label>
+     <label class="f" style="grid-column:span 2">Şablon<select id="tpl_s" data-c="tpls">${TPL.map((x,i)=>`<option value="${i}">${esc(x[0])}</option>`).join('')}</select></label></div>
+     <textarea id="tpl_t" rows="11" style="margin-top:12px;width:100%"></textarea>
+     <div class="kv" style="justify-content:space-between;margin-top:8px"><span class="hint" id="tpl_i">${o?'':'Sipariş seçilmedi: {name} gibi alanlar boş kalır.'}</span><button class="pri" data-a="tplcopy">Metni kopyala</button></div></div>`;
+}
+VIEW.tpl=()=>tplView();
+function tplFill(){const ta=$('#tpl_t');if(!ta)return;const q=($('#tpl_q').value||'').replace(/\D/g,''),o=q?S.orders.find(r=>String(r.etsyOrderId)===q):null,i=+$('#tpl_s').value||0;
+  let eta='within the next 7-10 days';
+  const f={name:o?String(o.buyerName||'').trim().split(/\s+/)[0]||'there':'there',product:o?String(o.productName||'').split('\n')[0].replace(/^\d+×\s*/,'').slice(0,60):'your item',tracking:o&&o.tracking?o.tracking:'[tracking number]',carrier:o&&o.carrier?String(o.carrier).replace(/^Dropsure.*$/,'standard shipping'):'standard shipping',eta};
+  ta.value=TPL[i][1].replace(/\{(\w+)\}/g,(m,k)=>f[k]!==undefined?f[k]:m);
+  const inf=$('#tpl_i');if(inf)inf.textContent=o?'Sipariş bulundu · '+(o.store||''):(q?'Bu numarayla sipariş bulunamadı.':'Sipariş seçilmedi: alanlar genel kalır.');}
+CHG.tplq=()=>tplFill();CHG.tpls=()=>tplFill();AFTER.tpl=()=>tplFill();
+ACT.tplcopy=()=>copyText($('#tpl_t').value);
+
+/* ============ 🌍 Atlas: canlı sipariş akışı ============ */
+const kureStart0=kureStart;
+kureStart=async function(){await kureStart0();
+  try{const cvw=document.querySelector('.kure-cv');if(!cvw||!KURE.st)return;const stn=S._kureStore,r=await api('countryStats',S.pass).then(x=>x.recent).catch(()=>null);if(!r||!cvw.isConnected)return;
+    const L=(stn==='@club'?r.club:(r.by[stn]||[])).slice(0,4),K=kureLoad();if(!L.length)return;
+    const ag=t=>{const mnt=Math.floor((Date.now()-Date.parse(t))/6e4);return mnt<60?mnt+' dk önce':mnt<1440?Math.floor(mnt/60)+' saat önce':Math.floor(mnt/1440)+' gün önce';};
+    let fd=cvw.querySelector('.kure-feed');if(!fd){fd=document.createElement('div');fd.className='kure-feed';cvw.appendChild(fd);}
+    fd.innerHTML=L.map(([c,t],i)=>`<div style="animation-delay:${i*0.25}s">${i===0?'<b>● son sipariş</b> ':''}${esc(c)} · ${ag(t)}</div>`).join('');
+    /* son 24 saatte sipariş gelen ülkelere turuncu sinyal */
+    KURE.st.fresh=L.filter(x=>Date.now()-Date.parse(x[1])<864e5).map(x=>kureFind(x[0])).filter(Boolean);
+  }catch(e){}};
+AFTER.atlas=()=>{kureStart().catch(()=>{});};
+
+/* ============ 🤝 Ortaklık ekleri: aylık özet, kâr payı, tekrarlayan giderler ============ */
+S.ptMonth=null;
+async function ptExtra(){
+  const st=S.ptStore;let d;try{d=await ptLoad(st);}catch(e){return '';}
+  const P=d.partners||[];if(!P.length)return '';
+  const fx=await getFx(),F=await fxLoad(st),data=F&&F.snapshot&&F.snapshot.data,now=Date.now(),cm=trDay(now).slice(0,7);
+  const months=[];for(let i=0;i<8;i++){const t=new Date(Date.UTC(+cm.slice(0,4),+cm.slice(5)-1-i,1));months.push(t.toISOString().slice(0,7));}
+  if(!S.ptMonth||!months.includes(S.ptMonth))S.ptMonth=cm;
+  const ym=S.ptMonth,E=(d.entries||[]).filter(e=>e.date.slice(0,7)===ym),c=ptCalc({partners:P,entries:E});
+  const from=Date.parse(ym+'-01T00:00:00+03:00'),nx=new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5),1)).toISOString().slice(0,7),to=Date.parse(nx+'-01T00:00:00+03:00');
+  let prof=null,PR=null;if(data){PR=kProfit(data,st,fx,from,Math.min(to,now+1));prof=PR.profit*(fx[PR.cur]||1);}
+  const other=E.filter(e=>e.kind==='gider'&&!/^(Kargo|Ürün|Etsy)/.test(e.cat||'')).reduce((a,e)=>a+e.amount*(e.rate||1),0),dist=prof===null?null:prof-other;
+  const mName=k=>TRMON[+k.slice(5)-1]+' '+k.slice(0,4);
+  const lines=c.L.map(x=>`${x.p.name}: ${tl(x.paid)} ödedi, payına düşen gider ${tl(x.fairExp)}`+(dist!==null?`, kâr payı ${tl(dist*x.share)}`:'')+(Math.abs(x.bal)>0.5?`, ${x.bal>0?'alacak':'borç'} ${tl(Math.abs(x.bal))}`:''));
+  const txt=`${st} · ${mName(ym)} ortaklık özeti\nToplam gider: ${tl(c.exp)}`+(dist!==null?`\nDağıtılabilir kâr: ${tl(dist)}`:'')+'\n'+lines.join('\n')+(c.pay.length?'\nHesaplaşma: '+c.pay.map(([a,b,v])=>`${a} → ${b} ${tl(v)}`).join(', '):'');
+  const R=d.recur||[],nm=id=>(P.find(p=>p.id===id)||{}).name||'?';
+  return `<div class="dc-grid">
+   <div class="card dc-6"><div class="kv" style="justify-content:space-between"><h3 style="margin:0">Aylık özet ve kâr payı</h3><select data-c="ptmonth">${months.map(k=>`<option value="${k}" ${k===ym?'selected':''}>${esc(mName(k))}</option>`).join('')}</select></div>
+     <div class="kvrow" style="margin-top:10px"><span>Bu ay ortak gider</span><b>${tl(c.exp)}</b></div>
+     ${prof===null?'<div class="dc-ok">Kâr payı için Etsy finans verisi gerekli (Etsy senkron).</div>':`<div class="kvrow"><span>Mağaza net kârı (Etsy net − ürün/kargo maliyeti − Etsy reklamı)</span><b class="${prof>=0?'dc-pos':'dc-neg'}">${tl(prof)}</b></div><div class="kvrow"><span>Defterdeki diğer giderler (kargo, ürün, Etsy ücreti hariç)</span><b>−${tl(other)}</b></div><div class="kvrow"><span><b>Dağıtılabilir kâr</b></span><b class="${dist>=0?'dc-pos':'dc-neg'}" style="font-size:18px">${tl(dist)}</b></div>`}
+     ${dcT(['Ortak','Bu ay ödedi','Payına düşen gider','Kâr payı'],c.L.map(x=>`<tr><td><b>${esc(x.p.name)}</b> <span class="hint">%${Math.round(x.share*100)}</span></td><td class="ds-num">${tl(x.paid)}</td><td class="ds-num">${tl(x.fairExp)}</td><td class="ds-num">${dist===null?'—':`<b class="${dist>=0?'dc-pos':'dc-neg'}">${tl(dist*x.share)}</b>`}</td></tr>`),'')}
+     <div class="kv" style="margin-top:10px"><button class="pri" data-copy="${esc(txt)}">Özeti kopyala (WhatsApp’a yapıştır)</button></div>
+     <p class="hint" style="margin-top:6px">Kâr, maliyeti bilinmeyen siparişlerde tahmine dayanır${PR&&PR.est?` (bu ay ${PR.est} sipariş tahmini)`:''}. Kesin dağıtımdan önce Dropsure senkronunu çalıştır.</p></div>
+   <div class="card dc-6"><h3>Her ay tekrarlayan giderler <span class="hint">kendiliğinden deftere düşer</span></h3>
+     ${dcT(['Kim','Ne için','Tutar','Gün',''],R.map(r=>`<tr><td><b>${esc(nm(r.who))}</b></td><td>${esc(r.cat)}${r.note?`<div class="hint">${esc(r.note)}</div>`:''}</td><td class="ds-num">${tl(r.amount)}</td><td>her ayın ${r.day}’i</td><td><button data-a="ptrdel" data-id="${esc(r.id)}" title="Kaldır">✕</button></td></tr>`),'Tekrarlayan gider yok.')}
+     <div class="pt-form" style="margin-top:10px"><label class="f">Kim<select id="ptr_who">${P.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>
+      <label class="f">Ne için<select id="ptr_cat">${PT_CATS.map(x=>`<option ${x==='Yazılım / abonelik'?'selected':''}>${x}</option>`).join('')}</select></label>
+      <label class="f">Tutar (₺)<input id="ptr_amt" type="number" min="0" step="1" placeholder="750"></label><label class="f">Ayın günü<input id="ptr_day" type="number" min="1" max="28" value="1"></label>
+      <label class="f">Not<input id="ptr_note" placeholder="örn. Canva aboneliği"></label><button data-a="ptradd">Ekle</button></div>
+     <p class="hint" style="margin-top:6px">Yalnız TL. Kuralı kaldırınca yeni ay kaydı düşmez; geçmiş kayıtlar defterde kalır.</p></div></div>`;
+}
+VIEW.ortak=async()=>(await ptView(false))+(await ptExtra());VIEW.sOrtak=async()=>(await ptView(true))+(await ptExtra());
+CHG.ptmonth=x=>{S.ptMonth=x.value;render();};
+async function ptRecurSave(L){try{S.pt[S.ptStore]=await api('partnerSave',S.pass,S.ptStore,'recur',{recur:L});S.pt[S.ptStore]=await api('partnerLoad',S.pass,S.ptStore);toast('Kaydedildi ✓');render();}catch(e){oops(e.message||e);}}
+ACT.ptradd=()=>{const d=S.pt[S.ptStore]||{},a=parseFloat(String($('#ptr_amt').value).replace(',','.'));if(!(a>0)){oops('Tutarı yaz');return;}
+  ptRecurSave((d.recur||[]).concat([{who:$('#ptr_who').value,cat:$('#ptr_cat').value,amount:a,day:$('#ptr_day').value,note:$('#ptr_note').value}]));};
+ACT.ptrdel=x=>{const d=S.pt[S.ptStore]||{};ptRecurSave((d.recur||[]).filter(r=>r.id!==x.dataset.id));};
 boot();
 </script>
 </body>
