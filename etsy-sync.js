@@ -174,7 +174,9 @@
           const u = typeof im === 'string' ? im : ((JSON.stringify(im).match(/https[^"]+/) || [])[0] || '');
           out.push({ listingId: String(x.listing_id), title: dec(x.title), sku: (x.product_identifiers || []).join('/'),
             image: String(u).replace(/il_[^.]+\./, 'il_570xN.'), price: x.price ? (x.currency_code === 'USD' ? '$' : '') + x.price + (x.currency_code && x.currency_code !== 'USD' ? ' ' + x.currency_code : '') : '',
-            state: st, url: 'https://www.etsy.com/listing/' + x.listing_id });
+            state: st, url: 'https://www.etsy.com/listing/' + x.listing_id,
+            /* v31: ilan sağlık puanı için fotoğraf / etiket / video / açıklama uzunluğu / ilk yayın tarihi */
+            meta: JSON.stringify({ i: (x.images || x.listing_images || []).length, t: (x.tags || []).length, v: x.has_video ? 1 : 0, d: String(x.description || '').length, b: +x.original_create_date || 0 }) });
         });
         if (arr.length < 100) break; off += 100;
       }

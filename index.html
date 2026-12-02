@@ -5032,9 +5032,27 @@ async function kokpitView(){
      <div class="kvrow"><span>Sipariş (pazartesiden beri)</span><b>${wk?wk.n:stats.tot.n7}</b></div>${wk?`<div class="kvrow"><span>Ciro</span><b>${fxM(wk.gross,wk.cur)}</b></div><div class="kvrow"><span>Reklam</span><b>${fxM(-wk.ads,wk.cur)}</b></div><div class="kvrow"><span>Net kâr</span><b>${fxM(wk.profit,wk.cur)}</b></div>`:''}
      <div class="kv" style="margin-top:8px"><button data-copy="${esc('Bu hafta: '+stats.tot.n7+' sipariş'+(wk?', ciro '+fxM(wk.gross,wk.cur)+', reklam '+fxM(-wk.ads,wk.cur)+', net kâr '+fxM(wk.profit,wk.cur):'')+'. Geçen hafta '+stats.tot.p7+' sipariş.')}">Rakamları kopyala</button>${stu?`<button data-v="sCheck">Haftalık rapora git</button>`:''}</div></div>`;
   const pulse=stu?'':`<div class="card dc-12"><h3>Mentör uyarı ekranı <span class="hint">bütün mağazalar</span></h3><div id="kpulse"><button data-a="kpulse">Nabzı getir</button> <span class="hint">kim senkron yapmadı, kimin siparişi düştü, kim gecikiyor</span></div></div>`;
+  /* 📱 telefon ana ekranı: dar ekranda yalnız kâr, yapılacaklar ve borç; gerisi tek dokunuşla */
+  if(window.innerWidth<720&&!S.kFull){
+    return head+hero+`<div class="dc-kpi" style="margin-top:12px"><div><span>Dropsure borcu</span><b class="${m.debt?'dc-neg':''}">${usd(m.debt)}</b><small>${tl(m.debt*fx.USD)} · ${m.unpaid.length} sipariş</small></div><div><span>Son 7 gün</span><b>${stats.tot.n7}</b><small>sipariş · önceki hafta ${stats.tot.p7}</small></div></div>
+      <div class="dc-grid">${todo}</div><div class="kv" style="margin-top:14px"><button class="pri block" data-a="kfull">Tüm Kokpit’i göster</button></div>`;}
   return head+hero+`<div class="dc-grid">${todo}${badge}${adCard}${cashCard}${beCard}${pulse}</div>`;
 }
 VIEW.kokpit=()=>kokpitView();
+ACT.kfull=()=>{S.kFull=true;render();};
+/* telefonda ilk açılış Kokpit'ten başlar (yönetici ve öğrenci); masaüstünde eski ana sayfa kalır */
+(function(){const a0=applyLoad;applyLoad=function(d){const first=!S._init;a0(d);
+  try{if(first&&window.innerWidth<720&&['admin','student'].includes(S.role)&&!sess.get('oh_view')&&!/v=/.test(location.hash))S.view='kokpit';}catch(e){}};})();
+/* 📈 haftalık rapor formu: boş alanlar Etsy verisinden kendiliğinden dolar (öğrenci kontrol edip yorumunu yazar) */
+AFTER.sCheck=async()=>{try{
+  if(S.role!=='student'||!$('#c_orders')||($('#c_week')&&$('#c_week').selectedIndex>0))return;const st=S.stores[0],fx=await getFx(),F=await fxLoad(st),data=F&&F.snapshot&&F.snapshot.data;if(!data||!$('#c_orders'))return;
+  const now=Date.now(),d0=Date.parse(trDay(now)+'T00:00:00+03:00'),w0=d0-((new Date(d0+3*36e5).getUTCDay()+6)%7)*864e5,W=kProfit(data,st,fx,w0,now+1),k=(fx[W.cur]||1)/(fx.USD||1);
+  if(!S.cat)await loadCatalog().catch(()=>{});
+  let visits='';try{const e=(((data.stats||{}).series||{}).visits||{}).entries||[];const v=e.filter(x=>{const t=x[0]<1e12?x[0]*1000:x[0];return t>=w0&&t<=now;}).reduce((a,x)=>a+(+x[1]||0),0);if(e.length)visits=String(v);}catch(e){}
+  const V={orders:String(W.n),revenue:(W.gross*k).toFixed(2),adSpend:(-W.ads*k).toFixed(2),visits,listings:String((S.cat||[]).filter(c=>c.store===st&&c.state==='active').length)};let n=0;
+  Object.keys(V).forEach(key=>{const el=$('#c_'+key);if(el&&!String(el.value||'').trim()&&V[key]!==''){el.value=V[key];el.dispatchEvent(new Event('input',{bubbles:true}));n++;}});
+  if(n)toast('Bu haftanın rakamları Etsy verisinden dolduruldu; kontrol et, yorumunu yaz.');
+}catch(e){}};
 CHG.ktarget=x=>{S.kTarget=Math.max(0,+x.value||0);store.set('oh_ktarget',String(S.kTarget));render();};
 ACT.kpulse=async()=>{const w=$('#kpulse');w.innerHTML='<span class="hint">Yükleniyor…</span>';
   try{const p=await api('storePulse',S.pass);if(!S.cat)await loadCatalog().catch(()=>{});
@@ -5046,16 +5064,24 @@ ACT.kpulse=async()=>{const w=$('#kpulse');w.innerHTML='<span class="hint">Yükle
 
 /* ============ 🔬 Ürün analizi ============ */
 const SEASON=[['Sevgililer Günü',2,14],['Paskalya',3,28],['Anneler Günü (ABD)',5,9],['Babalar Günü',6,20],['Okula dönüş',8,15],['Cadılar Bayramı',10,31],['Black Friday',11,26],['Noel',12,25]];
-function labScore(c,L){const t=String(c.title||''),R=[];let s=0;
-  if(t.length>=70&&t.length<=140)s+=15;else R.push(t.length<70?'başlık kısa ('+t.length+' karakter; 70–140 ideal)':'başlık çok uzun');
-  if(String(c.sku||'').trim())s+=10;else R.push('stok kodu yok');
-  if(c.image)s+=10;else R.push('kapak görseli yok');
+const labMeta=c=>{try{const m=JSON.parse(c.meta||'');return m&&typeof m==='object'?m:null;}catch(e){return null;}};
+/* v31: Etsy'den gelen fotoğraf / etiket / video / açıklama bilgisi varsa puana girer (yer imi yenilenince gelir) */
+function labScore(c,L){const t=String(c.title||''),R=[],m=labMeta(c),young=m&&m.b&&(Date.now()/1000-m.b)<21*86400;let s=0;
+  if(t.length>=70&&t.length<=140)s+=10;else R.push(t.length<70?'başlık kısa ('+t.length+' karakter; 70–140 ideal)':'başlık çok uzun');
+  if(String(c.sku||'').trim())s+=5;else R.push('stok kodu yok');
+  if(c.image)s+=5;else R.push('kapak görseli yok');
   if(String(c.price||'').trim())s+=5;else R.push('fiyat görünmüyor');
-  if(String(c.links1688||'').trim())s+=20;else R.push('1688 linki yok');
-  if(String(c.supNote||'').trim())s+=15;else R.push('beden / seçenek eşleşmesi yok');
-  if(L&&L.d90>0)s+=15;else R.push('90 gündür satış yok');
-  if(L&&L.d30>0)s+=10;else if(L&&L.d90>0)R.push('30 gündür satış yok');
-  return {s,R};}
+  if(String(c.links1688||'').trim())s+=15;else R.push('1688 linki yok');
+  if(String(c.supNote||'').trim())s+=10;else R.push('beden / seçenek eşleşmesi yok');
+  if(m){
+    if(m.i>=7)s+=15;else{s+=Math.round(15*Math.min(m.i,7)/7);R.push(m.i+' fotoğraf (en az 7 olmalı)');}
+    if(m.t>=13)s+=10;else{s+=Math.round(10*m.t/13);R.push(m.t+'/13 etiket');}
+    if(m.v)s+=5;else R.push('video yok');
+    if(m.d>=800)s+=5;else R.push('açıklama kısa ('+m.d+' karakter)');
+  }else{s+=18;R.push('fotoğraf ve etiket bilgisi yok: Etsy senkron yer imini yenile');}
+  if(young)s+=15;else{if(L&&L.d90>0)s+=10;else R.push('90 gündür satış yok');
+    if(L&&L.d30>0)s+=5;else if(L&&L.d90>0)R.push('30 gündür satış yok');}
+  return {s:Math.min(100,s),R,young};}
 async function labView(){
   const sel=kStoreSel(),st=S.kStore,stu=S.role==='student';
   const head=vhead('Ürün analizi','İlan sağlığı, satmayan ilanlar, beden ve renk dağılımı, iade haritası, sezon takvimi.',sel)+subtabsHTML();
@@ -5065,7 +5091,7 @@ async function labView(){
   const sc=C.map(c=>({c,x:labScore(c,L[c.listingId])})).sort((a,b)=>a.x.s-b.x.s),avg=sc.length?Math.round(sc.reduce((a,x)=>a+x.x.s,0)/sc.length):0;
   const col=s=>s>=80?'#2fa866':s>=55?'#d9912b':'#d9534f';
   const hT=dcT(['Puan','İlan','Eksikler'],sc.slice(0,60).map(({c,x})=>`<tr><td><span class="lab-score" style="background:${col(x.s)}">${x.s}</span></td><td><a href="${esc(c.url||'#')}" target="_blank" rel="noopener">${esc(String(c.title||c.sku).slice(0,64))}</a><div class="hint">${esc(c.sku||'')}</div></td><td class="ds-why">${x.R.map(esc).join(' · ')||'✓ eksik yok'}</td></tr>`),'Aktif ilan yok.');
-  const dead=C.map(c=>{const l=L[c.listingId],d=l&&l.last?(now-Date.parse(l.last))/864e5:null;return {c,d};}).filter(x=>x.d===null||x.d>30).sort((a,b)=>(b.d===null?9999:b.d)-(a.d===null?9999:a.d));
+  const dead=C.map(c=>{const l=L[c.listingId],d=l&&l.last?(now-Date.parse(l.last))/864e5:null,mm=labMeta(c);return {c,d,age:mm&&mm.b?(now/1000-mm.b)/86400:null};}).filter(x=>(x.d===null||x.d>30)&&!(x.age!==null&&x.age<30)).sort((a,b)=>(b.d===null?9999:b.d)-(a.d===null?9999:a.d));
   const dn=k=>dead.filter(x=>k==='never'?x.d===null:(x.d!==null&&x.d>k)).length;
   const dT=dcT(['İlan','Son satış','Öneri'],dead.slice(0,60).map(({c,d})=>`<tr><td><a href="${esc(c.url||'#')}" target="_blank" rel="noopener">${esc(String(c.title||c.sku).slice(0,60))}</a></td><td>${d===null?'<span class="dc-tag r">hiç satmadı</span>':Math.floor(d)+' gün önce'}</td><td class="ds-why">${d===null?'Kapak fotoğrafını ve ilk 3 etiketi değiştir; 30 gün daha satmazsa kapat':d>90?'Kapat ya da tamamen yenile (yeni fotoğraf, yeni başlık)':d>60?'Fiyatı düşür ya da indirime al':'Kapak fotoğrafını yenile'}</td></tr>`),'30 günden uzun satmayan aktif ilan yok.');
   /* varyant */
@@ -5083,13 +5109,17 @@ async function labView(){
   const rp=stats.rep||{buyers:0,repeat:0,orders:0,after:[]};
   /* sezon */
   const y=new Date().getFullYear(),sez=SEASON.map(([n,mo,d])=>{let dt=new Date(y,mo-1,d);if(dt.getTime()<now-864e5)dt=new Date(y+1,mo-1,d);const left=Math.ceil((dt-now)/864e5);return {n,dt,left,pub:left-56,last:left-18};}).sort((a,b)=>a.left-b.left);
-  const sT=dcT(['Tarih','Kalan','İlanı yayınla','Son sipariş (kargo payı)','Durum'],sez.map(s=>`<tr><td><b>${esc(s.n)}</b><div class="hint">${s.dt.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}</div></td><td>${s.left} gün</td><td>${s.pub>0?s.pub+' gün içinde':'<span class="dc-tag r">süre geçti</span>'}</td><td>${s.last>0?s.last+' gün sonra kapanır':'<span class="dc-tag r">kapandı</span>'}</td><td>${s.last<=0?'<span class="hint">bu yıl için geç; kargo yetişmez</span>':s.pub<=0?'<span class="dc-tag">ilanlar yayında olmalı; reklamı aç</span>':s.pub<=21?'<span class="dc-tag">ilanları şimdi hazırla</span>':'<span class="hint">zamanı var</span>'}</td></tr>`),'');
+  /* geçen yıl aynı dönemde (tarihten önceki 8 hafta) en çok satanlar: sunucudaki aylık sayımlardan */
+  const MM=stats.M||{};
+  sez.forEach(s=>{const e=new Date(s.dt.getFullYear()-1,s.dt.getMonth(),s.dt.getDate()),keys=[];for(let i=0;i<3;i++){const t=new Date(e.getFullYear(),e.getMonth()-i,1);keys.push(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0'));}
+    s.top=Object.keys(MM).map(id=>({id,n:keys.reduce((a,k)=>a+(MM[id][k]||0),0)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,3).map(x=>String((L[x.id]||{}).name||x.id).slice(0,34)+' ×'+x.n);});
+  const sT=dcT(['Tarih','Kalan','İlanı yayınla','Son sipariş (kargo payı)','Geçen yıl bu dönemde satanlar','Durum'],sez.map(s=>`<tr><td><b>${esc(s.n)}</b><div class="hint">${s.dt.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}</div></td><td>${s.left} gün</td><td>${s.pub>0?s.pub+' gün içinde':'<span class="dc-tag r">süre geçti</span>'}</td><td>${s.last>0?s.last+' gün sonra kapanır':'<span class="dc-tag r">kapandı</span>'}</td><td class="hint">${s.top.length?s.top.map(esc).join('<br>'):'geçen yıldan satış kaydı yok'}</td><td>${s.last<=0?'<span class="hint">bu yıl için geç; kargo yetişmez</span>':s.pub<=0?'<span class="dc-tag">ilanlar yayında olmalı; reklamı aç</span>':s.pub<=21?'<span class="dc-tag">ilanları şimdi hazırla</span>':'<span class="hint">zamanı var</span>'}</td></tr>`),'');
   return head+`<div class="dc-kpi"><div><span>İlan sağlık ortalaması</span><b style="color:${col(avg)}">${avg}/100</b><small>${C.length} aktif ilan</small></div>
      <div><span>Satmayan ilan</span><b>${dead.length}</b><small>30+ gün: ${dn(30)} · 60+: ${dn(60)} · 90+: ${dn(90)} · hiç: ${dn('never')}</small></div>
      <div><span>Tekrar alan müşteri</span><b>%${rp.buyers?Math.round(rp.repeat/rp.buyers*100):0}</b><small>${rp.repeat} / ${rp.buyers} müşteri geri geldi</small></div>
      <div><span>İptal + iade</span><b>${badP.reduce((a,g)=>a+g.c+g.r,0)}</b><small>${badP.length} üründe</small></div></div>
    <div class="dc-grid">
-    <div class="card dc-12"><h3>İlan sağlık puanı <span class="hint">en düşükten başlar</span></h3><p class="hint">Puan hub’daki bilgiyle hesaplanır: başlık, stok kodu, kapak, fiyat, 1688 linki, beden eşleşmesi ve son satış. Fotoğraf sayısı ve etiketler Etsy’den hub’a gelmediği için puana dahil değil.</p>${hT}</div>
+    <div class="card dc-12"><h3>İlan sağlık puanı <span class="hint">en düşükten başlar</span></h3><p class="hint">Puan: başlık, stok kodu, kapak, fiyat, 1688 linki, beden eşleşmesi, fotoğraf sayısı (7+), etiket (13), video, açıklama uzunluğu ve son satış. 3 haftadan yeni ilanlardan satış beklenmez.${C.some(c=>!labMeta(c))?' <b>Bazı ilanlarda fotoğraf/etiket bilgisi henüz yok:</b> Ayarlar › Etsy senkron’dan yer imini yeniden sürükleyip bir kez bas.':''}</p>${hT}</div>
     <div class="card dc-6"><h3>Satmayan ilanlar</h3>${dT}</div>
     <div class="card dc-6"><h3>Beden ve renk dağılımı</h3>${vSel}</div>
     <div class="card dc-8"><h3>İade ve iptal haritası <span class="hint">ürün ve seçenek</span></h3>${rT}</div>
