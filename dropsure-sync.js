@@ -68,7 +68,7 @@
     return { etsy: o.orderno, ds, trk, store: o.store.slice(0, 80), st: o.st.slice(0, 20), cc: cm ? cm[2] : '', amt: o.amt,
       hc: num(o.other, /H\/C[：:]\s*\$\s*([\d.,]+)/i),
       ship: num(o.ship, /\$\s*([\d.,]+)/), line: o.ship.replace(/^\$\s*[\d.,]+/, '').trim().slice(0, 60),
-      prod: num(o.other, /Product Cost[：:]\s*\$\s*([\d.,]+)/i), tax: num(o.other, /Tax\s*&\s*Duty[：:]\s*\$\s*([\d.,]+)/i), disc: num(o.other, /Discount Cost[：:]\s*\$\s*([\d.,]+)/i),
+      prod: num(o.other, /Product Cost[：:]\s*\$\s*([\d.,]+)/i), tax: num(o.other, /Tax\s*&\s*Duty[：:]\s*\$\s*([\d.,]+)/i), disc: num(o.other, /Discount Cost[：:]\s*\$\s*(-?[\d.,]+)/i),   /* eksi değer = ek ücret */
       total: num(o.total, /\$\s*([\d.,]+)/),
       dsku: o.items.map(i => (i.match(/SKU:\s*(\S+)/) || [])[1]).filter(Boolean).join(', ').slice(0, 120),
       txt: (cm ? cm[1] : o.cust.replace(/\d{4}\/\d{1,2}\/\d{1,2}.*$/, '')).slice(0, 200) };

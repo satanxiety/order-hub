@@ -4340,7 +4340,7 @@ function dsPlan(rows){
     if(!storeOk)warn.push('Dropsure mağazası “'+r.store+'”, hub mağazası “'+o.store+'”');
     if(ccOk===false)warn.push('ülke farklı (hub: '+o.country+' · Dropsure: '+r.cc+')');
     /* tutar denetimi */
-    const total=dsMoney(r.total),ship=dsMoney(r.ship),prod=dsMoney(r.prod)||0,tax=dsMoney(r.tax)||0,hcst=dsMoney(r.hc)||0,disc=dsMoney(r.disc)||0,amt=dsMoney(r.amt);
+    const total=dsMoney(r.total),ship=dsMoney(r.ship),prod=dsMoney(r.prod)||0,tax=dsMoney(r.tax)||0,hcst=dsMoney(r.hc)||0,disc=/^-?\d{1,5}(\.\d{1,2})?$/.test(String(r.disc||''))?+r.disc:0;   /* eksi indirim = Dropsure ek ücreti */
     let costOk=total!==null&&ship!==null&&total>0&&total>=ship;
     /* not: data-amount "ödenecek kalan tutar"dır (ödenmiş siparişte 0), toplamla karşılaştırılmaz */
     if(costOk&&Math.abs(prod+ship+tax+hcst-disc-total)>0.03)warn.push('kalemler toplamı tutmuyor (ürün '+prod+' + kargo '+ship+' + vergi '+tax+' − indirim '+disc+' ≠ '+total+')');
@@ -4356,7 +4356,7 @@ function dsPlan(rows){
     p.total=costOk?total:null;p.trk=trkNew?trk:'';p.carrier=trk?dsCarrier(trk,r.cc,r.line):'';
     p.send={id:o.id,etsy,store:r.store||'',txt:String(r.txt||'').slice(0,200),tracking:trk,carrier:p.carrier,costProduct:cp,costShip:cs,
       status:r.ds==='shipped'?'shipped':'ordered',
-      note:(costOk?'ödenen $'+total.toFixed(2)+' (ürün $'+prod.toFixed(2)+' + kargo $'+ship.toFixed(2)+(tax?' + vergi $'+tax.toFixed(2):'')+(hcst?' + H/C $'+hcst.toFixed(2):'')+(disc?' − indirim $'+disc.toFixed(2):'')+')':'')+(r.line?' · '+r.line:'')+(r.dsku?' · DS SKU '+r.dsku:'')};
+      note:(costOk?'ödenen $'+total.toFixed(2)+' (ürün $'+prod.toFixed(2)+' + kargo $'+ship.toFixed(2)+(tax?' + vergi $'+tax.toFixed(2):'')+(hcst?' + H/C $'+hcst.toFixed(2):'')+(disc>0?' − indirim $'+disc.toFixed(2):disc<0?' + ek ücret $'+(-disc).toFixed(2):'')+')':'')+(r.line?' · '+r.line:'')+(r.dsku?' · DS SKU '+r.dsku:'')};
     p.kind='write';
     if(warn.length||conflict.length){p.cls='y';p.why=warn.concat(conflict);p.needAck=warn.length>0;p.needForce=conflict.length>0;p.def=false;}
     else{p.cls='g';p.def=true;p.why.push('sipariş no ✓ · alıcı adı ✓ · mağaza ✓'+(ccOk?' · ülke ✓':''));}
