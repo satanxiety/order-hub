@@ -3445,7 +3445,7 @@ VIEW.settings=async function(){
      <div class="card"><h3>${esc(t('account'))}</h3><div class="setrow"><div><b>${esc(userName())}</b><div class="hint">${esc(t('role_'+S.role))}${S.role==='student'&&S.stores[0]?' · '+esc(S.stores[0]):''}</div></div><button data-a="logout">${ic('logout')} ${esc(t('logout'))}</button></div>
        ${S.role==='student'?`<div class="setrow"><div><b>Şifre</b><div class="hint">Kendi şifreni değiştir</div></div><button data-a="myPass">Şifremi değiştir</button></div>`:''}
        <div class="hint" style="margin-top:8px">${t('a2hs')}</div></div>
-     ${S.role!=='agent'?`<div class="card"><h3>Etsy senkron</h3><p class="hint">Siparişler${S.role==='student'?' ve ürünlerin':' ve ilanlar'} Etsy’den kendiliğinden gelsin.</p><button data-a="sync">${ic('refresh')} Kurulumu aç</button></div><div class="card"><h3>Dropsure senkron</h3><p class="hint">Takip no, kargo firması ve gerçek maliyetler Dropsure’dan tek tuşla gelsin.</p><button data-a="dssync">🚚 Kurulumu aç</button></div>`:''}${S.role==='admin'?`<div class="card"><h3>Yedekler</h3><p class="hint">Veritabanı her gün kendiliğinden Drive’a yedeklenir.</p><button data-a="backups">💾 Yedekleri gör</button></div><div class="card"><h3>Tedarik ajanları</h3><p class="hint">Varsayılan ajan Ivy. Ek ajan ekle; siparişleri tek tek başka ajana ver.</p><button data-a="agents">👤 Ajanları yönet</button></div>`:''}
+     ${S.role!=='agent'?`<div class="card"><h3>Etsy senkron</h3><p class="hint">Siparişler${S.role==='student'?' ve ürünlerin':' ve ilanlar'} Etsy’den kendiliğinden gelsin.</p><button data-a="sync">${ic('refresh')} Kurulumu aç</button></div><div class="card"><h3>Dropsure senkron</h3><p class="hint">Takip no, kargo firması ve gerçek maliyetler Dropsure’dan tek tuşla gelsin.</p><button data-a="dssync">🚚 Kurulumu aç</button></div>`:''}${S.role==='admin'?`<div class="card"><h3>Yedekler</h3><p class="hint">Veritabanı her gün kendiliğinden Drive’a yedeklenir.</p><button data-a="backups">💾 Yedekleri gör</button></div><div class="card"><h3>Tedarik ajanları</h3><p class="hint">Varsayılan ajan Ivy. Ek ajan ekle; siparişleri tek tek başka ajana ver.</p><button data-a="agents">👤 Ajanları yönet</button></div><div class="card"><h3>Öğrenci gözünden bak</h3><p class="hint">Bir öğrencinin panelini tam onun gördüğü gibi aç (şifresiz, 45 dk).</p><button data-a="aspick">👁 Öğrenci seç</button></div>`:''}
      ${S.role==='admin'?`<div class="card"><h3>Veri</h3><div class="kv"><button data-a="import">${ic('layers')} Toplu içe aktar</button>${S.sheetUrl?`<a class="linkbtn" href="${su(S.sheetUrl)}" target="_blank" rel="noopener">Google Sheets ${ic('ext','sm')}</a>`:''}</div><div class="hint" style="margin-top:8px">Sürüm ${VER}</div></div>`:`<div class="hint">Order Hub · sürüm ${VER}</div>`}
    </div></div>`;
 };
@@ -4558,14 +4558,16 @@ function kureFind(country){const K=kureLoad(),c=String(country||'').trim();if(!c
   return (iso&&K.by[iso])||K.nm[nrm(c).replace(/[^a-z]/g,'')]||K.nm[nrm(c.replace(/^the\s+/i,'')).replace(/[^a-z]/g,'')]||null;}
 /* ülke sayımları: sunucudan (arşivdekiler dahil); olmazsa ekrandaki siparişlerden */
 async function kureStats(store){
-  if(!KURE.geo||Date.now()-KURE.geoAt>10*60000){try{const r=await api('countryStats',S.pass);KURE.geo=r.by;KURE.geoH=r.hours||{};KURE.club=r.club||null;KURE.geoAt=Date.now();}catch(e){KURE.geo=null;}}
-  /* '@club' = bütün öğrenci mağazalarının isimsiz toplamı (sunucu mağaza adı göndermez) */
-  if(store==='@club')return {cnt:(KURE.club&&KURE.club.by)||{},hrs:(KURE.club&&KURE.club.hours)||{}};
-  const out={},hrs={},addH=(c,h,n)=>{if(h>=0&&h<24){(hrs[c]=hrs[c]||new Array(24).fill(0))[h]+=n;}};
+  if(!KURE.geo||Date.now()-KURE.geoAt>10*60000){try{const r=await api('countryStats',S.pass);KURE.geo=r.by;KURE.geoH=r.hours||{};KURE.club=r.club||null;KURE.ship=r.ship||{};KURE.geoAt=Date.now();}catch(e){KURE.geo=null;}}
+  /* '@club' = BÜTÜN mağazaların isimsiz toplamı: hub'a kaydedilmiş her sipariş, iptaller dahil (sunucu mağaza adı göndermez) */
+  if(store==='@club')return {cnt:(KURE.club&&KURE.club.by)||{},hrs:(KURE.club&&KURE.club.hours)||{},ship:(KURE.club&&KURE.club.ship)||{}};
+  const out={},hrs={},ship={},addH=(c,h,n)=>{if(h>=0&&h<24){(hrs[c]=hrs[c]||new Array(24).fill(0))[h]+=n;}};
+  if(KURE.geo)Object.keys(KURE.ship||{}).forEach(s=>{if(s!==store)return;Object.keys(KURE.ship[s]).forEach(c=>{ship[c]=(ship[c]||0)+KURE.ship[s][c];});});
+  else (S.orders||[]).forEach(o=>{if(o.store===store&&o.country&&o.status==='shipped')ship[o.country]=(ship[o.country]||0)+1;});
   if(KURE.geo){Object.keys(KURE.geo).forEach(s=>{if(store!=='*'&&s!==store)return;const m=KURE.geo[s],H=(KURE.geoH||{})[s]||{};
     Object.keys(m).forEach(c=>{out[c]=(out[c]||0)+m[c];(H[c]||[]).forEach((n,h)=>{if(n)addH(c,h,n);});});});}
   else (S.orders||[]).forEach(o=>{if((store==='*'||o.store===store)&&o.country&&o.status!=='cancelled'){out[o.country]=(out[o.country]||0)+1;const d=new Date(o.created);if(!isNaN(d))addH(o.country,d.getUTCHours(),1);}});
-  return {cnt:out,hrs};
+  return {cnt:out,hrs,ship};
 }
 /* ---- saatler: ülke -> saat dilimi; sipariş saatleri UTC saat dağılımından ---- */
 const KURE_TZ={US:[['Doğu','America/New_York'],['Batı','America/Los_Angeles']],CA:[['Toronto','America/Toronto'],['Vancouver','America/Vancouver']],AU:[['Sidney','Australia/Sydney'],['Perth','Australia/Perth']],
@@ -4586,13 +4588,13 @@ function kurePeak(c){const z=kureTzOf(c)[0],off=kureNow(z)[2],tr=3,H=c.h||[],n=H
   if(n>=6){let bs=-1;for(let s=0;s<24;s++){const v=H[s]+H[(s+1)%24]+H[(s+2)%24]+H[(s+3)%24];if(v>bs){bs=v;best=s;}}best=((best+off)%24+24)%24;real=true;}
   const trS=((best-off+tr)%24+24)%24,nowL=kureNow(z)[0],inW=((nowL-best+24)%24)<4;
   return {loc:kureHM(best)+'–'+kureHM(best+4),tr:kureHM(trS)+'–'+kureHM(trS+4),real,inW,n};}
-const kureName=s=>s==='@club'?'Topluluk · bütün öğrenci mağazaları':s==='*'?'Tüm mağazalar':s;
+const kureName=s=>s==='@club'?'Toplam · bütün mağazalar, bütün zamanlar':s==='*'?'Tüm mağazalar':s;
 /* 🌍 Atlas: kendi sayfası. Yönetici mağaza mağaza seçer; öğrenci yalnız kendi mağazasını ve isimsiz topluluk toplamını görür. */
 VIEW.atlas=async function(){
   const stu=S.role==='student',mine=stu?(S.stores[0]||''):'';
   if(stu){if(S.atlasStore!=='@club')S.atlasStore=mine;}
   else if(!S.atlasStore||(S.atlasStore!=='@club'&&!S.stores.includes(S.atlasStore)))S.atlasStore=S.stores[0]||'@club';
-  const opts=stu?[[mine,'Mağazam'],['@club','Topluluk (bütün öğrenciler)']]:S.stores.map(s=>[s,s]).concat([['@club','Bütün öğrenciler (toplu)']]);
+  const opts=stu?[[mine,'Mağazam'],['@club','Topluluk toplamı (isimsiz)']]:S.stores.map(s=>[s,s]).concat([['@club','Toplam · bütün mağazalar']]);
   const sel=`<select data-c="atlasstore">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v===S.atlasStore?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
   return vhead('Atlas',stu?'Siparişlerinin gittiği ülkeler, oradaki saat ve satışın en yoğun olduğu saatler. “Topluluk” bütün öğrencilerin ulaştığı ülkeleri isimsiz gösterir.':'Mağazanın ulaştığı ülkeler, oradaki anlık saat ve siparişlerin en yoğun geldiği saatler.',sel)+kureCard(S.atlasStore);
 };
@@ -4614,8 +4616,13 @@ async function kureStart(){
   Object.keys(stats).forEach(k=>{const c=kureFind(k);total+=stats[k];(ST.hrs[k]||[]).forEach((n,h)=>{allH[h]+=n;});
     if(c){c.n+=stats[k];c.label=c.label||k;if(ST.hrs[k]){c.h=c.h||new Array(24).fill(0);ST.hrs[k].forEach((n,h)=>{c.h[h]+=n;});}}else unk.push(k);});
   const hit=K.L.filter(c=>c.n>0).sort((a,b)=>b.n-a.n),max=hit.length?hit[0].n:1;
+  /* ✈ kargodaki her sipariş için bir uçak: Çin'den varış ülkesine büyük daire yayı (en çok 40 uçak çizilir) */
+  const SH=ST.ship||{},fl=[];let inAir=0;
+  Object.keys(SH).forEach(k=>{const c=kureFind(k);inAir+=SH[k];if(c)for(let i=0;i<SH[k];i++)fl.push(c);});
+  const R0=Math.PI/180,vec=(lo,la)=>{const a=lo*R0,b=la*R0,cb=Math.cos(b);return [cb*Math.sin(a),Math.sin(b),cb*Math.cos(a)];},ORG=vec(113.9,22.6);
+  const planes=fl.sort(()=>Math.random()-0.5).slice(0,40).map((c,i)=>{const b=vec(c.lx,c.ly),dot=Math.max(-1,Math.min(1,ORG[0]*b[0]+ORG[1]*b[1]+ORG[2]*b[2]));return {b,om:Math.acos(dot),ph:Math.random(),sp:1/(9000+Math.random()*7000),c};}).filter(p=>p.om>0.05);
   document.getElementById('kuren').textContent=hit.length+unk.length;
-  document.getElementById('kures').innerHTML=esc(kureName(store))+' · '+total+' sipariş · '+(hit.length+unk.length)+' ülke';
+  document.getElementById('kures').innerHTML=esc(kureName(store))+' · '+total+' sipariş · '+(hit.length+unk.length)+' ülke'+(inAir?' · <b style="color:#ffcf6b">✈ '+inAir+' sipariş yolda</b>':'');
   const top3=hit.slice(0,3).reduce((a,c)=>a+c.n,0);
   document.getElementById('kurels').innerHTML=`<div class="kure-kpi"><div><b>${hit.length+unk.length}</b><span>ülke</span></div><div><b>${total}</b><span>sipariş</span></div><div><b>${hit[0]?esc(hit[0].label||hit[0].name):'—'}</b><span>en güçlü pazar</span></div><div><b>%${total?Math.round(top3/total*100):0}</b><span>ilk 3 ülkenin payı</span></div></div>
     ${hit.length?`<h4>Şu an orada saat kaç · satış ne zaman beklenir</h4>${hit.slice(0,5).map(c=>{const p=kurePeak(c);return `<div class="kure-t" data-a="kurego" data-iso="${esc(c.iso)}"><div><b>${esc(c.label||c.name)}</b> <span class="kure-clk" data-iso="${esc(c.iso)}">${kureClock(c)}</span></div>
@@ -4674,6 +4681,16 @@ async function kureStart(){
       /* işaretler + etiketler */
       /* son 24 saatte sipariş gelen ülkeler: turuncu sinyal (v29 canlı akış) */
       (s.fresh||[]).forEach((c,i)=>{ll(c.lx,c.ly);if(P[2]<=0.08)return;const x=cx+P[0]*Rd,y=cy-P[1]*Rd,ph=(now/1100+i*0.31)%1;ctx.strokeStyle='rgba(255,207,107,'+(1-ph)+')';ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(x,y,8+ph*38,0,7);ctx.stroke();});
+      /* ✈ uçaklar: yay boyunca ilerler, yerden biraz yüksekte; arkada iz bırakır */
+      const PL=[0,0,0],pos=(p,t,o)=>{const so=Math.sin(p.om),k1=Math.sin((1-t)*p.om)/so,k2=Math.sin(t*p.om)/so,al=1+0.13*Math.sin(Math.PI*t);
+        proj((k1*ORG[0]+k2*p.b[0])*al,(k1*ORG[1]+k2*p.b[1])*al,(k1*ORG[2]+k2*p.b[2])*al,o);return o;};
+      planes.forEach(p=>{const t=((now-s.t0)*p.sp+p.ph)%1;
+        ctx.lineWidth=1.3;ctx.beginPath();let pen=false;for(let i=0;i<=12;i++){const tt=t-0.16*(1-i/12);if(tt<0)continue;pos(p,tt,PL);if(PL[2]>-0.05||Math.hypot(PL[0],PL[1])>1){const x=cx+PL[0]*Rd,y=cy-PL[1]*Rd;pen?ctx.lineTo(x,y):ctx.moveTo(x,y);pen=true;}else pen=false;}
+        ctx.strokeStyle='rgba(255,207,107,.55)';ctx.stroke();
+        pos(p,t,PL);if(!(PL[2]>-0.05||Math.hypot(PL[0],PL[1])>1))return;const x=cx+PL[0]*Rd,y=cy-PL[1]*Rd;pos(p,Math.min(1,t+0.01),P);const ang=Math.atan2(-(P[1]-PL[1]),P[0]-PL[0]);
+        ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle='#fff';ctx.shadowColor='#ffcf6b';ctx.shadowBlur=10;const z=1.15;
+        ctx.beginPath();ctx.moveTo(8*z,0);ctx.lineTo(1*z,-1.6*z);ctx.lineTo(-2*z,-7*z);ctx.lineTo(-4*z,-7*z);ctx.lineTo(-2.4*z,-1.4*z);ctx.lineTo(-6*z,-1.1*z);ctx.lineTo(-7.5*z,-3.4*z);ctx.lineTo(-8.6*z,-3.4*z);ctx.lineTo(-7.6*z,0);
+        ctx.lineTo(-8.6*z,3.4*z);ctx.lineTo(-7.5*z,3.4*z);ctx.lineTo(-6*z,1.1*z);ctx.lineTo(-2.4*z,1.4*z);ctx.lineTo(-4*z,7*z);ctx.lineTo(-2*z,7*z);ctx.lineTo(1*z,1.6*z);ctx.closePath();ctx.fill();ctx.restore();ctx.shadowBlur=0;});
       s.pts=[];ctx.textAlign='center';ctx.font='600 12px system-ui,-apple-system,Segoe UI,sans-serif';
       s.hit.forEach((c,i)=>{ll(c.lx,c.ly);if(P[2]<=0.08)return;const x=cx+P[0]*Rd,y=cy-P[1]*Rd,r=4+9*Math.sqrt(c.n/s.max),ph=(now/1400+i*0.37)%1;
         s.pts.push([x,y,c]);
@@ -4727,7 +4744,7 @@ AFTER.atlas=()=>{kureStart().catch(()=>{});};
 
 const usd=n=>(n<0?'−':'')+'$'+Math.abs(n||0).toFixed(2);
 const usdTl=(n,fx)=>usd(n)+(fx&&fx.USD?` <span class="hint">(${tl(n*fx.USD)})</span>`:'');
-const dcT=(head,rows,empty)=>rows.length?`<div class="tscroll" style="max-height:360px;overflow:auto"><table class="ds-t"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:`<div class="dc-ok">✓ ${empty}</div>`;
+const dcT=(head,rows,empty)=>rows.length?`<div class="dc-tw"><div class="tscroll" style="max-height:360px;overflow:auto"><table class="ds-t"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>${rows.length>=4?`<div style="text-align:right;margin-top:6px"><button data-a="csv" style="font-size:12px;padding:3px 10px">⬇ CSV</button></div>`:''}</div>`:`<div class="dc-ok">✓ ${empty}</div>`;
 const dcName=o=>esc(String((o&&o.productName)||'—').split('\n')[0].replace(/^\d+×\s*/,'').slice(0,44));
 
 /* ============ 🤝 Ortaklık ============ */
@@ -5036,7 +5053,7 @@ async function kokpitView(){
   if(window.innerWidth<720&&!S.kFull){
     return head+hero+`<div class="dc-kpi" style="margin-top:12px"><div><span>Dropsure borcu</span><b class="${m.debt?'dc-neg':''}">${usd(m.debt)}</b><small>${tl(m.debt*fx.USD)} · ${m.unpaid.length} sipariş</small></div><div><span>Son 7 gün</span><b>${stats.tot.n7}</b><small>sipariş · önceki hafta ${stats.tot.p7}</small></div></div>
       <div class="dc-grid">${todo}</div><div class="kv" style="margin-top:14px"><button class="pri block" data-a="kfull">Tüm Kokpit’i göster</button></div>`;}
-  return head+hero+`<div class="dc-grid">${todo}${badge}${adCard}${cashCard}${beCard}${pulse}</div>`;
+  return head+hero+`<div class="dc-grid">${todo}${badge}${data?trafficCard(data):''}${adCard}${cashCard}${beCard}${pulse}</div>`;
 }
 VIEW.kokpit=()=>kokpitView();
 ACT.kfull=()=>{S.kFull=true;render();};
@@ -5058,7 +5075,7 @@ ACT.kpulse=async()=>{const w=$('#kpulse');w.innerHTML='<span class="hint">Yükle
   try{const p=await api('storePulse',S.pass);if(!S.cat)await loadCatalog().catch(()=>{});
     const rows=S.stores.map(st=>{const g=p.stores[st]||{n7:0,p7:0,n30:0,last:'',late:0,open:0},sy=(S.cat||[]).filter(c=>c.store===st).reduce((a,c)=>String(c.updatedAt||'')>a?String(c.updatedAt):a,''),sd=sy?(Date.now()-Date.parse(sy))/864e5:99,W=[];
       if(sd>7)W.push(`<span class="dc-tag r">${sy?Math.floor(sd)+' gündür senkron yok':'hiç senkron yok'}</span>`);if(g.p7>=3&&g.n7<g.p7*0.5)W.push('<span class="dc-tag r">sipariş yarıdan fazla düştü</span>');if(g.late)W.push(`<span class="dc-tag r">${g.late} geciken</span>`);if(g.n7>g.p7*1.5&&g.n7>=3)W.push('<span class="dc-tag g">yükselişte</span>');
-      return `<tr><td><b>${esc(st)}</b>${p.students[st]?`<div class="hint">${esc(p.students[st])}</div>`:''}</td><td>${g.n7} <span class="hint">(önceki ${g.p7})</span></td><td>${g.n30}</td><td>${g.open}</td><td>${g.last?esc(agoTR(Date.parse(g.last))):'—'}</td><td>${sy?esc(agoTR(Date.parse(sy))):'—'}</td><td>${W.join(' ')||'<span class="hint">sorun yok</span>'}</td></tr>`;});
+      return `<tr><td><b>${esc(st)}</b>${p.students[st]?`<div class="hint">${esc(p.students[st])}</div>`:''}${(p.sids||{})[st]?`<button data-a="asstu" data-sid="${esc(p.sids[st])}" style="font-size:12px;padding:2px 8px;margin-top:4px">👁 öğrenci gözünden</button>`:''}</td><td>${g.n7} <span class="hint">(önceki ${g.p7})</span></td><td>${g.n30}</td><td>${g.open}</td><td>${g.last?esc(agoTR(Date.parse(g.last))):'—'}</td><td>${sy?esc(agoTR(Date.parse(sy))):'—'}</td><td>${W.join(' ')||'<span class="hint">sorun yok</span>'}</td></tr>`;});
     w.innerHTML=dcT(['Mağaza','Son 7 gün','30 gün','Açık','Son sipariş','Son senkron','Uyarı'],rows,'Mağaza yok.');
   }catch(e){w.innerHTML='<span class="hint">'+esc(e.message||e)+'</span>';}};
 
@@ -5120,6 +5137,8 @@ async function labView(){
      <div><span>İptal + iade</span><b>${badP.reduce((a,g)=>a+g.c+g.r,0)}</b><small>${badP.length} üründe</small></div></div>
    <div class="dc-grid">
     <div class="card dc-12"><h3>İlan sağlık puanı <span class="hint">en düşükten başlar</span></h3><p class="hint">Puan: başlık, stok kodu, kapak, fiyat, 1688 linki, beden eşleşmesi, fotoğraf sayısı (7+), etiket (13), video, açıklama uzunluğu ve son satış. 3 haftadan yeni ilanlardan satış beklenmez.${C.some(c=>!labMeta(c))?' <b>Bazı ilanlarda fotoğraf/etiket bilgisi henüz yok:</b> Ayarlar › Etsy senkron’dan yer imini yeniden sürükleyip bir kez bas.':''}</p>${hT}</div>
+    ${stockCard(C)}
+    <div class="card dc-6"><h3>Sadık müşteriler <span class="hint">birden çok sipariş verenler</span></h3>${dcT(['Müşteri','Sipariş','Ülke','Son sipariş'],(stats.top||[]).map(b=>`<tr><td><b>${esc(b.name)}</b></td><td>${b.n}</td><td>${flag(b.co)} ${esc(b.co)}</td><td>${b.last?new Date(b.last).toLocaleDateString('tr-TR'):'—'}</td></tr>`),'Henüz tekrar sipariş veren müşteri yok.')}<p class="hint" style="margin-top:6px">Bu müşterilere teşekkür notu ve yeni ürün haberi en yüksek getiriyi verir.</p></div>
     <div class="card dc-6"><h3>Satmayan ilanlar</h3>${dT}</div>
     <div class="card dc-6"><h3>Beden ve renk dağılımı</h3>${vSel}</div>
     <div class="card dc-8"><h3>İade ve iptal haritası <span class="hint">ürün ve seçenek</span></h3>${rT}</div>
@@ -5283,6 +5302,61 @@ ACT.agtoggle=async x=>{try{const L=await api('agentSave',S.pass,{id:x.dataset.id
       try{fix(document.body);new MutationObserver(ms=>{ms.forEach(m=>{m.addedNodes.forEach(fix);if(m.type==='characterData')fix(m.target);});}).observe(document.body,{childList:true,subtree:true,characterData:true});}catch(e){}
     }};
 })();
+/* ================= v33 (03.12.2026): 👁 öğrenci gözünden bak · 📈 mağaza trafiği · 📦 stok uyarısı · ⬇ CSV ================= */
+/* ---- yönetici bir öğrencinin panelini onun gözünden görür (şifresiz, 45 dk, sunucuda öğrenci kapsamı) ---- */
+async function asStudent(sid){
+  let r;try{r=await api('previewAs',S.pass,sid);}catch(e){oops(e.message||e);return;}
+  S._adminPass=S.pass;S.pass=r.token;S._pv=r;
+  /* yöneticiye ait bütün önbellekler boşalır: ekranda yalnız öğrencinin sunucudan aldığı veri kalır */
+  S.cat=null;S.files=null;S.mentor=null;S.fin={};S.dss={};S.ost={};S.pt={};S._bind={};S._init=false;S.kStore=null;S.dscStore=null;S.ptStore=null;S.atlasStore=null;S.finStore=null;S.store='*';
+  if(typeof KURE!=='undefined'){KURE.geo=null;KURE.geoAt=0;KURE.club=null;KURE.ship=null;}
+  try{sess.del('oh_view');}catch(e){}
+  closeModal(true);pvBanner();
+  try{await reload();}catch(e){oops('Önizleme açılamadı: '+(e.message||e));}
+}
+function pvBanner(){let b=document.getElementById('pvbar');if(!S._pv){if(b)b.remove();return;}
+  if(!b){b=document.createElement('div');b.id='pvbar';b.style.cssText='position:fixed;z-index:9000;left:50%;transform:translateX(-50%);bottom:14px;background:#15122b;color:#fff;padding:9px 14px;border-radius:999px;font:600 13px system-ui,sans-serif;box-shadow:0 8px 28px #0007;display:flex;gap:10px;align-items:center;max-width:94vw';document.body.appendChild(b);}
+  b.innerHTML=`👁 Öğrenci önizlemesi: <b>${esc(S._pv.name)}</b> · ${esc(S._pv.store)} <button data-a="pvexit" style="background:#c8f24a;color:#111;border:0;border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer">Yönetici paneline dön</button>`;}
+ACT.asstu=x=>asStudent(x.dataset.sid);
+ACT.pvexit=()=>{S._pv=null;location.reload();};   /* yönetici oturumu tarayıcıda kayıtlı; önizleme anahtarı yalnız bellekteydi */
+ACT.aspick=async()=>{
+  modal('<h2>👁 Öğrenci gözünden bak</h2><p class="hint">Yükleniyor…</p>');
+  try{const p=await api('storePulse',S.pass),L=Object.keys(p.sids||{});
+    modal(`<h2>👁 Öğrenci gözünden bak</h2><p class="hint">Seçtiğin öğrencinin panelini tam onun gördüğü gibi açar (şifre gerekmez, 45 dakika geçerli). Bir sorun bildirildiğinde aynısını görmek için kullan. Bu görünümde yaptığın değişiklikler öğrencinin verisine yazılır.</p>
+      ${L.length?L.map(st=>`<div class="kp-todo" data-a="asstu" data-sid="${esc(p.sids[st])}"><b class="c">👁</b><span><b>${esc(p.students[st]||st)}</b><small>${esc(st)}</small></span></div>`).join(''):'<div class="dc-ok">Aktif öğrenci yok.</div>'}
+      <div class="kv" style="justify-content:flex-end;margin-top:12px"><button data-a="close">Vazgeç</button></div>`);
+  }catch(e){modal(`<h2>👁 Öğrenci gözünden bak</h2><p>${esc(e.message||e)}</p>`);}
+};
+
+/* ---- 📈 mağaza trafiği ve dönüşüm (Etsy istatistikleri, son 30 gün) ---- */
+function trafficCard(data){
+  const st=data&&data.stats;if(!st||!st.series)return '';
+  const S2=st.series,num=k=>{const v=S2[k]&&S2[k].total;return v==null?null:+String(v).replace(/[^\d.]/g,'');},raw=k=>(S2[k]&&S2[k].total)||'—';
+  const vis=num('visits'),ord=num('orders');if(vis==null)return '';
+  const conv=vis>0&&ord!=null?ord/vis*100:null,e=((S2.visits||{}).entries||[]).map(x=>+x[1]||0),mx=Math.max(1,...e);
+  const pts=e.map((v,i)=>(i/Math.max(1,e.length-1)*600).toFixed(1)+','+(60-v/mx*54).toFixed(1)).join(' ');
+  const SRC={etsy_search:'Etsy arama',etsy_ads:'Etsy reklam',etsy_marketing:'Etsy pazarlama ve SEO',etsy_app:'Etsy uygulaması ve diğer sayfalar',direct:'Doğrudan ve diğer',social:'Sosyal medya',offsite_ads:'Site dışı reklam',pinterest:'Pinterest'};
+  const tr=(st.traffic||[]).filter(x=>+x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,7),tsum=tr.reduce((a,x)=>a+(+x[1]||0),0)||1;
+  const half=Math.floor(e.length/2),a1=e.slice(0,half).reduce((a,b)=>a+b,0),a2=e.slice(half).reduce((a,b)=>a+b,0),chg=a1>0?Math.round((a2/a1-1)*100):null;
+  return `<div class="card dc-6"><h3>Mağaza trafiği ve dönüşüm <span class="hint">son 30 gün · Etsy</span></h3>
+    <div class="dc-kpi" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><span>Ziyaret</span><b>${vis.toLocaleString('tr-TR')}</b>${chg!==null?`<small class="${chg>=0?'dc-pos':'dc-neg'}">${chg>=0?'+':''}${chg}% son 15 gün</small>`:''}</div><div><span>Sipariş</span><b>${ord==null?'—':ord}</b></div><div><span>Dönüşüm</span><b>${conv==null?'—':'%'+conv.toFixed(1).replace('.',',')}</b></div><div><span>Ort. sepet</span><b>${esc(String(raw('average_order_value')).replace('US$','$'))}</b></div></div>
+    ${e.length>2?`<svg viewBox="0 0 600 62" style="width:100%;height:auto;margin-top:10px"><polyline fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-linejoin="round" points="${pts}"/></svg><div class="hint">Günlük ziyaret</div>`:''}
+    ${tr.length?`<h3 style="margin-top:12px">Ziyaret nereden geliyor</h3>${tr.map(x=>`<div class="kvrow"><span>${esc(SRC[x[0]]||String(x[0]).replace(/_/g,' '))}</span><b>${(+x[1]).toLocaleString('tr-TR')} <span class="hint">%${Math.round(x[1]/tsum*100)}</span></b></div>`).join('')}`:''}
+    <div class="box ${conv!==null&&conv<1?'note':'info'}" style="margin-top:10px">${conv===null?'Dönüşüm hesaplanamadı.':conv<1?`Her 100 ziyaretten ${conv.toFixed(1).replace('.',',')} sipariş çıkıyor; Etsy ortalaması %1–3. Kapak fotoğrafı, fiyat ve ilk yorumlar dönüşümü en çok etkileyenler.`:`Dönüşüm %${conv.toFixed(1).replace('.',',')}: Etsy ortalamasında ya da üstünde. Trafiği artırmak (reklam, yeni ilan) doğrudan siparişe döner.`}</div></div>`;
+}
+/* ---- 📦 stok uyarısı (Etsy'deki adet; yeni senkron yer imiyle gelir) ---- */
+function stockCard(C){
+  const L=C.map(c=>({c,m:labMeta(c)})).filter(x=>x.m&&x.m.q!==undefined),low=L.filter(x=>x.m.q<=2).sort((a,b)=>a.m.q-b.m.q);
+  if(!L.length)return `<div class="card dc-6"><h3>Stok uyarısı</h3><div class="dc-ok" style="color:var(--ink-2)">Etsy’deki stok adedi henüz gelmedi: Ayarlar › Etsy senkron’dan yer imini yeniden sürükleyip bir kez bas.</div></div>`;
+  return `<div class="card dc-6"><h3>Stok uyarısı <span class="hint">Etsy’de 2 ve altı</span></h3>${dcT(['İlan','Kalan adet','Ne yapmalı'],low.slice(0,40).map(({c,m})=>`<tr><td><a href="${esc(c.url||'#')}" target="_blank" rel="noopener">${esc(String(c.title||c.sku).slice(0,56))}</a><div class="hint">${esc(c.sku||'')}</div></td><td>${m.q<=0?'<span class="dc-tag r">tükendi</span>':`<span class="dc-tag">${m.q}</span>`}</td><td class="ds-why">Etsy’de adedi artır; tükenen ilan aramada görünmez</td></tr>`),'Stoku azalan ilan yok.')}</div>`;
+}
+/* ---- ⬇ tabloyu CSV olarak indir (Excel'de açılır) ---- */
+ACT.csv=x=>{const w=x.closest('.dc-tw'),tb=w&&w.querySelector('table');if(!tb)return;
+  const q=s=>'"'+String(s).replace(/\s+/g,' ').trim().replace(/"/g,'""')+'"',rows=[...tb.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>q(td.innerText)).join(';'));
+  const card=x.closest('.card'),ttl=(card&&card.querySelector('h3')?card.querySelector('h3').childNodes[0].textContent:'tablo').trim().toLowerCase().replace(/[^a-z0-9ğüşöçı]+/gi,'-');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='orderhub-'+ttl+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast('CSV indirildi ✓');}catch(e){copyText(rows.join('\n'));}};
+/* önizleme sırasında sayfa yeniden çizilirse şerit yerinde kalsın */
+(function(){const r0=render;render=async function(){const out=await r0.apply(this,arguments);try{pvBanner();}catch(e){}return out;};})();
 boot();
 </script>
 </body>
