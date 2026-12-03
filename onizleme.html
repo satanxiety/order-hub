@@ -3445,7 +3445,7 @@ VIEW.settings=async function(){
      <div class="card"><h3>${esc(t('account'))}</h3><div class="setrow"><div><b>${esc(userName())}</b><div class="hint">${esc(t('role_'+S.role))}${S.role==='student'&&S.stores[0]?' · '+esc(S.stores[0]):''}</div></div><button data-a="logout">${ic('logout')} ${esc(t('logout'))}</button></div>
        ${S.role==='student'?`<div class="setrow"><div><b>Şifre</b><div class="hint">Kendi şifreni değiştir</div></div><button data-a="myPass">Şifremi değiştir</button></div>`:''}
        <div class="hint" style="margin-top:8px">${t('a2hs')}</div></div>
-     ${S.role!=='agent'?`<div class="card"><h3>Etsy senkron</h3><p class="hint">Siparişler${S.role==='student'?' ve ürünlerin':' ve ilanlar'} Etsy’den kendiliğinden gelsin.</p><button data-a="sync">${ic('refresh')} Kurulumu aç</button></div><div class="card"><h3>Dropsure senkron</h3><p class="hint">Takip no, kargo firması ve gerçek maliyetler Dropsure’dan tek tuşla gelsin.</p><button data-a="dssync">🚚 Kurulumu aç</button></div>`:''}${S.role==='admin'?`<div class="card"><h3>Yedekler</h3><p class="hint">Veritabanı her gün kendiliğinden Drive’a yedeklenir.</p><button data-a="backups">💾 Yedekleri gör</button></div><div class="card"><h3>Tedarik ajanları</h3><p class="hint">Varsayılan ajan Ivy. Ek ajan ekle; siparişleri tek tek başka ajana ver.</p><button data-a="agents">👤 Ajanları yönet</button></div><div class="card"><h3>Öğrenci gözünden bak</h3><p class="hint">Bir öğrencinin panelini tam onun gördüğü gibi aç (şifresiz, 45 dk).</p><button data-a="aspick">👁 Öğrenci seç</button></div>`:''}
+     ${S.role!=='agent'?`<div class="card"><h3>Etsy senkron</h3><p class="hint">Siparişler${S.role==='student'?' ve ürünlerin':' ve ilanlar'} Etsy’den kendiliğinden gelsin.</p><button data-a="sync">${ic('refresh')} Kurulumu aç</button></div><div class="card"><h3>Dropsure senkron</h3><p class="hint">Takip no, kargo firması ve gerçek maliyetler Dropsure’dan tek tuşla gelsin.</p><button data-a="dssync">🚚 Kurulumu aç</button></div>`:''}${S.role==='admin'?`<div class="card"><h3>Yedekler</h3><p class="hint">Veritabanı her gün kendiliğinden Drive’a yedeklenir.</p><button data-a="backups">💾 Yedekleri gör</button></div><div class="card"><h3>Tedarik ajanları</h3><p class="hint">Varsayılan ajan Ivy. Ek ajan ekle; siparişleri tek tek başka ajana ver.</p><button data-a="agents">👤 Ajanları yönet</button></div><div class="card"><h3>Öğrenci gözünden bak</h3><p class="hint">Bir öğrencinin panelini tam onun gördüğü gibi aç (şifresiz, 45 dk).</p><button data-a="aspick">👁 Öğrenci seç</button></div><div class="card"><h3>Öğrenci bilgileri</h3><p class="hint">İletişim ve kimlik bilgileri; kim tamamladı, kim eksik.</p><button data-a="stuinfo">🪪 Bilgileri gör</button></div><div class="card"><h3>Programlar ve ücretler</h3><p class="hint">Mentörlük paketleri ve USD fiyatları.</p><button data-a="pkgs">💼 Düzenle</button></div>`:''}${S.role==='student'?`<div class="card"><h3>Hesabım</h3><p class="hint">Hesap sana ait: mağazalarını, giriş bilgilerini ve iletişim bilgilerini buradan yönetirsin.</p><div class="kv" style="flex-wrap:wrap"><button data-a="mystores">🏬 Mağazalarım</button><button data-a="myuser">🔑 Kullanıcı adı</button><button data-a="mypass">🔒 Şifre</button><button data-a="myprofile">🪪 İletişim ve kimlik</button><button data-a="pkgs">💼 Programlar</button></div></div>`:''}
      ${S.role==='admin'?`<div class="card"><h3>Veri</h3><div class="kv"><button data-a="import">${ic('layers')} Toplu içe aktar</button>${S.sheetUrl?`<a class="linkbtn" href="${su(S.sheetUrl)}" target="_blank" rel="noopener">Google Sheets ${ic('ext','sm')}</a>`:''}</div><div class="hint" style="margin-top:8px">Sürüm ${VER}</div></div>`:`<div class="hint">Order Hub · sürüm ${VER}</div>`}
    </div></div>`;
 };
@@ -5357,6 +5357,89 @@ ACT.csv=x=>{const w=x.closest('.dc-tw'),tb=w&&w.querySelector('table');if(!tb)re
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='orderhub-'+ttl+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast('CSV indirildi ✓');}catch(e){copyText(rows.join('\n'));}};
 /* önizleme sırasında sayfa yeniden çizilirse şerit yerinde kalsın */
 (function(){const r0=render;render=async function(){const out=await r0.apply(this,arguments);try{pvBanner();}catch(e){}return out;};})();
+/* ================= v34 (03.12.2026): 👤 kişi bazlı hesap · 🏬 mağazalarım · 🪪 hesap bilgileri · 💼 programlar =================
+   Öğrenci hesabı artık kişiye ait: birden çok mağaza eklenebilir, oturumda hangisine bakıldığı seçilir (sunucu oturuma yazar).
+   İlk girişte: yenilik duyurusu (bir kez) + iletişim ve kimlik bilgisi tamamlama (zorunlu). */
+(function(){const a0=applyLoad;applyLoad=function(d){a0(d);S.myStores=(d&&d.myStoresAll)||null;S.profileNeed=(d&&d.profileNeed)||null;
+  if(d&&d.role==='student'){clearTimeout(S._gateT);S._gateT=setTimeout(stuGate,900);setTimeout(stPill,300);}};})();
+function stPill(){let b=document.getElementById('stpill');if(S.role!=='student'||!S.myStores){if(b)b.remove();return;}
+  if(!b){b=document.createElement('button');b.id='stpill';b.dataset.a='mystores';b.style.cssText='position:fixed;z-index:800;left:14px;bottom:'+(window.innerWidth<720?'74':'14')+'px;background:var(--surface,#fff);color:var(--ink,#111);border:1.5px solid var(--line,#ddd);border-radius:999px;padding:7px 13px;font:600 13px system-ui,sans-serif;box-shadow:0 6px 20px #0002;cursor:pointer;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';document.body.appendChild(b);}
+  b.textContent='🏬 '+(S.stores[0]||'Mağaza')+(S.myStores.length>1?' · '+S.myStores.length+' mağaza ▾':' ▾');}
+function stuReset(){S.cat=null;S.files=null;S.fin={};S.dss={};S.ost={};S.pt={};S._bind={};S.kStore=null;S.dscStore=null;S.ptStore=null;S.atlasStore=null;S.finStore=null;S.store='*';if(typeof KURE!=='undefined'){KURE.geo=null;KURE.geoAt=0;}}
+ACT.mystores=()=>{const L=S.myStores||S.stores,cur=S.stores[0];
+  modal(`<h2>🏬 Mağazalarım</h2><p class="hint">Hesabın sana ait; altına birden çok Etsy mağazası ekleyebilirsin. Baktığın mağazayı buradan değiştirirsin: siparişler, finans, Atlas ve Kokpit seçili mağazayı gösterir.</p>
+    ${L.map(s=>`<div class="kp-todo" data-a="stswitch" data-s="${esc(s)}"><b class="c">${s===cur?'✓':'🏬'}</b><span><b>${esc(s)}</b><small>${s===cur?'şu an bu mağazaya bakıyorsun':'bu mağazaya geç'}</small></span></div>`).join('')}
+    <h3 style="margin-top:16px">Yeni mağaza ekle</h3>
+    <div class="pt-form"><label class="f" style="grid-column:span 2">Etsy mağaza adı<input id="st_new" placeholder="Etsy’de göründüğü gibi, örn. MyNewShopCo" autocomplete="off"></label><button class="pri" data-a="stadd">Ekle</button></div>
+    <ol class="hint" style="line-height:1.7;margin-top:10px"><li>Mağaza adını Etsy’deki gibi yaz, Ekle’ye bas.</li><li>O mağazanın Etsy hesabında Shop Manager’ı aç, <b>Etsy senkron</b> yer imine bas.</li><li>İlk senkronda Order Hub o Etsy mağazasını doğru mağazana bağlar; sonraki senkronlar kendiliğinden doğru yere yazılır.</li></ol>
+    <div class="kv" style="justify-content:flex-end"><button data-a="close">Kapat</button></div>`);};
+ACT.stswitch=async x=>{const s=x.dataset.s;if(s===S.stores[0]){closeModal();return;}
+  try{await api('stuSwitch',S.pass,s);stuReset();closeModal(true);toast('🏬 '+s);await reload();stPill();}catch(e){oops(e.message||e);}};
+ACT.stadd=async x=>{const n=($('#st_new').value||'').trim();if(!n){oops('Mağaza adını yaz');return;}
+  x.disabled=true;try{const r=await api('stuAddStore',S.pass,n);S.myStores=r.stores;toast('Mağaza eklendi ✓');await api('stuSwitch',S.pass,n);stuReset();closeModal(true);await reload();stPill();}catch(e){x.disabled=false;oops(e.message||e);}};
+
+/* ---- ilk giriş: duyuru (bir kez) + bilgi tamamlama (zorunlu; yönetici önizlemesinde zorlanmaz) ---- */
+function stuGate(){
+  if(S.role!=='student'||(S._load&&S._load.mustChange)||$('#modal').classList.contains('on'))return;
+  const seen=store.get('oh_news34'),need=S.profileNeed||{};
+  if(!seen){store.set('oh_news34','1');
+    modal(`<h2>🎉 Order Hub yenilendi</h2><p>Son günlerde paneline eklenenler:</p>
+      <div class="kp-todo" style="cursor:default"><b class="c">👤</b><span><b>Hesabın artık sana ait</b><small>Tek hesap altında birden çok mağaza ekleyebilirsin: sol alttaki 🏬 düğmesi ya da Ayarlar › Hesabım.</small></span></div>
+      <div class="kp-todo" style="cursor:default"><b class="c">🧭</b><span><b>Kokpit</b><small>Bugünkü kârın, yapılacakların, nakit tahminin ve hedefin tek ekranda.</small></span></div>
+      <div class="kp-todo" style="cursor:default"><b class="c">🌍</b><span><b>Atlas</b><small>Siparişlerinin gittiği ülkeler, oradaki saat ve satışın en yoğun saatleri.</small></span></div>
+      <div class="kp-todo" style="cursor:default"><b class="c">🚚</b><span><b>Mağazam › Dropsure, Finans, Ortaklık, 1688 linkleri</b><small>Gerçek maliyet ve kâr, ortak hesabı, kolay link girişi.</small></span></div>
+      <div class="kp-todo" style="cursor:default"><b class="c">🔑</b><span><b>Kullanıcı adın ve şifren</b><small>Ayarlar › Hesabım’dan kendin değiştirebilirsin.</small></span></div>
+      ${need.contact||need.id?'<div class="box note" style="margin-top:12px">Devam etmek için iletişim ve kimlik bilgilerini bir kez tamamlaman gerekiyor.</div>':''}
+      <div class="kv" style="justify-content:flex-end;margin-top:12px"><button class="pri" data-a="newsok">Tamam</button></div>`);return;}
+  if((need.contact||need.id)&&!S._pv)profileModal(true);
+}
+ACT.newsok=()=>{closeModal(true);setTimeout(stuGate,300);};
+function profileModal(force){const m=me()||{},need=S.profileNeed||{};
+  modal(`<h2>🪪 Hesap bilgilerin</h2><p class="hint">${force?'Topluluğun güvenliği için herkesten bir kez istenir. ':''}Telefon ya da e-postadan en az biri, şifreni unutursan hesabını kurtarmak için gerekli. Bu bilgileri yalnız sen ve mentörün görür; diğer öğrenciler göremez.</p>
+    <div class="pt-form"><label class="f">Telefon (ülke koduyla)<input id="pf_phone" type="tel" placeholder="+905321234567" value="${esc(m.contactPhone||'')}" autocomplete="tel"></label>
+      <label class="f">E-posta<input id="pf_email" type="email" placeholder="ad@ornek.com" value="${esc(m.contactEmail||'')}" autocomplete="email"></label></div>
+    <div class="pt-form" style="margin-top:10px"><label class="f">Kimlik türü<select id="pf_type" data-c="pftype"><option value="tc" ${m.idType!=='foreign'?'selected':''}>T.C. kimlik no</option><option value="foreign" ${m.idType==='foreign'?'selected':''}>Yabancı kimlik / pasaport</option></select></label>
+      <label class="f">Kimlik numarası<input id="pf_id" inputmode="text" autocomplete="off" placeholder="${m.idNo?'kayıtlı (değiştirmek için yaz)':'numaranı yaz'}"></label>
+      <label class="f" id="pf_cw" style="${m.idType==='foreign'?'':'display:none'}">Belgeyi veren ülke<input id="pf_country" value="${esc(m.idCountry||'')}" placeholder="örn. Almanya"></label></div>
+    <label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="pf_ok" ${m.idNo?'checked':''}> <span>Kimlik numaramın, topluluk güvenliği amacıyla mentörüm tarafından saklanmasına onay veriyorum.</span></label>
+    <div class="kv" style="justify-content:space-between;margin-top:14px"><span class="hint" id="pf_msg"></span><span>${force?'':'<button data-a="close">Vazgeç</button> '}<button class="pri" data-a="pfsave">Kaydet</button></span></div>`);
+  if(force)S._mlock=true;}
+CHG.pftype=x=>{$('#pf_cw').style.display=x.value==='foreign'?'':'none';};
+ACT.pfsave=async x=>{const d={phone:$('#pf_phone').value,email:$('#pf_email').value,idType:$('#pf_type').value,idNo:$('#pf_id').value,idCountry:($('#pf_country')||{}).value||'',consent:$('#pf_ok').checked};
+  x.disabled=true;$('#pf_msg').textContent='Kaydediliyor…';
+  try{const r=await api('myProfile',S.pass,d);S.profileNeed=r.need;if(S.me){S.me.contactPhone=r.phone;S.me.contactEmail=r.email;S.me.idType=r.idType;S.me.idNo=S.me.idNo||'kayıtlı';}S._mlock=false;closeModal(true);toast('Bilgilerin kaydedildi ✓');}
+  catch(e){x.disabled=false;$('#pf_msg').innerHTML='<span style="color:#b3261e">'+esc(e.message||e)+'</span>';}};
+ACT.myprofile=()=>profileModal(false);
+ACT.myuser=()=>{modal(`<h2>🔑 Kullanıcı adını değiştir</h2><p class="hint">3–32 karakter: İngilizce harf, rakam, nokta, alt çizgi ya da tire. Bir sonraki girişte yeni adını kullanırsın.</p>
+    <label class="f">Yeni kullanıcı adı<input id="mu_user" autocomplete="off" value="${esc(S.user||'')}"></label>
+    <div class="kv" style="justify-content:flex-end;margin-top:12px"><button data-a="close">Vazgeç</button><button class="pri" data-a="myusersave">Kaydet</button></div>`);};
+ACT.myusersave=async x=>{const u=($('#mu_user').value||'').trim();if(!u){oops('Kullanıcı adını yaz');return;}x.disabled=true;
+  try{const r=await api('myAccount',S.pass,{user:u});S.user=r.user;try{store.set('oh_user',r.user);}catch(e){}closeModal(true);toast('Kullanıcı adın: '+r.user+' ✓');}catch(e){x.disabled=false;oops(e.message||e);}};
+ACT.mypass=()=>{if(typeof pwChangeModal==='function')pwChangeModal(false);else oops('Şifre penceresi açılamadı');};
+
+/* ---- 💼 programlar ve ücretler (USD) ---- */
+async function pkgLoad(force){if(!S.pkgs||force){try{S.pkgs=await api('packagesLoad',S.pass);}catch(e){S.pkgs=[];}}return S.pkgs;}
+ACT.pkgs=async()=>{modal('<h2>💼 Programlar ve ücretler</h2><p class="hint">Yükleniyor…</p>');const L=await pkgLoad(true),fx=await getFx(),adm=S.role==='admin';
+  const row=p=>adm?`<div class="pt-form" data-pk="${esc(p.id||'')}" style="margin-bottom:8px;grid-template-columns:2fr 110px 2fr 40px"><input placeholder="Program adı" value="${esc(p.name||'')}"><input type="number" min="0" step="1" placeholder="USD" value="${esc(p.usd||'')}"><input placeholder="Not (isteğe bağlı)" value="${esc(p.note||'')}"><button data-a="pkdel" title="Kaldır">✕</button></div>`
+    :`<div class="kp-todo" style="cursor:default"><b class="c">💼</b><span><b>${esc(p.name)}</b><small>${esc(p.note||'')}</small></span><b>$${(+p.usd).toLocaleString('en-US')}</b></div>`;
+  modal(`<h2>💼 Programlar ve ücretler</h2><p class="hint">${adm?'Fiyatlar USD. Öğrenciler bu listeyi Ayarlar › Hesabım’da görür.':'Güncel program ücretleri (USD).'} Bugünkü kur: $1 = ${fx.USD?fx.USD.toFixed(2):'?'} ₺</p>
+    <div id="pkl">${L.map(row).join('')||(adm?'':'<div class="dc-ok">Henüz program eklenmedi.</div>')}</div>
+    ${adm?`<div class="kv" style="margin-top:8px"><button data-a="pkadd">+ Program ekle</button></div>`:''}
+    <div class="kv" style="justify-content:flex-end;margin-top:12px"><button data-a="close">Kapat</button>${adm?'<button class="pri" data-a="pksave">Kaydet</button>':''}</div>`,{cls:adm?'wide':''});};
+ACT.pkadd=()=>{const w=$('#pkl'),d=document.createElement('div');d.className='pt-form';d.dataset.pk='';d.style.cssText='margin-bottom:8px;grid-template-columns:2fr 110px 2fr 40px';d.innerHTML='<input placeholder="Program adı"><input type="number" min="0" step="1" placeholder="USD"><input placeholder="Not (isteğe bağlı)"><button data-a="pkdel" title="Kaldır">✕</button>';w.appendChild(d);d.querySelector('input').focus();};
+ACT.pkdel=x=>{x.closest('[data-pk]').remove();};
+ACT.pksave=async x=>{const L=[...document.querySelectorAll('#pkl [data-pk]')].map(r=>{const i=r.querySelectorAll('input');return {id:r.dataset.pk,name:i[0].value.trim(),usd:i[1].value,note:i[2].value.trim()};}).filter(p=>p.name);
+  x.disabled=true;try{S.pkgs=await api('packagesSave',S.pass,L);toast('Kaydedildi ✓');closeModal(true);}catch(e){x.disabled=false;oops(e.message||e);}};
+/* ---- 🪪 öğrenci hesap bilgileri (yalnız yönetici) ---- */
+ACT.stuinfo=async()=>{modal('<h2>🪪 Öğrenci bilgileri</h2><p class="hint">Yükleniyor…</p>');
+  try{S.mentor=await api('mentorLoad',S.pass);}catch(e){modal(`<h2>🪪 Öğrenci bilgileri</h2><p>${esc(e.message||e)}</p>`);return;}
+  const L=(S.mentor.students||[]).filter(s=>s.status!=='archived'),mask=v=>v?'•••••'+String(v).slice(-3):'';
+  modal(`<h2>🪪 Öğrenci bilgileri</h2><p class="hint">Kurtarma için iletişim bilgisi ve kimlik numarası. Kimlik numarası gizli gelir; görmek için üstüne tıkla. Bu bilgiler yalnız sana görünür.</p>
+    ${dcT(['Öğrenci','Mağazalar','Telefon','E-posta','Kimlik','Durum'],L.map(s=>`<tr><td><b>${esc(s.name)}</b><div class="hint">${esc(s.user||'')}</div></td><td>${esc([s.store].concat((s.stores||[]).filter(x=>x!==s.store)).join(', '))}</td><td>${esc(s.contactPhone||'—')}</td><td>${esc(s.contactEmail||'—')}</td>
+      <td>${s.idNo?`<span class="hint">${s.idType==='foreign'?'Yabancı'+(s.idCountry?' · '+esc(s.idCountry):''):'T.C.'}</span> <b style="cursor:pointer" data-a="idshow" data-v="${esc(s.idNo)}">${esc(mask(s.idNo))}</b>`:'—'}</td>
+      <td>${(s.contactPhone||s.contactEmail)&&s.idNo?'<span class="dc-tag g">tamam</span>':'<span class="dc-tag r">eksik</span>'}</td></tr>`),'Aktif öğrenci yok.')}
+    <div class="kv" style="justify-content:flex-end;margin-top:12px"><button class="pri" data-a="close">Tamam</button></div>`,{cls:'wide'});};
+ACT.idshow=x=>{x.textContent=x.dataset.v;};
 boot();
 </script>
 </body>
