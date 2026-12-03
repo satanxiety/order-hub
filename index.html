@@ -2377,7 +2377,7 @@ const VIEW={},AFTER={};   /* görünüm adı -> HTML üreten fonksiyon / çizimd
 async function viewHTML(){
   const v=S.view,r=S.role;
   if(VIEWS[v])return VIEW.orders();
-  if(r==='student'&&STU_VIEWS.includes(v))return VIEW.student();
+  if(r==='student'&&STU_VIEWS.includes(v))return (VIEW[v]&&v!=='student')?VIEW[v]():VIEW.student();
   if(VIEW[v]&&validView(v))return VIEW[v]();
   S.view=r==='student'?'sHome':'home';return viewHTML();
 }
@@ -4459,7 +4459,7 @@ VIEW.sLinks=async function(){
      <div><b>${esc(String(x.title||x.sku||'Ürün').slice(0,90))}</b> <span class="hint">${esc(x.sku||'')}${x.state==='draft'?' · taslak':''}${(stats[x.listingId]||{}).open?' · <b style="color:#b3261e">'+stats[x.listingId].open+' açık sipariş bekliyor</b>':''}</span>
        <div class="lw-in"><input type="url" inputmode="url" placeholder="1688 ürün linkini buraya yapıştır" value="${esc(has.split('\n')[0]||'')}" data-i="lwin" autocomplete="off"><button data-a="lwpaste" title="Panodan yapıştır">📋</button><button class="pri" data-a="lwsave">Kaydet</button></div>
        <div class="lw-msg hint">${has?'✓ link kayıtlı':''}</div></div></div>`;};
-  return `<div class="vh"><div><h1>🔗 1688 linkleri</h1><p class="hint">Her ürünün tedarikçi linkini bir kez gir; siparişlerin o linkle kendiliğinden hazırlanır.</p></div></div>
+  return vhead('1688 linkleri','Her ürünün tedarikçi linkini bir kez gir; siparişlerin o linkle kendiliğinden hazırlanır.')+subtabsHTML()+`
    <div class="card"><div class="kvrow"><span><b>${done.length} / ${A.length}</b> ürün linkli</span><b>%${pct}</b></div><div class="lw-bar" style="margin-top:8px"><i style="width:${pct}%"></i></div>
      ${openNo?`<div class="box warn" style="margin-top:12px"><b>${openNo} linksiz üründe açık sipariş var.</b> Önce onları gir: en üstte duruyorlar.</div>`:''}
      <div class="lw-steps">
