@@ -1136,6 +1136,7 @@ window.addEventListener('message',async e=>{
   const L=d.orders||[];let c=0,u=0;
   try{if(L.length){const st=await ohBind(d,L[0].store);L.forEach(o=>{o.store=st;});}}catch(err){reply({error:String(err.message||err)});return;}
   S.oldBookmark=(d.v||1)<2;if(S.oldBookmark&&(S.view==='finance'||S.view==='sFin'))render();
+  const __rel=await ohImportLock();   /* v35: aynı anda gelen senkronlar sıraya girer */
   try{
     const LG=ohDelta(ohsyncGuard(L));
     for(let i=0;i<LG.length;i+=40){const part=LG.slice(i,i+40);const r=await api('importOrders',S.pass,ohClean(part),true);ohSeen(part);c+=r.created;u+=r.updated;}
@@ -1143,7 +1144,7 @@ window.addEventListener('message',async e=>{
     S.lastSync={time:new Date(),store:(L[0]&&L[0].store)||'',created:c,updated:u};
     if(c){toast(`🆕 ${c} ${t('syncNew')} · Etsy`);if(S.pollNow)S.pollNow();else beep();}else toast(`🔄 Etsy ✓ (${u})`);
     await reload();showSync();
-  }catch(err){reply({error:String(err.message||err)});toast('Etsy sync error: '+(err.message||err));}
+  }catch(err){reply({error:String(err.message||err)});toast('Etsy sync error: '+(err.message||err));}finally{__rel();}
 });
 /* ================= 📱 phone UI: tab bar, more sheet, order sheet, add-to-home hint ================= */
 /* ================= 📚 Catalog v21 (admin): grid/table, edit links + supplier mapping, bulk links, order stats ================= */
@@ -5441,6 +5442,81 @@ ACT.stuinfo=async()=>{modal('<h2>🪪 Öğrenci bilgileri</h2><p class="hint">Y�
     <div class="kv" style="justify-content:flex-end;margin-top:12px"><button class="pri" data-a="close">Tamam</button></div>`,{cls:'wide'});};
 ACT.idshow=x=>{x.textContent=x.dataset.v;};
 boot();
+
+/* ================= v35 (05.12.2026): 🧹 tekrar kalkanı · 🎄 Noel son tarih kartı ================= */
+/* 4 Aralık'ta iki Etsy senkronu aynı anda gelince 3 Lumiva siparişi ikişer kez kaydedildi. Artık:
+   senkronlar sıraya girer; Eksikler'de "Tekrarlı sipariş" kartı ve "Birleştir" (bilgiler tek kayıtta toplanır,
+   fazlalar arşivlenir, silinmez); yönetici açılışta uyarılır. Noel son sipariş tarihi (10 Aralık) sonrası gelen
+   Noel ürünü siparişleri ayrı kartta görünür. */
+let __ohImpQ=Promise.resolve();
+function ohImportLock(){let rel;const p=new Promise(r=>{rel=r;});const prev=__ohImpQ;__ohImpQ=prev.then(()=>p);return prev.then(()=>rel);}
+const ohArch=o=>String(o&&o.archived)==='true'||(o&&o.archived===true);
+const OH_AG=['tracking','carrier','costProduct','costShip','costCurrency','agentPhotos'];
+const OH_RANK={new:0,ordered:1,warehouse:2,delayed:2,outofstock:2,problem:2,shipped:3,delivered:4,cancelled:5};
+function ohDupGroups(list){const by={};(list||S.orders||[]).forEach(o=>{if(ohArch(o))return;const k=String(o.etsyOrderId||'').replace(/^#/,'').trim();if(!k)return;const key=o.store+'|'+k;(by[key]=by[key]||[]).push(o);});return Object.values(by).filter(g=>g.length>1);}
+function ohKeepScore(o){return (String(o.tracking||'').trim()?8:0)+((+o.costProduct||+o.costShip)?4:0)+(String(o.agentNote||'').trim()?2:0)+(String(o.agentPhotos||'').trim()?2:0)+(OH_RANK[o.status||'new']||0);}
+function ohPickKeep(g){return g.slice().sort((a,b)=>ohKeepScore(b)-ohKeepScore(a)||String(b.updated||'').localeCompare(String(a.updated||''))||String(a.id).localeCompare(String(b.id)))[0];}
+function ohMergePlan(list){
+  return ohDupGroups(list).map(g=>{
+    const keep=ohPickKeep(g),rest=g.filter(o=>o!==keep),patch={};
+    const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    let note=lines(keep.agentNote);const n0=note.length;
+    rest.forEach(o=>{
+      OH_AG.forEach(f=>{if(!String(keep[f]||'').trim()&&patch[f]===undefined&&String(o[f]||'').trim())patch[f]=o[f];});
+      const cur=patch.status||keep.status||'new';if((OH_RANK[o.status||'new']||0)>(OH_RANK[cur]||0))patch.status=o.status;
+      lines(o.agentNote).forEach(l=>{if(!note.includes(l))note.push(l);});
+    });
+    if(note.length>n0)patch.agentNote=note.join('\n');
+    return {key:keep.store+' #'+keep.etsyOrderId,keep:keep.id,patch,archive:rest.map(o=>o.id)};
+  });
+}
+async function ohMergeDups(){
+  const d=await api('load',S.pass);               /* plan yalnız sunucuda gerçekten var olan kayıtlarla kurulur */
+  const ids=new Set((d.orders||[]).map(o=>String(o.id)));
+  const plan=ohMergePlan(d.orders||[]);let merged=0,arch=0;const errs=[];
+  for(const p of plan){
+    try{
+      if(!ids.has(String(p.keep))||p.archive.some(id=>!ids.has(String(id))))throw new Error('kayıt sunucuda yok');
+      if(Object.keys(p.patch).length){await api('saveOrder',S.pass,Object.assign({id:p.keep},p.patch));merged++;}
+      for(const id of p.archive){await api('saveOrder',S.pass,{id,archived:'true'});arch++;}
+    }catch(e){errs.push(p.key+': '+(e.message||e));}
+  }
+  return {groups:plan.length,merged,arch,errs};
+}
+const OH_XMAS_RE=/christmas|xmas|santa|noel|reindeer|gingerbread|nativity|advent|\belf\b|holiday/i;
+function ohXmasLate(list){
+  const y=new Date().getFullYear(),cut=new Date(y,11,10,23,59,59),end=new Date(y,11,26);
+  return (list||S.orders||[]).filter(o=>{if(ohArch(o)||!OPEN_ST.includes(o.status||'new'))return false;
+    const c=new Date(o.created);return c>cut&&c<end&&OH_XMAS_RE.test(String(o.productName||'')+' '+String(o.variant||''));});
+}
+const __ohHD=healthData;
+healthData=function(){
+  const h=__ohHD.apply(this,arguments);
+  try{
+    const dup=ohDupGroups();
+    h.dupOrd={t:'Tekrarlı sipariş kaydı · aynı Etsy no birden çok kez',ic:'🧹',lvl:'r',kind:'ord',items:dup.flat(),
+      fix:S.role==='admin'?'dupmerge':'',fixL:'Birleştir'};
+    h.xmasLate={t:'10 Aralık sonrası Noel siparişi · Noel’e yetişmeyebilir, alıcıya haber ver',ic:'🎄',lvl:'o',kind:'ord',items:ohXmasLate()};
+  }catch(e){}
+  return h;
+};
+const __ohHF=healthFix;
+healthFix=async function(k,el){
+  if(k!=='dupmerge')return __ohHF.apply(this,arguments);
+  if(S.role!=='admin'){toast('Yalnız yönetici birleştirebilir');return;}
+  if(el)el.disabled=true;
+  try{
+    const r=await ohMergeDups();
+    toast(r.groups?`🧹 ${r.groups} tekrar · ${r.arch} fazla kayıt arşivlendi${r.merged?' · '+r.merged+' kayıt birleştirildi':''}${r.errs.length?' · sorun: '+r.errs.join('; '):''}`:'Tekrarlı kayıt yok ✓');
+  }catch(e){toast('Birleştirme hatası: '+(e.message||e));}
+  await reload();
+};
+const __ohAL=applyLoad;
+applyLoad=function(d){
+  const r=__ohAL.apply(this,arguments);
+  try{if(S.role==='admin'&&!S._dupWarned){const n=ohDupGroups().length;if(n){S._dupWarned=1;setTimeout(()=>toast(`🧹 ${n} sipariş iki kez kayıtlı · Eksikler › Tekrarlı sipariş › Birleştir`),1500);}}}catch(e){}
+  return r;
+};
 </script>
 </body>
 </html>
