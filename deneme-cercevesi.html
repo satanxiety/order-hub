@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Order Hub · deneme çerçevesi</title>
+<style>
+body{margin:0;font:14px system-ui,-apple-system,Segoe UI,sans-serif;background:#f4f4f0;color:#1d2025}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:#1d2025;color:#fff}
+header b{font-size:13px}header span{font-size:12px;opacity:.75}
+#cerceve{position:fixed;left:0;right:0;bottom:0;top:46px;width:100%;height:calc(100% - 46px);border:0;background:#fff}
+</style>
+</head>
+<body>
+<header><b>Order Hub deneme çerçevesi</b><input type="file" id="dosya" accept=".html"><span id="durum">Yalnız geliştirici denemesi: derlenen deneme kopyasını (vNN/deneme.html) seç. Dosya bu tarayıcıdan dışarı gitmez.</span></header>
+<script>
+/* v58 (08.12.2026): canlı sayfa karmalı CSP ile çalışınca srcdoc çerçevesi üst sayfanın politikasını devralır ve deneme
+   kopyasının betikleri çalışmaz. Bu sayfada CSP yok; çerçeveye yalnız deneme kopyasının kendi politikası uygulanır.
+   Sayfa uzaktan içerik almaz: yalnız bu tarayıcıda seçilen dosyayı açar ve yalnız deneme kopyası işaretli dosyayı kabul eder. */
+document.getElementById('dosya').addEventListener('change', function (e) {
+  var f = e.target.files && e.target.files[0], durum = document.getElementById('durum');
+  if (!f) return;
+  f.text().then(function (t) {
+    if (t.indexOf('window.__stub={') < 0 || t.indexOf('Order Hub') < 0) { durum.textContent = 'Bu dosya Order Hub deneme kopyası değil.'; return; }
+    var eski = document.getElementById('cerceve'); if (eski) eski.remove();
+    var fr = document.createElement('iframe');
+    fr.id = 'cerceve';
+    fr.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-forms allow-popups');
+    fr.srcdoc = t;
+    document.body.appendChild(fr);
+    durum.textContent = f.name + ' açıldı (' + Math.round(t.length / 1024) + ' KB).';
+  });
+});
+</script>
+</body>
+</html>

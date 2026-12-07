@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-OTtzA5flCwdLo3aLEjVMIVi5TlkzRZXmgGo4tgikZ3w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -1334,7 +1334,7 @@ function closePal(){const p=$('#pal');if(p)p.classList.remove('on');}
 function palDraw(){
   const G=palSearch($('#palq').value);S.palItems=[];let i=0;
   $('#palres').innerHTML=G.length?G.map(([h,items])=>`<div class="palh">${esc(h)}</div>`+items.map(it=>{S.palItems.push(it);const idx=i++;
-    return `<button class="pi ${idx===(S.palI||0)?'on':''}" data-pi="${idx}">${it.img?`<img src="${esc(it.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="pic">${it.ic||'•'}</span>`}<span class="pit"><b>${esc(it.label)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:''}</span><span class="pik">${it.k==='page'?'→':'↵'}</span></button>`;}).join('')).join(''):`<div class="palnone">${pt('none')}</div>`;
+    return `<button class="pi ${idx===(S.palI||0)?'on':''}" data-pi="${idx}">${it.img?`<img src="${esc(it.img)}" alt="" loading="lazy" data-gizle="1">`:`<span class="pic">${it.ic||'•'}</span>`}<span class="pit"><b>${esc(it.label)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:''}</span><span class="pik">${it.k==='page'?'→':'↵'}</span></button>`;}).join('')).join(''):`<div class="palnone">${pt('none')}</div>`;
   $$('#palres .pi').forEach(b=>{b.onclick=()=>palRun(+b.dataset.pi);b.onmousemove=()=>{if(S.palI!==+b.dataset.pi){S.palI=+b.dataset.pi;palHi();}};});
 }
 function palHi(){$$('#palres .pi').forEach((b,j)=>b.classList.toggle('on',j===S.palI));const on=$('#palres .pi.on');if(on)on.scrollIntoView({block:'nearest'});}
@@ -1731,7 +1731,7 @@ function genHTML(s){
   if(f.q)todo.push(['qa',`💬 ${f.q} mesaja cevap ver`]);
   if(f.bk)todo.push(['ses',`📅 ${f.bk} randevu talebini yanıtla`]);
   if(f.end!=null&&f.end>=0&&f.end<=7)todo.push(['edit',`⏳ Program ${f.end} gün sonra bitiyor — devamını konuş`]);
-  const lc=f.lastC;if(lc&&!lc.comment)todo.push(['chk',`💬 ${lc.week} raporuna yorum yaz`]);
+  const lc=f.lastC;if(lc&&!lc.comment)todo.push(['chk',`💬 ${esc(lc.week)} raporuna yorum yaz`]);
   if(f.late)todo.push(['chk',`⏰ Rapor gelmiyor — öğrenciye hatırlat`]);
   if(!s.nextCall||new Date(s.nextCall)<new Date())todo.push(['edit','📅 Sonraki görüşmeyi planla']);
   if(!la||(Date.now()-new Date(la.at))>30*864e5)todo.push(['aud','🔍 Mağaza denetimi yap (30+ gün)']);
@@ -4502,8 +4502,8 @@ ACT.backups=async()=>{
   modal('<h2>💾 Yedekler</h2><p class="hint">Yükleniyor…</p>');
   try{const b=await api('getBackups',S.pass);
     modal(`<h2>💾 Yedekler</h2><p class="hint">Veritabanının tam kopyası her gün kendiliğinden Google Drive’a alınır (son 14 gün + 6 ay boyunca her ayın ilk yedeği). Son yedek: <b>${esc(b.last||'henüz yok')}</b>${b.counts?` · ${b.counts.orders} sipariş, ${b.counts.listings} ilan`:''}</p>
-      <div class="tscroll" style="max-height:40vh;overflow:auto"><table class="ds-t"><tbody>${(b.list||[]).map(x=>`<tr><td>${esc(x.name)}</td><td class="hint">${esc(new Date(x.at).toLocaleString('tr-TR'))}</td><td><a href="${esc(x.url)}" target="_blank" rel="noopener">Drive’da aç</a></td></tr>`).join('')||'<tr><td>Henüz yedek yok. İlki bu gece ya da aşağıdaki düğmeyle alınır.</td></tr>'}</tbody></table></div>
-      <div class="kv" style="justify-content:space-between;margin-top:12px"><a href="${esc(b.folderUrl)}" target="_blank" rel="noopener">Yedek klasörü</a><span><button id="bknow">Şimdi yedek al</button> <button class="pri" data-a="close">Tamam</button></span></div>`);
+      <div class="tscroll" style="max-height:40vh;overflow:auto"><table class="ds-t"><tbody>${(b.list||[]).map(x=>`<tr><td>${esc(x.name)}</td><td class="hint">${esc(new Date(x.at).toLocaleString('tr-TR'))}</td><td><a href="${su(x.url)}" target="_blank" rel="noopener">Drive’da aç</a></td></tr>`).join('')||'<tr><td>Henüz yedek yok. İlki bu gece ya da aşağıdaki düğmeyle alınır.</td></tr>'}</tbody></table></div>
+      <div class="kv" style="justify-content:space-between;margin-top:12px"><a href="${su(b.folderUrl)}" target="_blank" rel="noopener">Yedek klasörü</a><span><button id="bknow">Şimdi yedek al</button> <button class="pri" data-a="close">Tamam</button></span></div>`);
     $('#bknow').onclick=async()=>{$('#bknow').disabled=true;toast('Yedek alınıyor… (20–60 sn)');try{toast('💾 '+await api('backupNow',S.pass));ACT.backups();}catch(e){oops(e.message||e);$('#bknow').disabled=false;}};
   }catch(e){modal(`<h2>💾 Yedekler</h2><p>${esc(e.message||e)}</p>`);}
 };
@@ -5109,10 +5109,10 @@ async function labView(){
   const C=(S.cat||[]).filter(c=>c.store===st&&(c.state==='active'||!c.state)),L=stats.L||{},now=Date.now();
   const sc=C.map(c=>({c,x:labScore(c,L[c.listingId])})).sort((a,b)=>a.x.s-b.x.s),avg=sc.length?Math.round(sc.reduce((a,x)=>a+x.x.s,0)/sc.length):0;
   const col=s=>s>=80?'#2fa866':s>=55?'#d9912b':'#d9534f';
-  const hT=dcT(['Puan','İlan','Eksikler'],sc.slice(0,60).map(({c,x})=>`<tr><td><span class="lab-score" style="background:${col(x.s)}">${x.s}</span></td><td><a href="${esc(c.url||'#')}" target="_blank" rel="noopener">${esc(String(c.title||c.sku).slice(0,64))}</a><div class="hint">${esc(c.sku||'')}</div></td><td class="ds-why">${x.R.map(esc).join(' · ')||'✓ eksik yok'}</td></tr>`),'Aktif ilan yok.');
+  const hT=dcT(['Puan','İlan','Eksikler'],sc.slice(0,60).map(({c,x})=>`<tr><td><span class="lab-score" style="background:${col(x.s)}">${x.s}</span></td><td><a href="${su(c.url)}" target="_blank" rel="noopener">${esc(String(c.title||c.sku).slice(0,64))}</a><div class="hint">${esc(c.sku||'')}</div></td><td class="ds-why">${x.R.map(esc).join(' · ')||'✓ eksik yok'}</td></tr>`),'Aktif ilan yok.');
   const dead=C.map(c=>{const l=L[c.listingId],d=l&&l.last?(now-Date.parse(l.last))/864e5:null,mm=labMeta(c);return {c,d,age:mm&&mm.b?(now/1000-mm.b)/86400:null};}).filter(x=>(x.d===null||x.d>30)&&!(x.age!==null&&x.age<30)).sort((a,b)=>(b.d===null?9999:b.d)-(a.d===null?9999:a.d));
   const dn=k=>dead.filter(x=>k==='never'?x.d===null:(x.d!==null&&x.d>k)).length;
-  const dT=dcT(['İlan','Son satış','Öneri'],dead.slice(0,60).map(({c,d})=>`<tr><td><a href="${esc(c.url||'#')}" target="_blank" rel="noopener">${esc(String(c.title||c.sku).slice(0,60))}</a></td><td>${d===null?'<span class="dc-tag r">hiç satmadı</span>':Math.floor(d)+' gün önce'}</td><td class="ds-why">${d===null?'Kapak fotoğrafını ve ilk 3 etiketi değiştir; 30 gün daha satmazsa kapat':d>90?'Kapat ya da tamamen yenile (yeni fotoğraf, yeni başlık)':d>60?'Fiyatı düşür ya da indirime al':'Kapak fotoğrafını yenile'}</td></tr>`),'30 günden uzun satmayan aktif ilan yok.');
+  const dT=dcT(['İlan','Son satış','Öneri'],dead.slice(0,60).map(({c,d})=>`<tr><td><a href="${su(c.url)}" target="_blank" rel="noopener">${esc(String(c.title||c.sku).slice(0,60))}</a></td><td>${d===null?'<span class="dc-tag r">hiç satmadı</span>':Math.floor(d)+' gün önce'}</td><td class="ds-why">${d===null?'Kapak fotoğrafını ve ilk 3 etiketi değiştir; 30 gün daha satmazsa kapat':d>90?'Kapat ya da tamamen yenile (yeni fotoğraf, yeni başlık)':d>60?'Fiyatı düşür ya da indirime al':'Kapak fotoğrafını yenile'}</td></tr>`),'30 günden uzun satmayan aktif ilan yok.');
   /* varyant */
   const top=Object.keys(stats.V||{}).map(id=>({id,n:Object.values(stats.V[id]).reduce((a,b)=>a+b,0),name:(L[id]||{}).name||id})).sort((a,b)=>b.n-a.n).slice(0,30);
   S._labV=stats.V;S._labTop=top;
@@ -5350,7 +5350,7 @@ function trafficCard(data){
 function stockCard(C){
   const L=C.map(c=>({c,m:labMeta(c)})).filter(x=>x.m&&x.m.q!==undefined),low=L.filter(x=>x.m.q<=2).sort((a,b)=>a.m.q-b.m.q);
   if(!L.length)return `<div class="card dc-6"><h3>Stok uyarısı</h3><div class="dc-ok" style="color:var(--ink-2)">Etsy’deki stok adedi henüz gelmedi: Ayarlar › Etsy senkron’dan yer imini yeniden sürükleyip bir kez bas.</div></div>`;
-  return `<div class="card dc-6"><h3>Stok uyarısı <span class="hint">Etsy’de 2 ve altı</span></h3>${dcT(['İlan','Kalan adet','Ne yapmalı'],low.slice(0,40).map(({c,m})=>`<tr><td><a href="${esc(c.url||'#')}" target="_blank" rel="noopener">${esc(String(c.title||c.sku).slice(0,56))}</a><div class="hint">${esc(c.sku||'')}</div></td><td>${m.q<=0?'<span class="dc-tag r">tükendi</span>':`<span class="dc-tag">${m.q}</span>`}</td><td class="ds-why">Etsy’de adedi artır; tükenen ilan aramada görünmez</td></tr>`),'Stoku azalan ilan yok.')}</div>`;
+  return `<div class="card dc-6"><h3>Stok uyarısı <span class="hint">Etsy’de 2 ve altı</span></h3>${dcT(['İlan','Kalan adet','Ne yapmalı'],low.slice(0,40).map(({c,m})=>`<tr><td><a href="${su(c.url)}" target="_blank" rel="noopener">${esc(String(c.title||c.sku).slice(0,56))}</a><div class="hint">${esc(c.sku||'')}</div></td><td>${m.q<=0?'<span class="dc-tag r">tükendi</span>':`<span class="dc-tag">${m.q}</span>`}</td><td class="ds-why">Etsy’de adedi artır; tükenen ilan aramada görünmez</td></tr>`),'Stoku azalan ilan yok.')}</div>`;
 }
 /* ---- ⬇ tabloyu CSV olarak indir (Excel'de açılır) ---- */
 ACT.csv=x=>{const w=x.closest('.dc-tw'),tb=w&&w.querySelector('table');if(!tb)return;
@@ -5604,7 +5604,7 @@ function kgSb(sb,shipBy){if(sb==null)return '<span class="hint">—</span>';var 
 function kgEtsySt(x){return x.e.st==='none'?'<span class="dc-tag">Etsy’de gönderilmedi</span>':x.e.st==='notrk'?'<span class="dc-tag r">Etsy’de takip no yok</span>':'<span class="dc-tag g">'+esc(x.e.sum||'takipli')+'</span>';}
 function kgLinks(x){var o=x.o,cc=kgCC(o);
   return x.trk.map(function(n){var c=kgCarrier(n,o.carrier,cc);
-    return '<a href="'+esc(kg17([n]))+'" target="_blank" rel="noopener">17TRACK ↗</a>'+(c[1]?'<a href="'+esc(c[1])+'" target="_blank" rel="noopener">'+esc(c[0].replace(/^Other · /,''))+' ↗</a>':'');}).join('');}
+    return '<a href="'+esc(kg17([n]))+'" target="_blank" rel="noopener">17TRACK ↗</a>'+(c[1]?'<a href="'+su(c[1])+'" target="_blank" rel="noopener">'+esc(c[0].replace(/^Other · /,''))+' ↗</a>':'');}).join('');}
 function kgTrkCell(x){var o=x.o,cc=kgCC(o);
   return x.trk.map(function(n){return '<span class="kg-trk" data-copy="'+esc(n)+'" title="Kopyalamak için tıkla">'+esc(n)+'</span>';}).join('<br>')+'<div class="hint">'+esc(String(o.carrier||'').replace(/^Dropsure · /,'')||kgCarrier(x.trk[0],o.carrier,cc)[0].replace(/^Other · /,''))+'</div>';}
 function kgOrd(o){return '<b>#'+esc(o.etsyOrderId||o.id)+'</b>'+(S.role==='admin'&&S._kgMulti?'<div class="hint">'+esc(o.store)+'</div>':'');}
@@ -5838,7 +5838,7 @@ function fkScCol(s){return s>=70?'#15803d':s>=45?'#d97706':'#8a90a0';}
 function fkStores(){try{return S.role==='admin'?kgOwn():(S.stores||[]);}catch(e){return S.stores||[];}}
 function fkSig(x){var m=x.m||{},L=[];if(m.best)L.push('🏆 Bestseller');if(m.pop)L.push('🔥 Popular now');if(m.carts)L.push('🛒 '+m.carts+'+ sepette');if(m.rev)L.push('⭐ '+Number(m.rev).toLocaleString('tr-TR')+' yorum');if(m.fav)L.push('❤ '+Number(m.fav).toLocaleString('tr-TR')+' favori');if(m.shop)L.push('🏬 '+esc(m.shop)+(m.sales?' ('+Number(m.sales).toLocaleString('tr-TR')+' satış)':''));return L;}
 function fkCard(x){var sc=fkScore(x),r=sc.r,u=function(v){return '$'+(+v||0).toFixed(2);},sig=fkSig(x);
-  return '<div class="fk-c'+(x.st==='eleme'?' out':'')+'"><div class="fk-top">'+(x.img?'<img src="'+su(x.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">':'<div class="fk-ph">💡</div>')
+  return '<div class="fk-c'+(x.st==='eleme'?' out':'')+'"><div class="fk-top">'+(x.img?'<img src="'+su(x.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-gizle="1">':'<div class="fk-ph">💡</div>')
     +'<div class="fk-tt"><div class="fk-t">'+esc(x.title||'Adsız fikir')+'</div><div class="hint" style="margin-top:4px">'+esc(fmtDate(x.at))+(x.store?' · '+esc(x.store):'')+'</div></div>'
     +'<span class="fk-sc" style="background:'+fkScCol(sc.s)+'" title="'+esc(sc.why)+'">'+sc.s+'</span></div>'
     +'<div class="fk-nums"><div>Satış<b>'+(x.price?u(x.price):'—')+'</b></div><div>Ürün<b>'+(x.cost?u(x.cost):'—')+'</b></div><div>Kargo<b>'+(x.ship?u(x.ship):'—')+'</b></div><div>Net kâr<b class="'+(sc.full?(r.profit<0?'neg':'pos'):'')+'">'+(sc.full?u(r.profit):'—')+'</b></div></div>'
@@ -5904,7 +5904,7 @@ ACT.fknew=function(){fkForm(null);};
 ACT.fkedit=function(x){var it=fkAll().find(function(r){return r.id===x.dataset.id;});if(it)fkForm(it);};
 ACT.fkres=function(x){var it=fkAll().find(function(r){return r.id===x.dataset.id;});if(!it)return;
   var q=encodeURIComponent(String(it.title||'').replace(/[^\w\s'-]/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,8).join(' '));
-  var A=function(l,u){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+l+' ↗</a>';};
+  var A=function(l,u){return '<a href="'+su(u)+'" target="_blank" rel="noopener">'+l+' ↗</a>';};
   modal('<h2>🔎 Araştır</h2><p>'+esc(it.title||'')+'</p>'
     +'<h3>Talep</h3><div class="fk-links">'+A('Etsy’de ara','https://www.etsy.com/search?q='+q)+A('Meta reklam kütüphanesi','https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q='+q)+A('Pinterest','https://www.pinterest.com/search/pins/?q='+q)+'</div>'
     +'<h3>Pazaryeri kontrolü <span class="hint">aynısı yaygınsa ilan açma ya da gerçek fark ekle</span></h3><div class="fk-links">'+A('Amazon','https://www.amazon.com/s?k='+q)+A('Temu','https://www.temu.com/search_result.html?search_key='+q)+A('Walmart','https://www.walmart.com/search?q='+q)+A('AliExpress','https://www.aliexpress.com/wholesale?SearchText='+q)+'</div>'
@@ -6195,7 +6195,7 @@ async function kmView(){
   var cols=d.countries.slice(0,7).map(function(c){return c.c;});
   var pT=dcT(['Ürün','Sipariş','Ort. ürün maliyeti'].concat(cols.map(function(c){return '<span title="'+esc(c)+'">'+flag(c)+'</span>';}),['Tüm ülkeler']),d.prods.map(function(p,i){
     var stores=Object.keys(p.stores);
-    return '<tr><td class="km-p"><div class="km-pi" data-a="kmp" data-i="'+i+'">'+(p.img?'<img src="'+su(p.img)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<span class="km-ph"></span>')+'<span><b>'+esc(String(p.name).slice(0,70))+'</b><small>'+esc([p.sku,stores.join(' + ')].filter(Boolean).join(' · '))+'</small></span></div></td>'
+    return '<tr><td class="km-p"><div class="km-pi" data-a="kmp" data-i="'+i+'">'+(p.img?'<img src="'+su(p.img)+'" alt="" loading="lazy" data-gizle="1">':'<span class="km-ph"></span>')+'<span><b>'+esc(String(p.name).slice(0,70))+'</b><small>'+esc([p.sku,stores.join(' + ')].filter(Boolean).join(' · '))+'</small></span></div></td>'
       +'<td>'+p.n+'</td><td class="km-c">'+kmU(p.prod&&p.prod.avg)+'</td>'+cols.map(function(c){return kmCell(p,c);}).join('')+'<td class="km-c"><b>'+kmU(p.all&&p.all.avg)+'</b></td></tr>';}),'Eşleşen ürün yok.');
   S._kmProds=d.prods;S._kmCols=d.countries;S._kmG=d.gAvg;
   return head+kpi
@@ -8313,6 +8313,132 @@ var __v57R=render;render=function(){try{if(RPG.on&&!rpgOk())rpgStop();if(RPG.on&
 var __v57AL=applyLoad;applyLoad=function(d){var r=__v57AL.apply(this,arguments);try{if(!S._rpgOnce&&S.role==='admin'){S._rpgOnce=1;setTimeout(function(){try{if(S.role==='admin'){rpgStart();RPG.on2=(S.orders||[]).length;}}catch(e){}},4600);}}catch(e){}return r;};
 var __v57PP=palPages;palPages=function(){var r=__v57PP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('trophy'),label:'Macera (Kıvılcım’ın Kargo Yolculuğu)',kw:'macera rpg idle oyun kahraman ekipman boss canavar altin sandik',run:function(){goView('oyun');}});}catch(e){}return r;};
 try{OH_NEWS.push([57,'⚔️','Kıvılcım’ın Kargo Yolculuğu','Altta hep açık macera şeridi: Kıvılcım sen çalışırken kendi kendine savaşır, ganimet toplar; her sipariş bir Sipariş sandığı. Oyun › Macera.','oyun']);}catch(e){}
+
+/* ================= v58 (08.12.2026): 🛡️ Güvenlik ve güvenilirlik ================= */
+/* Kullanıcı isteği (07.12 23:50): "Order Hub mentörlük için pazarlanacak; çok güvenilir, 7/24 çalışan, güçlü bir site;
+   açıkları kapat, güvenlik ekle." 07.12 kod incelemesinin bulgularına göre:
+   - İçerik güvenlik politikası: script-src'den 'unsafe-inline' kalktı; derle.py satır içi betiklerin sha256 karmasını yazar.
+     Satır içi onerror işleyicileri yerine data-gizle + belge düzeyinde tek dinleyici (yama.json).
+   - Adres alanlarında esc() yerine su() (yalnız http/https); yöneticinin öğrenci listesinde öğrencinin yazdığı hafta
+     alanı kaçışlı (yama.json).
+   - Çıkış, oturum belirtecini sunucuda da siler (ek v7 sessionEnd); önceden 30 gün geçerli kalıyordu.
+   - Yoklama "AUTH" alınca oturum düşmüş sayılır: bütün istekler durur (sunucunun hatalı deneme sayacı kapanmış
+     sekmeler yüzünden şişip girişleri kilitlemesin), "Yeniden giriş" şeridi çıkar.
+   - Ağ hatasında okuma isteklerine 1,5 sn sonra bir yeniden deneme; bağlantı yoksa şerit.
+   - Tarayıcı hataları kişisel veri olmadan (ileti, yığın, sayfa adı; adres sorgusu silinir) sunucuya toplanır
+     (ek v7 logClientErr); Ayarlar › Güvenlik'te liste ve hizmet durumu kartı.
+   - Service worker (sw.js): ağ öncelikli; ağ yokken son açılan kopya gelir; adrese ?nosw eklenince kaldırılır. */
+(function(){var st=document.createElement('style');st.textContent=`
+.oh-net{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:95;max-width:560px;box-sizing:border-box;
+  padding:9px 14px;border-radius:12px;background:var(--amber-bg);color:var(--ink);border:1px solid var(--amber-hi);box-shadow:var(--sh-3,0 8px 24px rgba(0,0,0,.2));font-size:13px;line-height:1.45}
+.oh-net.oh-auth{background:var(--red-bg);border-color:var(--red)}.oh-net button{margin-left:8px;min-height:30px;font-size:12.5px;padding:3px 10px}
+.oh-st .kvrow b.ok{color:var(--green)}.oh-st .kvrow b.no{color:var(--red)}.oh-st .kvrow b.md{color:var(--amber)}
+.oh-err{font-size:12.5px;border-top:1px solid var(--line);padding:7px 0}.oh-err:first-child{border-top:0}.oh-err code{font-size:11.5px;word-break:break-word}
+`;document.head.appendChild(st);})();
+
+/* ---------- kırık görsel: satır içi onerror yerine ---------- */
+document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.hasAttribute&&t.hasAttribute('data-gizle'))t.style.visibility='hidden';},true);
+
+/* ---------- api: ağ yeniden denemesi, düşen oturum ---------- */
+var OH_READ=['status','ping','poll','planLoad','capsInfo','catalogLoad','getCatalog','ideasLoad','etsyKeyStatus','etsyOauthStatus','aiStatus','getSecurity','clientErrList','mentorLoad','getBackups','getHealth'];
+S.net={ok:0,fail:0,lastOk:0,lastFailAt:0,lastErr:''};
+var __v58API=api;
+api=function(fn){
+  var args=arguments,self=this;
+  if(S._authDead&&fn!=='login'&&fn!=='status'&&fn!=='ping')return Promise.reject(new Error('AUTH'));
+  var go=function(n){
+    return __v58API.apply(self,args).then(function(r){S.net.ok++;S.net.lastOk=Date.now();if(fn==='login')S._authDead=0;ohNet(true);return r;},function(e){
+      var m=String((e&&e.message)||e);
+      var net=(e&&e.name==='TypeError')||/Failed to fetch|NetworkError|Load failed|network/i.test(m)||m===t('timeout');
+      if(net){S.net.fail++;S.net.lastFailAt=Date.now();S.net.lastErr=m.slice(0,120);ohNet(false);
+        if(n<1&&OH_READ.indexOf(fn)>=0&&m!==t('timeout'))return new Promise(function(r){setTimeout(r,1500);}).then(function(){return go(n+1);});}
+      if(m==='AUTH'&&fn==='poll'&&S.pass){S._authDead=1;ohAuthDead();}
+      throw e;});
+  };
+  return go(0);
+};
+function ohNet(ok){
+  var b=document.getElementById('oh_net');
+  if(ok){if(b)b.remove();return;}
+  if(navigator.onLine!==false&&Date.now()-(S.net.lastOk||0)<60000&&S.net.fail<3)return;
+  if(!b){b=document.createElement('div');b.id='oh_net';b.className='oh-net';b.setAttribute('role','status');document.body.appendChild(b);}
+  b.textContent='⚠ Bağlantı yok ya da sunucu yanıt vermiyor. Son kayıtlı veriler gösteriliyor; bağlantı gelince kendiliğinden yenilenir.';
+}
+function ohAuthDead(){
+  if(document.getElementById('oh_authdead'))return;
+  var b=document.createElement('div');b.id='oh_authdead';b.className='oh-net oh-auth';b.setAttribute('role','alert');
+  b.innerHTML='🔒 Oturumun kapanmış (başka yerden çıkış yapılmış ya da süresi dolmuş). <button type="button">Yeniden giriş</button>';
+  b.querySelector('button').onclick=function(){try{forget();}catch(e){}Promise.resolve().then(function(){try{return cache.clear();}catch(e){}}).then(function(){location.reload();});};
+  document.body.appendChild(b);
+}
+window.addEventListener('offline',function(){S.net.fail=Math.max(3,S.net.fail);ohNet(false);});
+window.addEventListener('online',function(){ohNet(true);try{if(S.pollNow)S.pollNow();}catch(e){}});
+
+/* ---------- çıkış: oturum sunucuda da kapanır ---------- */
+ACT.logout=async function(){
+  if(!await ask(t('logout_q'),{yes:t('logout')}))return;
+  var tok=S.pass;
+  try{if(tok&&(+S.ek||0)>=7)await Promise.race([__v58API('sessionEnd',tok),new Promise(function(r){setTimeout(r,2500);})]);}catch(e){}
+  forget();await cache.clear();sess.del('oh_view');location.reload();
+};
+
+/* ---------- tarayıcı hata kaydı (kişisel veri yok) ---------- */
+var OH_ERRQ=[],OH_ERRSEEN={};
+function ohErrPush(m,s){
+  try{
+    var gz=function(x){return String(x||'').replace(/[^\s@'"<>()]+@[^\s@'"<>()]+\.[a-z]{2,}/gi,'[e-posta]');};
+    m=gz(m).slice(0,300);s=gz(s);if(!m||/ResizeObserver loop|^Script error\.?$/i.test(m))return;
+    var k=m.slice(0,120);if(OH_ERRSEEN[k]){OH_ERRSEEN[k].n++;return;}if(Object.keys(OH_ERRSEEN).length>40)return;
+    var e={m:m,s:String(s||'').replace(/\?[^\s:)]*/g,'').slice(0,1200),v:'v58',p:String(S.view||'').slice(0,40),n:1};
+    OH_ERRSEEN[k]=e;OH_ERRQ.push(e);clearTimeout(S._errT);S._errT=setTimeout(ohErrFlush,8000);
+  }catch(x){}
+}
+function ohErrFlush(){
+  if(!OH_ERRQ.length||!S.pass||(+S.ek||0)<7||S.role==='agent'||S._authDead)return;
+  var L=OH_ERRQ.splice(0,10);__v58API('logClientErr',S.pass,L).catch(function(){});
+}
+window.addEventListener('error',function(e){
+  if(!e||(e.target&&e.target!==window))return;
+  var f=String(e.filename||'');if(f&&f.indexOf(location.origin)!==0&&f.indexOf('about:srcdoc')!==0)return;
+  ohErrPush(e.message,(e.error&&e.error.stack)||(f+':'+e.lineno+':'+e.colno));
+});
+window.addEventListener('unhandledrejection',function(e){
+  var r=e&&e.reason,m=(r&&r.message)||String(r);if(/^AUTH$|Failed to fetch|NetworkError|Load failed/i.test(m))return;
+  ohErrPush('Promise: '+m,r&&r.stack);
+});
+
+/* ---------- service worker: çevrimdışı açılış ---------- */
+(function(){try{
+  if(!('serviceWorker' in navigator)||location.protocol!=='https:'||location.pathname.indexOf('/order-hub/')!==0)return;
+  if(/[?&]nosw\b/.test(location.search)){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});S.swState='kaldırıldı';return;}
+  setTimeout(function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(){S.swState='etkin';}).catch(function(e){S.swState='hata: '+String((e&&e.message)||e).slice(0,60);});},5000);
+}catch(e){}})();
+
+/* ---------- Ayarlar › Güvenlik: hizmet durumu ve tarayıcı hataları ---------- */
+function ohAgo(ts){if(!ts)return '—';var s=Math.round((Date.now()-ts)/1000);return s<60?s+' sn önce':s<3600?Math.round(s/60)+' dk önce':Math.round(s/3600)+' sa önce';}
+var __v58SEC=VIEW.security;
+VIEW.security=async function(){
+  var h=await __v58SEC.apply(this,arguments);
+  try{
+    var errs=null;if((+S.ek||0)>=7){try{errs=(await api('clientErrList',S.pass)).list||[];}catch(e){errs=null;}}
+    var meta=document.querySelector('meta[http-equiv="Content-Security-Policy"]'),csp=meta?meta.getAttribute('content'):'',ss=(csp.split('script-src')[1]||'').split(';')[0];
+    var hard=/sha256-/.test(ss)&&!/'unsafe-inline'/.test(ss),sw=S.swState||(navigator.serviceWorker&&navigator.serviceWorker.controller?'etkin':'kapalı');
+    var row=function(k,v,c){return '<div class="kvrow"><span>'+k+'</span><b class="'+(c||'')+'">'+v+'</b></div>';};
+    var st='<div class="card oh-st"><h3>🟢 Hizmet durumu</h3>'
+      +row('Sunucu',S.net.lastOk?'yanıt veriyor · son başarı '+esc(ohAgo(S.net.lastOk)):'henüz istek yok',S.net.lastOk?'ok':'md')
+      +row('Bu oturumda ağ hatası',String(S.net.fail),S.net.fail?'md':'ok')
+      +row('Sunucu eki','v'+esc(String(S.ek||0)),(+S.ek||0)>=7?'ok':'md')
+      +row('İçerik güvenlik politikası',hard?'sıkı (karmalı betik)':'gevşek',hard?'ok':'no')
+      +row('Çevrimdışı açılış',esc(sw),sw==='etkin'?'ok':'md')
+      +'<p class="hint" style="margin:8px 0 0">Order Hub GitHub Pages (ön yüz) ve Google Apps Script (sunucu) üstünde çalışır. Sunucu her gün kendini Drive’a yedekler.</p></div>';
+    var el='<div class="card"><h3>🧯 Tarayıcı hataları <span class="hint">son 100 · kişisel veri yok</span></h3>'+(errs===null?'<div class="hint">Sunucu eki v7 gerekiyor.</div>':errs.length?errs.slice(0,40).map(function(x){return '<div class="oh-err"><b>'+esc(x.m)+'</b>'+(x.n>1?' <span class="hint">×'+x.n+'</span>':'')+'<div class="hint">'+esc(fmtDT(x.at))+' · '+esc(x.r||'')+' · '+esc(x.p||'')+' · '+esc(x.v||'')+'</div>'+(x.s?'<code>'+esc(String(x.s).slice(0,240))+'</code>':'')+'</div>';}).join(''):'<div class="dc-ok">✓ Kayıtlı hata yok.</div>')+'</div>';
+    var mk='<div class="cols"><div class="card"><h3>Kayıt</h3>',i=h.indexOf(mk);
+    if(i>=0)h=h.slice(0,i)+'<div class="cols">'+st+el+'</div>'+h.slice(i);
+    h=h.replace('✓ Başka sitede açılırsa ya da kopya sitede uyarı</div>','✓ Başka sitede açılırsa ya da kopya sitede uyarı<br>✓ Sayfaya sızan betik çalışmaz (karmalı içerik güvenlik politikası)<br>✓ Çıkış, oturumu sunucuda da kapatır<br>✓ Oturum düşünce otomatik istekler durur<br>✓ Tarayıcı hataları kişisel veri olmadan kaydedilir<br>✓ Öğrenci başına günlük Etsy sorgu sınırı</div>');
+  }catch(e){}
+  return h;
+};
+try{OH_NEWS.push([58,'🛡️','Güvenlik güçlendirildi','Sayfaya sızan betik çalışmaz, çıkış oturumu sunucuda da kapatır, bağlantı kopunca uyarı ve yeniden deneme, çevrimdışı açılış, hizmet durumu. Ayarlar › Güvenlik.','security']);}catch(e){}
 </script>
 </body>
 </html>
