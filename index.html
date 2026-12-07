@@ -6749,6 +6749,29 @@ var __rkPP=palPages;palPages=function(){var r=__rkPP.apply(this,arguments);try{i
 var __rkHR=hrItems;hrItems=function(){var L=__rkHR.apply(this,arguments);try{var g=L.find(function(x){return x[0]==='Ürün';});if(g){g[1].push(['📣','Reklam adayları','Sipariş alıp Etsy Ads listesinde olmayan ilanlar (kural: reklamda yalnız satmış ürünler).',function(){goView('reklam');},'reklam ads etsy ads']);
   g[1].push(['🛍','Shopify’a aktar (CSV)','Katalogdaki aktif ilanları Shopify ürün içe aktarma dosyasına çevir.',function(){ACT.shopify({dataset:{}});},'shopify csv aktar']);}}catch(e){}return L;};
 try{OH_NEWS.push([44,'📣','Reklam adayları ve Shopify CSV','Sipariş alıp reklamda olmayan ilanlar tek listede (Kokpit › Reklam adayları). Katalogdan Shopify içe aktarma dosyası (Ctrl K › Shopify).','reklam']);}catch(e){}
+
+/* ================= v45 (07.12.2026): ✉️ yeni mesaj şablonları · 📣 Bugün'de reklam adayları ================= */
+/* Şablonlar gerçek alıcı sorularından (07.12: "fiyat tek elbise mi takım mı?") ve sezondan (Noel teslimi, AB vergisi,
+   takibi güncellenmeyen paket). Yeni alanlar: {shipBy} son kargo tarihi, {country} ülke, {trackstatus} 17TRACK'ten
+   son okunan durum (Kargo radarı). Metin yine kullanıcı tarafından kopyalanıp Etsy'de gönderilir. */
+try{
+  TPL.push(
+   ['Fiyat tek ürün için (takım ayrı satılır)','Hi {name},\n\nThank you for your question! The price is for one item in the size you select. Items shown together in the photos (for example mom and girl dresses) are sold separately, so for a matching set please add one size for each person to your cart.\n\nHappy to help with sizing if you tell me the measurements.'],
+   ['Noel teslimi garanti değil','Hi {name},\n\nThank you for your order! Your item will ship by {shipBy}. Delivery to {country} usually takes about 2-3 weeks after shipping, so I cannot promise it will arrive before Christmas. I will send you the tracking number as soon as it ships.\n\nIf you need it by a specific date, please message me and I will tell you honestly whether it can make it.'],
+   ['Takip henüz güncellenmiyor','Hi {name},\n\nYour parcel has its tracking number ({tracking}) and is on its way to the local carrier. Latest status: {trackstatus}.\nThe tracking usually starts updating once the carrier scans the parcel, which can take several days. I am keeping an eye on it and will update you if anything changes.'],
+   ['AB: vergi Etsy’de ödendi (IOSS)','Hi {name},\n\nGood to know: for orders to the EU, Etsy collected the VAT at checkout, so you should not have to pay import VAT on delivery. If the carrier asks you for any fee, please do not pay it and message me first, and I will take care of it.'],
+   ['Sipariş hazırlanıyor','Hi {name},\n\nThank you for your order! It is being prepared now and will ship by {shipBy}. I will send you the tracking number as soon as it is on its way.']
+  );
+}catch(e){}
+var __x45TF=tplFill;tplFill=function(){__x45TF.apply(this,arguments);try{
+  var ta=$('#tpl_t');if(!ta)return;var q=($('#tpl_q').value||'').replace(/\D/g,''),o=q?S.orders.find(function(r){return String(r.etsyOrderId)===q;}):null;
+  var sb=o&&o.shipBy?new Date(String(o.shipBy).slice(0,10)+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric'}):'[ship-by date]';
+  var ts='[latest status]';if(o){var M=kgSeenMap(),r=M[String(kgTrks(o)[0]||'').toUpperCase()];if(r&&r.st)ts=r.st+(r.ev?' ('+String(r.ev).slice(0,80)+')':'');else{var e=kgEtsy(o);if(e.sum)ts=e.sum;}}
+  ta.value=ta.value.replace(/\{shipBy\}/g,sb).replace(/\{country\}/g,o&&o.country?o.country:'your country').replace(/\{trackstatus\}/g,ts);
+}catch(e){}};
+/* Bugün: reklam adayları satırı (kargo radarı satırının yanına) */
+var __x45HR=kgHomeRow;kgHomeRow=function(){var h=__x45HR.apply(this,arguments)||'';try{if(S.role==='admin'){var n=rkData().reduce(function(a,d){return a+d.add.length;},0);
+  if(n)h+=actRow('violet','mega',n+' ilan sipariş aldı ama reklamda değil','Kural: Etsy Ads’te yalnız satmış ürünler. Listeyi aç, Etsy Ads’te reklamı aç.','data-v="reklam"');}}catch(e){}return h;};
 </script>
 </body>
 </html>
