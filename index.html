@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -2622,7 +2622,7 @@ function adminHome(){
    </div><div>
      <div class="card"><h3>Kısayollar</h3><div class="quick">
        <button data-a="import">${ic('layers')} Toplu içe aktar</button><button data-v="catalog">${ic('tag')} Ürünler</button>
-       <button data-v="finance">${ic('chart')} Finans</button><a href="${PANO_URL}" target="_blank" rel="noopener">${ic('ext')} Yayın panosu</a></div></div>
+       <button data-v="finance">${ic('chart')} Finans</button><button data-v="kargo">${ic('truck')} Kargo radarı</button><button data-v="fikir">${ic('tag')} Ürün fikirleri</button><button data-v="harita">${ic('help')} Ne nerede?</button><a href="${PANO_URL}" target="_blank" rel="noopener">${ic('ext')} Yayın panosu</a></div></div>
      <div class="card"><h3>Son hareketler</h3><div class="feed">${ev.length?ev.map(e=>`<div data-v="${esc(e.view||'')}" style="cursor:pointer"><span><b>${esc(e.title)}</b>${e.body?`<br><span class="hint">${esc(String(e.body).slice(0,90))}</span>`:''}</span><small>${esc(ago(e.at))}</small></div>`).join(''):'<div><span class="hint">Henüz hareket yok.</span></div>'}</div></div>
    </div></div>`;
 }
@@ -5675,7 +5675,7 @@ var __kgAL=applyLoad;applyLoad=function(d){var r=__kgAL.apply(this,arguments);
   try{if(S.role==='admin'&&!store.get('oh_news36')){store.set('oh_news36','1');setTimeout(function(){toast('🆕 Yeni: Kargo radarı · Kokpit › Kargo radarı');},2500);}}catch(e){}
   return r;};
 
-/* ================= v37 (07.12.2026): 🛰 17TRACK durum okuyucu ================= */
+/* ================= v37 (07.12.2026): 📡 17TRACK durum okuyucu ================= */
 /* 17TRACK sayfasındaki yer imi (track-sync.js) ekranda görünen takip kartlarını buraya yollar.
    Order Hub numaraları siparişlerle eşler, "varış ülkesine ulaştı" önerisi çıkarır; işaret ancak önizleme onaylanınca yazılır.
    Okunan son durumlar yalnız bu tarayıcıda tutulur (oh_kg_trk); sunucuya yalnız "Arrived:" satırı gider. */
@@ -5723,7 +5723,7 @@ function kgTrackModal(plan,reply){
   var tag=function(p){return p.has?'<span class="dc-tag g">zaten işaretli</span>':p.g[0]==='yes'?'<span class="dc-tag g">vardı</span>':p.g[0]==='maybe'?'<span class="dc-tag">belirsiz, sen karar ver</span>':p.g[0]==='no'?'<span class="hint">yolda</span>':'<span class="hint">izlenemedi</span>';};
   var row=function(p,i){var w=p.o&&!p.has&&(p.g[0]==='yes'||p.g[0]==='maybe');
     return '<tr><td>'+(w?'<input type="checkbox" data-kgi="'+i+'" '+(p.g[0]==='yes'?'checked':'')+'>':'')+'</td><td>'+(p.o?'<b>#'+esc(p.o.etsyOrderId||p.o.id)+'</b><div class="hint">'+esc(p.o.store)+' · '+esc(p.o.country||'')+'</div>':'<span class="hint">eşleşmedi</span>')+'</td><td class="ds-num">'+esc(p.r.n)+'<div class="hint">'+esc(p.r.car||'')+'</div></td><td><b>'+esc(p.r.st||'sonuç yok')+'</b><div class="hint">'+esc(p.r.at||'')+'</div></td><td class="kg-ev">'+esc(String(p.r.ev||'').slice(0,160))+'</td><td>'+tag(p)+'<div class="hint">'+esc(p.g[1])+'</div></td></tr>';};
-  modal('<h2>🛰 17TRACK → Order Hub</h2><p class="hint">'+plan.length+' takip numarası okundu. Hiçbir şey henüz yazılmadı. “Vardı” önerisi: 17TRACK teslim / dağıtımda diyorsa ya da paketi varış ülkesinin kendi taşıyıcısı taradıysa. Emin olmadıklarım işaretsiz gelir.</p>'
+  modal('<h2>📡 17TRACK → Order Hub</h2><p class="hint">'+plan.length+' takip numarası okundu. Hiçbir şey henüz yazılmadı. “Vardı” önerisi: 17TRACK teslim / dağıtımda diyorsa ya da paketi varış ülkesinin kendi taşıyıcısı taradıysa. Emin olmadıklarım işaretsiz gelir.</p>'
     +'<div class="tscroll" style="max-height:52vh;overflow:auto"><table class="ds-t kg-pv"><thead><tr><th></th><th>Sipariş</th><th>Takip no</th><th>17TRACK</th><th>Son hareket</th><th>Öneri</th></tr></thead><tbody>'+plan.map(row).join('')+'</tbody></table></div>'
     +'<div class="kv" style="justify-content:space-between;margin-top:14px"><span class="hint" id="kgmsg">'+(W.length?'':'İşaretlenecek yeni varış yok.')+'</span><span><button data-a="close">Kapat</button> <button class="pri" id="kggo" '+(W.length?'':'disabled')+'>Seçilenleri “vardı” işaretle</button></span></div>',{cls:'wide'});
   var go=$('#kggo');if(!go)return;
@@ -5734,7 +5734,7 @@ function kgTrackModal(plan,reply){
     for(var i=0;i<sel.length;i++){var p=sel[i];$('#kgmsg').textContent='Yazılıyor… '+(i+1)+'/'+sel.length;
       try{await kgSetArr(p.o,true,p.date);ok++;}catch(e){bad.push('#'+p.o.etsyOrderId+': '+(e.message||e));}}
     var msg=ok+' sipariş “vardı” işaretlendi'+(bad.length?' · '+bad.length+' yazılamadı':'');
-    reply({msg:msg});closeModal();toast('🛰 '+msg+(bad.length?' ('+bad.join('; ').slice(0,120)+')':''));
+    reply({msg:msg});closeModal();toast('📡 '+msg+(bad.length?' ('+bad.join('; ').slice(0,120)+')':''));
     S._shell=null;if(S.view==='kargo')render();else goView('kargo');
   };
 }
@@ -5757,19 +5757,290 @@ window.addEventListener('message',function(e){
   }catch(err){reply({error:String(err.message||err)});}
 });
 function kgSyncBar(){var M=kgSeenMap(),K=Object.keys(M),last=K.reduce(function(m,k){return Math.max(m,M[k].seen||0);},0);
-  return '<div class="kg-sync"><span>🛰 <b>Otomatik varış kontrolü:</b> numaraları 17TRACK’te aç, orada “17TRACK → Order Hub” yer imine bas; durumlar buraya gelir, varanları tek onayla işaretlersin.'+(last?' <span class="hint">Son okuma '+esc(kgAgo(last))+'.</span>':'')+'</span><button data-a="kgbml">Yer imini kur</button></div>';}
+  return '<div class="kg-sync"><span>📡 <b>Otomatik varış kontrolü:</b> numaraları 17TRACK’te aç, orada “17TRACK → Order Hub” yer imine bas; durumlar buraya gelir, varanları tek onayla işaretlersin.'+(last?' <span class="hint">Son okuma '+esc(kgAgo(last))+'.</span>':'')+'</span><button data-a="kgbml">Yer imini kur</button></div>';}
 var __kgV37=kargoView;kargoView=async function(){var h=await __kgV37.apply(this,arguments);try{return h.replace('<div class="kg-rule">',kgSyncBar()+'<div class="kg-rule">');}catch(e){return h;}};
 ACT.kgbml=async function(){
-  modal('<h2>🛰 17TRACK yer imi</h2><p>17TRACK sayfasında görünen takip durumlarını tek tuşla Order Hub’a getirir. 17TRACK’te hiçbir şey değişmez; yalnız ekrandaki sonuçlar okunur.</p>'
+  modal('<h2>📡 17TRACK yer imi</h2><p>17TRACK sayfasında görünen takip durumlarını tek tuşla Order Hub’a getirir. 17TRACK’te hiçbir şey değişmez; yalnız ekrandaki sonuçlar okunur.</p>'
     +'<ol style="line-height:1.8"><li>Aşağıdaki düğmeyi <b>yer imleri çubuğuna sürükle</b> (bir kez).</li><li>Kargo radarında <b>“hepsini 17TRACK’te aç”</b>a bas; sonuçların yüklenmesini bekle.</li><li>17TRACK sekmesinde yer imine bas. Order Hub’da önizleme açılır.</li><li>Varanları onayla: sipariş “Etsy’ye girilecek” listesine geçer.</li></ol>'
     +'<div id="kgbml" style="margin:12px 0">…</div><p class="hint">Royal Mail gibi bazı taşıyıcıları 17TRACK izleyemez; onlar için satırdaki taşıyıcı bağlantısını kullan ve “Vardı ✓”e elle bas.</p>'
     +'<div class="kv" style="justify-content:flex-end"><button class="pri" data-a="close">Tamam</button></div>');
   var el=$('#kgbml');
   try{var code=await (await fetch('track-sync.js',{cache:'no-store'})).text();
-    el.innerHTML='<a class="bml">🛰 17TRACK → Order Hub</a>';var a=el.querySelector('a');a.setAttribute('href','javascript:'+encodeURIComponent(code));
+    el.innerHTML='<a class="bml">📡 17TRACK → Order Hub</a>';var a=el.querySelector('a');a.setAttribute('href','javascript:'+encodeURIComponent(code));
     a.onclick=function(ev){ev.preventDefault();toast('Bu düğmeyi yer imleri çubuğuna sürükle, sonra 17TRACK sayfasında tıkla.');};
   }catch(e){el.textContent='track-sync.js: '+e.message;}
 };
+
+/* ================= v38 (07.12.2026): 💡 Ürün fikirleri · 🧭 Ne nerede? ================= */
+/* Ürün fikirleri: gördüğün ürünü kaydet (elle ya da "Fikir yakala" yer imiyle Etsy / 1688 sayfasından), kâr hesabı
+   Kâr hesaplama sayfasındaki kesinti oranlarıyla yapılır, talep işaretleri ve seçim kontrol listesi puana girer.
+   Kayıtlar bu tarayıcıda tutulur (oh_ideas); sunucu 38 ve üstüyse hesaba da yazılır (ideasLoad / ideasSave).
+   Ne nerede?: bütün sayfaların ve kurulumların aranabilir haritası. */
+(function(){var st=document.createElement('style');st.textContent=`
+.fk-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}
+.fk-bar input[type=search]{min-width:220px;flex:1;max-width:340px;width:auto}
+.fk-bar select{width:auto;flex:none;min-width:150px}
+.fk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:14px}
+.fk-c{border:1px solid var(--line);border-radius:18px;background:var(--surface);display:flex;flex-direction:column;min-width:0}
+.fk-c.out{opacity:.55}
+.fk-top{display:flex;gap:12px;padding:12px;align-items:flex-start}
+.fk-top img,.fk-ph{width:84px;height:84px;border-radius:12px;object-fit:cover;background:var(--bg-2,#f2f2f5);flex:none}
+.fk-ph{display:grid;place-items:center;font-size:28px}
+.fk-tt{flex:1;min-width:0}
+.fk-t{font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.fk-sc{display:inline-grid;place-items:center;min-width:40px;height:40px;border-radius:50%;font-weight:800;color:#fff;flex:none;font-variant-numeric:tabular-nums}
+.fk-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 12px 10px}
+.fk-nums div{background:var(--bg-2,#f4f4f7);border-radius:10px;padding:6px 8px;font-size:11.5px;color:var(--ink-2);min-width:0}
+.fk-nums b{display:block;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.fk-nums b.neg{color:#c62828}.fk-nums b.pos{color:var(--green)}
+.fk-sig{padding:0 12px 10px;font-size:12.5px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:4px 10px}
+.fk-ft{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-top:1px solid var(--line);align-items:center}
+.fk-ft a,.fk-ft button{display:inline-flex;align-items:center;min-height:28px;font-size:12px;font-weight:600;line-height:1.2;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;text-decoration:none;white-space:nowrap;cursor:pointer;font-family:inherit}
+.fk-ft a:hover,.fk-ft button:hover{border-color:var(--ink-2)}
+.fk-ft select{min-height:28px;font-size:12px;padding:2px 8px;border-radius:999px;max-width:150px}
+.fk-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fk-form .full{grid-column:1/-1}
+@media(max-width:640px){.fk-form{grid-template-columns:1fr}}
+.fk-form label{display:grid;gap:4px;font-size:13px;font-weight:600}.fk-form label span.hint{font-weight:400}
+.fk-chk{display:grid;gap:7px;margin-top:8px}.fk-chk label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.35;font-weight:400}
+.fk-chk input{margin-top:2px;flex:none}
+.fk-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.fk-links a{display:inline-flex;align-items:center;min-height:34px;padding:4px 14px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:inherit;font-weight:600;font-size:13px}
+.fk-links a:hover{border-color:var(--ink-2)}
+.hr-q{width:100%;max-width:420px;margin:12px 0 0}
+.hr-sec{margin-top:18px}.hr-sec h3{margin:0 0 8px}
+.hr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.hr-i{display:flex;gap:12px;align-items:center;text-align:left;min-height:0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;font:inherit;color:inherit;font-weight:400;line-height:1.35;justify-content:flex-start}
+.hr-i:hover{border-color:var(--ink-2)}.hr-i>b.e{font-size:22px;flex:none;width:30px;text-align:center}
+.hr-i span{flex:1;min-width:0}.hr-i span b{display:block}.hr-i span small{color:var(--ink-2);font-size:12.5px}
+`;document.head.appendChild(st);})();
+
+/* ---------- 💡 Ürün fikirleri ---------- */
+var FK_ST=[['fikir','💡 Fikir'],['tedarik','🔎 Tedarik aranıyor'],['foto','📸 Fotoğraf ve ilan hazırlığı'],['taslak','📝 Taslak açıldı'],['yayin','✅ Yayında'],['eleme','🚫 Elendi']];
+var FK_CHK=[['fiyat','Satış fiyatı 15-20 $ ve üstü (hacim ürünü yaklaşık 10 $ olabilir)'],['kargo','Hafif ve küçük: ağır, hacimli ya da kırılgan değil'],['telif','Marka, karakter, film ya da telifli tasarım içermiyor'],['pazar','Amazon, Temu ve Walmart’ta aynısı yaygın değil ya da gerçek bir fark ekleyeceğim'],['talep','Talep işareti var: “In 10+ carts”, Bestseller rozeti ya da çok yorum'],['tedarik','Tedarikçi bulundu; beden, malzeme, gerçek kürk ve baskılı örgü tuzağı kontrol edildi'],['ozel','Pil, sıvı, PVC gibi özel kargo ya da güvenlik notu gerektirmiyor']];
+function fkAll(){try{var L=JSON.parse(store.get('oh_ideas')||'[]');return Array.isArray(L)?L:[];}catch(e){return [];}}
+function fkPut(L){store.set('oh_ideas',JSON.stringify(L));fkPush();}
+function fkId(){return 'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function fkNum(v){var n=parseFloat(String(v==null?'':v).replace(/[^0-9.,-]/g,'').replace(',','.'));return isFinite(n)?n:0;}
+function fkTxt(v,n){return String(v==null?'':v).replace(/[\u0000-\u001f]+/g,' ').replace(/[<>]/g,'').trim().slice(0,n);}
+function fkUrl(v){v=String(v==null?'':v).trim();return /^https?:\/\/[^\s"'<>]+$/i.test(v)?v.slice(0,600):'';}
+function fkClean(x){x=x||{};var m=x.m||{},c=x.chk||{},chk={};FK_CHK.forEach(function(k){if(c[k[0]])chk[k[0]]=1;});
+  return {id:/^f[a-z0-9]{6,16}$/.test(String(x.id||''))?String(x.id):fkId(),at:fkTxt(x.at,24)||new Date().toISOString(),upd:new Date().toISOString(),
+    title:fkTxt(x.title,160),etsy:fkUrl(x.etsy),sup:fkUrl(x.sup),img:fkUrl(x.img),price:fkNum(x.price)||'',cost:fkNum(x.cost)||'',ship:fkNum(x.ship)||'',
+    st:FK_ST.some(function(s){return s[0]===x.st;})?x.st:'fikir',store:fkTxt(x.store,60),note:fkTxt(x.note,800),chk:chk,
+    m:{carts:Math.max(0,Math.round(fkNum(m.carts)))||'',rev:Math.max(0,Math.round(fkNum(m.rev)))||'',fav:Math.max(0,Math.round(fkNum(m.fav)))||'',best:m.best?1:'',pop:m.pop?1:'',shop:fkTxt(m.shop,60),sales:Math.max(0,Math.round(fkNum(m.sales)))||''}};}
+function fkCalc(x){var c=Object.assign({},calcState(),{price:fkNum(x.price),cost:fkNum(x.cost),ship:fkNum(x.ship),disc:0,shipC:0,offsite:false});return calcRun(c);}
+function fkScore(x){var r=fkCalc(x),p=r.profit,m=x.m||{},why=[];
+  var a=(fkNum(x.price)&&fkNum(x.cost))?(p>=20?35:p>=12?28:p>=8?20:p>=4?10:0):0;why.push('kâr '+a+'/35');
+  var d=0;if(m.best)d+=12;if(m.pop)d+=8;if(+m.carts>=20)d+=12;else if(+m.carts>=10)d+=8;else if(+m.carts>=3)d+=4;if(+m.rev>=500)d+=8;else if(+m.rev>=50)d+=4;if(+m.fav>=1000)d+=5;else if(+m.fav>=200)d+=3;d=Math.min(30,d);why.push('talep '+d+'/30');
+  var k=FK_CHK.filter(function(q){return x.chk&&x.chk[q[0]];}).length,c=Math.round(k/FK_CHK.length*35);why.push('kontrol listesi '+k+'/'+FK_CHK.length);
+  return {s:Math.min(100,a+d+c),why:why.join(' · '),r:r,full:!!(fkNum(x.price)&&fkNum(x.cost))};}
+function fkScCol(s){return s>=70?'#15803d':s>=45?'#d97706':'#8a90a0';}
+function fkStores(){try{return S.role==='admin'?kgOwn():(S.stores||[]);}catch(e){return S.stores||[];}}
+function fkSig(x){var m=x.m||{},L=[];if(m.best)L.push('🏆 Bestseller');if(m.pop)L.push('🔥 Popular now');if(m.carts)L.push('🛒 '+m.carts+'+ sepette');if(m.rev)L.push('⭐ '+Number(m.rev).toLocaleString('tr-TR')+' yorum');if(m.fav)L.push('❤ '+Number(m.fav).toLocaleString('tr-TR')+' favori');if(m.shop)L.push('🏬 '+esc(m.shop)+(m.sales?' ('+Number(m.sales).toLocaleString('tr-TR')+' satış)':''));return L;}
+function fkCard(x){var sc=fkScore(x),r=sc.r,u=function(v){return '$'+(+v||0).toFixed(2);},sig=fkSig(x);
+  return '<div class="fk-c'+(x.st==='eleme'?' out':'')+'"><div class="fk-top">'+(x.img?'<img src="'+su(x.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">':'<div class="fk-ph">💡</div>')
+    +'<div class="fk-tt"><div class="fk-t">'+esc(x.title||'Adsız fikir')+'</div><div class="hint" style="margin-top:4px">'+esc(fmtDate(x.at))+(x.store?' · '+esc(x.store):'')+'</div></div>'
+    +'<span class="fk-sc" style="background:'+fkScCol(sc.s)+'" title="'+esc(sc.why)+'">'+sc.s+'</span></div>'
+    +'<div class="fk-nums"><div>Satış<b>'+(x.price?u(x.price):'—')+'</b></div><div>Ürün<b>'+(x.cost?u(x.cost):'—')+'</b></div><div>Kargo<b>'+(x.ship?u(x.ship):'—')+'</b></div><div>Net kâr<b class="'+(sc.full?(r.profit<0?'neg':'pos'):'')+'">'+(sc.full?u(r.profit):'—')+'</b></div></div>'
+    +(sig.length?'<div class="fk-sig">'+sig.map(function(s){return '<span>'+s+'</span>';}).join('')+'</div>':'')
+    +(x.note?'<div class="fk-sig" style="color:var(--ink)">'+esc(String(x.note).slice(0,140))+'</div>':'')
+    +'<div class="fk-ft"><select data-c="fkst" data-id="'+esc(x.id)+'" aria-label="Aşama">'+FK_ST.map(function(s){return '<option value="'+s[0]+'" '+(x.st===s[0]?'selected':'')+'>'+esc(s[1])+'</option>';}).join('')+'</select>'
+    +(x.etsy?'<a href="'+su(x.etsy)+'" target="_blank" rel="noopener">Rakip ↗</a>':'')+(x.sup?'<a href="'+su(x.sup)+'" target="_blank" rel="noopener">Tedarikçi ↗</a>':'')
+    +'<button data-a="fkres" data-id="'+esc(x.id)+'">Araştır</button><button data-a="fkedit" data-id="'+esc(x.id)+'">Düzenle</button><button data-a="fkdel" data-id="'+esc(x.id)+'" title="Sil">🗑</button></div></div>';}
+async function fikirView(){
+  if(!S._fkPulled){S._fkPulled=1;fkPull().then(function(ch){if(ch&&S.view==='fikir')render();});}
+  var all=fkAll(),f=S.fkF||'acik',q=nrm(S.fkQ||''),sort=S.fkSort||'skor';
+  var cnt={};all.forEach(function(x){cnt[x.st]=(cnt[x.st]||0)+1;});
+  var L=all.filter(function(x){return (f==='hepsi'||(f==='acik'?x.st!=='eleme'&&x.st!=='yayin':x.st===f))&&(!q||nrm([x.title,x.note,x.store,(x.m||{}).shop].join(' ')).indexOf(q)>=0);});
+  L.forEach(function(x){x._s=fkScore(x);});
+  L.sort(function(a,b){return sort==='kar'?(b._s.r.profit-a._s.r.profit):sort==='tarih'?String(b.at).localeCompare(String(a.at)):(b._s.s-a._s.s)||String(b.at).localeCompare(String(a.at));});
+  var chip=function(k,l,n){return '<button class="'+(f===k?'on':'')+'" data-a="fkf" data-f="'+k+'">'+esc(l)+(n?' <span class="hint">'+n+'</span>':'')+'</button>';};
+  var act='<button class="pri" data-a="fknew">'+ic('plus')+' Fikir ekle</button> <button data-a="fkbml">💡 Sayfadan yakala</button> <button data-a="fkexp" title="Yedek dosyası indir">⬇</button> <button data-a="fkimp" title="Yedek dosyasından yükle">⬆</button>';
+  var bar='<div class="fk-bar"><div class="chips" style="margin:0">'+chip('acik','Üzerinde çalışılan',all.filter(function(x){return x.st!=='eleme'&&x.st!=='yayin';}).length)+FK_ST.map(function(s){return chip(s[0],s[1],cnt[s[0]]||0);}).join('')+chip('hepsi','Hepsi',all.length)+'</div></div>'
+    +'<div class="fk-bar"><input type="search" placeholder="Fikirlerde ara" value="'+esc(S.fkQ||'')+'" data-i="fkq" id="fk_q"><select data-c="fksort" aria-label="Sıralama"><option value="skor" '+(sort==='skor'?'selected':'')+'>Puana göre</option><option value="kar" '+(sort==='kar'?'selected':'')+'>Net kâra göre</option><option value="tarih" '+(sort==='tarih'?'selected':'')+'>En yeni</option></select><span class="hint">Puan: kâr (35) + talep işaretleri (30) + kontrol listesi (35). Kesinti oranları Kâr hesaplama sayfasından gelir.</span></div>';
+  var body=L.length?'<div class="fk-grid">'+L.map(fkCard).join('')+'</div>':
+    emptyBox('tag',all.length?'Bu süzgeçte fikir yok':'Henüz fikir yok','Etsy’de ya da 1688’de beğendiğin ürünü buraya kaydet: satış fiyatı, maliyet ve kargo girince net kârı, talep işaretleriyle birlikte puanını görürsün. “Sayfadan yakala” yer imi ürün sayfasındaki bilgileri kendisi doldurur.','<button class="pri" data-a="fknew">'+ic('plus')+' İlk fikri ekle</button>');
+  return vhead('Ürün fikirleri','Gördüğün ürünü kaydet, kârını ve talep işaretlerini yan yana gör, kontrol listesini geçenleri ilana çevir.',act,all.length)+subtabsHTML()+bar+body;
+}
+VIEW.fikir=function(){return fikirView();};
+ACT.fkf=function(x){S.fkF=x.dataset.f;render();};
+CHG.fksort=function(x){S.fkSort=x.value;render();};
+INP.fkq=function(x){S.fkQ=x.value;clearTimeout(S._fkT);S._fkT=setTimeout(function(){var pos=x.selectionStart;render().then(function(){var y=$('#fk_q');if(y){y.focus();try{y.setSelectionRange(pos,pos);}catch(e){}}});},220);};
+CHG.fkst=function(x){var L=fkAll(),i=L.findIndex(function(r){return r.id===x.dataset.id;});if(i<0)return;L[i].st=x.value;L[i].upd=new Date().toISOString();fkPut(L);render();};
+ACT.fkdel=async function(x){var L=fkAll(),it=L.find(function(r){return r.id===x.dataset.id;});if(!it)return;
+  if(!await ask('“'+String(it.title||'Adsız fikir').slice(0,60)+'” silinsin mi?',{yes:'Sil'}))return;
+  var D=kgLocal('oh_ideas_del');D[it.id]=Date.now();store.set('oh_ideas_del',JSON.stringify(D));
+  fkPut(L.filter(function(r){return r.id!==it.id;}));render();};
+function fkForm(x){x=x||{};var m=x.m||{},isNew=!x.id,st=fkStores();
+  var inp=function(id,l,v,ph,type,hint){return '<label>'+l+'<input id="'+id+'" '+(type?'type="'+type+'" ':'')+(type==='number'?'step="0.01" min="0" inputmode="decimal" ':'')+'value="'+esc(v==null?'':v)+'" placeholder="'+esc(ph||'')+'" autocomplete="off">'+(hint?'<span class="hint">'+hint+'</span>':'')+'</label>';};
+  modal('<h2>'+(isNew?'💡 Yeni fikir':'💡 Fikri düzenle')+'</h2>'
+    +'<div class="fk-form"><div class="full">'+inp('fk_title','Ürün adı',x.title,'ör. Fair Isle örgü bere, kadın')+'</div>'
+    +inp('fk_etsy','Rakip ilan (Etsy ya da başka site)',x.etsy,'https://www.etsy.com/listing/…','url')+inp('fk_sup','Tedarikçi linki (1688 vb.)',x.sup,'https://detail.1688.com/offer/…','url')
+    +'<div class="full">'+inp('fk_img','Görsel adresi',x.img,'https://… (isteğe bağlı)','url')+'</div>'
+    +inp('fk_price','Hedef satış fiyatı $',x.price,'müşterinin ödeyeceği','number','indirimden sonra kalan fiyat')+inp('fk_cost','Ürün maliyeti $',x.cost,'tedarikçi fiyatı','number')
+    +inp('fk_ship','Kargo maliyeti $',x.ship,'Dropsure kargo','number','150 g ≈ 6,5 $ · 250 g ≈ 9 $ · kazak ≈ 13,5 $ (ABD)')
+    +'<label>Hedef mağaza<select id="fk_store"><option value="">Belli değil</option>'+st.map(function(s){return '<option '+(x.store===s?'selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select></label>'
+    +inp('fk_carts','“In N carts”',m.carts,'ör. 20','number')+inp('fk_rev','Yorum sayısı',m.rev,'','number')
+    +inp('fk_fav','Favori sayısı',m.fav,'','number')+inp('fk_shop','Rakip mağaza',m.shop,'')
+    +'<label class="full" style="display:flex;gap:16px;flex-wrap:wrap;font-weight:400"><span style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fk_best" '+(m.best?'checked':'')+'> Bestseller rozeti</span><span style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fk_pop" '+(m.pop?'checked':'')+'> Popular now rozeti</span></label>'
+    +'<label class="full">Not<textarea id="fk_note" rows="2" placeholder="Neden iyi, neye dikkat, hangi farkı ekleyeceğim">'+esc(x.note||'')+'</textarea></label></div>'
+    +'<h3 style="margin:16px 0 0">Seçim kontrol listesi</h3><div class="fk-chk">'+FK_CHK.map(function(k){return '<label><input type="checkbox" data-fkc="'+k[0]+'" '+(x.chk&&x.chk[k[0]]?'checked':'')+'> <span>'+esc(k[1])+'</span></label>';}).join('')+'</div>'
+    +'<div class="kv" style="justify-content:space-between;margin-top:16px"><span class="hint" id="fk_live"></span><span><button data-a="close">Vazgeç</button> <button class="pri" id="fk_save">Kaydet</button></span></div>',{cls:'wide',onClose:function(){var sh=$('#sheet');if(sh){sh.oninput=null;sh.onchange=null;}}});
+  var val=function(id){var e=$('#'+id);return e?e.value:'';};
+  var read=function(){var chk={};[].slice.call(document.querySelectorAll('#sheet [data-fkc]')).forEach(function(c){if(c.checked)chk[c.dataset.fkc]=1;});
+    return Object.assign({},x,{title:val('fk_title'),etsy:val('fk_etsy'),sup:val('fk_sup'),img:val('fk_img'),price:val('fk_price'),cost:val('fk_cost'),ship:val('fk_ship'),store:val('fk_store'),note:val('fk_note'),chk:chk,
+      m:Object.assign({},m,{carts:val('fk_carts'),rev:val('fk_rev'),fav:val('fk_fav'),shop:val('fk_shop'),best:$('#fk_best').checked,pop:$('#fk_pop').checked})});};
+  var live=function(){try{var c=fkClean(read()),sc=fkScore(c);$('#fk_live').textContent=(sc.full?'Net kâr $'+sc.r.profit.toFixed(2)+' · marj %'+sc.r.margin.toFixed(0)+' · ':'')+'puan '+sc.s+' ('+sc.why+')';}catch(e){}};
+  $('#sheet').oninput=live;$('#sheet').onchange=live;live();
+  $('#fk_save').onclick=function(){var raw=read();
+    var bad=['etsy','sup','img'].filter(function(k){return String(raw[k]||'').trim()&&!fkUrl(raw[k]);});
+    if(bad.length){oops('Bağlantı http:// ya da https:// ile başlamalı');return;}
+    var c=fkClean(raw);if(!c.title){oops('Ürün adını yaz');return;}
+    if(!isNew)c.at=x.at||c.at;
+    var L=fkAll(),i=L.findIndex(function(r){return r.id===c.id;});if(i>=0)L[i]=c;else L.unshift(c);
+    fkPut(L);$('#sheet').oninput=null;$('#sheet').onchange=null;closeModal();toast('Fikir kaydedildi ✓');if(S.view==='fikir')render();else goView('fikir');};
+}
+ACT.fknew=function(){fkForm(null);};
+ACT.fkedit=function(x){var it=fkAll().find(function(r){return r.id===x.dataset.id;});if(it)fkForm(it);};
+ACT.fkres=function(x){var it=fkAll().find(function(r){return r.id===x.dataset.id;});if(!it)return;
+  var q=encodeURIComponent(String(it.title||'').replace(/[^\w\s'-]/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,8).join(' '));
+  var A=function(l,u){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+l+' ↗</a>';};
+  modal('<h2>🔎 Araştır</h2><p>'+esc(it.title||'')+'</p>'
+    +'<h3>Talep</h3><div class="fk-links">'+A('Etsy’de ara','https://www.etsy.com/search?q='+q)+A('Meta reklam kütüphanesi','https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q='+q)+A('Pinterest','https://www.pinterest.com/search/pins/?q='+q)+'</div>'
+    +'<h3>Pazaryeri kontrolü <span class="hint">aynısı yaygınsa ilan açma ya da gerçek fark ekle</span></h3><div class="fk-links">'+A('Amazon','https://www.amazon.com/s?k='+q)+A('Temu','https://www.temu.com/search_result.html?search_key='+q)+A('Walmart','https://www.walmart.com/search?q='+q)+A('AliExpress','https://www.aliexpress.com/wholesale?SearchText='+q)+'</div>'
+    +(it.img?'<h3>Görselle ara</h3><div class="fk-links">'+A('Google Lens','https://lens.google.com/uploadbyurl?url='+encodeURIComponent(it.img))+'</div><p class="hint">1688 görsel araması için görseli 1688’in arama kutusundaki kamera simgesine yükle.</p>':'')
+    +'<p class="hint">Meta’da son 1-3 ayda başlamış, birkaç sürümü olan reklamlar eğilimi gösterir; SHEIN, Temu ve AliExpress reklamları gürültüdür.</p>'
+    +'<div class="kv" style="justify-content:flex-end"><button class="pri" data-a="close">Tamam</button></div>');};
+ACT.fkexp=function(){var L=fkAll();if(!L.length){toast('Dışa aktarılacak fikir yok');return;}
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({orderHubIdeas:1,at:new Date().toISOString(),ideas:L},null,1)],{type:'application/json'}));a.download='orderhub-fikirler-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);}catch(e){oops('İndirilemedi: '+(e.message||e));}};
+ACT.fkimp=function(){var f=document.createElement('input');f.type='file';f.accept='.json,application/json';
+  f.onchange=function(){var file=f.files&&f.files[0];if(!file)return;var rd=new FileReader();
+    rd.onload=function(){try{var d=JSON.parse(String(rd.result||''));var In=Array.isArray(d)?d:(d&&d.ideas)||[];if(!Array.isArray(In))throw new Error('biçim tanınmadı');
+      var L=fkAll(),by={};L.forEach(function(r,i){by[r.id]=i;});var add=0,upd=0;
+      In.slice(0,2000).forEach(function(r){var keep=r&&r.upd;var c=fkClean(r);if(keep)c.upd=fkTxt(keep,24);if(!c.title)return;if(by[c.id]!==undefined){if(String(c.upd)>String(L[by[c.id]].upd||'')){L[by[c.id]]=c;upd++;}}else{L.push(c);by[c.id]=L.length-1;add++;}});
+      fkPut(L);toast('İçe aktarıldı: '+add+' yeni'+(upd?' · '+upd+' güncellendi':''));render();}catch(e){oops('Dosya okunamadı: '+(e.message||e));}};
+    rd.readAsText(file);};
+  f.click();};
+/* sunucu eşitlemesi (sunucu 38+): son değişen kazanır, silinenler geri gelmez */
+function fkSrv(){return (+S.srvV||0)>=38&&(S.role==='admin'||S.role==='student');}
+function fkMerge(A,B){var by={},D=kgLocal('oh_ideas_del');A.concat(B||[]).forEach(function(r){if(!r||!r.id||D[r.id])return;var o=by[r.id];if(!o||String(r.upd||'')>String(o.upd||''))by[r.id]=r;});
+  return Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){return String(b.at).localeCompare(String(a.at));});}
+async function fkPull(){if(!fkSrv())return false;
+  try{var r=await api('ideasLoad',S.pass),loc=fkAll(),mer=fkMerge(loc,(r&&r.ideas)||[]);
+    var ch=JSON.stringify(mer)!==JSON.stringify(loc);if(ch)store.set('oh_ideas',JSON.stringify(mer));
+    if(JSON.stringify(mer)!==JSON.stringify((r&&r.ideas)||[]))fkPush();return ch;}catch(e){return false;}}
+function fkPush(){if(!fkSrv())return;clearTimeout(S._fkP);S._fkP=setTimeout(function(){api('ideasSave',S.pass,fkAll().slice(0,1500),Object.keys(kgLocal('oh_ideas_del')).slice(-500)).catch(function(){});},1200);}
+/* sayfadan yakalama: Etsy, 1688 ve benzeri sayfalardaki yer imi / eklenti buraya yollar */
+var FK_ORIGIN=/^https:\/\/([a-z0-9-]+\.)*(etsy\.com|1688\.com|taobao\.com|tmall\.com|aliexpress\.com|aliexpress\.us|alibaba\.com|amazon\.com|temu\.com|walmart\.com|pinterest\.com)$/;
+function fkTake(d,fxIn){var isSup=/1688|taobao|tmall|alibaba|aliexpress/.test(String(d.src||''));
+  var raw=fkNum(d.price),cur=String(d.cur||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,3),usd=raw;
+  if(cur&&cur!=='USD'){usd=0;try{var fx=fxIn||S.fx||{};if(fx[cur]&&fx.USD)usd=Math.round(raw*fx[cur]/fx.USD*100)/100;}catch(e){}}
+  var c=fkClean({title:d.title,img:d.img,price:isSup?'':usd,cost:isSup?usd:'',etsy:isSup?'':d.url,sup:isSup?d.url:'',m:d.m||{},note:d.note||''});
+  var L=fkAll(),key=isSup?'sup':'etsy',same=c[key]?L.find(function(r){return r[key]&&r[key].split(/[?#]/)[0]===c[key].split(/[?#]/)[0];}):null;
+  if(same){same.m=Object.assign({},same.m||{},Object.keys(c.m).reduce(function(a,k){if(c.m[k])a[k]=c.m[k];return a;},{}));if(c.img&&!same.img)same.img=c.img;if(!isSup&&c.price)same.price=c.price;if(isSup&&c.cost&&!same.cost)same.cost=c.cost;same.upd=new Date().toISOString();fkPut(L);return {msg:'Fikir güncellendi: '+same.title.slice(0,50),it:same};}
+  var open=L.filter(function(r){return r.st!=='eleme'&&r.st!=='yayin'&&(isSup?!r.sup:!r.etsy);}).slice(0,30);
+  if(!c.title)c.title=isSup?'Tedarikçi ürünü':'Adsız fikir';
+  L.unshift(c);fkPut(L);return {msg:'Fikir kaydedildi: '+c.title.slice(0,50),it:c,open:open,isSup:isSup};}
+window.addEventListener('message',async function(e){
+  var d=e.data||{};if(!FK_ORIGIN.test(e.origin))return;
+  var isEtsy=/(^|\.)etsy\.com$/.test(e.origin.replace(/^https:\/\//,''));
+  if(d.type==='oh-hello'){if(!isEtsy&&['admin','student'].includes(S.role)){try{e.source.postMessage({type:'oh-ready'},e.origin);}catch(x){}}return;}
+  if(d.type!=='oh-idea')return;
+  var reply=function(m){try{e.source.postMessage(Object.assign({type:'oh-idea-res'},m),e.origin);}catch(x){}};
+  if(!['admin','student'].includes(S.role)){reply({error:'Order Hub’a giriş yap'});return;}
+  try{var fx=null;try{if(String((d.idea||{}).cur||'').toUpperCase()!=='USD'&&(d.idea||{}).cur)fx=await getFx();}catch(x){}
+    var r=fkTake(d.idea||{},fx);reply({msg:r.msg});toast('💡 '+r.msg);
+    if(S.view==='fikir')render();else goView('fikir');
+    if(r.open&&r.open.length&&r.isSup){setTimeout(function(){
+      modal('<h2>💡 Tedarikçi sayfası kaydedildi</h2><p>Bu tedarikçi, daha önce kaydettiğin bir fikrin karşılığı mı? Öyleyse seç; link ve maliyet o fikre taşınır.</p>'
+        +'<select id="fk_att" style="width:100%"><option value="">Hayır, ayrı fikir olarak kalsın</option>'+r.open.map(function(o){return '<option value="'+esc(o.id)+'">'+esc(String(o.title).slice(0,80))+'</option>';}).join('')+'</select>'
+        +'<div class="kv" style="justify-content:flex-end;margin-top:14px"><button data-a="close">Kapat</button> <button class="pri" id="fk_attgo">Taşı</button></div>');
+      $('#fk_attgo').onclick=function(){var id=$('#fk_att').value;if(!id){closeModal();return;}var L=fkAll(),t=L.find(function(q){return q.id===id;}),s=L.find(function(q){return q.id===r.it.id;});
+        if(t&&s){t.sup=s.sup;if(s.cost&&!t.cost)t.cost=s.cost;if(!t.img&&s.img)t.img=s.img;if(t.st==='fikir')t.st='tedarik';t.upd=new Date().toISOString();var D=kgLocal('oh_ideas_del');D[s.id]=Date.now();store.set('oh_ideas_del',JSON.stringify(D));fkPut(L.filter(function(q){return q.id!==s.id;}));}
+        closeModal();toast('Tedarikçi fikre eklendi ✓');render();};},400);}
+  }catch(err){reply({error:String(err.message||err)});}
+});
+ACT.fkbml=async function(){
+  modal('<h2>💡 Sayfadan fikir yakala</h2><p>Etsy ilanında ya da 1688 ürün sayfasındayken tek tuşla ürün adını, fiyatı, görseli ve talep işaretlerini (sepet, yorum, rozet) buraya getirir. Yalnız açık olan sayfayı okur, başka istek atmaz.</p>'
+    +'<ol style="line-height:1.8"><li>Aşağıdaki düğmeyi <b>yer imleri çubuğuna sürükle</b> (bir kez).</li><li>Beğendiğin ürünün sayfasını aç, yer imine bas.</li><li>Order Hub’da fikir kartı açılır; maliyet ve kargoyu ekle, kontrol listesini işaretle.</li></ol>'
+    +'<div id="fkbml" style="margin:12px 0">…</div><div class="kv" style="justify-content:flex-end"><button class="pri" data-a="close">Tamam</button></div>');
+  var el=$('#fkbml');
+  try{var code=await (await fetch('idea-capture.js',{cache:'no-store'})).text();
+    el.innerHTML='<a class="bml">💡 Fikir yakala → Order Hub</a>';var a=el.querySelector('a');a.setAttribute('href','javascript:'+encodeURIComponent(code));
+    a.onclick=function(ev){ev.preventDefault();toast('Bu düğmeyi yer imleri çubuğuna sürükle, sonra ürün sayfasında tıkla.');};
+  }catch(e){el.textContent='idea-capture.js: '+e.message;}
+};
+
+/* ---------- 🧭 Ne nerede? ---------- */
+function hrItems(){var adm=S.role==='admin',V=function(v){return function(){goView(v);};},G=function(v){return function(){goSpace(v);};},A=function(a){return function(){if(ACT[a])ACT[a]({dataset:{}});};};
+  var L=[
+   ['Sipariş ve kargo',[
+    ['📦','Siparişler','Yapılacaklar, acil olanlar, kargoda olanlar; karta dokun, ayrıntı açılır.',G('orders'),'siparis order yapilacak'],
+    ['🚚','Kargo radarı','Takip numarası çıkan paket varış ülkesine ulaştı mı, hangisi Etsy’ye girilecek, kimin süresi doluyor.',V('kargo'),'takip tracking 17track varis etsy'],
+    ['🛠','Operasyon','Sorunlu ve takılan siparişler; sipariş numarasıyla zaman çizelgesi.',V('ops'),'sorun iade zaman cizelgesi'],
+    adm?['🚛','Dropsure merkezi','Ödeme kuyruğu, sipariş başına gerçek kâr, kargo karnesi, takip köprüsü.',V('dsc'),'odeme borc kargo maliyet']:['🚛','Dropsure','Ödeme kuyruğu ve gerçek maliyetler.',V('sDs'),'odeme'],
+    ['✉️','Mesaj şablonları','Alıcıya hazır yanıtlar; sipariş numarasını yaz, bilgiler dolsun.',V('tpl'),'mesaj cevap musteri template'],
+    adm?['🧩','Eksikler','Linksiz ürün, eşleşmeyen beden, tekrarlı sipariş: düzeltilecek her şey.',V('health'),'eksik uyumsuz tekrar']:null,
+    adm?['💬','Mesajlar','Ivy’nin soruları ve senin yanıtların.',V('msgs'),'ivy soru']:null]],
+   ['Para',[
+    ['🧭','Kokpit','Bugünün işleri, canlı kâr, nakit ve hedef tek ekranda.',V('kokpit'),'ozet kar hedef'],
+    adm?['📊','Finans','Satış, kesinti, reklam, maliyet ve nakit akışı.',V('finance'),'gelir gider etsy bakiye']:['📊','Finans','Mağazanın satış, kesinti ve kâr durumu.',V('sFin'),'gelir'],
+    ['💰','Kâr hesaplama','Bir ürünün net kârı ve hedef kâr için gereken liste fiyatı.',V(adm?'calc':'sCalc'),'fiyat marj hesap'],
+    adm?['🤝','Ortaklık','Kim ne ödedi, kim kime borçlu.',V('ortak'),'ortak borc hesap']:['🤝','Ortaklık','Ortak hesap defteri.',V('sOrtak'),'ortak']]],
+   ['Ürün',[
+    ['🏷','Ürünler','Katalog, 1688 linkleri, beden eşleşmesi, ürün dosyaları.',V(adm?'catalog':'sProducts'),'katalog ilan link'],
+    ['💡','Ürün fikirleri','Gördüğün ürünü kaydet, kârını ve talebini puanla, ilana çevir.',V('fikir'),'arastirma urun bulma fikir rakip'],
+    ['🔬','Ürün analizi','İlan sağlığı, satmayan ilanlar, beden ve renk dağılımı, sezon takvimi.',V('lab'),'analiz satmayan sezon'],
+    adm?['🗓','Takvim ve kampanyalar','Özel günler, öne çıkarılacak ürünler, kurulu indirimler.',V('calendar'),'ozel gun indirim kampanya']:null,
+    adm?['🏬','Mağazalar','Her mağazanın bağlantısı, sipariş ve ilan sayıları.',V('shops'),'magaza baglanti']:null,
+    ['🌍','Atlas','Siparişlerin gittiği ülkeler ve en yoğun saatler.',V('atlas'),'ulke harita saat']]],
+   adm?['Öğrenciler',[['🎓','Mentörlük','Öğrencilerin ilerlemesi, ödevler, mesajlar.',V('mentor'),'ogrenci odev kocluk']]]:null,
+   ['Kurulumlar ve yer imleri',[
+    ['🔄','Etsy senkron','Siparişler ve ilanlar Etsy’den kendiliğinden gelsin.',A('sync'),'etsy yer imi bookmark'],
+    ['🚛','Dropsure senkron','Takip numaraları ve gerçek maliyetler Dropsure’dan gelsin.',A('dssync'),'dropsure yer imi'],
+    ['📡','17TRACK yer imi','17TRACK’teki kargo durumları tek tuşla buraya gelsin, varanlar işaretlensin.',A('kgbml'),'17track takip yer imi'],
+    ['💡','Fikir yakala yer imi','Etsy ya da 1688 sayfasındaki ürünü tek tuşla fikir defterine kaydet.',A('fkbml'),'fikir yakala yer imi'],
+    adm?['⚙️','Otomasyon','Sunucunun her 10 dakikada kendi kendine yaptıkları ve bildirimler.',V('auto'),'otomasyon bildirim']:null,
+    adm?['🛡','Güvenlik ve kullanıcılar','Giriş denemeleri, açık oturumlar, kullanıcı adları.',V('security'),'guvenlik sifre kullanici']:null,
+    ['🔔','Bildirimler','Ses, masaüstü ve telefon bildirimi ayarları.',A('bell'),'bildirim ses telefon ntfy']]]
+  ];
+  return L.filter(Boolean).map(function(g){return [g[0],g[1].filter(Boolean)];});}
+async function haritaView(){var q=nrm(S.hrQ||'');
+  var G=hrItems().map(function(g,gi){return [g[0],g[1].map(function(it,ii){return {it:it,k:gi+'.'+ii};}).filter(function(o){return !q||nrm(o.it[1]+' '+o.it[2]+' '+(o.it[4]||'')).indexOf(q)>=0;})];}).filter(function(g){return g[1].length;});
+  var body=G.length?G.map(function(g){return '<div class="hr-sec"><h3>'+esc(g[0])+'</h3><div class="hr-list">'+g[1].map(function(o){return '<button class="hr-i" data-a="hrgo" data-k="'+o.k+'"><b class="e">'+o.it[0]+'</b><span><b>'+esc(o.it[1])+'</b><small>'+esc(o.it[2])+'</small></span></button>';}).join('')+'</div></div>';}).join(''):emptyBox('alert','Eşleşen sayfa yok','Başka bir kelime dene ya da aramayı temizle.');
+  return vhead('Ne nerede?','Order Hub’daki her sayfa ve kurulum, ne işe yaradığıyla birlikte. Her yerden Ctrl K ile de arayabilirsin.')+subtabsHTML()
+    +'<input class="hr-q" type="search" placeholder="Ne yapmak istiyorsun? ör. takip, kâr, yer imi" value="'+esc(S.hrQ||'')+'" data-i="hrq" id="hr_q">'+body;}
+VIEW.harita=function(){return haritaView();};
+ACT.hrgo=function(x){var p=String(x.dataset.k||'').split('.'),g=hrItems()[+p[0]],it=g&&g[1][+p[1]];if(it&&it[3])it[3]();};
+INP.hrq=function(x){S.hrQ=x.value;clearTimeout(S._hrT);S._hrT=setTimeout(function(){var pos=x.selectionStart;render().then(function(){var y=$('#hr_q');if(y){y.focus();try{y.setSelectionRange(pos,pos);}catch(e){}}});},200);};
+/* gezinme */
+var __fkSO=spaceOf;spaceOf=function(v){if(v==='fikir'&&S.role!=='agent')return 'kokpit';if(v==='harita'&&S.role==='admin')return 'settings';return __fkSO.apply(this,arguments);};
+var __fkST=subTabs;subTabs=function(sp){var r=__fkST.apply(this,arguments);try{
+  if(sp==='kokpit'&&S.role!=='agent'&&r.length&&!r.some(function(x){return x[0]==='fikir';}))r.push(['fikir','Ürün fikirleri']);
+  if(sp==='settings'&&S.role==='admin'&&r.length&&!r.some(function(x){return x[0]==='harita';}))r.push(['harita','Ne nerede?']);}catch(e){}return r;};
+var __fkVV=validView;validView=function(v){if(v==='fikir')return S.role==='admin'||S.role==='student';if(v==='harita')return S.role==='admin'||S.role==='student';return __fkVV.apply(this,arguments);};
+try{['fikir','harita'].forEach(function(v){if(!STU_VIEWS.includes(v))STU_VIEWS.push(v);});}catch(e){}
+var __fkPP=palPages;palPages=function(){var r=__fkPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student'){
+  r.push({k:'page',ic:ic('tag'),label:'Ürün fikirleri',kw:'fikir urun bulma arastirma rakip tedarik idea product research',run:function(){goView('fikir');}});
+  r.push({k:'page',ic:ic('help'),label:'Ne nerede? (özellik haritası)',kw:'harita nerede yardim rehber sayfa bul map',run:function(){goView('harita');}});}}catch(e){}return r;};
+
+/* ---------- 🆕 Yenilikler: görülmeyen sürümlerin özeti, bir kez ---------- */
+try{store.set('oh_news36','1');}catch(e){}
+var OH_NEWS=[[36,'🚚','Kargo radarı','Takip numarası çıkan paketler tek ekranda: varış kontrolü, Etsy’ye girilecekler, süresi dolanlar.','kargo'],
+  [37,'📡','17TRACK yer imi','17TRACK’teki kargo durumları tek tuşla gelir; varan paketler önerilir, sen onaylarsın.','kargo'],
+  [38,'💡','Ürün fikirleri','Gördüğün ürünü kaydet; net kârı, talep işaretlerini ve kontrol listesini tek puanda gör.','fikir'],
+  [38,'🧭','Ne nerede?','Bütün sayfaların ve kurulumların aranabilir haritası.','harita']];
+function ohNewsShow(){try{
+  if(!['admin','student'].includes(S.role))return;
+  var seen=+store.get('oh_news_v')||35,N=OH_NEWS.filter(function(n){return n[0]>seen;});if(!N.length)return;
+  if($('#modal').classList.contains('on')){setTimeout(ohNewsShow,20000);return;}
+  store.set('oh_news_v',String(OH_NEWS.reduce(function(m,n){return Math.max(m,n[0]);},0)));
+  modal('<h2>🆕 Order Hub’a eklenenler</h2><p class="hint">Son sürümlerle gelen yenilikler. Hepsi “Ne nerede?” sayfasında da duruyor.</p>'
+    +N.map(function(n){return '<button class="hr-i" style="width:100%;margin-top:8px" data-a="nwgo" data-v="'+n[4]+'"><b class="e">'+n[1]+'</b><span><b>'+esc(n[2])+'</b><small>'+esc(n[3])+'</small></span></button>';}).join('')
+    +'<div class="kv" style="justify-content:flex-end;margin-top:14px"><button class="pri" data-a="close">Tamam</button></div>');
+}catch(e){}}
+ACT.nwgo=function(x){closeModal();goView(x.dataset.v);};
+var __nwAL=applyLoad;applyLoad=function(d){var r=__nwAL.apply(this,arguments);try{if(!S._nwOnce){S._nwOnce=1;setTimeout(ohNewsShow,3500);}}catch(e){}return r;};
 </script>
 </body>
 </html>
