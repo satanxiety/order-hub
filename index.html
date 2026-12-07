@@ -6911,6 +6911,114 @@ var __x49KV=kmView;kmView=async function(){var h=await __x49KV.apply(this,argume
   var i=h.lastIndexOf('</div>');return i>0?h.slice(0,i)+card+h.slice(i):h+card;}catch(e){return h;}};
 CHG.kmprofc=function(x){S.kmProfC=x.value;render();};
 try{OH_NEWS.push([49,'🧮','Gerçek kâr kontrolü','Her ürünün gerçek kargo ve maliyetle net kârı; zarar edenler en üstte. Finans › Kargo maliyetleri.','kmal']);}catch(e){}
+
+/* ================= v50 (07.12.2026): 📣 Pazarlama alanı · 📌 Pinterest sistemi ================= */
+/* Kullanıcı isteği (07.12 22:00): "Order Hub Etsy panelinden çok kullanılsın; hızlı satan ürünleri toplu Pinterest'e
+   yükleyip paylaşalım, mağaza linki ve indirim kodu, otomasyonvari hazır sistem."
+   Pinterest'in kendi "Bulk create Pins" CSV biçimi (help.pinterest.com, 07.12'de okundu): Title (≤100), Media URL,
+   Pinterest board (yoksa açılır; "pano/bölüm" yazılabilir), Thumbnail (yalnız video), Description (≤500), Link,
+   Publish date (YYYY-MM-DD ya da YYYY-MM-DDTHH:MM:SS, UTC), Keywords (virgüllü). Dosya başına 200 pin. Pinterest API
+   gerekmez; yükleme Pinterest işletme hesabından bilgisayarda yapılır. Kupon kodu linki doğrulanamadığı için kod
+   açıklamaya yazılır. */
+(function(){var st=document.createElement('style');st.textContent=`
+.pn-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
+@media(max-width:1000px){.pn-grid{grid-template-columns:1fr}}.pn-grid>.card{margin:0}
+.pn-row{display:grid;grid-template-columns:26px 54px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pn-row:first-child{border-top:0}.pn-row img,.pn-row .ph{width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--bg-2,#f2f2f5)}
+.pn-row b{display:block;font-size:13.5px;line-height:1.3;font-weight:600}.pn-row small{color:var(--ink-2);font-size:12px}
+.pn-row .kg-btn a,.pn-row .kg-btn button{min-height:30px}
+.pn-f{display:grid;gap:10px}.pn-f label{display:grid;gap:4px;font-size:13px;font-weight:600}.pn-f label span.hint{font-weight:400}
+.pn-f .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pn-prev{font-size:12.5px;max-height:300px;overflow:auto}
+.pn-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.pn-bar select,.pn-bar input[type=search]{width:auto;min-width:150px}
+`;document.head.appendChild(st);})();
+
+/* ---------- Pazarlama alanı (menü) ---------- */
+try{if(NAVS.admin&&!NAVS.admin.some(function(x){return x[0]==='pazar';})){var _ki=NAVS.admin.findIndex(function(x){return x[0]==='kokpit';});NAVS.admin.splice(_ki+1,0,['pazar','mega','Pazarlama']);}}catch(e){}
+try{SPACE_FIRST.pazar='pin';}catch(e){}
+var PZ_VIEWS=['pin','reklam'];
+var __pzSO=spaceOf;spaceOf=function(v){if(S.role==='admin'&&PZ_VIEWS.indexOf(v)>=0)return 'pazar';return __pzSO.apply(this,arguments);};
+var __pzST=subTabs;subTabs=function(sp){var r=__pzST.apply(this,arguments);try{
+  if(S.role==='admin'&&sp==='kokpit')r=r.filter(function(x){return PZ_VIEWS.indexOf(x[0])<0;});
+  if(S.role==='admin'&&sp==='pazar'){var n=0;try{n=rkData().reduce(function(a,d){return a+d.add.length;},0);}catch(e){}
+    r=[['pin','Pinterest']].concat(typeof pzExtraTabs==='function'?pzExtraTabs():[],[['reklam','Reklam adayları',n]]);}}catch(e){}return r;};
+var __pzVV=validView;validView=function(v){if(v==='pin'||v==='pazar')return S.role==='admin'||S.role==='student';return __pzVV.apply(this,arguments);};
+try{if(!STU_VIEWS.includes('pin'))STU_VIEWS.push('pin');}catch(e){}
+VIEW.pazar=function(){S.view='pin';return VIEW.pin();};
+
+/* ---------- Pinterest ---------- */
+S.pinSel=null;S.pinSrc='hizli';S.pinDays='30';S.pinQ='';
+function pnCfg(){var d={per:5,hour:14,start:'',code:'',offer:'',camp:'',board:{}};try{var x=JSON.parse(store.get('oh_pin')||'null');if(x&&typeof x==='object')d=Object.assign(d,x);}catch(e){}return d;}
+function pnSave(c){store.set('oh_pin',JSON.stringify(c));}
+function pnStores(){return S.role==='student'?[S.stores[0]]:kmOwn().filter(function(s){try{return !(shopMeta(s)||{}).closed;}catch(e){return true;}});}
+function pnEtsyName(st){try{return String((shopMeta(st)||{}).etsy||'').replace(/[^A-Za-z0-9]/g,'');}catch(e){return '';}}
+function pnBoard(st,c){var b=(c.board||{})[st];if(b)return b;var m={Lumiva:'Lumiva Boutique Finds',MiniBoutique:'Mommy and Me Outfits'};return m[st]||(st+' Finds');}
+function pnImg(u){u=String(u||'');return /il_[^./]+\./.test(u)?u.replace(/il_[^./]+\./,'il_fullxfull.'):u;}
+function pnTitle(t){t=String(t||'').replace(/\s+/g,' ').trim();if(t.length<=100)return t;var c=t.slice(0,100),i=Math.max(c.lastIndexOf(','),c.lastIndexOf(' '));return (i>60?c.slice(0,i):c).replace(/[,\s]+$/,'');}
+function pnKw(t){var out=[];String(t||'').split(/[,|–-]+/).forEach(function(seg){seg=seg.trim().toLowerCase();if(seg&&seg.length<=40&&out.indexOf(seg)<0)out.push(seg);});return out.slice(0,6).join(', ');}
+function pnDesc(x,c){var t=String(x.title||'').replace(/\s+/g,' ').trim(),offer=String(c.offer||'').trim(),code=String(c.code||'').trim();
+  var promo=offer||(code?'Use code '+code+' at checkout.':'');
+  var d=t+'.'+(promo?' '+promo:'')+' Shop '+(pnEtsyName(x.store)||x.store)+' on Etsy.';return d.length>500?d.slice(0,497)+'…':d;}
+function pnLink(x,c){var camp=String(c.camp||'').trim()||('pin-'+trToday().replace(/-/g,''));return 'https://www.etsy.com/listing/'+encodeURIComponent(x.listingId)+'?utm_source=pinterest&utm_medium=social&utm_campaign='+encodeURIComponent(camp);}
+function pnItems(){
+  var stores=pnStores(),cat=(S.cat||[]).filter(function(x){return stores.indexOf(x.store)>=0&&(!x.state||x.state==='active');}),by={};cat.forEach(function(x){by[String(x.listingId)]=x;});
+  var days=+S.pinDays||30,from=Date.now()-days*864e5,cnt={};
+  (S.orders||[]).forEach(function(o){if(ohArch(o)||o.status==='cancelled'||stores.indexOf(o.store)<0)return;var t=Date.parse(o.created)||0;if(t<from)return;rkLids(o).forEach(function(id){cnt[id]=(cnt[id]||0)+1;});});
+  var L=cat.map(function(x){return {x:x,n:cnt[String(x.listingId)]||0};});
+  if(S.pinSrc==='hizli')L=L.filter(function(r){return r.n>0;});
+  var q=nrm(S.pinQ||'');if(q)L=L.filter(function(r){return nrm(r.x.title+' '+(r.x.sku||'')).indexOf(q)>=0;});
+  return L.sort(function(a,b){return b.n-a.n||String(a.x.title).localeCompare(String(b.x.title));});
+}
+function pnRows(sel,c){
+  var start=c.start&&/^\d{4}-\d{2}-\d{2}$/.test(c.start)?c.start:esToday(1),per=Math.max(1,Math.min(25,+c.per||5)),hr=Math.max(0,Math.min(23,+c.hour||14));
+  var d0=new Date(start+'T00:00:00Z'),gap=Math.max(1,Math.floor(10/per));
+  return sel.map(function(x,i){var day=Math.floor(i/per),slot=i%per,dt=new Date(d0.getTime()+day*864e5);var h=(hr+slot*gap)%24;
+    var pub=dt.toISOString().slice(0,10)+'T'+String(h).padStart(2,'0')+':00:00';
+    return {Title:pnTitle(x.title),'Media URL':pnImg(x.image),'Pinterest board':pnBoard(x.store,c),Thumbnail:'',Description:pnDesc(x,c),Link:pnLink(x,c),'Publish date':pub,Keywords:pnKw(x.title)};});
+}
+async function pinView(){
+  if(!S.cat){try{await loadCatalog();}catch(e){}}
+  var c=pnCfg(),L=pnItems();if(!S.pinSel){S.pinSel={};L.slice(0,12).forEach(function(r){S.pinSel[r.x.listingId]=1;});}
+  var sel=L.filter(function(r){return S.pinSel[r.x.listingId];}).map(function(r){return r.x;}),rows=pnRows(sel,c),stores=pnStores();
+  var list=L.slice(0,200).map(function(r){var x=r.x,on=!!S.pinSel[x.listingId],rw=pnRows([x],c)[0];
+    var pinit='https://www.pinterest.com/pin/create/button/?url='+encodeURIComponent(rw.Link)+'&media='+encodeURIComponent(rw['Media URL'])+'&description='+encodeURIComponent(rw.Description);
+    return '<div class="pn-row"><input type="checkbox" data-c="pnsel" data-id="'+esc(x.listingId)+'" '+(on?'checked':'')+' aria-label="Seç">'+(x.image?'<img src="'+esc(thumb(x.image,120))+'" alt="" loading="lazy">':'<span class="ph"></span>')
+      +'<span><b>'+esc(String(x.title||'').slice(0,90))+'</b><small>'+esc(x.store)+' · '+esc(x.price||'')+(r.n?' · <b style="display:inline;color:var(--green)">'+r.n+' sipariş</b> (son '+esc(S.pinDays)+' gün)':'')+'</small></span>'
+      +'<span class="kg-btn"><a href="'+su(pinit)+'" target="_blank" rel="noopener">📌 Pinle</a></span></div>';}).join('');
+  var fl='<div class="pn-bar"><select data-c="pnsrc"><option value="hizli" '+(S.pinSrc==='hizli'?'selected':'')+'>Hızlı satanlar</option><option value="hepsi" '+(S.pinSrc==='hepsi'?'selected':'')+'>Bütün aktif ilanlar</option></select>'
+    +'<select data-c="pndays"><option value="7" '+(S.pinDays==='7'?'selected':'')+'>Son 7 gün</option><option value="30" '+(S.pinDays==='30'?'selected':'')+'>Son 30 gün</option><option value="90" '+(S.pinDays==='90'?'selected':'')+'>Son 90 gün</option></select>'
+    +'<input type="search" id="pn_q" placeholder="Ara" value="'+esc(S.pinQ||'')+'" data-i="pnq"><span class="kv" style="gap:6px"><button class="sm" data-a="pnall" data-v="1">Hepsini seç</button><button class="sm" data-a="pnall" data-v="0">Temizle</button></span></div>';
+  var form='<div class="pn-f"><div class="two"><label>İndirim kodu <span class="hint">Etsy’de açtığın kupon</span><input id="pn_code" value="'+esc(c.code||'')+'" placeholder="ör. WINTER35" data-i="pncfg" data-k="code"></label>'
+    +'<label>Teklif cümlesi <span class="hint">boşsa “Use code … at checkout.”</span><input id="pn_offer" value="'+esc(c.offer||'')+'" placeholder="ör. 35% off this week" data-i="pncfg" data-k="offer"></label></div>'
+    +stores.map(function(st){return '<label>Pano: '+esc(st)+' <span class="hint">yoksa Pinterest açar; “Pano/Bölüm” yazılabilir</span><input value="'+esc(pnBoard(st,c))+'" data-i="pncfg" data-k="board" data-s="'+esc(st)+'"></label>';}).join('')
+    +'<div class="two"><label>İlk yayın günü<input type="date" value="'+esc(c.start||esToday(1))+'" data-i="pncfg" data-k="start"></label><label>Günde pin<input type="number" min="1" max="25" value="'+esc(c.per||5)+'" data-i="pncfg" data-k="per"></label></div>'
+    +'<div class="two"><label>İlk saat (UTC) <span class="hint">14 = ABD doğu 09:00</span><input type="number" min="0" max="23" value="'+esc(c.hour==null?14:c.hour)+'" data-i="pncfg" data-k="hour"></label><label>Kampanya adı (UTM)<input value="'+esc(c.camp||'')+'" placeholder="'+esc('pin-'+trToday().replace(/-/g,''))+'" data-i="pncfg" data-k="camp"></label></div></div>';
+  var prev=rows.length?'<div class="pn-prev"><table class="ds-t"><thead><tr><th>Yayın (UTC)</th><th>Başlık</th><th>Pano</th></tr></thead><tbody>'+rows.slice(0,12).map(function(r){return '<tr><td style="white-space:nowrap">'+esc(r['Publish date'].replace('T',' ').slice(0,16))+'</td><td>'+esc(r.Title.slice(0,60))+'</td><td>'+esc(r['Pinterest board'])+'</td></tr>';}).join('')+'</tbody></table>'+(rows.length>12?'<div class="hint">+'+(rows.length-12)+' pin daha</div>':'')+'</div>':'<div class="dc-ok">Soldan ürün seç.</div>';
+  var share=stores.map(function(st){var nm=pnEtsyName(st);return nm?'<div class="kv" style="margin-top:6px"><span class="hint">'+esc(st)+':</span><code style="font-size:12px">https://www.etsy.com/shop/'+esc(nm)+'</code><button class="sm" data-copy="'+esc('https://www.etsy.com/shop/'+nm+(c.code?'\nUse code '+c.code+' at checkout.':''))+'">Link'+(c.code?' + kod':'')+' kopyala</button></div>':'';}).join('');
+  return vhead('Pinterest','Hızlı satan ürünlerden toplu pin dosyası: büyük görsel, başlık, indirim kodlu açıklama, UTM’li ilan linki, günlere yayılmış yayın. Pinterest’e tek dosyayla yüklenir.','',sel.length)+subtabsHTML()
+    +'<div class="pn-grid"><div class="card"><h3>Ürünler <span class="hint">'+L.length+' ürün · '+sel.length+' seçili</span></h3>'+fl+'<div style="margin-top:8px">'+(list||'<div class="dc-ok">Bu süzgeçte ürün yok. “Bütün aktif ilanlar”ı seç ya da dönemi uzat.</div>')+'</div></div>'
+    +'<div class="card"><h3>Ayarlar</h3>'+form+'<h3 style="margin-top:16px">Plan <span class="hint">'+rows.length+' pin · '+Math.ceil(rows.length/Math.max(1,+c.per||5))+' gün</span></h3>'+prev
+    +'<div class="kv" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button class="pri" data-a="pncsv" '+(rows.length?'':'disabled')+'>⬇ Pinterest dosyasını indir (CSV)</button></div>'
+    +'<ol class="hint" style="line-height:1.7;padding-left:18px;margin-top:10px"><li>Pinterest işletme hesabında (bilgisayardan) profil › <b>Create</b> › <b>Create Pins in bulk</b> (ya da Ayarlar › Bulk create Pins).</li><li>İndirdiğin CSV’yi yükle. Pinler seçtiğin gün ve saatlerde kendiliğinden yayınlanır; pano yoksa açılır.</li><li>Tek pin için listedeki <b>📌 Pinle</b> düğmesi Pinterest’in pin penceresini dolu açar.</li></ol>'
+    +'<h3 style="margin-top:14px">Mağaza linki</h3>'+(share||'<div class="hint">Mağazanın Etsy adı bilinmiyor.</div>')+'</div></div>';
+}
+VIEW.pin=function(){return pinView();};
+CHG.pnsel=function(x){if(!S.pinSel)S.pinSel={};if(x.checked)S.pinSel[x.dataset.id]=1;else delete S.pinSel[x.dataset.id];render();};
+CHG.pnsrc=function(x){S.pinSrc=x.value;S.pinSel=null;render();};
+CHG.pndays=function(x){S.pinDays=x.value;S.pinSel=null;render();};
+INP.pnq=function(x){S.pinQ=x.value;clearTimeout(S._pnT);S._pnT=setTimeout(function(){var pos=x.selectionStart;render().then(function(){var y=$('#pn_q');if(y){y.focus();try{y.setSelectionRange(pos,pos);}catch(e){}}});},250);};
+INP.pncfg=function(x){var c=pnCfg(),k=x.dataset.k;if(k==='board'){c.board=c.board||{};c.board[x.dataset.s]=x.value;}else c[k]=x.value;pnSave(c);clearTimeout(S._pnC);S._pnC=setTimeout(function(){var a=document.activeElement,id=a&&a.dataset?a.dataset.k+'|'+(a.dataset.s||''):'',pos=a&&a.selectionStart;render().then(function(){var y=[].slice.call(document.querySelectorAll('[data-i=pncfg]')).find(function(e){return e.dataset.k+'|'+(e.dataset.s||'')===id;});if(y){y.focus();try{if(pos!=null)y.setSelectionRange(pos,pos);}catch(e){}}});},500);};
+ACT.pnall=function(x){var L=pnItems();S.pinSel={};if(x.dataset.v==='1')L.slice(0,200).forEach(function(r){S.pinSel[r.x.listingId]=1;});render();};
+ACT.pncsv=function(){var c=pnCfg(),L=pnItems(),sel=L.filter(function(r){return S.pinSel&&S.pinSel[r.x.listingId];}).map(function(r){return r.x;}).slice(0,200);if(!sel.length){toast('Ürün seç');return;}
+  var rows=pnRows(sel,c),head=['Title','Media URL','Pinterest board','Thumbnail','Description','Link','Publish date','Keywords'];
+  var q=function(v){v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  var csv=[head.join(',')].concat(rows.map(function(r){return head.map(function(h){return q(r[h]);}).join(',');})).join('\r\n');
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='pinterest-'+trToday()+'-'+rows.length+'pin.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);toast('📌 '+rows.length+' pinlik dosya indirildi');}catch(e){oops('İndirilemedi: '+(e.message||e));}
+};
+var __pnPP=palPages;palPages=function(){var r=__pnPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('share'),label:'Pinterest (toplu pin dosyası)',kw:'pinterest pin toplu paylas sosyal medya pazarlama kupon',run:function(){goView('pin');}});}catch(e){}return r;};
+var __pnHR=hrItems;hrItems=function(){var L=__pnHR.apply(this,arguments);try{L.splice(1,0,['Pazarlama',[['📌','Pinterest','Hızlı satanlardan toplu pin dosyası; indirim kodu, mağaza linki, günlere yayılmış yayın.',function(){goView('pin');},'pinterest pin sosyal']]]);}catch(e){}return L;};
+try{OH_NEWS.push([50,'📌','Pazarlama › Pinterest','Hızlı satan ürünlerden Pinterest’e toplu pin dosyası: indirim kodlu açıklama, UTM’li link, günlere yayılmış yayın.','pin']);}catch(e){}
 </script>
 </body>
 </html>
