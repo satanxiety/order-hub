@@ -6876,6 +6876,41 @@ function ckCard(){
 var __x48AH=adminHome;adminHome=function(){var h=__x48AH.apply(this,arguments);try{var c=ckCard();if(c)h=h.replace('<div class="card"><h3>Kısayollar</h3>',c+'<div class="card"><h3>Kısayollar</h3>');}catch(e){}return h;};
 var __x48AL=applyLoad;applyLoad=function(d){var r=__x48AL.apply(this,arguments);try{if(!S._ckOnce&&S.role==='admin'){S._ckOnce=1;setTimeout(function(){ekCaps().then(function(c){if(!c)return null;return esOauthLoad();}).then(function(){if(S.view==='home'&&!$('#modal').classList.contains('on'))render();}).catch(function(){});},1800);}}catch(e){}return r;};
 var __x48HR=hrItems;hrItems=function(){var L=__x48HR.apply(this,arguments);try{var k=L.find(function(x){return x[0]==='Kurulumlar ve yer imleri';});if(k&&S.role==='admin')k[1].unshift(['✅','Kurulum kontrol listesi','Yeni özellikleri açan adımlar ve durumları (Bugün sayfasında da var).',function(){goView('home');},'kurulum kontrol liste adim setup']);}catch(e){}return L;};
+
+/* ================= v49 (07.12.2026): 🧮 Kargo maliyetleri › gerçek kâr kontrolü ================= */
+/* Her ürün için: katalogdaki liste fiyatı, Dropsure'dan gerçek ortalama ürün maliyeti ve seçilen ülkenin gerçek
+   ortalama kargosu, Kâr hesaplama sayfasındaki kesinti / indirim / reklam ayarlarıyla net kâr ve hedef kâr için gereken
+   liste fiyatı. En düşük kârlı ürün en üstte. Ürün maliyetine o ülkede ödenen ortalama vergi (AB Tax & Duty) eklenir. */
+S.kmProfC=null;
+function kmPrice(p){var best=null;try{var cat={};(S.cat||[]).forEach(function(x){if(x&&x.listingId)cat[String(x.listingId)]=x;});
+  p.rows.forEach(function(r){var c=r.lid&&cat[r.lid];if(c&&(!best||r.t>best.t))best={t:r.t,c:c};});}catch(e){}
+  if(!best)return null;var v=parseFloat(String(best.c.price||'').replace(/[^0-9.,]/g,'').replace(',','.'));return isFinite(v)&&v>0?{v:v,state:best.c.state||'',store:best.c.store,lid:best.c.listingId}:null;}
+function kmProfitRows(cn){
+  var P=S._kmProds||[],base=calcState(),out=[];
+  P.forEach(function(p){var pr=kmPrice(p);if(!pr)return;var c=p.cc[cn];var ship=c&&c.ship?c.ship.avg:(S.kmEst&&p.est(cn)!=null&&S.kmShow!=='total'?p.est(cn):null);if(ship==null)return;
+    var prod=c&&c.rows?kmStat(c.rows,function(r){return r.prod;}):p.prod,tax=c&&c.rows?kmStat(c.rows,function(r){return r.tax;}):null;
+    var cost=(prod?prod.avg:0)+(tax?tax.avg:0);
+    var r=calcRun(Object.assign({},base,{price:pr.v,cost:cost,ship:ship,shipC:0}));
+    out.push({p:p,price:pr,cost:cost,ship:ship,est:!(c&&c.ship),r:r});});
+  return out.sort(function(a,b){return a.r.profit-b.r.profit;});
+}
+var __x49KV=kmView;kmView=async function(){var h=await __x49KV.apply(this,arguments);try{
+  var P=S._kmProds||[];if(!P.length)return h;
+  var cs=(S._kmCols||[]).map(function(c){return c.c;}).slice(0,8);if(!cs.length)return h;
+  var cn=S.kmProfC&&cs.indexOf(S.kmProfC)>=0?S.kmProfC:(cs.indexOf('United States')>=0?'United States':cs[0]);
+  var L=kmProfitRows(cn),base=calcState(),tgt=+base.target||0,u=function(v){return '$'+(+v).toFixed(2);};
+  var low=L.filter(function(x){return x.r.profit<tgt;}).length,neg=L.filter(function(x){return x.r.profit<0;}).length;
+  var T=dcT(['Ürün','Liste fiyatı','Maliyet (ürün + vergi)','Kargo','Etsy kesintisi','Net kâr','Hedef için liste fiyatı'],L.map(function(x){var r=x.r,col=r.profit<0?'#c62828':r.profit<tgt?'#b45309':'var(--green)';
+    return '<tr><td style="min-width:200px;white-space:normal"><b>'+esc(String(x.p.name).slice(0,70))+'</b><div class="hint">'+esc(x.price.store||'')+(x.price.state&&x.price.state!=='active'?' · '+esc(x.price.state):'')+' · '+x.p.n+' sipariş</div></td>'
+      +'<td class="km-c">'+u(x.price.v)+'</td><td class="km-c">'+u(x.cost)+'</td><td class="km-c'+(x.est?' est':'')+'">'+(x.est?'≈':'')+u(x.ship)+'</td><td class="km-c">'+u(r.fees)+'</td>'
+      +'<td class="km-c"><b style="color:'+col+'">'+u(r.profit)+'</b><small>marj %'+r.margin.toFixed(0)+'</small></td><td class="km-c">'+(r.need>x.price.v+0.009?'<b style="color:#b45309">'+u(r.need)+'</b>':u(r.need))+'</td></tr>';}),'Fiyatı katalogda bulunan ürün yok.');
+  var card='<div class="card dc-12"><h3>🧮 Gerçek kâr kontrolü <span class="hint">'+esc(cn)+' için, Kâr hesaplama ayarlarıyla</span></h3>'
+    +'<div class="km-bar" style="margin:0 0 10px"><select data-c="kmprofc" style="width:auto">'+cs.map(function(c){return '<option '+(c===cn?'selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select>'
+    +'<span class="hint">'+L.length+' ürün · <b style="color:#c62828">'+neg+' zararda</b> · '+low+' ürün hedef kârın ($'+tgt.toFixed(2)+') altında. Ayarlar: sürekli indirim %'+(+base.disc||0)+', reklam $'+(+base.ads||0).toFixed(2)+'/sipariş, kesinti oranları Finans › Kâr hesaplama’dan.</span></div>'+T
+    +'<div class="hint" style="margin-top:6px">Liste fiyatı katalogdaki (Etsy’deki) fiyattır; sürekli indirim Kâr hesaplama’daki “Sürekli indirim %” ile düşülür. ≈ işaretli kargo, o ülkede bu ürünün verisi olmadığı için tahmindir. Fiyat değişikliği kararı senin.</div></div>';
+  var i=h.lastIndexOf('</div>');return i>0?h.slice(0,i)+card+h.slice(i):h+card;}catch(e){return h;}};
+CHG.kmprofc=function(x){S.kmProfC=x.value;render();};
+try{OH_NEWS.push([49,'🧮','Gerçek kâr kontrolü','Her ürünün gerçek kargo ve maliyetle net kârı; zarar edenler en üstte. Finans › Kargo maliyetleri.','kmal']);}catch(e){}
 </script>
 </body>
 </html>
