@@ -6573,6 +6573,113 @@ var __x42HR=hrItems;hrItems=function(){var L=__x42HR.apply(this,arguments);try{v
   var k=L.find(function(x){return x[0]==='Kurulumlar ve yer imleri';});if(k&&S.role==='admin')k[1].push(['🔑','Etsy API bağlantısı','Etiket sağlığı ve anahtar kelime keşfi için resmî Etsy API anahtarı.',function(){ACT.etkey({dataset:{}});},'etsy api anahtar key baglanti']);}catch(e){}return L;};
 var __x42PP=palPages;palPages=function(){var r=__x42PP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('search'),label:'Anahtar kelime keşfi (Etsy)',kw:'anahtar kelime keyword etiket tag rakip etsy api arama',run:function(){S.lsTab='kw';goView('ilan');}});}catch(e){}return r;};
 try{OH_NEWS.push([42,'🔭','Etsy verisi: etiket sağlığı ve anahtar kelime keşfi','Her etiketin rakip sayısı, bir aramanın ilk 100 ilanının etiketleri, fiyatı ve yaşı. Resmî Etsy API ile; bağlantıyı bir kez kurarsın. İlan stüdyosu › Anahtar kelime.','ilan']);}catch(e){}
+
+/* ================= v43 (07.12.2026): 🔗 Etsy bağlantısı (OAuth) · 📮 takip numarasını Etsy'ye yaz ================= */
+/* Sunucu eki v2 (Apps Script sürüm 38) üstüne. Mağaza başına Etsy onayı (kullanıcı verir), sonra Kargo radarındaki
+   "Etsy'ye girilecek" siparişlerde "Etsy'ye yaz": önce gönderilecek istek gösterilir, onaylanınca Etsy'ye yazılır ve
+   Etsy alıcıya kargo bildirimi gönderir. Yazma yalnız yöneticide ve yalnız düğmeyle; otomatik yazma yok. */
+(function(){var st=document.createElement('style');st.textContent=`
+.eo-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.eo-row:first-of-type{border-top:0}.eo-row b{font-size:14px}.eo-row small{display:block;color:var(--ink-2);font-size:12px}
+.eo-url{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.eo-url code{font-size:12.5px;padding:4px 8px;border-radius:8px;background:var(--bg-2,#f2f2f5);word-break:break-all}
+.eo-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0 0;font-size:13px}
+.eo-bar .dc-tag{font-size:11.5px}
+.es-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.es-f .full{grid-column:1/-1}
+@media(max-width:640px){.es-f{grid-template-columns:1fr}}
+.es-f label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.es-req{font:12.5px/1.5 var(--mono,monospace);background:var(--bg-2,#f2f2f5);border-radius:10px;padding:10px 12px;white-space:pre-wrap;word-break:break-all}
+.kg-btn button.kg-go{background:var(--green-bg);color:var(--green);border-color:transparent;font-weight:700}
+`;document.head.appendChild(st);})();
+
+var ES_CARRIERS=[['usps','USPS'],['ups','UPS'],['fedex','FedEx'],['dhl','DHL'],['royal-mail','Royal Mail'],['canada-post','Canada Post'],['australia-post','Australia Post'],['deutsche-post','Deutsche Post'],['la-poste','La Poste'],['china-post','China Post'],['yanwen','Yanwen'],['4px','4PX'],['yunexpress','YunExpress'],['other','Diğer (other): takip no yine gider']];
+function esSlug(o){var n=kgTrks(o)[0]||'',c=kgCarrier(n,o.carrier,kgCC(o))[0];
+  var m={'USPS':'usps','UPS':'ups','DHL':'dhl','Royal Mail':'royal-mail','Canada Post':'canada-post','Other · YunExpress':'yunexpress'};
+  if(m[c])return m[c];if(/^Other · Posta CN/.test(c))return 'china-post';return 'other';}
+function esToday(add){var d=new Date(Date.now()+(add||0)*864e5);return d.toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});}
+S.etOauth=null;
+async function esOauthLoad(force){if(S.role!=='admin'||!S.caps||S.caps.ek<2)return null;if(S.etOauth&&!force&&Date.now()-S.etOauth._t<300000)return S.etOauth;
+  try{var r=await api('etsyOauthStatus',S.pass);r._t=Date.now();r.by={};(r.shops||[]).forEach(function(x){r.by[x.store]=x;});S.etOauth=r;}catch(e){S.etOauth=null;}return S.etOauth;}
+/* ---------- bağlantı penceresi ---------- */
+ACT.etoauth=async function(){
+  if(S.role!=='admin'){toast('Yalnız yönetici');return;}
+  if(!S.caps||S.caps.ek<2){await ekCaps(true);}
+  if(!S.caps||S.caps.ek<2){oops('Sunucu eki v2 bulunamadı (Etsy bağlantısı için gerekir)');return;}
+  var o=await esOauthLoad(true)||{shops:[],by:{},redirect:S.caps.redirect,scopes:''},own=kmOwn().filter(function(s){try{return !(shopMeta(s)||{}).closed;}catch(e){return true;}});
+  modal('<h2>🔗 Etsy bağlantısı</h2><p>Bağlanan mağazada Order Hub şunları yapabilir: siparişleri okumak ve <b>senin düğmene basmanla</b> takip numarasını siparişe yazmak (Etsy alıcıya kargo bildirimi gönderir). İlan değiştirmez, mesaj göndermez, para işlemi yapmaz. İzinler: <code>'+esc(o.scopes||'')+'</code></p>'
+    +(o.key?'':'<div class="box warn" style="margin:8px 0">Önce Etsy API anahtarı gerekli. <button class="sm" data-a="etkey">🔑 Anahtarı gir</button></div>')
+    +'<h3>Bir kez: Etsy uygulamana dönüş adresini ekle</h3><p class="hint">etsy.com/developers/your-apps › uygulaman › <b>Callback URLs</b> (ya da “Redirect URIs”) alanına bu adresi <b>birebir</b> yaz:</p>'
+    +'<div class="eo-url"><code>'+esc(o.redirect||'')+'</code><button class="sm" data-copy="'+esc(o.redirect||'')+'">Kopyala</button><a class="trk" href="https://www.etsy.com/developers/your-apps" target="_blank" rel="noopener">Uygulamalarım ↗</a></div>'
+    +'<h3>Mağazalar</h3>'+own.map(function(s){var c=o.by&&o.by[s];
+      return '<div class="eo-row"><span><b>'+esc(s)+'</b><small>'+(c?'Bağlı ✓ · Etsy mağaza #'+esc(c.shop)+' · '+esc(fmtDate(c.since))+' · onay '+esc(fmtDate(c.refreshUntil))+' tarihine kadar geçerli (kullandıkça uzar)':'Bağlı değil')+'</small></span><span class="kg-btn">'
+        +(c?'<button data-a="etodis" data-shop="'+esc(c.shop)+'" data-s="'+esc(s)+'">Bağlantıyı kaldır</button>':'<button class="kg-go" data-a="etocon" data-s="'+esc(s)+'" '+(o.key?'':'disabled')+'>Etsy’ye bağlan ↗</button>')+'</span></div>';}).join('')
+    +'<p class="hint" style="margin-top:12px">“Etsy’ye bağlan” seni Etsy’ye götürür: <b>o mağazanın Etsy hesabıyla</b> giriş yapılı olmalı (mağaza başına ayrı Chrome profili kullanıyorsan o profilde bağlan). Onay verince bu sayfaya dönersin ve bağlantı kendiliğinden tamamlanır. Onay 90 gün geçerlidir; Order Hub kullandıkça yenilenir.</p>'
+    +'<p class="et-legal">The term “Etsy” is a trademark of Etsy, Inc. This application uses the Etsy API but is not endorsed or certified by Etsy, Inc.</p>'
+    +'<div class="kv" style="justify-content:flex-end"><button data-a="close">Kapat</button></div>',{cls:'wide'});
+};
+ACT.etocon=async function(x){x.disabled=true;
+  try{var r=await api('etsyOauthStart',S.pass,x.dataset.s);sess.set('oh_eo_store',x.dataset.s);location.href=r.url;}
+  catch(e){x.disabled=false;oops(String(e.message||e).replace('ETSY_KEY_YOK','Önce Etsy API anahtarını gir'));}};
+ACT.etodis=async function(x){if(!await ask('“'+x.dataset.s+'” mağazasının Etsy bağlantısı kaldırılsın mı? Takip yazma durur; sonra yeniden bağlanabilirsin.',{yes:'Kaldır'}))return;
+  try{await api('etsyOauthDisconnect',S.pass,x.dataset.shop);await esOauthLoad(true);await ekCaps(true);toast('Bağlantı kaldırıldı');ACT.etoauth();}catch(e){oops(e.message||e);}};
+/* ---------- Etsy'den dönüş (?code=…&state=…) ---------- */
+async function esCallback(){
+  var q=new URLSearchParams(location.search),code=q.get('code'),state=q.get('state'),err=q.get('error');
+  if(!code&&!err)return;
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  if(err){modal('<h2>🔗 Etsy bağlantısı kurulmadı</h2><p>Etsy şunu döndürdü: <b>'+esc(err)+'</b> '+esc(q.get('error_description')||'')+'</p><p class="hint">Dönüş adresi uygulamada birebir kayıtlı değilse ya da onay verilmezse böyle olur.</p><div class="kv" style="justify-content:flex-end"><button data-a="close">Tamam</button></div>');return;}
+  if(S.role!=='admin'){toast('Etsy bağlantısını yönetici hesabıyla tamamla');return;}
+  toast('🔗 Etsy bağlantısı tamamlanıyor…');
+  try{var r=await api('etsyOauthFinish',S.pass,code,state);await ekCaps(true);await esOauthLoad(true);sess.del('oh_eo_store');
+    modal('<h2>🔗 Etsy bağlandı ✓</h2><p><b>'+esc(r.store)+'</b> (Etsy mağaza #'+esc(r.shop)+') bağlandı.</p>'+(r.warn?'<div class="box warn">'+esc(r.warn)+'</div>':'')+'<p>Kargo radarında “Etsy’ye girilecek” siparişlerde artık <b>Etsy’ye yaz</b> düğmesi var.</p><div class="kv" style="justify-content:flex-end"><button class="pri" data-a="esgo">Kargo radarına git</button></div>');}
+  catch(e){modal('<h2>🔗 Etsy bağlantısı tamamlanamadı</h2><p>'+esc(String(e.message||e))+'</p><div class="kv" style="justify-content:flex-end"><button data-a="close">Tamam</button></div>');}
+}
+ACT.esgo=function(){closeModal();goView('kargo');};
+var __x43AL=applyLoad;applyLoad=function(d){var r=__x43AL.apply(this,arguments);try{if(!S._esCb&&/[?&](code|error)=/.test(location.search)){S._esCb=1;setTimeout(function(){ekCaps().then(esCallback);},800);}}catch(e){}return r;};
+/* ---------- takip numarasını Etsy'ye yaz ---------- */
+ACT.etship=async function(x){
+  var o=(S.orders||[]).find(function(r){return String(r.id)===String(x.dataset.id);});if(!o)return;
+  var trk=kgTrks(o)[0]||'',slug=esSlug(o),today=esToday(0);
+  modal('<h2>📮 Takip numarasını Etsy’ye yaz</h2><p><b>#'+esc(o.etsyOrderId)+'</b> · '+esc(o.store)+' · '+flag(o.country)+' '+esc(o.country||'')+'<br><span class="hint">'+dcName(o)+'</span></p>'
+    +'<div class="es-f"><label>Takip numarası<input value="'+esc(trk)+'" readonly></label>'
+    +'<label>Etsy’de taşıyıcı<select id="es_car">'+ES_CARRIERS.map(function(c){return '<option value="'+c[0]+'" '+(c[0]===slug?'selected':'')+'>'+esc(c[1])+'</option>';}).join('')+'</select></label>'
+    +'<label>Gönderim tarihi<input type="date" id="es_date" value="'+today+'"></label>'
+    +'<label style="align-self:end"><span class="kv" style="gap:6px"><button class="sm" data-a="esday" data-d="0">Bugün</button><button class="sm" data-a="esday" data-d="1">Yarın</button><button class="sm" data-a="esday" data-d="-1">Dün</button></span></label>'
+    +'<label class="full">Alıcıya not (isteğe bağlı, İngilizce)<textarea id="es_note" rows="2" placeholder="Boş bırakılabilir"></textarea></label></div>'
+    +'<div class="box warn" style="margin-top:12px">Etsy siparişi “gönderildi” yapar ve <b>alıcıya kargo bildirimi e-postası gider</b>. Bildirim geri alınamaz.</div>'
+    +'<div id="es_prev" style="margin-top:10px"></div>'
+    +'<div class="kv" style="justify-content:space-between;margin-top:12px"><span class="hint" id="es_msg"></span><span><button data-a="close">Vazgeç</button> <button id="es_dry">Önizle</button> <button class="pri" id="es_go" disabled>Etsy’ye gönder</button></span></div>',{cls:'wide'});
+  var opts=function(){return {carrier:$('#es_car').value,shipDate:$('#es_date').value,note:$('#es_note').value};};
+  var invalidate=function(){var g=$('#es_go');if(g)g.disabled=true;var p=$('#es_prev');if(p)p.innerHTML='';};
+  ['es_car','es_date','es_note'].forEach(function(id){var e=$('#'+id);if(e){e.oninput=invalidate;e.onchange=invalidate;}});
+  $('#es_dry').onclick=async function(){var b=this;b.disabled=true;$('#es_msg').textContent='Hazırlanıyor…';
+    try{var r=await api('etsyShip',S.pass,o.id,Object.assign(opts(),{dry:true}));
+      $('#es_prev').innerHTML='<div class="es-req">POST …/shops/'+esc(r.shop)+'/receipts/'+esc(r.receipt)+'/tracking\n'+Object.keys(r.form).map(function(k){return esc(k)+': '+esc(r.form[k]);}).join('\n')+'</div>';
+      $('#es_msg').textContent='Önizleme hazır: doğruysa gönder.';$('#es_go').disabled=false;}
+    catch(e){$('#es_msg').textContent='⚠ '+(e.message||e);}b.disabled=false;};
+  $('#es_go').onclick=async function(){var b=this;b.disabled=true;$('#es_dry').disabled=true;$('#es_msg').textContent='Etsy’ye yazılıyor…';
+    try{var r=await api('etsyShip',S.pass,o.id,opts());closeModal(true);toast('📮 #'+o.etsyOrderId+' Etsy’ye yazıldı'+(r.shipped?' · gönderildi ✓':''));
+      var m=kgLocal('oh_kg_done');m[o.id]=trToday();store.set('oh_kg_done',JSON.stringify(m));await reload();if(S.view==='kargo')render();}
+    catch(e){$('#es_msg').textContent='⚠ '+(e.message||e);$('#es_dry').disabled=false;}};
+};
+ACT.esday=function(x){var e=$('#es_date');if(e){e.value=esToday(+x.dataset.d||0);e.dispatchEvent(new Event('change'));}};
+/* Kargo radarı: bağlantı satırı + "Etsy'ye yaz" düğmeleri */
+var __x43KV=kargoView;kargoView=async function(){
+  var h=await __x43KV.apply(this,arguments);
+  try{
+    if(S.role!=='admin')return h;
+    if(!S.caps)await ekCaps();
+    if(!S.caps||S.caps.ek<2)return h;
+    var eo=await esOauthLoad(),by=(eo&&eo.by)||{},own=kmOwn().filter(function(s){try{return !(shopMeta(s)||{}).closed;}catch(e){return true;}});
+    var bar='<div class="eo-bar">🔗 <b>Etsy bağlantısı:</b> '+own.map(function(s){return '<span class="dc-tag '+(by[s]?'g':'')+'">'+esc(s)+(by[s]?' ✓':' —')+'</span>';}).join(' ')+' <button class="sm" data-a="etoauth">'+(Object.keys(by).length?'Yönet':'Bağlan: takip numarasını tek tuşla Etsy’ye yaz')+'</button></div>';
+    h=h.replace('<div class="kg-rule">',bar+'<div class="kg-rule">');
+    h=h.replace(/<button data-a="kgdone" data-id="([^"]+)" data-on="1">Girdim ✓<\/button>/g,function(m,id){
+      var o=(S.orders||[]).find(function(r){return String(r.id)===id;});
+      return (o&&by[o.store]?'<button class="kg-go" data-a="etship" data-id="'+esc(id)+'">Etsy’ye yaz</button>':'')+m;});
+  }catch(e){}
+  return h;};
+var __x43HR=hrItems;hrItems=function(){var L=__x43HR.apply(this,arguments);try{var k=L.find(function(x){return x[0]==='Kurulumlar ve yer imleri';});if(k&&S.role==='admin')k[1].push(['🔗','Etsy bağlantısı (takip yazma)','Mağazayı Etsy’ye bir kez bağla: takip numarasını Kargo radarından tek tuşla siparişe yaz.',function(){ACT.etoauth({dataset:{}});},'etsy oauth baglanti takip yaz tracking mark shipped']);}catch(e){}return L;};
+var __x43PP=palPages;palPages=function(){var r=__x43PP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('link'),label:'Etsy bağlantısı (takip numarasını Etsy’ye yaz)',kw:'etsy oauth baglanti takip yaz tracking mark shipped',run:function(){ACT.etoauth({dataset:{}});}});}catch(e){}return r;};
+try{OH_NEWS.push([43,'🔗','Takip numarasını Etsy’ye tek tuşla yaz','Mağazayı Etsy’ye bir kez bağla; Kargo radarındaki “Etsy’ye yaz” düğmesi taşıyıcı ve gönderim tarihiyle birlikte siparişe yazar. Önce önizleme gösterilir.','act:etoauth']);}catch(e){}
 </script>
 </body>
 </html>
