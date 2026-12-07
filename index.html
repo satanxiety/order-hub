@@ -6463,6 +6463,116 @@ CHG.kmcp=function(x){var p=(S._kmCalcP||[]).find(function(z){return z.key===x.va
 CHG.kmcc=function(x){S.kmCalc=Object.assign({},S.kmCalc||{},{c:x.value});render();};
 ACT.kmcfill=function(){var s=S.kmCalc||{},p=(S._kmCalcP||[]).find(function(z){return z.key===s.k;}),c=p&&p.cc[s.c];if(!c){toast('Ürün ve ülke seç');return;}
   var st=calcState();st.cost=((c.prod?c.prod.avg:(p.prod?p.prod.avg:0))+(c.tax?c.tax.avg:0)).toFixed(2);st.ship=c.ship.avg.toFixed(2);store.set('oh_calc',JSON.stringify(st));toast('Ürün $'+st.cost+' · kargo $'+st.ship+' yazıldı');render();};
+
+/* ================= v42 (07.12.2026): 🔭 Etsy verisi (etiket sağlığı, anahtar kelime keşfi) · ☁️ fikir eşitleme ================= */
+/* Sunucu eki (Ek.gs, ek v1, Apps Script sürüm 37) üstüne: resmî Etsy Open API v3, yalnız okuma, kullanıcının kendi
+   uygulama anahtarıyla. Anahtar sunucuda durur, sayfaya hiç gelmez. Ek yoksa (eski sunucu) bu özellikler görünmez,
+   hiçbir yeni çağrı yapılmaz (bilinmeyen işlev güvenlik günlüğüne düşmesin). */
+(function(){var st=document.createElement('style');st.textContent=`
+.et-box{border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.5}
+.et-box b{font-weight:700}
+.et-c{display:inline-block;margin-left:4px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.et-c.lo{background:var(--green-bg);color:var(--green)}.et-c.mid{background:#fff3d6;color:#7a5200}.et-c.hi{background:#fde4e4;color:#8f1d1d}.et-c.zero{background:var(--bg-2,#f2f2f5);color:var(--ink-2)}
+.et-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.et-kpi>div{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}
+.et-kpi span{font-size:12px;color:var(--ink-2)}.et-kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.et-kpi small{color:var(--ink-2);font-size:11.5px}
+.et-tags{display:flex;flex-wrap:wrap;gap:6px}.et-tags button{min-height:30px;font-size:12.5px;padding:2px 11px;border-radius:999px;font-weight:500}
+.et-tags button small{color:var(--ink-2);margin-left:4px}.et-tags button.have{opacity:.45}
+.et-legal{font-size:11.5px;color:var(--ink-2);margin-top:10px}
+`;document.head.appendChild(st);})();
+
+S.ek=0;S.caps=null;
+async function ekCaps(force){
+  if(!['admin','student'].includes(S.role))return null;
+  if(S.caps&&!force)return S.caps;
+  try{var st=await api('status');S.ek=+(st&&st.ek)||0;}catch(e){S.ek=0;}
+  if(S.ek<1){S.caps=null;return null;}
+  try{S.caps=await api('capsInfo',S.pass);}catch(e){S.caps=null;}
+  return S.caps;
+}
+var __x42AL=applyLoad;applyLoad=function(d){var r=__x42AL.apply(this,arguments);try{if(!S._ekOnce){S._ekOnce=1;ekCaps().then(function(c){if(c&&c.ideas){fkPull().then(function(ch){if(ch&&S.view==='fikir')render();});}if(c&&['ilan','fikir'].includes(S.view))render();});}}catch(e){}return r;};
+/* fikir defteri: sunucu eki varsa eşitle (v38'deki fkSrv yalnız eski koşulu biliyordu) */
+fkSrv=function(){return (S.ek>=1||(+S.srvV||0)>=38)&&(S.role==='admin'||S.role==='student');};
+
+/* ---------- Etsy API anahtarı ---------- */
+ACT.etkey=async function(){
+  var adm=S.role==='admin',st=null;try{st=await api('etsyKeyStatus',S.pass);}catch(e){}
+  modal('<h2>🔑 Etsy API bağlantısı</h2>'
+    +(st&&st.set?'<div class="box" style="margin:0 0 10px"><b>Bağlı ✓</b> <span class="hint">anahtar …'+esc(st.tail||'')+' · bugün '+st.used+' / '+st.limit+' sorgu</span></div>':'<p class="hint">Henüz bağlı değil.</p>')
+    +'<p>Etiket sağlığı ve anahtar kelime keşfi Etsy’nin resmî API’sinden okur (yalnız okuma: ilan yazmaz, sipariş görmez). Bunun için senin Etsy geliştirici uygulamanın anahtarı gerekir. Anahtar Order Hub sunucusunda saklanır, sayfaya ve kimseye gösterilmez.</p>'
+    +(adm?'<ol style="line-height:1.8;padding-left:20px"><li><a class="trk" href="https://www.etsy.com/developers/your-apps" target="_blank" rel="noopener">etsy.com/developers/your-apps</a> sayfasını aç (Etsy hesabınla).</li><li>Uygulaman yoksa <b>Create a New App</b>: ad örn. “Order Hub research”, kişisel kullanım. Onay birkaç gün sürebilir.</li><li>Uygulama sayfasındaki <b>Keystring</b> ve <b>Shared secret</b> değerlerini aralarına iki nokta koyarak aşağıya yapıştır: <code>keystring:shared_secret</code></li></ol>'
+      +'<div class="kv" style="margin-top:6px"><input id="et_key" type="password" autocomplete="off" spellcheck="false" placeholder="keystring:shared_secret" style="flex:1;min-width:220px"><button class="pri" id="et_save">Kaydet ve dene</button>'+(st&&st.set?'<button class="danger" id="et_del">Bağlantıyı kaldır</button>':'')+'</div><div class="hint" id="et_msg" style="margin-top:6px"></div>'
+      :'<p class="hint">Bağlantıyı mentörün (yönetici) kurar.</p>')
+    +'<p class="et-legal">The term “Etsy” is a trademark of Etsy, Inc. This application uses the Etsy API but is not endorsed or certified by Etsy, Inc.</p>'
+    +'<div class="kv" style="justify-content:flex-end"><button data-a="close">Kapat</button></div>');
+  var sv=$('#et_save');if(sv)sv.onclick=async function(){var k=($('#et_key').value||'').trim();if(!k){oops('Anahtarı yapıştır');return;}
+    sv.disabled=true;$('#et_msg').textContent='Etsy’ye soruluyor…';
+    try{var r=await api('etsyKeySave',S.pass,k);$('#et_key').value='';await ekCaps(true);closeModal();toast('🔑 Etsy API bağlandı'+(r.app?' (uygulama '+r.app+')':''));render();}
+    catch(e){sv.disabled=false;$('#et_key').value='';$('#et_msg').textContent='⚠ '+(e.message||e);}};
+  var dl=$('#et_del');if(dl)dl.onclick=async function(){if(!await ask('Etsy API bağlantısı kaldırılsın mı? Anahtar sunucudan silinir.',{yes:'Kaldır'}))return;
+    try{await api('etsyKeySave',S.pass,'');await ekCaps(true);closeModal();toast('Bağlantı kaldırıldı');render();}catch(e){oops(e.message||e);}};
+};
+
+/* ---------- etiket sağlığı ---------- */
+S.etCnt={};
+function etBand(n){if(n==null)return '';if(n===0)return 'zero';if(n<=10000)return 'lo';if(n<=100000)return 'mid';return 'hi';}
+function etFmt(n){return n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' mn':n>=1e3?Math.round(n/100)/10+' bin':String(n);}
+var __x42TH=lsTagHtml;lsTagHtml=function(tags){var h=__x42TH.apply(this,arguments);try{
+  tags.forEach(function(t){var n=S.etCnt[String(t).toLowerCase().replace(/\s+/g,' ').trim()];if(n==null)return;
+    var re='>'+esc(t)+' <small>';h=h.replace(re,'>'+esc(t)+'<span class="et-c '+etBand(n)+'" title="Etsy’de bu ifadeyle aktif ilan sayısı">'+etFmt(n)+'</span> <small>');});}catch(e){}return h;};
+function etPanel(){
+  if(!S.caps)return '';
+  if(!S.caps.etsy)return '<div class="et-box">🔭 <b>Etiket sağlığı</b> (Etsy’de her etiketle kaç rakip ilan var) için Etsy API bağlantısı gerekir. '+(S.role==='admin'?'<button class="sm" data-a="etkey">Bağlantıyı kur</button>':'Mentörün kurunca açılır.')+'</div>';
+  return '<div class="et-box">🔭 <b>Etiket sağlığı</b> <span class="hint">her etiket için Etsy’de aktif rakip ilan sayısı · yeşil ≤10 bin, sarı ≤100 bin, kırmızı daha fazla, gri 0 (kimse kullanmıyor: arama da olmayabilir)</span><div class="kv" style="margin-top:8px"><button class="pri sm" data-a="ettags">Etiketleri Etsy’de ölç</button><span class="hint" id="et_tmsg"></span></div>'
+    +'<div class="hint" style="margin-top:6px">Rakip sayısı tek başına sıralamayı belirlemez; ürünle tam örtüşen, orta rekabetli uzun ifadeler genelde iyi sonuç verir. Arama hacmini Etsy API vermez.</div></div>';
+}
+ACT.ettags=async function(x){var c=lsCur(),T=lsTags(c.tags);if(!T.length){toast('Önce etiket yaz');return;}
+  x.disabled=true;var m=$('#et_tmsg');if(m)m.textContent='Etsy’de ölçülüyor… ('+T.length+' etiket)';
+  try{var r=await api('etsyTags',S.pass,T);(r.tags||[]).forEach(function(z){S.etCnt[z.tag]=z.count;});if(m)m.textContent='✓ '+(r.tags||[]).length+' etiket ölçüldü';lsLive();}
+  catch(e){if(m)m.textContent='⚠ '+String(e.message||e).replace('ETSY_KEY_YOK','Etsy API bağlı değil');}
+  x.disabled=false;};
+var __x42LL=lsLive;lsLive=function(){__x42LL.apply(this,arguments);try{var b=$('#et_panel');if(b&&!b.dataset.done){b.innerHTML=etPanel();b.dataset.done='1';}}catch(e){}};
+
+/* ---------- anahtar kelime keşfi ---------- */
+function etKwHtml(){
+  if(!S.caps)return emptyBox('alert','Sunucu eki bekleniyor','Order Hub sunucusu Etsy verisi ekini taşımıyor ya da yanıt vermedi. Sayfayı yenile.');
+  if(!S.caps.etsy)return '<div class="card" style="margin-top:12px"><h3>🔭 Anahtar kelime keşfi</h3><p>Bir arama kelimesi yaz: Etsy’de o aramada kaç rakip var, ilk 100 ilanın en sık kullandığı etiketler, fiyat aralığı, favoriler ve ilanların yaşı tek ekranda gelir. Resmî Etsy API’siyle çalışır (yalnız okuma).</p>'
+    +(S.role==='admin'?'<button class="pri" data-a="etkey">🔑 Etsy API bağlantısını kur</button>':'<p class="hint">Bağlantıyı mentörün kurar.</p>')+'</div>';
+  var R=S.etKw,q=S.etQ||'',sort=S.etSort||'score';
+  var form='<div class="card" style="margin-top:12px"><h3>🔭 Anahtar kelime keşfi <span class="hint">Etsy’de bir aramanın ilk 100 ilanı</span></h3><div class="kv"><input id="et_q" placeholder="ör. fair isle beanie" value="'+esc(q)+'" style="flex:1;min-width:220px" enterkeyhint="search"><select id="et_sort" style="width:auto"><option value="score" '+(sort==='score'?'selected':'')+'>Etsy sıralaması (alaka)</option><option value="created" '+(sort==='created'?'selected':'')+'>En yeni ilanlar</option><option value="price" '+(sort==='price'?'selected':'')+'>En ucuzdan</option></select><button class="pri" data-a="etkw">Ara</button><button data-a="etkey" title="Bağlantı">🔑</button></div><div class="hint" id="et_kmsg" style="margin-top:6px"></div></div>';
+  if(!R)return form;
+  var u=function(v){return v==null?'—':'$'+(+v).toFixed(2);},have={};lsTags(lsCur().tags).forEach(function(t){have[t.toLowerCase()]=1;});
+  var kpi='<div class="et-kpi"><div><span>Rakip ilan (aktif)</span><b>'+etFmt(R.count)+'</b><small>“'+esc(R.kw)+'”</small></div>'
+    +'<div><span>Fiyat (USD ilanlar, orta)</span><b>'+u(R.price.med)+'</b><small>'+(R.price.n?u(R.price.min)+' – '+u(R.price.max)+' · '+R.price.n+' ilan':'USD fiyatlı ilan yok')+'</small></div>'
+    +'<div><span>Favori (ortalama)</span><b>'+(R.fav.avg==null?'—':Math.round(R.fav.avg))+'</b><small>orta: '+(R.fav.med==null?'—':Math.round(R.fav.med))+'</small></div>'
+    +'<div><span>İlan yaşı (orta)</span><b>'+(R.age.med==null?'—':Math.round(R.age.med)+' gün')+'</b><small>'+R.age.new30+' / '+R.n+' ilan son 30 günde açılmış</small></div>'
+    +(R.views&&R.views.avg!=null?'<div><span>Görüntülenme (ort.)</span><b>'+Math.round(R.views.avg)+'</b><small>orta: '+Math.round(R.views.med)+'</small></div>':'')+'</div>';
+  var tags='<h3>Rakiplerin en sık etiketleri <span class="hint">dokun: İlan stüdyosundaki etiketlerine eklenir</span></h3><div class="et-tags">'+R.tags.map(function(z){return '<button class="'+(have[z.t]?'have':'')+'" data-a="etadd" data-t="'+esc(z.t)+'" title="'+z.n+' ilanda">'+esc(z.t)+'<small>'+z.n+'</small></button>';}).join('')+'</div>';
+  var top=dcT(['İlan','Fiyat','Favori','Yaş'],R.top.map(function(x){var d=x.d?Math.round((Date.now()/1000-x.d)/86400):null;return '<tr><td style="white-space:normal;min-width:240px">'+(x.url?'<a href="'+su(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+' ↗</a>':esc(x.title))+'</td><td>'+(x.p==null?'—':esc(x.p+' '+x.cur))+'</td><td>'+(x.fav==null?'—':x.fav)+'</td><td>'+(d==null?'—':d+' gün')+'</td></tr>';}),'İlan yok.');
+  return form+'<div class="card" style="margin-top:12px">'+kpi+tags+'<h3 style="margin-top:16px">İlk sıradaki ilanlar</h3>'+top
+    +'<p class="et-legal">'+(R.cached?'Önbellekten (6 saat içinde aynı arama). ':'')+'Veri: Etsy Open API v3, '+esc(fmtDate(R.at))+'. The term “Etsy” is a trademark of Etsy, Inc. This application uses the Etsy API but is not endorsed or certified by Etsy, Inc.</p></div>';
+}
+ACT.etkw=async function(x){var q=($('#et_q').value||'').trim(),so=$('#et_sort').value;if(q.length<2){toast('Arama kelimesi yaz');return;}
+  S.etQ=q;S.etSort=so;x.disabled=true;var m=$('#et_kmsg');if(m)m.textContent='Etsy’ye soruluyor…';
+  try{S.etKw=await api('etsyKeyword',S.pass,q,so);render();}catch(e){x.disabled=false;if(m)m.textContent='⚠ '+String(e.message||e).replace('ETSY_KEY_YOK','Etsy API bağlı değil');}};
+ACT.etadd=function(x){var c=lsCur(),T=lsTags(c.tags),t=x.dataset.t;if(T.map(function(z){return z.toLowerCase();}).indexOf(t)>=0){toast('Zaten etiketlerde');return;}if(T.length>=13){toast('13 etiket dolu: önce birini çıkar');return;}
+  T.push(t);c.tags=T.join(', ');lsSet(c);x.classList.add('have');toast('Eklendi: '+t+' ('+T.length+'/13)');};
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='et_q'){var b=document.querySelector('[data-a="etkw"]');if(b)b.click();}});
+/* İlan stüdyosu: yeni sekme + etiket paneli */
+var __x42IV=ilanView;ilanView=async function(){
+  if(S.caps===null&&!S._ekTried){S._ekTried=1;await ekCaps();}
+  var h=await __x42IV.apply(this,arguments);
+  try{
+    var tabBtn='<button class="'+(S.lsTab==='kw'?'on':'')+'" data-a="lstab" data-t="kw">🔭 Anahtar kelime</button>';
+    h=h.replace(/(<div class="chips" style="margin:14px 0 0">[\s\S]*?)(<\/div>)/,function(m,a,b){return a+tabBtn+b;});
+    if(S.lsTab==='kw'){var i=h.indexOf('<div class="chips" style="margin:14px 0 0">'),j=h.indexOf('</div>',i);h=h.slice(0,j+6)+etKwHtml();}
+    else if((S.lsTab||'yaz')==='yaz')h=h.replace('<div class="ls-sug" id="ls_sug"></div>','<div class="ls-sug" id="ls_sug"></div><div id="et_panel"></div>');
+  }catch(e){}
+  return h;};
+var __x42HR=hrItems;hrItems=function(){var L=__x42HR.apply(this,arguments);try{var g=L.find(function(x){return x[0]==='Ürün';});if(g)g[1].splice(2,0,['🔭','Anahtar kelime keşfi (Etsy)','Bir aramada kaç rakip var, ilk 100 ilanın etiketleri, fiyatı, favorisi, yaşı. Resmî Etsy API ile.',function(){S.lsTab='kw';goView('ilan');},'anahtar kelime etiket rakip etsy api arama hacim tag research keyword']);
+  var k=L.find(function(x){return x[0]==='Kurulumlar ve yer imleri';});if(k&&S.role==='admin')k[1].push(['🔑','Etsy API bağlantısı','Etiket sağlığı ve anahtar kelime keşfi için resmî Etsy API anahtarı.',function(){ACT.etkey({dataset:{}});},'etsy api anahtar key baglanti']);}catch(e){}return L;};
+var __x42PP=palPages;palPages=function(){var r=__x42PP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('search'),label:'Anahtar kelime keşfi (Etsy)',kw:'anahtar kelime keyword etiket tag rakip etsy api arama',run:function(){S.lsTab='kw';goView('ilan');}});}catch(e){}return r;};
+try{OH_NEWS.push([42,'🔭','Etsy verisi: etiket sağlığı ve anahtar kelime keşfi','Her etiketin rakip sayısı, bir aramanın ilk 100 ilanının etiketleri, fiyatı ve yaşı. Resmî Etsy API ile; bağlantıyı bir kez kurarsın. İlan stüdyosu › Anahtar kelime.','ilan']);}catch(e){}
 </script>
 </body>
 </html>
