@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-CztSAZPFTzwdD0rbnYB8oUQw3boBPaRjN2bapz2BRTQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-XjJyv8mMRpyYeyAf7AI4DQfQpKeH3Nu3pHos2a4dUcY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -9657,6 +9657,245 @@ if(typeof rbSug==='function'){var __pyRS=rbSug;rbSug=function(){var L=__pyRS.app
   if(q)L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}catch(e){}return L;};}
 try{OH_NEWS.push([62,'🛡️','Politika riski taraması','Toplu taramada kaldırma riski taşıyan başlıklar kırmızı: marka, taklit, Etsy dışına yönlendirme, tıbbi iddia, tedarikçi ürününde handmade. Çocuk ürünü ve yetişkin içerik için mağaza notları; Mağaza sağlığı da bunları sayar.','uyum'],
   [62,'📅','Sezon takvimi','Sevgililer Günü’nden Noel’e özel günler her yıl kendiliğinden hesaplanır: hazırlık, reklam ve son Çin siparişi tarihleri. Öğrencinin takvimine de düşer.','sezon']);}catch(e){}
+/* ================= v63 (08.12.2026): ☀️ Öğrenci "Bugün" kartı + günlük seri ================= */
+/* Araştırma 04 (md/ilerleme/hub/arastirma/04-gunluk-gorev-karti-ve-seri.md):
+   Shopify Home "Things to do next" (işe özel, sayılı görevler; sipariş görevleri kapatılamaz), eBay Seller Hub "Tasks" (öneri ayrıntı sayfasına götürür),
+   seri tasarımında katı kural yerine esneme payı (haftada bir boş gün seriyi bozmaz; Duolingo, Smashing 2026).
+   Öğrencinin Panom'unda tek sıralı liste: siparişler, ödev, haftalık rapor, sezon adımı, yol haritası, mağaza sağlığı, akademi ve koç önerileri
+   (eski "🧭 Koç önerileri" kartı bu karta katıldı; kart çizilemezse eskisi görünür).
+   Günün işleri verinin kendi zaman damgasından sayılır: yol haritası görevi, ödev teslimi, haftalık rapor, akademi dersi, çalışma dakikası.
+   Sezon ve mağaza sağlığı işleri "Yaptım" ile işaretlenir: plan 'yol' alanı bg = {gün: [anahtar]} (son 60 gün, gün başına en çok 8).
+   Mentor: Mentörlük › 📊 Sağlık tablosunda 🔥 Seri sütunu, öğrenci kartlarında seri ya da sessizlik rozeti. */
+(function(){var st=document.createElement('style');st.textContent=`
+.bg-card{border-left:4px solid var(--amber-hi)}
+.bg-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bg-head h3{margin:0;font-size:var(--f-l);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bg-fire{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:var(--pill);background:var(--amber-bg);color:var(--amber);font-weight:800;font-size:var(--f-s);white-space:nowrap}
+.bg-fire.off{background:var(--gray-bg);color:var(--gray)}
+.bg-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px;max-width:400px}
+.bg-week span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:var(--f-xs);color:var(--mute)}
+.bg-week i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface-3);font-style:normal;font-size:13px;font-weight:800;box-sizing:border-box}
+.bg-week .on i{background:var(--amber-hi);color:#fff}
+.bg-week .rest i{background:transparent;border:2px dashed var(--amber-hi);color:var(--amber)}
+.bg-week .now i{outline:2px solid var(--blue);outline-offset:2px}
+.bg-week .now{color:var(--ink);font-weight:700}
+.bg-goal{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:var(--f-s)}
+.bg-goal>span{white-space:nowrap}
+.bg-goal .pbar{flex:1;margin:0;min-width:60px}
+.bg-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.bg-list li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:var(--r);background:var(--surface-2)}
+.bg-list li.red{box-shadow:inset 3px 0 0 var(--red)}
+.bg-list li.org{box-shadow:inset 3px 0 0 var(--amber-hi)}
+.bg-list .e{font-size:20px;flex:none;width:28px;text-align:center;line-height:1}
+.bg-list .tx{min-width:0;flex:1}
+.bg-list .tx b{display:block;font-weight:700;overflow-wrap:anywhere}
+.bg-list .tx small{display:block;color:var(--mute);font-size:var(--f-s);margin-top:2px;overflow-wrap:anywhere}
+.bg-list .bt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.bg-done .bg-list li{background:transparent;padding:4px 12px}
+.bg-done .bg-list .tx b{font-weight:500;color:var(--ink-2)}
+.bg-chip{margin-left:6px}
+.bg-chip.bg-on{background:var(--amber-bg);color:var(--amber)}
+.bg-chip.bg-off{background:var(--gray-bg);color:var(--gray)}
+@media(max-width:560px){.bg-list li{flex-wrap:wrap}.bg-list .bt{width:100%;justify-content:flex-start;padding-left:38px}}
+`;document.head.appendChild(st);})();
+
+/* ---------- seri ve görev hesapları (saf) ---------- */
+var BG_GOAL=3,BG_KEY=/^[a-z0-9-]{1,40}$/,BG_DAY=/^\d{4}-\d{2}-\d{2}$/,BG_WD=['Pt','Sa','Ça','Pe','Cu','Ct','Pz'];
+/* sunucu zaman damgası (UTC ISO) ya da gün → Türkiye günü; "YYYY-MM-DDTHH:MM" saat dilimsiz yazılmışsa TR saatidir (trTime kuralı) */
+function bgTR(v){var s=typeof v==='string'?v:'';if(BG_DAY.test(s))return s;if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s))return '';
+  if(/T\d{2}:\d{2}$/.test(s))s+=':00+03:00';var d=new Date(s);if(isNaN(d.getTime()))return '';
+  try{return d.toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});}catch(e){return s.slice(0,10);}}
+function bgWeek(ds){try{return isoWeek(new Date(ds+'T12:00:00'));}catch(e){return '';}}
+/* "Yaptım" işaretleri: {gün: [anahtar]}; son 60 gün, gün başına en çok 8, anahtar a-z 0-9 ve tire */
+function bgNorm(x){var o={};if(!x||typeof x!=='object'||Array.isArray(x))return o;
+  Object.keys(x).filter(function(d){return BG_DAY.test(d)&&Array.isArray(x[d]);}).sort().slice(-60).forEach(function(d){var L=[];
+    x[d].forEach(function(k){k=typeof k==='string'?k:'';if(BG_KEY.test(k)&&L.indexOf(k)<0)L.push(k);});if(L.length)o[d]=L.slice(-8);});
+  return o;}
+function bgUnionMk(a,b){var o={};[a||{},b||{}].forEach(function(x){Object.keys(x).forEach(function(d){if(!BG_DAY.test(d)||!Array.isArray(x[d]))return;var L=o[d]||(o[d]=[]);
+  x[d].forEach(function(k){if(L.indexOf(k)<0)L.push(k);});});});return bgNorm(o);}
+/* etkin günler: {gün: ['rp:görev', 'hw:ödev', 'ck:hafta', 'st', 'ak:ders', 'mk:işaret']} */
+function bgActs(s,ak,mk){var D=Object.create(null);function add(d,k){if(!d)return;var L=D[d]||(D[d]=[]);if(L.indexOf(k)<0)L.push(k);}
+  var P=(s&&s.progress)||{};Object.keys(P).forEach(function(k){add(bgTR(P[k]),'rp:'+k);});
+  ((s&&s.homework)||[]).forEach(function(h){if(h&&h.submittedAt)add(bgTR(h.submittedAt),'hw:'+h.id);});
+  ((s&&s.checkins)||[]).forEach(function(c){if(c&&c.at)add(bgTR(c.at),'ck:'+(c.week||''));});
+  var st=(s&&s.study)||{};Object.keys(st).forEach(function(d){if(BG_DAY.test(d)&&+st[d]>0)add(d,'st');});
+  var A=ak&&ak.d;if(A&&typeof A==='object')Object.keys(A).forEach(function(id){var r=A[id];if(r&&BG_DAY.test(String(r.at||'')))add(String(r.at),'ak:'+id);});
+  var B=bgNorm(mk);Object.keys(B).forEach(function(d){B[d].forEach(function(k){add(d,'mk:'+k);});});
+  return D;}
+/* seri: bugünden geriye iş yapılan günler. Her ISO haftasında bir boş gün "dinlenme" sayılır, seriyi bozmaz.
+   Bugün henüz iş yoksa seri dünden sayılır (gün bitene kadar yaşar). rest: seri içindeki dinlenme günleri. */
+function bgStreak(D,t){var n=0,rest={},R=[],old='',d=D[t]?t:szAdd(t,-1),g=0;
+  while(g++<1200){if(D[d]){n++;old=d;d=szAdd(d,-1);continue;}var w=bgWeek(d);if(w&&!rest[w]){rest[w]=1;R.push(d);d=szAdd(d,-1);continue;}break;}
+  return {n:n,from:old,rest:R.filter(function(r){return old&&r>old;})};}
+/* bu haftanın 7 günü (Pazartesi başlar) */
+function bgWeekDots(D,t,R){var w=bgWeek(t),d0=t,g=0;while(g++<7&&bgWeek(szAdd(d0,-1))===w)d0=szAdd(d0,-1);var out=[];
+  for(var i=0;i<7;i++){var d=szAdd(d0,i);out.push({d:d,on:!!D[d],rest:(R||[]).indexOf(d)>=0,now:d===t,fut:d>t});}return out;}
+/* mağaza sağlığı eksiğinden bugünkü iş */
+function bgHsAct(i){var tx=String(i.t||''),r={p:i.p,w:i.w||0,v:i.form?'saglik':(i.v||'saglik'),d:tx};
+  if(i.form)r.t='Star Seller rakamlarını gir (ayda bir)';
+  else if(i.v==='uyum'||/politika riski/i.test(tx))r.t='Politika riski olan ilanlara bak';
+  else if(/başlığı kurala uymuyor/.test(tx))r.t='Bugün 3 ilan başlığını düzelt';
+  else if(/^Aktif ilan/.test(tx))r.t='Bugün 1 yeni ilan yayınla';
+  else if(/marka ya da karakter/.test(tx))r.t='Marka adı geçen başlıkları düzelt';
+  else{r.t=tx;r.d='Mağaza sağlığı';}
+  return r;}
+function bgMkLabel(k,EV){var m=/^hs-([a-z]+)$/.exec(k);if(m)return 'Mağaza sağlığı: '+({vitrin:'vitrin ve ilanlar',kargo:'kargo düzeni',star:'Star Seller rakamları',duzen:'düzen'}[m[1]]||m[1]);
+  m=/^sz-([a-z]+)-(\d{4})-(prep|ads|last)$/.exec(k);
+  if(m){var e=(EV||[]).filter(function(x){return x.k===m[1];})[0];return (e?e.ic+' '+e.n:'Sezon')+': '+(m[3]==='prep'?'hazırlık':m[3]==='ads'?'reklam dönemi':e&&e.sup?'son tedarik siparişi':'son Çin siparişi');}
+  return k;}
+/* görev listesi. c: {t, dow, late, tod, ne, hw, ck:{week,last,age}, tips, sz, ship, rp, ak, hs, mk}. pri küçük olan önce. lock: kapatılamaz (sipariş), man: "Yaptım" */
+function bgTasks(c){var T=[],t=c.t,mk=c.mk||{},tod=mk[t]||[],ever={};Object.keys(mk).forEach(function(d){mk[d].forEach(function(k){ever[k]=1;});});
+  function add(o){T.push(o);}
+  if(c.late)add({k:'ord-late',ic:'🔴',t:c.late+' sipariş gönderim tarihini geçti',d:'Siparişlerim’de durumuna bak; gecikecekse alıcıya kısa bir bilgi ver.',pri:1,cls:'red',v:'urgent',b:'Göster',lock:1});
+  if(c.tod)add({k:'ord-today',ic:'📦',t:c.tod+' siparişin gönderim günü bugün',d:'Ivy’nin hazırladığı siparişleri kontrol et.',pri:2,cls:'org',v:'urgent',b:'Göster',lock:1});
+  if(c.ne)add({k:'ord-ne',ic:'🚚',t:c.ne+' sipariş kargoda ama Etsy’de “shipped” değil',d:'Takip numarasını kopyala, Etsy’de “Mark as shipped” yap.',pri:2,cls:'org',v:'shippedDs',b:'Göster',lock:1});
+  /* ödev: geciken ve 2 gün içinde bitenlerin hepsi; yoksa sıradaki bir tane */
+  var H=(c.hw||[]).filter(function(h){return h&&(h.status==='open'||h.status==='revise');}).map(function(h){var du=String(h.due||'').slice(0,10);return {h:h,n:BG_DAY.test(du)?szDiff(t,du):null};})
+    .sort(function(a,b){return (a.n==null?99999:a.n)-(b.n==null?99999:b.n);});
+  var near=H.filter(function(x){return x.n!=null&&x.n<=2;});
+  function hwT(x){return (x.h.status==='revise'?'Düzeltme: ':'Ödev: ')+String(x.h.title||'');}
+  near.forEach(function(x){add({k:'hw-'+x.h.id,ic:'📝',t:hwT(x),d:x.n<0?(-x.n)+' gün gecikti':x.n===0?'Son gün bugün':x.n===1?'Son gün yarın':'2 gün kaldı',pri:x.n<0?3:4,cls:x.n<=0?'red':'org',v:'sHw',b:'Ödeve git'});});
+  if(!near.length&&H.length){var x0=H[0];add({k:'hw-'+x0.h.id,ic:'📝',t:hwT(x0),d:x0.n==null?'Son günü yok':x0.n+' gün kaldı',pri:9,v:'sHw',b:'Ödeve git'});}
+  /* haftalık rapor: bu haftaki yoksa cuma-pazar arası, ya da son rapordan 8+ gün geçtiyse */
+  var ck=c.ck||{};
+  if(!ck.week){var lag=ck.last?szDiff(ck.last,t):null;
+    if(c.dow===0||c.dow>=5||(lag!=null&&lag>=8)||(lag==null&&(ck.age||0)>7))
+      add({k:'ck',ic:'📈',t:lag!=null&&lag>=8?lag+' gündür haftalık rapor yok':'Bu haftanın raporunu gönder',d:'3 dakika: ciro, sipariş, ziyaret ve bu haftanın engeli. Mentorun yorumlar.',pri:6,v:'sCheck',b:'Rapor yaz'});}
+  /* sezon: bugünden 3 gün içindeki ilk adım; bir kez "Yaptım" denince bir daha sorulmaz */
+  var best=null;(c.sz||[]).forEach(function(o){(o.st||[]).forEach(function(s){if(s.k==='day')return;var n=szDiff(t,s.d);if(n<0||n>3)return;
+    var key='sz-'+o.k+'-'+o.y+'-'+s.k;if(ever[key])return;if(!best||s.d<best.s.d)best={o:o,s:s,n:n,key:key};});});
+  if(best){var o=best.o,s1=best.s,rel=szRel(best.n),urgent=s1.k==='last'&&best.n<=1;
+    add({k:best.key,ic:o.ic,pri:urgent?3:7,cls:urgent?'org':'',v:'sezon',b:'Sezon',man:1,
+      t:s1.k==='prep'?o.n+' hazırlığı '+rel+' başlıyor':s1.k==='ads'?o.n+': reklam dönemi '+rel+' başlıyor':o.k==='lny'?'Çin Yeni Yılı: son tedarik siparişi önerisi '+rel:o.n+': son Çin siparişi '+rel,
+      d:s1.k==='prep'?'İlanları ve stoku hazırla; ürün aramada yer edinsin.':s1.k==='ads'?'Reklam ve Pinterest, Instagram paylaşımları için son haftalar.':o.k==='lny'?'Bayramda Çin’de üretim ve kargo durur; stoku önceden planla.':'Sonra verilen Çin siparişi özel güne yetişmeyebilir ('+c.ship+' gün kargo). Son sipariş tarihini mağaza duyurusuna yaz.'});}
+  if(c.rp)add({k:'rp',ic:'🗺️',t:'Sıradaki adım: '+c.rp.t,d:c.rp.sub||'',pri:8,act:'goLesson',l:c.rp.l,b:'Derse git'});
+  if(c.hs)add({k:'hs-'+c.hs.p,ic:'📊',t:c.hs.t,d:c.hs.d+(c.hs.w>0&&c.hs.d!=='Mağaza sağlığı'?' · −'+(Math.round(c.hs.w*10)/10)+' puan':''),pri:9,v:c.hs.v,b:'Git',man:1});
+  if(c.ak)add({k:'ak',ic:'🎓',t:c.ak.dk+' dk ders: '+c.ak.t,d:'Akademi · 3 soruluk mini sınavla',pri:10,a:'akGo',id:c.ak.id,b:'Başla'});
+  /* koç önerileri: program sonu, bugünkü çalışma, haftalık plan, randevu (ödev ve rapor yukarıda) */
+  (c.tips||[]).forEach(function(x,i){var act=x&&x[3];if(!act||act==='sHw'||act==='sCheck')return;
+    add({k:'tip-'+i,ic:x[0],t:x[1],d:x[2]||'',pri:act==='sQa'?5:act==='timerStart'?8:11,v:act==='timerStart'?'':act,act:act==='timerStart'?'timerStart':'',b:x[4]});});
+  T=T.filter(function(o){return !(o.man&&tod.indexOf(o.k)>=0);});
+  T.sort(function(a,b){return a.pri-b.pri;});
+  return T;}
+/* bugün yapılanların satırları */
+function bgDoneItems(L,lk){lk=lk||{};return (L||[]).map(function(x){var i=x.indexOf(':'),k=i>=0?x.slice(0,i):x,v=i>=0?x.slice(i+1):'';
+    if(k==='rp')return {ic:'🗺️',t:'Yol haritası: '+((lk.rp&&lk.rp[v])||'görev')};
+    if(k==='hw')return {ic:'📝',t:'Ödev teslim edildi'+(lk.hw&&lk.hw[v]?': '+lk.hw[v]:'')};
+    if(k==='ck')return {ic:'📈',t:'Haftalık rapor gönderildi'};
+    if(k==='st')return {ic:'⏱',t:'Çalışma: '+(lk.st||0)+' dk'};
+    if(k==='ak'){var a=lk.ak&&lk.ak[v];return {ic:'🎓',t:'Akademi: '+(a?a.t:'ders')+(a&&a.p?' (geçtin)':' (denedin)')};}
+    if(k==='mk')return {ic:'✅',t:bgMkLabel(v,lk.ev),mk:v};
+    return {ic:'✅',t:x};});}
+/* mentor özeti: seri, bugünkü iş sayısı, son etkin gün, kaç gündür sessiz */
+function bgSum(D,t){var K=bgStreak(D,t),ds=Object.keys(D).filter(function(d){return d<=t;}).sort(),last=ds.length?ds[ds.length-1]:'';
+  return {n:K.n,today:(D[t]||[]).length,last:last,quiet:last?szDiff(last,t):null};}
+
+/* ---------- öğrenci bağlamı ---------- */
+function bgCtxStu(s){var t=trToday(),late=0,tod=0,ne=0;
+  (S.orders||[]).forEach(function(o){var u='';try{u=urg(o);}catch(e){}if(u==='late')late++;else if(u==='today')tod++;try{if(VIEWS.shippedDs(o))ne++;}catch(e){}});
+  var wk=bgWeek(t),C=(s.checkins||[]),last=C.map(function(x){return bgTR(x.at);}).filter(Boolean).sort().pop()||'',cr=bgTR(s.createdAt);
+  var rp=null;try{var nx=progressOf(s).next;if(nx)rp={t:String(nx.t.t||''),sub:String((nx.m.icon||'')+' '+(nx.m.title||'')+' › '+(nx.l.title||'')).trim(),l:nx.l.id};}catch(e){}
+  var ak=null;try{var an=akNext(akGet());if(an)ak={id:an.id,t:an.ic+' '+an.t,dk:an.dk};}catch(e){}
+  var hs=null;try{var R=hsCalc(hsCtxStudent()),i=R.issues.filter(function(x){return x.w>0&&(x.p==='vitrin'||x.p==='star')&&(x.v||x.form);})[0];if(i)hs=bgHsAct(i);}catch(e){}
+  var tips=[];try{tips=coachTips(s)||[];}catch(e){}
+  var ship=17,sz=[];try{ship=szShip();sz=szList(t,100,ship);}catch(e){}
+  var Y={};try{Y=HSY.get()||{};}catch(e){}
+  return {t:t,dow:new Date(t+'T12:00:00').getDay(),late:late,tod:tod,ne:ne,hw:s.homework||[],ck:{week:C.some(function(x){return x.week===wk;}),last:last,age:cr?Math.max(0,szDiff(cr,t)):0},
+    tips:tips,sz:sz,ship:ship,rp:rp,ak:ak,hs:hs,mk:bgNorm(Y.bg)};}
+function bgLookups(s,akP,t){var rp=Object.create(null),hw=Object.create(null),ak=Object.create(null);
+  try{allTasks().forEach(function(x){rp[x.key]=String(x.t.t||'');});}catch(e){}
+  (s.homework||[]).forEach(function(h){if(h&&h.id)hw[h.id]=String(h.title||'');});
+  try{var d=(akP&&akP.d)||{};Object.keys(d).forEach(function(id){if(akHas(id))ak[id]={t:AK_BY[id].t,p:!!(d[id]&&d[id].p)};});}catch(e){}
+  return {rp:rp,hw:hw,ak:ak,st:Math.round(+((s.study||{})[t])||0),ev:SZ_EV};}
+function bgNow(s){var t=trToday(),akP=null,mk={};try{akP=akGet();}catch(e){}try{mk=bgNorm(HSY.get().bg);}catch(e){}
+  var D=bgActs(s,akP,mk);return {t:t,D:D,K:bgStreak(D,t),akP:akP};}
+function bgCelKey(){var w='';try{w=akWho();}catch(e){}return 'oh_bg_cel_'+w;}
+
+/* ---------- kart ---------- */
+function bgTaskLi(o){var btn='';
+  if(o.act==='goLesson')btn='<button class="sm pri" data-act="goLesson" data-l="'+esc(o.l)+'">'+esc(o.b)+'</button>';
+  else if(o.act==='timerStart')btn='<button class="sm pri" data-act="timerStart">'+esc(o.b)+'</button>';
+  else if(o.a==='akGo')btn='<button class="sm pri" data-a="akGo" data-id="'+esc(o.id)+'">'+esc(o.b)+'</button>';
+  else if(o.v)btn='<button class="sm" data-v="'+esc(o.v)+'">'+esc(o.b)+'</button>';
+  if(o.man)btn+='<button class="sm" data-a="bgDone" data-k="'+esc(o.k)+'">✓ Yaptım</button>';
+  return '<li class="'+(o.cls==='red'||o.cls==='org'?o.cls:'')+'"><span class="e" aria-hidden="true">'+esc(o.ic||'•')+'</span><span class="tx"><b>'+esc(o.t)+'</b>'+(o.d?'<small>'+esc(o.d)+'</small>':'')+'</span><span class="bt">'+btn+'</span></li>';}
+function bgCardHTML(s){if(S.role!=='student'||!s)return '';
+  var c=bgCtxStu(s),N=bgNow(s),t=N.t,D=N.D,K=N.K,W=bgWeekDots(D,t,K.rest),T=bgTasks(c),done=D[t]||[],DI=bgDoneItems(done,bgLookups(s,N.akP,t));
+  var n=done.length,show=S.bgAll?T:T.slice(0,5),act=W.filter(function(x){return x.on;}).length;
+  var dname='';try{dname=new Date(t+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});}catch(e){dname=t;}
+  var h='<div class="card bg-card" id="bg_card"><div class="bg-head"><h3>☀️ Bugün <span class="hint">'+esc(dname)+'</span></h3>'
+    +'<span class="bg-fire'+(K.n?'':' off')+'" title="Günlük seri: en az bir iş yaptığın günler. Haftada bir boş gün seriyi bozmaz.">🔥 '+(K.n?K.n+' gün seri':'Seriyi başlat')+'</span></div>'
+    +'<div class="bg-week" role="img" aria-label="Bu hafta '+act+' gün iş yapıldı">'+W.map(function(x,i){return '<span class="'+(x.on?'on':x.rest?'rest':'')+(x.now?' now':'')+'" title="'+esc(szFmt(x.d))+(x.on?' · iş yapıldı':x.rest?' · dinlenme günü':'')+'"><i>'+(x.on?'✓':x.rest?'z':'')+'</i>'+BG_WD[i]+'</span>';}).join('')+'</div>'
+    +'<div class="bg-goal"><span>Günün hedefi <b>'+Math.min(n,BG_GOAL)+'/'+BG_GOAL+'</b>'+(n>BG_GOAL?' <span class="hint">(+'+(n-BG_GOAL)+')</span>':'')+'</span>'+pbar(Math.min(100,n*100/BG_GOAL),'var(--amber-hi)')+'</div>';
+  if(show.length)h+='<ul class="bg-list">'+show.map(bgTaskLi).join('')+'</ul>';
+  else h+='<div class="hint" style="margin-top:12px">'+(n?'Bugünlük bu kadar 🎉 Yarın yeni işler çıkar.':'Bekleyen iş yok. Akademi’den bir ders ya da yol haritasından bir adım seçebilirsin.')+'</div>';
+  if(T.length>5)h+='<button class="sm" style="margin-top:8px" data-a="bgMore">'+(S.bgAll?'Daha az göster':'+'+(T.length-5)+' iş daha')+'</button>';
+  if(DI.length)h+='<div class="bg-done"><div class="hint" style="margin-top:12px">✓ Bugün yaptıkların</div><ul class="bg-list">'+DI.map(function(x){
+      return '<li><span class="e" aria-hidden="true">'+esc(x.ic)+'</span><span class="tx"><b>'+esc(x.t)+'</b></span>'+(x.mk?'<span class="bt"><button class="sm ghost" data-a="bgUndo" data-k="'+esc(x.mk)+'">Geri al</button></span>':'')+'</li>';}).join('')+'</ul></div>';
+  h+='<div class="hint" style="margin-top:10px">Yol haritası görevi, ödev, haftalık rapor, akademi dersi ve çalışma süresi kendiliğinden sayılır. Seri için günde bir iş yeter; haftada bir boş gün seriyi bozmaz.</div></div>';
+  if(n>=BG_GOAL){var ck=bgCelKey();if(store.get(ck)!==t){store.set(ck,t);setTimeout(function(){try{toast('☀️ Günün hedefi tamam! 🔥 '+K.n+' gün seri');}catch(e){}},700);}}
+  return h;}
+
+/* ---------- işaretleme ve iki cihaz birleştirmesi ---------- */
+/* plan birleştirmesi "yeni olan kazanır": başka cihazdan aynı gün konan işaretler kaybolmasın diye işaretten sonra sunucudaki bg ile birleşim alınır.
+   Bu oturumda geri alınanlar birleşimle geri gelmez. */
+function bgMark(k,on){var P=HSY.get(),t=trToday(),M=bgNorm(P.bg),L=(M[t]||[]).slice(),i=L.indexOf(k);
+  if(on&&i<0)L.push(k);if(!on&&i>=0)L.splice(i,1);if(L.length)M[t]=L.slice(-8);else delete M[t];
+  S._bgDel=S._bgDel||{};if(on)delete S._bgDel[t+'|'+k];else S._bgDel[t+'|'+k]=1;
+  P.bg=M;HSY.save(P);clearTimeout(S._bgUT);S._bgUT=setTimeout(bgUnion,400);}
+async function bgUnion(){if(!akOk()||S._bgU)return;S._bgU=1;
+  try{var r=await api('planLoad',S.pass,'yol'),sv=bgNorm(r&&r.data&&r.data.bg),P=HSY.get(),loc=bgNorm(P.bg),u=bgUnionMk(loc,sv),del=S._bgDel||{};
+    Object.keys(del).forEach(function(x){var p=x.split('|'),L=u[p[0]];if(!L)return;var j=L.indexOf(p[1]);if(j>=0)L.splice(j,1);if(!L.length)delete u[p[0]];});
+    if(JSON.stringify(u)!==JSON.stringify(loc)){P.bg=u;HSY.save(P);if(S.view==='sHome')render();}}catch(e){}finally{S._bgU=0;}}
+ACT.bgDone=function(x){var k=String((x&&x.dataset&&x.dataset.k)||'');if(!BG_KEY.test(k)||S.role!=='student')return;var s=me();if(!s)return;
+  var b=bgNow(s),n0=(b.D[b.t]||[]).length;bgMark(k,true);var a=bgNow(s),n1=(a.D[a.t]||[]).length;
+  if(n0<BG_GOAL&&n1>=BG_GOAL){store.set(bgCelKey(),a.t);toast('☀️ Günün hedefi tamam! 🔥 '+a.K.n+' gün seri');}
+  else toast('✓ Kaydedildi · 🔥 '+a.K.n+' gün seri');
+  render();};
+ACT.bgUndo=function(x){var k=String((x&&x.dataset&&x.dataset.k)||'');if(!BG_KEY.test(k)||S.role!=='student')return;bgMark(k,false);toast('Geri alındı');render();};
+ACT.bgMore=function(){S.bgAll=!S.bgAll;render();};
+
+/* ---------- Panom: kart en üstte; koç önerileri kartın içinde ---------- */
+var __bgSH=sHome;sHome=function(s){var card='';try{card=bgCardHTML(s);}catch(e){card='';try{console.warn('Bugün kartı',e);}catch(e2){}}
+  S._bgOn=!!card;var h;try{h=__bgSH.apply(this,arguments);}finally{S._bgOn=false;}
+  if(card&&typeof h==='string'){var i=h.indexOf('<div class="kpis">');h=i>=0?h.slice(0,i)+card+h.slice(i):card+h;}return h;};
+var __bgCH=coachHTML;coachHTML=function(s){if(S._bgOn&&S.role==='student')return '';return __bgCH.apply(this,arguments);};
+
+/* ---------- mentor: 🔥 Seri sütunu ve öğrenci kartı rozeti ---------- */
+function bgStuSum(s){var a=S.akPeek&&S.akPeek[s.id],y=S.hsPeek&&S.hsPeek[s.id];return bgSum(bgActs(s,(a&&a.P)||null,(y&&y.P&&y.P.bg)||null),trToday());}
+function bgSumHTML(z){if(z.n)return '<b>🔥 '+z.n+' gün</b><div class="hint">bugün '+z.today+' iş</div>';
+  if(z.quiet==null)return '<span class="hint">henüz etkinlik yok</span>';
+  return '<b style="color:var(--amber)">💤 '+z.quiet+' gündür sessiz</b><div class="hint">son: '+esc(szFmt(z.last))+'</div>';}
+hsMentorHTML=function(){var all=((S.mentor&&S.mentor.students)||[]).filter(function(s){return (s.status||'active')==='active';});
+  var h='<div class="card"><b>📊 Öğrencilerin mağaza sağlığı</b><div class="hint" style="margin-top:4px">Puan 100 üzerinden yalnız mağaza başlıklarından: vitrin ve ilanlar, kargo düzeni, Star Seller rakamları (öğrenci girer). Verisi olmayan başlık hesaba katılmaz. 🧭 Düzen sütunu (rapor, yol haritası, akademi, ödev) puana katılmaz; koçluk düzenini gösterir. 🔥 Seri: öğrencinin iş yaptığı ardışık günler (yol haritası, ödev, rapor, akademi, çalışma süresi, Bugün kartındaki “Yaptım”); haftada bir boş gün seriyi bozmaz.</div><div class="kv" style="margin-top:10px"><button data-a="hsPeekRe">'+ic('refresh')+' Yenile</button></div></div>';
+  if((+S.ek||0)<7)return h+'<div class="card"><div class="hint">Öğrenci rakamlarını okumak için sunucu eki v7 gerekiyor.</div></div>';
+  if(!all.length)return h+emptyBox('cap','Aktif öğrenci yok','');
+  setTimeout(async function(){var ch=await hsPeekBoth(false);if(ch&&S.view==='mentor'&&!S.mSid&&S.mPanel==='saglik')render();},40);
+  var rows=all.map(function(s){var R=hsCalc(hsCtxAdminStu(s)),pc=function(k){var p=R.P.filter(function(x){return x.k===k;})[0];return p.na?'<span class="hint">—</span>':Math.round(p.pts)+'<span class="hint">/25</span>';},top=hsTop(R),z=null;
+    try{z=bgStuSum(s);}catch(e){}
+    return '<tr><td><b>'+esc(s.name||'')+'</b><div class="hint">'+esc(s.store||'')+'</div></td><td><div class="kv" style="gap:8px;align-items:center">'+hsRing(R,true)+hsBandChip(R)+'</div></td><td>'+pc('vitrin')+'</td><td>'+pc('kargo')+'</td><td>'+pc('star')+'</td><td>'+pc('duzen')+'</td><td>'+(z?bgSumHTML(z):'<span class="hint">—</span>')+'</td><td>'+(top?esc(top.t):'<span class="hint">—</span>')+'</td><td><button class="sm" data-sid="'+esc(s.id)+'" data-a="hsStu">Aç</button></td></tr>';}).join('');
+  return h+'<div class="card"><div class="ak-scroll"><table class="ak-tbl" style="min-width:920px"><thead><tr><th>Öğrenci</th><th>Puan</th><th>🛍️ Vitrin</th><th>📦 Kargo</th><th>⭐ Star</th><th>🧭 Düzen</th><th>🔥 Seri</th><th>En büyük eksik</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';};
+function bgChipPaint(){if(S.role!=='admin'||S.view!=='mentor'||S.mSid||S.mPanel)return;var M=(S.mentor&&S.mentor.students)||[];
+  [].forEach.call(document.querySelectorAll('.stu[data-sid]'),function(el){var old=el.querySelector('.bg-chip'),sid=el.getAttribute('data-sid'),s=M.filter(function(x){return x.id===sid;})[0];
+    if(!s||(s.status||'active')!=='active'){if(old)old.remove();return;}
+    var z=bgStuSum(s),txt=z.n?'🔥 '+z.n+' gün seri':z.quiet==null?'💤 henüz etkinlik yok':'💤 '+z.quiet+' gündür sessiz',cls='hs-chip bg-chip '+(z.n?'bg-on':'bg-off');
+    if(old&&old.className===cls&&old.textContent===txt)return;if(!old){old=document.createElement('div');el.appendChild(old);}old.className=cls;old.textContent=txt;});}
+var __bgCP=hsChipPaint;hsChipPaint=function(){var r=__bgCP.apply(this,arguments);try{bgChipPaint();}catch(e){}return r;};
+
+/* ---------- yenilikler: her rol yalnız açabildiği sayfaların haberini görür ---------- */
+/* "act:" ile başlayanlar sayfa değil eylem: yönetici hepsini, öğrenci yalnız robotu görür; 'uyum' İlan stüdyosu süzgecidir */
+function bgNewsOk(n){var v=String((n&&n[4])||'');if(v.indexOf('act:')===0)return S.role==='admin'||v==='act:aiOpen';if(v==='uyum')v='ilan';try{return !v||validView(v);}catch(e){return true;}}
+var __bgNS=ohNewsShow;ohNewsShow=function(){var keep=OH_NEWS;
+  try{OH_NEWS=keep.filter(bgNewsOk);return __bgNS.apply(this,arguments);}finally{OH_NEWS=keep;}};
+
+/* ---------- arama, harita, robot, yenilikler ---------- */
+var __bgPP=palPages;palPages=function(){var r=__bgPP.apply(this,arguments);try{if(S.role==='student')r.push({k:'page',ic:ic('home'),label:'Bugün kartı ve günlük seri',kw:'bugun gorev yapilacak seri streak hedef gunluk is',run:function(){goView('sHome');}});}catch(e){}return r;};
+var __bgHR=hrItems;hrItems=function(){var L=__bgHR.apply(this,arguments);try{if(L&&L[0]&&Array.isArray(L[0][1])){
+  if(S.role==='student')L[0][1].push(['☀️','Bugün kartı','Panom’un en üstünde günün işleri: siparişler, ödev, rapor, sezon adımı, yol haritası, mağaza sağlığı, akademi. Günlük seri ve günün hedefi (3 iş).',function(){goView('sHome');},'bugun gorev seri streak hedef']);
+  if(S.role==='admin')L[0][1].push(['🔥','Öğrenci serisi','Mentörlük › 📊 Sağlık tablosunda her öğrencinin günlük serisi ve bugünkü iş sayısı; öğrenci kartında “N gündür sessiz” uyarısı.',function(){S.mSid=null;S.mPanel='saglik';goView('mentor');},'seri streak sessiz etkinlik ogrenci takip']);}}catch(e){}return L;};
+if(typeof rbSug==='function'){var __bgRS=rbSug;rbSug=function(){var L=__bgRS.apply(this,arguments);try{if(S.role==='student'&&S.view==='sHome'){var q='Bugün ilk neyi yapmalıyım?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
+try{OH_NEWS.push([63,'☀️','Bugün kartı','Panom’un en üstünde günün işleri tek listede: siparişler, ödev, haftalık rapor, sezon adımı, yol haritası, mağaza sağlığı, akademi. Günlük seri (haftada bir boş gün bozmaz) ve günün hedefi.','sHome']);
+  OH_NEWS.push([63,'🔥','Öğrenci serisi','Mentörlük › 📊 Sağlık tablosunda öğrencinin günlük serisi ve bugünkü iş sayısı; öğrenci kartında “N gündür sessiz” uyarısı.','mentor']);}catch(e){}
 </script>
 </body>
 </html>
