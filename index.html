@@ -5674,6 +5674,102 @@ function kgHomeRow(){try{var d=kgData('own');if(!d.check.length&&!d.enter.length
 var __kgAL=applyLoad;applyLoad=function(d){var r=__kgAL.apply(this,arguments);
   try{if(S.role==='admin'&&!store.get('oh_news36')){store.set('oh_news36','1');setTimeout(function(){toast('🆕 Yeni: Kargo radarı · Kokpit › Kargo radarı');},2500);}}catch(e){}
   return r;};
+
+/* ================= v37 (07.12.2026): 🛰 17TRACK durum okuyucu ================= */
+/* 17TRACK sayfasındaki yer imi (track-sync.js) ekranda görünen takip kartlarını buraya yollar.
+   Order Hub numaraları siparişlerle eşler, "varış ülkesine ulaştı" önerisi çıkarır; işaret ancak önizleme onaylanınca yazılır.
+   Okunan son durumlar yalnız bu tarayıcıda tutulur (oh_kg_trk); sunucuya yalnız "Arrived:" satırı gider. */
+(function(){var st=document.createElement('style');st.textContent=`
+.kg-btn button.go{width:auto;height:auto}
+.kg-seen{flex-basis:100%;font-size:12px;color:var(--ink-2);line-height:1.35;max-width:340px;white-space:normal}
+.kg-seen b{color:var(--ink)}
+.kg-sync{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 0;padding:10px 14px;border:1px dashed var(--line);border-radius:14px;font-size:13px}
+.kg-sync button{min-height:30px;font-size:12.5px;padding:4px 12px;border-radius:999px}
+.kg-pv td{vertical-align:top}.kg-pv .kg-ev{max-width:300px;font-size:12.5px;color:var(--ink-2)}
+`;document.head.appendChild(st);})();
+
+var TR_ORIGIN=/^https:\/\/([a-z0-9-]+\.)?17track\.net$/;
+function kgSeenMap(){return kgLocal('oh_kg_trk');}
+function kgAgo(ms){var m=Math.max(0,Math.round((Date.now()-ms)/60000));return m<1?'az önce':m<60?m+' dk önce':m<1440?Math.round(m/60)+' sa önce':Math.round(m/1440)+' gün önce';}
+function kgSeenHtml(x){try{var M=kgSeenMap();return x.trk.map(function(n){var r=M[String(n).toUpperCase()];if(!r)return '';
+  return '<div class="kg-seen">17TRACK: <b>'+esc(r.st||'sonuç yok')+'</b>'+(r.at?' · '+esc(String(r.at).slice(0,10)):'')+(r.ev?' · '+esc(String(r.ev).slice(0,90)):'')+' <span class="hint">('+esc(kgAgo(r.seen||0))+' okundu)</span></div>';}).join('');}catch(e){return '';}}
+var __kgL37=kgLinks;kgLinks=function(x){return __kgL37.apply(this,arguments)+kgSeenHtml(x);};
+/* 17TRACK satırından varış tahmini: ['yes'|'maybe'|'no'|'na', gerekçe] */
+function kgGuess(r,o){
+  var st=String(r.st||'').toLowerCase(),dest=String((o&&o.country)||'').trim().toLowerCase(),from=String(r.from||'').trim().toLowerCase(),ev=String(r.ev||'').toLowerCase();
+  if(!st||/not found|expired/.test(st))return ['na','17TRACK bu numarayı izleyemiyor ya da kayıt yok: taşıyıcı sitesinden bak'];
+  if(/info received/.test(st))return ['no','yalnız etiket oluşturulmuş, taşıyıcı paketi almamış'];
+  if(/delivered|out for delivery|pick ?up|undelivered/.test(st))return ['yes','17TRACK durumu: '+r.st];
+  if(/alert/.test(st))return ['maybe','17TRACK uyarı veriyor: takip sayfasına bak'];
+  if(dest&&from&&from===dest)return ['yes','varış ülkesinin taşıyıcısı paketi taradı'];
+  if(dest&&dest.length>3&&ev.indexOf(dest)>=0)return ['maybe','son hareket varış ülkesini anıyor'];
+  if(/arriv\w* (at|in) (the )?destination|destination country|import (customs )?clear|handed over to (the )?(local|last)|last[- ]mile|local (delivery|carrier|courier|post)/.test(ev))return ['maybe','son hareket varış ülkesine girişi anıyor'];
+  return ['no','yolda, henüz varış ülkesinde görünmüyor'];
+}
+async function kgSetArr(o,on,d){
+  if(S.role==='admin'){
+    var lines=String(o.agentNote||'').split('\n').filter(function(l){return l&&!/^Arrived: /.test(l);});if(on)lines.push('Arrived: '+d);
+    var note=lines.join('\n');await api('saveOrder',S.pass,{id:o.id,agentNote:note});o.agentNote=note;
+  }else{var m=kgLocal('oh_kg_arr');if(on)m[o.id]=d;else delete m[o.id];store.set('oh_kg_arr',JSON.stringify(m));}
+}
+function kgTrackPlan(rows){
+  var by={};(S.orders||[]).forEach(function(o){if(ohArch(o)||o.status==='cancelled')return;kgTrks(o).forEach(function(n){(by[n.toUpperCase()]=by[n.toUpperCase()]||[]).push(o);});});
+  return rows.map(function(r){var L=by[r.n]||[];if(!L.length)return {r:r,o:null,g:['na','Order Hub’da bu takip numarasıyla sipariş yok']};
+    var o=L[0],arr=kgArr(o),g=kgGuess(r,o);
+    return {r:r,o:o,g:g,has:!!(arr&&(arr.src==='not'||arr.src==='yerel')),date:/^\d{4}-\d{2}-\d{2}/.test(r.at||'')&&g[0]==='yes'?String(r.at).slice(0,10):trToday()};});
+}
+function kgTrackModal(plan,reply){
+  var W=plan.filter(function(p){return p.o&&!p.has&&(p.g[0]==='yes'||p.g[0]==='maybe');});
+  var tag=function(p){return p.has?'<span class="dc-tag g">zaten işaretli</span>':p.g[0]==='yes'?'<span class="dc-tag g">vardı</span>':p.g[0]==='maybe'?'<span class="dc-tag">belirsiz, sen karar ver</span>':p.g[0]==='no'?'<span class="hint">yolda</span>':'<span class="hint">izlenemedi</span>';};
+  var row=function(p,i){var w=p.o&&!p.has&&(p.g[0]==='yes'||p.g[0]==='maybe');
+    return '<tr><td>'+(w?'<input type="checkbox" data-kgi="'+i+'" '+(p.g[0]==='yes'?'checked':'')+'>':'')+'</td><td>'+(p.o?'<b>#'+esc(p.o.etsyOrderId||p.o.id)+'</b><div class="hint">'+esc(p.o.store)+' · '+esc(p.o.country||'')+'</div>':'<span class="hint">eşleşmedi</span>')+'</td><td class="ds-num">'+esc(p.r.n)+'<div class="hint">'+esc(p.r.car||'')+'</div></td><td><b>'+esc(p.r.st||'sonuç yok')+'</b><div class="hint">'+esc(p.r.at||'')+'</div></td><td class="kg-ev">'+esc(String(p.r.ev||'').slice(0,160))+'</td><td>'+tag(p)+'<div class="hint">'+esc(p.g[1])+'</div></td></tr>';};
+  modal('<h2>🛰 17TRACK → Order Hub</h2><p class="hint">'+plan.length+' takip numarası okundu. Hiçbir şey henüz yazılmadı. “Vardı” önerisi: 17TRACK teslim / dağıtımda diyorsa ya da paketi varış ülkesinin kendi taşıyıcısı taradıysa. Emin olmadıklarım işaretsiz gelir.</p>'
+    +'<div class="tscroll" style="max-height:52vh;overflow:auto"><table class="ds-t kg-pv"><thead><tr><th></th><th>Sipariş</th><th>Takip no</th><th>17TRACK</th><th>Son hareket</th><th>Öneri</th></tr></thead><tbody>'+plan.map(row).join('')+'</tbody></table></div>'
+    +'<div class="kv" style="justify-content:space-between;margin-top:14px"><span class="hint" id="kgmsg">'+(W.length?'':'İşaretlenecek yeni varış yok.')+'</span><span><button data-a="close">Kapat</button> <button class="pri" id="kggo" '+(W.length?'':'disabled')+'>Seçilenleri “vardı” işaretle</button></span></div>',{cls:'wide'});
+  var go=$('#kggo');if(!go)return;
+  go.onclick=async function(){
+    var sel=[].slice.call(document.querySelectorAll('#sheet [data-kgi]:checked')).map(function(x){return plan[+x.dataset.kgi];}).filter(Boolean);
+    if(!sel.length){oops('Seçili satır yok');return;}
+    go.disabled=true;var ok=0,bad=[];
+    for(var i=0;i<sel.length;i++){var p=sel[i];$('#kgmsg').textContent='Yazılıyor… '+(i+1)+'/'+sel.length;
+      try{await kgSetArr(p.o,true,p.date);ok++;}catch(e){bad.push('#'+p.o.etsyOrderId+': '+(e.message||e));}}
+    var msg=ok+' sipariş “vardı” işaretlendi'+(bad.length?' · '+bad.length+' yazılamadı':'');
+    reply({msg:msg});closeModal();toast('🛰 '+msg+(bad.length?' ('+bad.join('; ').slice(0,120)+')':''));
+    S._shell=null;if(S.view==='kargo')render();else goView('kargo');
+  };
+}
+window.addEventListener('message',function(e){
+  var d=e.data||{};if(!TR_ORIGIN.test(e.origin))return;
+  var reply=function(m){try{e.source.postMessage(Object.assign({type:'oh-track-res'},m),e.origin);}catch(x){}};
+  if(d.type==='oh-hello'){if(['admin','student'].includes(S.role)){try{e.source.postMessage({type:'oh-ready'},e.origin);}catch(x){}}return;}
+  if(d.type!=='oh-track')return;
+  if(!['admin','student'].includes(S.role)){reply({error:'Order Hub’a giriş yap'});return;}
+  try{
+    var cut=function(v,n){return String(v==null?'':v).replace(/[\u0000-\u001f]/g,' ').slice(0,n);};
+    var rows=(Array.isArray(d.rows)?d.rows:[]).slice(0,200).map(function(r){r=r||{};return {n:cut(r.n,40).toUpperCase().replace(/[^A-Z0-9]/g,''),st:cut(r.st,40),from:cut(r.from,40),car:cut(r.car,40),to:cut(r.to,40),at:cut(r.at,16),ev:cut(r.ev,240)};}).filter(function(r){return r.n.length>=8;});
+    if(!rows.length){reply({error:'takip satırı gelmedi'});return;}
+    var M=kgSeenMap(),now=Date.now();rows.forEach(function(r){M[r.n]={st:r.st,at:r.at,ev:r.ev,from:r.from,car:r.car,to:r.to,seen:now};});
+    Object.keys(M).forEach(function(k){if(now-(M[k].seen||0)>45*864e5)delete M[k];});store.set('oh_kg_trk',JSON.stringify(M));
+    var plan=kgTrackPlan(rows),hit=plan.filter(function(p){return p.o;}).length;
+    reply({msg:rows.length+' takip alındı · '+hit+' sipariş eşleşti · Order Hub’da önizleme açık'});
+    kgTrackModal(plan,reply);
+    if(S.view==='kargo')render();
+  }catch(err){reply({error:String(err.message||err)});}
+});
+function kgSyncBar(){var M=kgSeenMap(),K=Object.keys(M),last=K.reduce(function(m,k){return Math.max(m,M[k].seen||0);},0);
+  return '<div class="kg-sync"><span>🛰 <b>Otomatik varış kontrolü:</b> numaraları 17TRACK’te aç, orada “17TRACK → Order Hub” yer imine bas; durumlar buraya gelir, varanları tek onayla işaretlersin.'+(last?' <span class="hint">Son okuma '+esc(kgAgo(last))+'.</span>':'')+'</span><button data-a="kgbml">Yer imini kur</button></div>';}
+var __kgV37=kargoView;kargoView=async function(){var h=await __kgV37.apply(this,arguments);try{return h.replace('<div class="kg-rule">',kgSyncBar()+'<div class="kg-rule">');}catch(e){return h;}};
+ACT.kgbml=async function(){
+  modal('<h2>🛰 17TRACK yer imi</h2><p>17TRACK sayfasında görünen takip durumlarını tek tuşla Order Hub’a getirir. 17TRACK’te hiçbir şey değişmez; yalnız ekrandaki sonuçlar okunur.</p>'
+    +'<ol style="line-height:1.8"><li>Aşağıdaki düğmeyi <b>yer imleri çubuğuna sürükle</b> (bir kez).</li><li>Kargo radarında <b>“hepsini 17TRACK’te aç”</b>a bas; sonuçların yüklenmesini bekle.</li><li>17TRACK sekmesinde yer imine bas. Order Hub’da önizleme açılır.</li><li>Varanları onayla: sipariş “Etsy’ye girilecek” listesine geçer.</li></ol>'
+    +'<div id="kgbml" style="margin:12px 0">…</div><p class="hint">Royal Mail gibi bazı taşıyıcıları 17TRACK izleyemez; onlar için satırdaki taşıyıcı bağlantısını kullan ve “Vardı ✓”e elle bas.</p>'
+    +'<div class="kv" style="justify-content:flex-end"><button class="pri" data-a="close">Tamam</button></div>');
+  var el=$('#kgbml');
+  try{var code=await (await fetch('track-sync.js',{cache:'no-store'})).text();
+    el.innerHTML='<a class="bml">🛰 17TRACK → Order Hub</a>';var a=el.querySelector('a');a.setAttribute('href','javascript:'+encodeURIComponent(code));
+    a.onclick=function(ev){ev.preventDefault();toast('Bu düğmeyi yer imleri çubuğuna sürükle, sonra 17TRACK sayfasında tıkla.');};
+  }catch(e){el.textContent='track-sync.js: '+e.message;}
+};
 </script>
 </body>
 </html>
