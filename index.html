@@ -7438,6 +7438,363 @@ var __bbHR=hrItems;hrItems=function(){var L=__bbHR.apply(this,arguments);try{var
 var __bbAH=adminHome;adminHome=function(){var h=__bbAH.apply(this,arguments);try{var c=bbHomeCard();if(c&&typeof h==='string')h=h.replace('<div class="card"><h3>Kısayollar</h3>',c+'<div class="card"><h3>Kısayollar</h3>');}catch(e){}return h;};
 var __bbAL=applyLoad;applyLoad=function(d){var r=__bbAL.apply(this,arguments);try{if(!S._bbOnce&&S.role==='admin'){S._bbOnce=1;setTimeout(function(){ekCaps().then(function(){if(!bbSrvOk()||S._bbPulled)return null;S._bbPulled=1;return bbPull().then(function(pr){if(pr==='local')bbPush();if(pr==='server'&&['home','buybox'].indexOf(S.view)>=0&&!$('#modal').classList.contains('on'))render();});}).catch(function(){});},2600);}}catch(e){}return r;};
 try{OH_NEWS.push([51,'🏷️','Buybox planı','Her ürünün kendi indirim planı, ortalama plan, buybox günleri, kâr tabanı ve Etsy’de kurulacak hazır indirim listeleri. Pazarlama › Buybox planı.','buybox']);}catch(e){}
+
+/* ================= v52 (07.12.2026): 🎮 Oyun · Kıvılcım (siparişle gelişen RGB karakter) ================= */
+/* Kullanıcı isteği (07.12 22:15): "Order Hub'ı ve Etsy pazarlama işini mini oyuna çevir; her sipariş gerçekten bir şey
+   kazandırdığını hissettirsin; mini oyun ekle; RGB gelişen bir karakter."
+   - XP gerçek veriden hesaplanır (hile yok, saklamaya gerek yok): her sipariş 100 + tutar ($ başına 1, en çok 150)
+     + çoklu ürün 50 + kargolandı 30 + teslim 30 + ilk kez gelen ülke 150. Rozetler de veriden (sipariş, ülke, seri, ciro…).
+   - Kıvılcım 6 aşamada evrilir: Yumurta (Lv1) → Yavru (5) → Kaşif (10) → Tüccar (20) → Usta (35) → Efsane (50).
+     Renkler sürekli döner (RGB); aşama büyüdükçe hızlanır, anten, çanta, kanat, taç gelir.
+   - Elmas (💎): sipariş başına 5, rozet başına 20, görev, sandık ve mini oyundan. Dükkânda renk, şapka, aksesuar alınır.
+   - Oyun hakkı (⚡): oyun açıldıktan sonra gelen her sipariş +1, her gün +1, başta 3. "Kargo Yakala" mini oyunu.
+   - Günlük 3 görev (pazarlama işleri dahil: Pinterest dosyası, buybox, reklam adayları, ilan stüdyosu…). Kendiliğinden
+     tamamlananlar (sipariş geldi, geciken yok, takip girildi) ve sayfaya bakınca tamamlananlar.
+   - Yeni sipariş gelince köşede kutlama: kazanılan XP, elmas, oyun hakkı; seviye atlama ve evrim.
+   - Oyun durumu (görevler, elmas harcaması, kostüm, rekor) sunucuda (ek v5 planSave 'oyun') ve tarayıcıda (oh_oyun).
+     Alıcı bilgisi okunmaz; siparişten yalnız tarih, durum, ülke, adet, tutar ve ilan numarası kullanılır. */
+(function(){var st=document.createElement('style');st.textContent=`
+@keyframes oyHue{to{filter:hue-rotate(360deg)}}
+@keyframes oyBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes oyFlow{to{background-position:200% 0}}
+@keyframes oyConf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+@keyframes oyIn{0%{transform:translateY(30px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.oy-ch{display:block;overflow:visible}.oy-ch .rgb{animation:oyHue var(--sp,8s) linear infinite}.oy-ch .bob{animation:oyBob 3s ease-in-out infinite}
+.oy-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:14px;padding:12px 16px;border-radius:18px;cursor:pointer;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--violet) 16%,var(--surface)),color-mix(in srgb,var(--blue) 10%,var(--surface)));border:1px solid var(--line)}
+.oy-hero:hover{border-color:var(--violet)}.oy-hero h3{margin:0;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.oy-lv{font-weight:800;background:linear-gradient(90deg,#ff3b6b,#ffb02b,#3bd16b,#3b9bff,#a35bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.oy-bar{height:10px;border-radius:999px;background:var(--surface-3);overflow:hidden;margin:7px 0 5px}
+.oy-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff3b6b,#ffd23b,#3bd16b,#3bc8ff,#9b5bff,#ff3b6b);background-size:200% 100%;animation:oyFlow 4s linear infinite}
+.oy-stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink-2)}.oy-stats b{color:var(--ink)}
+.oy-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+@media(max-width:1000px){.oy-grid{grid-template-columns:1fr}}.oy-grid>.card{margin:0;min-width:0}
+.oy-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:560px){.oy-top{grid-template-columns:1fr;justify-items:center;text-align:center}.oy-top .oy-stats{justify-content:center}}
+.oy-stage{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 2px;margin-top:10px}
+.oy-stage>div{flex:none;width:84px;text-align:center;font-size:11.5px;color:var(--ink-2);border-radius:12px;padding:4px 0}
+.oy-stage>div.on{color:var(--ink);font-weight:700;background:var(--surface-2)}.oy-stage>div.lock .oy-ch{filter:grayscale(1);opacity:.35}
+.oy-q{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.oy-q:first-child{border-top:0}.oy-q .ck{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface-3);font-size:13px}
+.oy-q.ok .ck{background:var(--green-bg);color:var(--green)}.oy-q.got{opacity:.6}.oy-q small{display:block;color:var(--ink-2);font-size:12px}
+.oy-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.oy-badge{border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;font-size:11.5px;color:var(--ink-2)}
+.oy-badge .e{font-size:26px;display:block;line-height:1.2}.oy-badge b{display:block;font-size:12.5px;color:var(--ink)}.oy-badge.lock{opacity:.4;filter:grayscale(1)}
+.oy-shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.oy-item{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:12px;display:grid;gap:4px;justify-items:center}
+.oy-item.on{border-color:var(--violet);box-shadow:0 0 0 2px color-mix(in srgb,var(--violet) 30%,transparent)}.oy-item button{min-height:30px;font-size:12px;padding:3px 10px}
+.oy-game{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0b1030;touch-action:none;user-select:none;-webkit-user-select:none}
+.oy-game canvas{display:block;width:100%;height:340px}
+.oy-ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;background:rgba(5,8,25,.62);padding:16px}.oy-ov[hidden]{display:none}
+.oy-ov p{margin:4px 0;opacity:.9;font-size:13px}.oy-ov h3{color:#fff}
+.oy-cel{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}
+.oy-cel i{position:absolute;left:50%;top:45%;width:9px;height:14px;border-radius:2px;animation:oyConf 1.7s ease-out forwards}
+.oy-pop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9999;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;
+  width:min(360px,calc(100vw - 32px));padding:10px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--violet);box-shadow:0 12px 40px rgba(0,0,0,.25);cursor:pointer;animation:oyIn .4s ease-out}
+.oy-pop b{font-size:14px}.oy-pop small{display:block;color:var(--ink-2);font-size:12px;margin-top:2px}
+@media(prefers-reduced-motion:reduce){.oy-ch .rgb,.oy-ch .bob,.oy-bar i,.oy-pop{animation:none}}
+`;document.head.appendChild(st);})();
+
+/* ---------- karakter ---------- */
+var OY_STAGES=[{lv:1,n:'Yumurta'},{lv:5,n:'Yavru Kıvılcım'},{lv:10,n:'Kaşif'},{lv:20,n:'Tüccar'},{lv:35,n:'Usta'},{lv:50,n:'Efsane'}];
+var OY_PAL={rgb:['#ff3b6b','#3bff9b','#3b8bff'],neon:['#ff2bd6','#2bf0ff','#b46bff'],okyanus:['#2b7bff','#2bd6c8','#5be3ff'],gunbatimi:['#ff7a2b','#ff3b8b','#ffd23b'],orman:['#2bd66b','#a0ff3b','#2bb5a0'],altin:['#ffd23b','#ffb02b','#fff0a0']};
+var __oyId=0;
+function oyStage(lv){var s=0;OY_STAGES.forEach(function(x,i){if(lv>=x.lv)s=i;});return s;}
+function oyHat(h,st){var y=st===0?32:30;
+  if(h==='santa')return '<path d="M38 '+(y+7)+' C44 '+(y-14)+' 70 '+(y-22)+' 86 '+(y-8)+' L82 '+(y+7)+' Z" fill="#e23b3b"/><rect x="36" y="'+(y+3)+'" width="48" height="8" rx="4" fill="#fff"/><circle cx="88" cy="'+(y-8)+'" r="5.5" fill="#fff"/>';
+  if(h==='bere')return '<ellipse cx="60" cy="'+(y+3)+'" rx="27" ry="7" fill="#3a2a5a"/><ellipse cx="55" cy="'+(y-3)+'" rx="23" ry="10" fill="#54418a"/><circle cx="57" cy="'+(y-13)+'" r="3" fill="#3a2a5a"/>';
+  if(h==='parti')return '<path d="M47 '+(y+5)+' L60 '+(y-24)+' L73 '+(y+5)+' Z" fill="#ffd23b" stroke="#ff3b8b" stroke-width="1.6"/><path d="M52 '+(y-6)+' L68 '+(y-6)+'" stroke="#3bc8ff" stroke-width="2"/><circle cx="60" cy="'+(y-25)+'" r="4" fill="#3bc8ff"/>';
+  return '';}
+function oyAcc(a,st){if(st===0)return '';
+  if(a==='gozluk')return '<rect x="39" y="55" width="18" height="12" rx="4" fill="#111"/><rect x="63" y="55" width="18" height="12" rx="4" fill="#111"/><path d="M57 60 L63 60" stroke="#111" stroke-width="2.4"/><path d="M42 58 L48 58" stroke="#fff" stroke-width="1.4" opacity=".7"/>';
+  if(a==='atki')return '<path d="M33 83 C48 92 72 92 87 83 L87 91 C72 100 48 100 33 91 Z" fill="#e23b3b"/><path d="M73 92 L80 108 L71 108 L67 94 Z" fill="#c92a2a"/>';
+  if(a==='kalp')return '<path d="M84 96 C78 92 73 88 76 84 C78 81 82 82 84 85 C86 82 90 81 92 84 C95 88 90 92 84 96 Z" fill="#ff3b6b" stroke="#fff" stroke-width="1"/>';
+  return '';}
+/* o: {size, eq:{color,hat,acc}, name, stage} */
+function oyChar(lv,o){o=o||{};var st=o.stage!=null?o.stage:oyStage(lv),size=o.size||120,eq=o.eq||{},col=OY_PAL[eq.color]?eq.color:'rgb',pal=OY_PAL[col],id='oyg'+(++__oyId),sp=Math.max(2.4,10-st*1.5);
+  var defs='<defs><radialGradient id="'+id+'a" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="'+pal[0]+'" stop-opacity=".6"/><stop offset=".6" stop-color="'+pal[1]+'" stop-opacity=".2"/><stop offset="1" stop-color="'+pal[2]+'" stop-opacity="0"/></radialGradient>'
+    +'<linearGradient id="'+id+'b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+pal[0]+'"/><stop offset=".5" stop-color="'+pal[1]+'"/><stop offset="1" stop-color="'+pal[2]+'"/></linearGradient></defs>';
+  var aura='<circle cx="60" cy="63" r="'+(42+st*3)+'" fill="url(#'+id+'a)"/>',body;
+  if(st===0){body='<ellipse cx="60" cy="68" rx="27" ry="34" fill="url(#'+id+'b)" stroke="rgba(255,255,255,.65)" stroke-width="1.5"/><path d="M38 62 l7 -6 l6 7 l7 -7 l6 7 l7 -6 l7 6" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><circle cx="52" cy="76" r="2.8" fill="#1a1030"/><circle cx="68" cy="76" r="2.8" fill="#1a1030"/>';}
+  else{
+    var wings=st>=4?'<path d="M31 66 C8 56 6 30 26 35 C30 45 34 54 41 60 Z" fill="url(#'+id+'b)" opacity=".85" stroke="rgba(255,255,255,.5)"/><path d="M89 66 C112 56 114 30 94 35 C90 45 86 54 79 60 Z" fill="url(#'+id+'b)" opacity=".85" stroke="rgba(255,255,255,.5)"/>':'';
+    var ant=st>=2?'<path d="M60 31 C57 23 64 19 62 12" fill="none" stroke="url(#'+id+'b)" stroke-width="3" stroke-linecap="round"/><circle cx="62" cy="11" r="4.6" fill="'+pal[1]+'"><animate attributeName="r" values="4;6;4" dur="1.6s" repeatCount="indefinite"/></circle>':'';
+    var blob='<path d="M60 30 C82 30 94 46 94 66 C94 87 80 99 60 99 C40 99 26 87 26 66 C26 46 38 30 60 30 Z" fill="url(#'+id+'b)" stroke="rgba(255,255,255,.6)" stroke-width="1.5"/>';
+    var face='<ellipse cx="49" cy="61" rx="6.4" ry="7.4" fill="#fff"/><ellipse cx="71" cy="61" rx="6.4" ry="7.4" fill="#fff"/><circle cx="50.2" cy="62.5" r="3.4" fill="#1a1030"/><circle cx="72.2" cy="62.5" r="3.4" fill="#1a1030"/><circle cx="51.4" cy="60.6" r="1.1" fill="#fff"/><circle cx="73.4" cy="60.6" r="1.1" fill="#fff"/>'
+      +'<path d="M51 76 Q60 84 69 76" fill="none" stroke="#1a1030" stroke-width="2.5" stroke-linecap="round"/><circle cx="41" cy="72" r="3.6" fill="#ff7aa8" opacity=".55"/><circle cx="79" cy="72" r="3.6" fill="#ff7aa8" opacity=".55"/>';
+    var bag=st>=3?'<rect x="77" y="76" width="19" height="15" rx="3" fill="#c98a4b" stroke="#7a4b1f" stroke-width="1.2"/><path d="M79 76 L94 76 L86.5 82 Z" fill="#a86d34"/><path d="M82 76 C82 70 91 70 91 76" fill="none" stroke="#7a4b1f" stroke-width="1.6"/>':'';
+    var crown=st>=5&&!eq.hat?'<path d="M43 35 L47 20 L54 30 L60 15 L66 30 L73 20 L77 35 Z" fill="#ffd23b" stroke="#b8860b" stroke-width="1.2"/><circle cx="60" cy="15" r="2.5" fill="#ff3b6b"/><circle cx="47" cy="20" r="1.8" fill="#3bc8ff"/><circle cx="73" cy="20" r="1.8" fill="#3bd16b"/>':'';
+    body=wings+blob+ant+face+bag+crown;}
+  var whole=col==='rgb';
+  return '<svg class="oy-ch" width="'+size+'" height="'+size+'" viewBox="0 0 120 120" role="img" aria-label="'+esc((o.name||'Kıvılcım')+' · '+OY_STAGES[st].n)+'" style="--sp:'+sp.toFixed(1)+'s">'+defs
+    +'<g class="rgb">'+aura+'</g><g class="bob"><g'+(whole?' class="rgb"':'')+'>'+body+'</g>'+oyAcc(eq.acc,st)+oyHat(eq.hat,st)+'</g></svg>';
+}
+
+/* ---------- oyun durumu (görev, elmas harcaması, kostüm, rekor) ---------- */
+var OY_LS='oh_oyun';
+var OY_SHOP=[
+  {id:'c_neon',k:'color',v:'neon',n:'Neon renk',p:150},{id:'c_okyanus',k:'color',v:'okyanus',n:'Okyanus rengi',p:150},{id:'c_gunbatimi',k:'color',v:'gunbatimi',n:'Gün batımı rengi',p:150},
+  {id:'c_orman',k:'color',v:'orman',n:'Orman rengi',p:150},{id:'c_altin',k:'color',v:'altin',n:'Altın renk',p:600},
+  {id:'h_santa',k:'hat',v:'santa',n:'Noel şapkası',p:120},{id:'h_bere',k:'hat',v:'bere',n:'Bere',p:120},{id:'h_parti',k:'hat',v:'parti',n:'Parti şapkası',p:100},
+  {id:'a_gozluk',k:'acc',v:'gozluk',n:'Güneş gözlüğü',p:180},{id:'a_atki',k:'acc',v:'atki',n:'Atkı',p:140},{id:'a_kalp',k:'acc',v:'kalp',n:'Kalp rozeti',p:90}];
+function oyInt(v,max){var n=Math.floor(+v);return isFinite(n)&&n>=0?Math.min(n,max||1e9):0;}
+function oyNorm(x){
+  var d={v:1,name:'Kıvılcım',start:'',plays:0,best:0,earn:0,qxp:0,chest:0,seenT:0,q:{},ev:{},own:[],eq:{color:'rgb',hat:'',acc:''},gday:{d:'',c:0},upd:''};
+  if(!x||typeof x!=='object')return d;
+  d.name=String(x.name||'Kıvılcım').replace(/[<>]/g,'').trim().slice(0,24)||'Kıvılcım';
+  d.start=typeof x.start==='string'&&!isNaN(Date.parse(x.start))?x.start.slice(0,30):'';
+  ['plays','best','earn','qxp','chest'].forEach(function(k){d[k]=oyInt(x[k]);});d.seenT=oyInt(x.seenT,4e12);
+  var keep=esToday(-21);
+  ['q','ev'].forEach(function(k){var o=x[k]&&typeof x[k]==='object'?x[k]:{};Object.keys(o).forEach(function(day){if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<keep)return;var v=o[day];
+    if(k==='q')d.q[day]=(Array.isArray(v)?v:[]).map(String).filter(function(s,i,a){return /^[a-z0-9]{2,12}$/.test(s)&&a.indexOf(s)===i;}).slice(0,10);
+    else{var e={};Object.keys(v&&typeof v==='object'?v:{}).slice(0,40).forEach(function(n){if(/^[a-z0-9:]{2,20}$/.test(n))e[n]=1;});d.ev[day]=e;}});});
+  d.own=(Array.isArray(x.own)?x.own:[]).filter(function(id,i,a){return OY_SHOP.some(function(s){return s.id===id;})&&a.indexOf(id)===i;});
+  var eq=x.eq||{},has=function(k,v){return OY_SHOP.some(function(s){return s.k===k&&s.v===v&&d.own.indexOf(s.id)>=0;});};
+  d.eq={color:eq.color&&eq.color!=='rgb'&&has('color',eq.color)?eq.color:'rgb',hat:eq.hat&&has('hat',eq.hat)?eq.hat:'',acc:eq.acc&&has('acc',eq.acc)?eq.acc:''};
+  if(x.gday&&/^\d{4}-\d{2}-\d{2}$/.test(x.gday.d||''))d.gday={d:x.gday.d,c:oyInt(x.gday.c,1000)};
+  d.upd=typeof x.upd==='string'?x.upd.slice(0,30):'';
+  return d;
+}
+function oyG(){if(!S.oyP){var x=null;try{x=JSON.parse(store.get(OY_LS)||'null');}catch(e){}S.oyP=oyNorm(x);}return S.oyP;}
+function oySrvOk(){return S.role==='admin'&&(+S.ek||0)>=5;}
+async function oyPull(){
+  if(!oySrvOk())return 'off';
+  try{var r=await api('planLoad',S.pass,'oyun');S.oyRev=+(r&&r.rev)||0;var loc=oyG();
+    if(r&&r.data){var srv=oyNorm(r.data);if(String(srv.upd||'')>String(loc.upd||'')){S.oyP=srv;store.set(OY_LS,JSON.stringify(srv));return 'server';}return String(srv.upd||'')===String(loc.upd||'')?'same':'local';}
+    return loc.upd?'local':'empty';
+  }catch(e){return 'err';}
+}
+function oySave(G){G.upd=new Date().toISOString();S.oyP=oyNorm(G);store.set(OY_LS,JSON.stringify(S.oyP));clearTimeout(S._oyT);if(oySrvOk())S._oyT=setTimeout(oyPush,1500);}
+async function oyPush(tries){
+  if(!oySrvOk())return;tries=tries||0;
+  if(S._oyBusy){clearTimeout(S._oyT);S._oyT=setTimeout(oyPush,1500);return;}
+  S._oyBusy=1;var again=false;
+  try{
+    if(S.oyRev==null){var pr=await oyPull();if(S.oyRev==null||pr==='server'||pr==='same')return;}
+    var r=await api('planSave',S.pass,'oyun',oyG(),S.oyRev);
+    if(r&&r.conflict){var srv=oyNorm(r.data);S.oyRev=+r.rev||0;if(String(srv.upd||'')>String(oyG().upd||'')){S.oyP=srv;store.set(OY_LS,JSON.stringify(srv));}else again=tries<2;}
+    else S.oyRev=+(r&&r.rev)||S.oyRev;
+  }catch(e){}
+  finally{S._oyBusy=0;}
+  if(again)return oyPush(tries+1);
+}
+
+/* ---------- veriden hesap: XP, seviye, rozet, elmas, oyun hakkı ---------- */
+function oyDay(t){return new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});}
+function oyAddD(ds,n){return new Date(Date.parse(ds+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);}
+function oyUsd(o){var m=String((o&&o.orderValue)||'').match(/\$([\d.,]+) items/);return m?parseFloat(m[1].replace(/,/g,''))||0:0;}
+function oyOrders(){var own=[];try{own=kmOwn();}catch(e){}
+  return (S.orders||[]).filter(function(o){return o&&own.indexOf(o.store)>=0&&o.status!=='cancelled';}).map(function(o){return {o:o,t:Date.parse(o.created)||0};}).filter(function(x){return x.t;}).sort(function(a,b){return a.t-b.t;});}
+function oyXpOf(x,seen){var o=x.o,v=oyUsd(o),q=+o.qty||1,P=[['Sipariş',100]],val=Math.min(150,Math.round(v));
+  if(val>0)P.push(['Tutar $'+v.toFixed(0),val]);if(q>1)P.push([q+' ürün',50]);
+  if(o.status==='shipped'||o.status==='delivered')P.push(['Kargolandı',30]);if(o.status==='delivered')P.push(['Teslim',30]);
+  var cc=String(o.country||'').trim();if(cc&&!seen[cc]){seen[cc]=1;P.push(['İlk kez '+cc,150]);}
+  return {P:P,xp:P.reduce(function(a,p){return a+p[1];},0)};}
+var OY_ACH=[
+  {id:'s1',e:'🌱',n:'İlk sipariş',f:function(m){return m.n>=1;},xp:100},{id:'s10',e:'📦',n:'10 sipariş',f:function(m){return m.n>=10;},xp:250},
+  {id:'s50',e:'🚚',n:'50 sipariş',f:function(m){return m.n>=50;},xp:500},{id:'s100',e:'🏅',n:'100 sipariş',f:function(m){return m.n>=100;},xp:1000},
+  {id:'s250',e:'🏆',n:'250 sipariş',f:function(m){return m.n>=250;},xp:2000},{id:'s500',e:'👑',n:'500 sipariş',f:function(m){return m.n>=500;},xp:4000},
+  {id:'c5',e:'🌍',n:'5 ülke',f:function(m){return m.cc>=5;},xp:300},{id:'c10',e:'🗺️',n:'10 ülke',f:function(m){return m.cc>=10;},xp:600},{id:'c20',e:'🛰️',n:'20 ülke',f:function(m){return m.cc>=20;},xp:1200},
+  {id:'d5',e:'⚡',n:'Günde 5 sipariş',f:function(m){return m.maxDay>=5;},xp:400},{id:'d10',e:'🔥',n:'Günde 10 sipariş',f:function(m){return m.maxDay>=10;},xp:1000},
+  {id:'k3',e:'📅',n:'3 gün üst üste',f:function(m){return m.maxStreak>=3;},xp:200},{id:'k7',e:'🗓️',n:'7 gün üst üste',f:function(m){return m.maxStreak>=7;},xp:700},{id:'k14',e:'💫',n:'14 gün üst üste',f:function(m){return m.maxStreak>=14;},xp:1500},
+  {id:'r1k',e:'💵',n:'$1.000 ciro',f:function(m){return m.rev>=1000;},xp:400},{id:'r5k',e:'💰',n:'$5.000 ciro',f:function(m){return m.rev>=5000;},xp:1200},{id:'r10k',e:'💎',n:'$10.000 ciro',f:function(m){return m.rev>=10000;},xp:2500},
+  {id:'top10',e:'⭐',n:'Çok satan',d:'Bir üründen 10 sipariş',f:function(m){return m.topProd>=10;},xp:600},
+  {id:'two',e:'🤝',n:'Çifte gün',d:'İki mağazaya aynı gün sipariş',f:function(m){return m.twoStores;},xp:200},
+  {id:'night',e:'🦉',n:'Gece kuşu',d:'TR saatiyle 00–06 arası sipariş',f:function(m){return m.night;},xp:150},
+  {id:'g100',e:'🎮',n:'Kargo ustası',d:'Kargo Yakala’da 100 puan',f:function(m){return m.best>=100;},xp:300}];
+function oyNeed(L){return 300+75*(L-1);}
+function oyLevel(xp){var L=1,acc=0;while(xp>=acc+oyNeed(L)&&L<300){acc+=oyNeed(L);L++;}return {lv:L,into:xp-acc,need:oyNeed(L)};}
+function oyMetrics(G){
+  G=G||oyG();var L=oyOrders(),seen={},days={},prod={},stDay={},rev=0,night=false,log=[],oxp=0;
+  L.forEach(function(x){var r=oyXpOf(x,seen),d=oyDay(x.t);oxp+=r.xp;days[d]=(days[d]||0)+1;rev+=oyUsd(x.o);
+    try{rkLids(x.o).forEach(function(id){prod[id]=(prod[id]||0)+1;});}catch(e){}
+    (stDay[d]=stDay[d]||{})[x.o.store]=1;
+    var h=+new Date(x.t).toLocaleTimeString('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',hour12:false}).slice(0,2);if(h<6)night=true;
+    log.push({x:x,r:r,d:d});});
+  var ds=Object.keys(days).sort(),maxStreak=0,cur=0,prev=null;ds.forEach(function(d){cur=prev&&oyAddD(prev,1)===d?cur+1:1;if(cur>maxStreak)maxStreak=cur;prev=d;});
+  var today=esToday(0),streak=0,dd=days[today]?today:oyAddD(today,-1);while(days[dd]){streak++;dd=oyAddD(dd,-1);}
+  var vals=function(o){return Object.keys(o).map(function(k){return o[k];});};
+  var m={n:L.length,cc:Object.keys(seen).length,maxDay:Math.max.apply(null,[0].concat(vals(days))),maxStreak:maxStreak,streak:streak,rev:rev,
+    topProd:Math.max.apply(null,[0].concat(vals(prod))),twoStores:Object.keys(stDay).some(function(d){return Object.keys(stDay[d]).length>=2;}),night:night,best:G.best||0,days:days,log:log,today:today};
+  m.ach=OY_ACH.filter(function(a){return a.f(m);});m.achXp=m.ach.reduce(function(s,a){return s+a.xp;},0);
+  m.oxp=oxp;m.xp=oxp+m.achXp+(G.qxp||0);var lv=oyLevel(m.xp);m.lv=lv.lv;m.into=lv.into;m.need=lv.need;m.stage=oyStage(m.lv);
+  var spent=0;G.own.forEach(function(id){var it=OY_SHOP.find(function(s){return s.id===id;});if(it)spent+=it.p;});
+  m.coins=m.n*5+m.ach.length*20+(G.earn||0)-spent;
+  var st=G.start?Date.parse(G.start):0,since=st?L.filter(function(x){return x.t>=st;}).length:0,dsn=st?Math.floor((Date.now()-st)/864e5):0;
+  m.energy=Math.max(0,3+since+dsn-(G.plays||0));
+  m.chests=Math.max(0,Math.floor(m.n/10)-(G.chest||0));
+  return m;
+}
+
+/* ---------- günlük görevler ---------- */
+var OY_Q=[
+  {id:'siparis',t:'Bugün en az 1 sipariş',s:'Sipariş gelince kendiliğinden tamamlanır',xp:60,c:6,auto:function(c){return c.today>=1;}},
+  {id:'gecikme',t:'Geciken sipariş kalmasın',s:'Gecikmiş ya da bugün gönderilecek sipariş sayısı 0',xp:50,c:5,auto:function(c){return c.late===0;}},
+  {id:'kargo',t:'Bir siparişe takip numarası gir',s:'Bugün güncellenen, takip numarası olan sipariş',xp:40,c:5,auto:function(c){return c.trk>=1;}},
+  {id:'pin',t:'Pinterest dosyası hazırla',s:'Pazarlama › Pinterest › CSV indir',xp:45,c:6,ev:'pncsv',go:'pin'},
+  {id:'buybox',t:'Buybox planına göz at',s:'Pazarlama › Buybox planı',xp:25,c:3,ev:'v:buybox',go:'buybox'},
+  {id:'ilan',t:'İlan stüdyosunu aç',s:'Ürünler › İlan stüdyosu',xp:25,c:3,ev:'v:ilan',go:'ilan'},
+  {id:'reklam',t:'Reklam adaylarına bak',s:'Pazarlama › Reklam adayları',xp:25,c:3,ev:'v:reklam',go:'reklam'},
+  {id:'kar',t:'Kâr kontrolüne bak',s:'Finans › Kargo maliyetleri',xp:25,c:3,ev:'v:kmal',go:'kmal'},
+  {id:'radar',t:'Kargo radarını kontrol et',s:'Kokpit › Kargo radarı',xp:25,c:3,ev:'v:kargo',go:'kargo'},
+  {id:'fikir',t:'Ürün fikirlerine bak',s:'Kokpit › Ürün fikirleri',xp:25,c:3,ev:'v:fikir',go:'fikir'},
+  {id:'oyna',t:'Kargo Yakala’da 30 puan',s:'Oyun sayfasında, 1 oyun hakkıyla',xp:40,c:5,ev:'skor30',go:'oyun'}];
+function oyTodayQ(){var d=esToday(0),seed=7;for(var i=0;i<d.length;i++)seed=(seed*31+d.charCodeAt(i))>>>0;
+  var pool=OY_Q.slice(1),pick=[OY_Q[0]];while(pick.length<3&&pool.length){seed=(Math.imul(seed,1103515245)+12345)>>>0;pick.push(pool.splice(seed%pool.length,1)[0]);}return pick;}
+function oyQCtx(){var t=esToday(0),L=oyOrders(),late=0;try{late=(S.orders||[]).filter(VIEWS.urgent).length;}catch(e){}
+  return {today:L.filter(function(x){return oyDay(x.t)===t;}).length,late:late,trk:L.filter(function(x){return x.o.tracking&&x.o.updated&&oyDay(Date.parse(x.o.updated)||0)===t;}).length};}
+function oyQState(G){G=G||oyG();var t=esToday(0),c=oyQCtx(),ev=G.ev[t]||{},got=G.q[t]||[];
+  return oyTodayQ().map(function(q){var ok=q.auto?!!q.auto(c):!!ev[q.ev];return {q:q,ok:ok,got:got.indexOf(q.id)>=0};});}
+function oyMark(name){if(S.role!=='admin')return;var G=oyG(),t=esToday(0);if(G.ev[t]&&G.ev[t][name])return;
+  if(!OY_Q.some(function(q){return q.ev===name;}))return;G.ev[t]=G.ev[t]||{};G.ev[t][name]=1;oySave(G);}
+
+/* ---------- kutlama ---------- */
+function oyConfetti(){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
+  var w=document.createElement('div'),cols=['#ff3b6b','#ffd23b','#3bd16b','#3bc8ff','#a35bff'];w.className='oy-cel';
+  for(var i=0;i<70;i++){var p=document.createElement('i'),a=Math.random()*Math.PI*2,r=120+Math.random()*280;p.style.setProperty('--dx',(Math.cos(a)*r).toFixed(0)+'px');p.style.setProperty('--dy',(Math.sin(a)*r+220).toFixed(0)+'px');p.style.background=cols[i%5];p.style.animationDelay=(Math.random()*.25).toFixed(2)+'s';w.appendChild(p);}
+  document.body.appendChild(w);setTimeout(function(){w.remove();},2200);}
+function oyPopup(html,G,m){var old=document.querySelector('.oy-pop');if(old)old.remove();
+  var d=document.createElement('div');d.className='oy-pop';d.setAttribute('role','status');d.innerHTML=oyChar(m.lv,{size:64,eq:G.eq,name:G.name})+'<div>'+html+'</div>';
+  d.onclick=function(){d.remove();goView('oyun');};document.body.appendChild(d);oyConfetti();setTimeout(function(){if(d.parentNode)d.remove();},9000);}
+function oyCheckNew(){
+  if(S.role!=='admin'||!S.orders||!S.orders.length)return;
+  var G=oyG(),L=oyOrders();if(!L.length)return;var maxT=L[L.length-1].t;
+  if(!G.seenT){G.seenT=maxT;if(!G.start)G.start=new Date().toISOString();oySave(G);
+    var m0=oyMetrics(G);oyPopup('<b>🎮 Tanış: '+esc(G.name)+'!</b><small>'+m0.n+' siparişin ona '+m0.xp.toLocaleString('tr-TR')+' XP kazandırdı: <b style="display:inline">Lv '+m0.lv+' '+esc(OY_STAGES[m0.stage].n)+'</b>.'+(m0.chests?' 🎁 '+m0.chests+' sandık seni bekliyor.':'')+' Dokun, oyunu aç.</small>',G,m0);return;}
+  if(maxT<=G.seenT)return;
+  var m=oyMetrics(G),nw=m.log.filter(function(l){return l.x.t>G.seenT;}),xp=nw.reduce(function(a,l){return a+l.r.xp;},0),prev=oyLevel(Math.max(0,m.xp-xp));
+  G.seenT=maxT;oySave(G);
+  var evo=oyStage(prev.lv)!==m.stage;
+  oyPopup('<b>🎉 '+nw.length+' yeni sipariş! +'+xp+' XP</b><small>+'+(nw.length*5)+' 💎 · +'+nw.length+' ⚡ oyun hakkı'+(m.lv>prev.lv?' · <b style="display:inline">Lv '+prev.lv+' → '+m.lv+'</b>':'')+(evo?' · '+esc(G.name)+' evrimleşti: '+esc(OY_STAGES[m.stage].n)+'!':'')+'</small>',G,m);
+}
+
+/* ---------- Bugün kartı ---------- */
+function oyHero(){
+  try{if(S.role!=='admin')return '';var G=oyG(),m=oyMetrics(G),qs=oyQState(G),done=qs.filter(function(x){return x.got;}).length,ready=qs.filter(function(x){return x.ok&&!x.got;}).length;
+    return '<div class="oy-hero" data-a="oygo" role="button" tabindex="0" aria-label="Oyun sayfasını aç">'+oyChar(m.lv,{size:92,eq:G.eq,name:G.name})
+      +'<div><h3>'+esc(G.name)+' <span class="oy-lv">Lv '+m.lv+'</span> <span class="hint">'+esc(OY_STAGES[m.stage].n)+(m.stage<5?' · '+OY_STAGES[m.stage+1].lv+'. seviyede evrilir':'')+'</span></h3>'
+      +'<div class="oy-bar"><i style="width:'+Math.min(100,m.into/m.need*100).toFixed(1)+'%"></i></div>'
+      +'<div class="oy-stats"><span><b>'+m.into+'</b> / '+m.need+' XP</span><span>💎 <b>'+m.coins+'</b></span><span>⚡ <b>'+m.energy+'</b> oyun hakkı</span><span>🔥 <b>'+m.streak+'</b> gün seri</span><span>🎯 Görev <b>'+done+'/3</b>'+(ready?' · <b style="color:var(--green)">'+ready+' ödül hazır</b>':'')+'</span>'+(m.chests?'<span>🎁 <b>'+m.chests+'</b> sandık</span>':'')+'</div></div></div>';
+  }catch(e){return '';}
+}
+
+/* ---------- Oyun sayfası ---------- */
+function oyView(){
+  if(S.role!=='admin')return vhead('Oyun','Bu sayfa yalnız yönetici içindir.','');
+  if(oySrvOk()&&!S._oyPulled){S._oyPulled=1;oyPull().then(function(pr){if(pr==='local')oyPush();if(pr==='server'&&S.view==='oyun')render();});}
+  var G=oyG(),m=oyMetrics(G),qs=oyQState(G),st=m.stage;
+  var top='<div class="card"><div class="oy-top">'+oyChar(m.lv,{size:168,eq:G.eq,name:G.name})
+    +'<div style="min-width:0"><h2 style="margin:0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline">'+esc(G.name)+' <span class="oy-lv" style="font-size:22px">Lv '+m.lv+'</span><span class="hint">'+esc(OY_STAGES[st].n)+'</span> <button class="sm" data-a="oyname">Adını değiştir</button></h2>'
+    +'<div class="oy-bar" style="height:12px"><i style="width:'+Math.min(100,m.into/m.need*100).toFixed(1)+'%"></i></div>'
+    +'<div class="oy-stats"><span><b>'+m.into+'</b> / '+m.need+' XP · toplam <b>'+m.xp.toLocaleString('tr-TR')+'</b></span><span>💎 <b>'+m.coins+'</b> elmas</span><span>⚡ <b>'+m.energy+'</b> oyun hakkı</span><span>🔥 <b>'+m.streak+'</b> gün seri (en uzun '+m.maxStreak+')</span><span>📦 <b>'+m.n+'</b> sipariş · 🌍 <b>'+m.cc+'</b> ülke</span><span>🏆 rekor <b>'+(G.best||0)+'</b></span></div>'
+    +'<p class="hint" style="margin:8px 0 0">Her sipariş: +100 XP, tutarın her doları +1 XP (en çok 150), kargolanınca +30, teslimde +30, ilk kez gelen ülke +150; ayrıca +5 💎 ve +1 ⚡. Rozetler ve görevler ek XP verir.</p></div></div>'
+    +'<div class="oy-stage" aria-label="Evrim yolu">'+OY_STAGES.map(function(s,i){return '<div class="'+(i===st?'on':'')+(i>st?' lock':'')+'">'+oyChar(s.lv,{size:64,stage:i,eq:G.eq})+esc(s.n)+'<br>Lv '+s.lv+'</div>';}).join('')+'</div></div>';
+  var qH=qs.map(function(x){var q=x.q;return '<div class="oy-q'+(x.ok?' ok':'')+(x.got?' got':'')+'"><span class="ck">'+(x.got?'✓':x.ok?'★':'•')+'</span><span><b>'+esc(q.t)+'</b><small>'+esc(q.s)+' · +'+q.xp+' XP, +'+q.c+' 💎</small></span>'
+    +(x.got?'<span class="hint">alındı</span>':x.ok?'<button class="sm pri" data-a="oyclaim" data-id="'+q.id+'">Ödülü al</button>':(q.go?'<button class="sm" data-a="oyqgo" data-v="'+q.go+'">Git</button>':'<span></span>'))+'</div>';}).join('');
+  var chest='<div class="kv" style="margin-top:10px;flex-wrap:wrap;gap:8px;align-items:center"><span style="font-size:28px">🎁</span><span><b>'+m.chests+' sandık</b><span class="hint" style="display:block">Her 10 siparişte bir sandık: 10–40 💎, bazen bir kostüm.</span></span>'+(m.chests?'<button class="pri" data-a="oychest">Sandık aç</button>':'')+(m.chests>2?'<button data-a="oychestall">Hepsini aç</button>':'')+'</div>';
+  var en=m.energy,gd=G.gday&&G.gday.d===m.today?G.gday.c:0;
+  var game='<div class="oy-game"><canvas id="oy_cv" aria-label="Kargo Yakala oyun alanı"></canvas><div class="oy-ov" id="oy_ov"><div><div style="font-size:42px">📦🎁⭐</div><h3 style="margin:6px 0">Kargo Yakala</h3><p>Kıvılcım’ı parmağınla ya da ← → tuşlarıyla sürükle. 📦 +1 · 🎁 +3 · ⭐ +5. 💣 can götürür. 45 saniye, 3 can.</p><p>Puanın her 4’ü 1 💎 (günde en çok 25 💎; bugün '+gd+').</p><button class="pri" data-a="oyplay" '+(en?'':'disabled')+' style="margin-top:8px">Oyna (⚡ '+en+')</button>'+(en?'':'<p>Oyun hakkı yok: her yeni sipariş +1 ⚡, her gün +1 ⚡.</p>')+'</div></div></div>';
+  var badges='<div class="oy-badges">'+OY_ACH.map(function(a){var on=m.ach.indexOf(a)>=0;return '<div class="oy-badge'+(on?'':' lock')+'" title="'+esc(a.d||a.n)+'"><span class="e">'+a.e+'</span><b>'+esc(a.n)+'</b>'+esc(a.d||'')+(a.d?'<br>':'')+'+'+a.xp+' XP</div>';}).join('')+'</div>';
+  var shop='<div class="oy-shop">'+OY_SHOP.map(function(it){var own=G.own.indexOf(it.id)>=0,on=G.eq[it.k]===it.v,eq={color:G.eq.color,hat:G.eq.hat,acc:G.eq.acc};eq[it.k]=it.v;
+    return '<div class="oy-item'+(on?' on':'')+'">'+oyChar(Math.max(m.lv,10),{size:64,eq:eq,stage:Math.max(1,st)})+'<b>'+esc(it.n)+'</b>'
+      +(own?'<button class="sm" data-a="oyeq" data-id="'+it.id+'">'+(on?'Çıkar':'Tak')+'</button>':'<button class="sm'+(m.coins>=it.p?' pri':'')+'" data-a="oybuy" data-id="'+it.id+'" '+(m.coins>=it.p?'':'disabled')+'>💎 '+it.p+'</button>')+'</div>';}).join('')+'</div>';
+  var wk=oyAddD(m.today,-6),race={};m.log.filter(function(l){return l.d>=wk;}).forEach(function(l){race[l.x.o.store]=(race[l.x.o.store]||0)+l.r.xp;});
+  var rk=Object.keys(race).sort(function(a,b){return race[b]-race[a];}),rmax=rk.length?race[rk[0]]:1;
+  var raceH=rk.length?rk.map(function(s,i){return '<div style="margin:6px 0"><div class="kv" style="justify-content:space-between"><b>'+(i===0?'🥇 ':'🥈 ')+esc(s)+'</b><span>'+race[s]+' XP</span></div><div class="oy-bar" style="height:8px;margin:3px 0"><i style="width:'+(race[s]/rmax*100).toFixed(0)+'%"></i></div></div>';}).join(''):'<div class="hint">Son 7 günde sipariş yok.</div>';
+  var logH=dcT(['Tarih','Mağaza','Ülke','Kazanılan'],m.log.slice(-15).reverse().map(function(l){return '<tr class="oy-log"><td>'+esc(fmtDate(l.x.o.created))+'</td><td>'+esc(l.x.o.store)+'</td><td>'+flag(l.x.o.country||'')+'</td><td><b>+'+l.r.xp+' XP</b> <span class="hint">'+esc(l.r.P.map(function(p){return p[0]+' +'+p[1];}).join(' · '))+'</span></td></tr>';}),'Henüz sipariş yok.');
+  return vhead('Oyun','Her sipariş '+esc(G.name)+'’a XP, elmas ve oyun hakkı kazandırır. Pazarlama işlerini günlük görevlere, siparişleri seviyeye çevirir.','<span class="hint">'+(oySrvOk()?'☁ İlerleme sunucuda':'💾 Bu tarayıcıda')+'</span>')+top
+    +'<div class="oy-grid"><div class="card"><h3>🎯 Günlük görevler <span class="hint">her gün yenilenir</span></h3>'+qH+chest+'</div>'
+    +'<div class="card"><h3>🎮 Kargo Yakala <span class="hint">her sipariş bir oyun hakkı</span></h3>'+game+'</div></div>'
+    +'<div class="oy-grid"><div class="card"><h3>🏅 Rozetler <span class="hint">'+m.ach.length+'/'+OY_ACH.length+'</span></h3>'+badges+'</div>'
+    +'<div class="card"><h3>🛍️ Dükkân <span class="hint">💎 '+m.coins+' · al, tak, çıkar</span></h3>'+shop+'</div></div>'
+    +'<div class="oy-grid"><div class="card"><h3>📜 Son siparişlerin kazandırdığı</h3>'+logH+'</div><div class="card"><h3>🏁 Mağaza yarışı <span class="hint">son 7 gün XP</span></h3>'+raceH+'</div></div>';
+}
+
+/* ---------- mini oyun: Kargo Yakala ---------- */
+function oyPlay(){
+  var G=oyG(),m=oyMetrics(G);if(m.energy<=0){toast('Oyun hakkın yok: her yeni sipariş +1 ⚡, her gün +1 ⚡');return;}
+  var cv=$('#oy_cv'),ov=$('#oy_ov');if(!cv)return;
+  if(!G.start)G.start=new Date().toISOString();G.plays=(G.plays||0)+1;oySave(G);
+  if(ov)ov.hidden=true;
+  var dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth||320,H=cv.clientHeight||340;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  var T=[{e:'📦',v:1,w:60},{e:'🎁',v:3,w:18},{e:'⭐',v:5,w:7},{e:'💣',v:-1,w:15}],DUR=45,py=H-48;
+  var s={x:W/2,score:0,lives:3,t0:performance.now(),last:performance.now(),items:[],spawn:0.4,keys:{},over:false,pops:[]};
+  var pick=function(){var r=Math.random()*100,a=0;for(var i=0;i<T.length;i++){a+=T[i].w;if(r<a)return T[i];}return T[0];};
+  var mv=function(e){var r=cv.getBoundingClientRect();s.x=Math.max(30,Math.min(W-30,e.clientX-r.left));};
+  cv.onpointermove=mv;cv.onpointerdown=function(e){mv(e);try{cv.setPointerCapture(e.pointerId);}catch(er){}};
+  var kd=function(e){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){s.keys[e.key]=1;e.preventDefault();}},ku=function(e){delete s.keys[e.key];};
+  window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
+  var stop=function(){s.over=true;window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);cv.onpointermove=null;cv.onpointerdown=null;};
+  var frame=function(now){
+    if(s.over)return;if(!document.body.contains(cv)){stop();return;}
+    var dt=Math.min(0.05,(now-s.last)/1000),el=(now-s.t0)/1000,left=Math.max(0,DUR-el);s.last=now;
+    if(s.keys.ArrowLeft)s.x=Math.max(30,s.x-430*dt);if(s.keys.ArrowRight)s.x=Math.min(W-30,s.x+430*dt);
+    s.spawn-=dt;if(s.spawn<=0){s.spawn=Math.max(0.26,0.72-el*0.01);var ty=pick();s.items.push({x:22+Math.random()*(W-44),y:-20,ty:ty,vy:(150+el*7)*(0.85+Math.random()*0.3)});}
+    s.items.forEach(function(it){it.y+=it.vy*dt;});
+    s.items=s.items.filter(function(it){
+      if(it.y>py-22&&it.y<py+20&&Math.abs(it.x-s.x)<40){if(it.ty.v<0){s.lives--;s.pops.push({x:it.x,y:py-34,t:'−❤',c:'#ff6b6b',a:1});}else{s.score+=it.ty.v;s.pops.push({x:it.x,y:py-34,t:'+'+it.ty.v,c:'#7dffb0',a:1});}return false;}
+      return it.y<H+30;});
+    var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1030');g.addColorStop(1,'#24104a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(0,H-16,W,16);
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='28px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+    s.items.forEach(function(it){ctx.fillText(it.ty.e,it.x,it.y);});
+    var hue=(now/10)%360,pg=ctx.createRadialGradient(s.x-8,py-8,4,s.x,py,36);pg.addColorStop(0,'hsl('+hue+',100%,72%)');pg.addColorStop(1,'hsl('+((hue+140)%360)+',100%,52%)');
+    ctx.shadowColor='hsl('+hue+',100%,60%)';ctx.shadowBlur=22;ctx.fillStyle=pg;ctx.beginPath();ctx.ellipse(s.x,py,36,26,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x-11,py-5,5.5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(s.x+11,py-5,5.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#1a1030';ctx.beginPath();ctx.arc(s.x-10,py-4,2.6,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(s.x+12,py-4,2.6,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#1a1030';ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.x,py+4,6,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
+    ctx.font='bold 17px system-ui,sans-serif';s.pops.forEach(function(p){p.y-=42*dt;p.a-=1.3*dt;ctx.globalAlpha=Math.max(0,p.a);ctx.fillStyle=p.c;ctx.fillText(p.t,p.x,p.y);});ctx.globalAlpha=1;s.pops=s.pops.filter(function(p){return p.a>0;});
+    ctx.fillStyle='#fff';ctx.font='bold 18px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('Puan '+s.score,12,22);
+    ctx.textAlign='right';ctx.fillText('❤'.repeat(Math.max(0,s.lives))+'  '+Math.ceil(left)+' sn',W-12,22);
+    if(s.lives<=0||left<=0){stop();oyOver(s.score);return;}
+    requestAnimationFrame(frame);};
+  requestAnimationFrame(frame);
+}
+function oyOver(score){
+  var G=oyG(),d=esToday(0);if(!G.gday||G.gday.d!==d)G.gday={d:d,c:0};
+  var reward=Math.max(0,Math.min(25-G.gday.c,Math.floor(score/4)));G.gday.c+=reward;G.earn=(G.earn||0)+reward;
+  var rec=score>(G.best||0);if(rec)G.best=score;if(score>=30){G.ev[d]=G.ev[d]||{};G.ev[d].skor30=1;}oySave(G);
+  var m=oyMetrics(G),ov=$('#oy_ov');
+  if(ov){ov.hidden=false;ov.innerHTML='<div><div style="font-size:42px">'+(rec?'🏆':'📦')+'</div><h3 style="margin:6px 0">'+score+' puan'+(rec?' · yeni rekor!':'')+'</h3><p>+'+reward+' 💎'+(reward===0&&G.gday.c>=25?' (bugünkü elmas sınırı doldu)':'')+(score>=30?' · görev puanı tamam':'')+'</p>'
+    +'<button class="pri" data-a="oyplay" '+(m.energy?'':'disabled')+' style="margin-top:8px">Tekrar oyna (⚡ '+m.energy+')</button> <button data-a="oyrefresh" style="margin-top:8px">Sayfayı yenile</button></div>';}
+  if(rec||reward)oyConfetti();
+}
+
+/* ---------- olaylar ---------- */
+VIEW.oyun=function(){return oyView();};
+ACT.oygo=function(){goView('oyun');};
+ACT.oyqgo=function(x){goView(x.dataset.v);};
+ACT.oyplay=function(){oyPlay();};
+ACT.oyrefresh=function(){render();};
+ACT.oyclaim=function(x){var G=oyG(),t=esToday(0),s=oyQState(G).find(function(y){return y.q.id===x.dataset.id;});if(!s||!s.ok||s.got)return;
+  var before=oyMetrics(G).lv;G.q[t]=G.q[t]||[];G.q[t].push(s.q.id);G.qxp=(G.qxp||0)+s.q.xp;G.earn=(G.earn||0)+s.q.c;oySave(G);var m=oyMetrics(oyG());
+  oyConfetti();toast('🎯 +'+s.q.xp+' XP, +'+s.q.c+' 💎'+(m.lv>before?' · Lv '+m.lv+'!':''));render();};
+function oyOpenChests(n){var G=oyG(),m=oyMetrics(G),k=Math.min(n,m.chests),c=0,items=[];if(k<=0)return;
+  for(var i=0;i<k;i++){G.chest=(G.chest||0)+1;c+=10+Math.floor(Math.random()*31);
+    var pool=OY_SHOP.filter(function(s){return G.own.indexOf(s.id)<0&&s.p<=200;});if(pool.length&&Math.random()<0.15){var it=pool[Math.floor(Math.random()*pool.length)];G.own.push(it.id);items.push(it.n);}}
+  G.earn=(G.earn||0)+c;oySave(G);oyConfetti();toast('🎁 '+(k>1?k+' sandık':'Sandık')+': +'+c+' 💎'+(items.length?' · '+items.join(', '):''));render();}
+ACT.oychest=function(){oyOpenChests(1);};
+ACT.oychestall=function(){oyOpenChests(1000);};
+ACT.oybuy=function(x){var it=OY_SHOP.find(function(s){return s.id===x.dataset.id;}),G=oyG(),m=oyMetrics(G);if(!it||G.own.indexOf(it.id)>=0)return;
+  if(m.coins<it.p){toast('Yeterli elmas yok');return;}G.own.push(it.id);G.eq[it.k]=it.v;oySave(G);oyConfetti();toast('✓ '+it.n+' alındı ve takıldı');render();};
+ACT.oyeq=function(x){var it=OY_SHOP.find(function(s){return s.id===x.dataset.id;}),G=oyG();if(!it||G.own.indexOf(it.id)<0)return;
+  G.eq[it.k]=G.eq[it.k]===it.v?(it.k==='color'?'rgb':''):it.v;oySave(G);render();};
+ACT.oyname=function(){var G=oyG();modal('<h2>Karakterin adı</h2><div class="bb-f" style="margin-top:10px"><label>Ad<input id="oy_nm" maxlength="24" value="'+esc(G.name)+'"></label></div><div class="kv" style="justify-content:flex-end;margin-top:12px"><button id="oy_nc" type="button">Vazgeç</button><button class="pri" id="oy_ns" type="button">Kaydet</button></div>');
+  $('#oy_nc').onclick=function(){closeModal();};$('#oy_ns').onclick=function(){var v=$('#oy_nm').value.replace(/[<>]/g,'').trim().slice(0,24);if(!v){toast('Ad yaz');return;}var g=oyG();g.name=v;oySave(g);closeModal();render();toast('✓ Adı '+v);};};
+/* görev olayları: sayfa ziyaretleri ve Pinterest dosyası */
+var __oyR=render;render=function(){try{if(S.role==='admin'&&S.view){oyMark('v:'+S.view);if(S.orders&&S.orders.length!==S._oyN){S._oyN=S.orders.length;setTimeout(oyCheckNew,700);}}}catch(e){}return __oyR.apply(this,arguments);};
+try{var __oyPN=ACT.pncsv;if(typeof __oyPN==='function')ACT.pncsv=function(){oyMark('pncsv');return __oyPN.apply(this,arguments);};}catch(e){}
+
+/* ---------- gezinme: menüde Oyun, Bugün'de kart ---------- */
+try{if(NAVS.admin&&!NAVS.admin.some(function(x){return x[0]==='oyun';})){var _pi=NAVS.admin.findIndex(function(x){return x[0]==='pazar';});NAVS.admin.splice(_pi>=0?_pi+1:1,0,['oyun','trophy','Oyun']);}}catch(e){}
+var __oyVV=validView;validView=function(v){if(v==='oyun')return S.role==='admin';return __oyVV.apply(this,arguments);};
+var __oyNB=navBadge;navBadge=function(id){if(id==='oyun'){try{var q=oyQState().filter(function(x){return x.ok&&!x.got;}).length,c=oyMetrics().chests;return [q+(c?1:0),false];}catch(e){return [0,false];}}return __oyNB.apply(this,arguments);};
+var __oyAH=adminHome;adminHome=function(){var h=__oyAH.apply(this,arguments);try{var c=oyHero();if(c&&typeof h==='string'&&h.indexOf('<div class="cols">')>0)h=h.replace('<div class="cols">',c+'<div class="cols">');}catch(e){}return h;};
+var __oyAL=applyLoad;applyLoad=function(d){var r=__oyAL.apply(this,arguments);try{if(!S._oyOnce&&S.role==='admin'){S._oyOnce=1;setTimeout(function(){ekCaps().then(function(){if(!oySrvOk()||S._oyPulled)return null;S._oyPulled=1;return oyPull().then(function(pr){if(pr==='local')oyPush();if(pr==='server'&&['home','oyun'].indexOf(S.view)>=0&&!$('#modal').classList.contains('on'))render();});}).catch(function(){});},3200);}}catch(e){}return r;};
+var __oyPP=palPages;palPages=function(){var r=__oyPP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('trophy'),label:'Oyun (Kıvılcım, görevler, Kargo Yakala)',kw:'oyun xp seviye karakter kivilcim gorev rozet sandik elmas mini oyun kargo yakala',run:function(){goView('oyun');}});}catch(e){}return r;};
+var __oyHR=hrItems;hrItems=function(){var L=__oyHR.apply(this,arguments);try{if(S.role==='admin')L.splice(1,0,['Oyun',[['🎮','Oyun','Siparişle gelişen RGB karakter Kıvılcım; günlük görevler, rozetler, sandıklar, dükkân ve Kargo Yakala mini oyunu.',function(){goView('oyun');},'oyun xp seviye karakter gorev rozet']]]);}catch(e){}return L;};
+try{OH_NEWS.push([52,'🎮','Oyun: Kıvılcım','Her sipariş XP, elmas ve oyun hakkı kazandırır; siparişle evrilen RGB karakter, günlük görevler, rozetler, sandıklar ve Kargo Yakala mini oyunu. Menü › Oyun.','oyun']);}catch(e){}
 </script>
 </body>
 </html>
