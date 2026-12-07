@@ -6230,6 +6230,239 @@ try{if(!STU_VIEWS.includes('kmal'))STU_VIEWS.push('kmal');}catch(e){}
 var __kmPP=palPages;palPages=function(){var r=__kmPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('truck'),label:'Kargo maliyetleri (ürün × ülke)',kw:'kargo maliyet ulke ortalama dropsure shipping cost country fiyat',run:function(){goView('kmal');}});}catch(e){}return r;};
 var __kmHR=hrItems;hrItems=function(){var L=__kmHR.apply(this,arguments);try{var g=L.find(function(x){return x[0]==='Para';});if(g)g[1].splice(1,0,['📦','Kargo maliyetleri','Her ürün hangi ülkeye ortalama kaç dolara gidiyor; mağaza mağaza ya da hepsi birlikte.',function(){goView('kmal');},'kargo maliyet ulke ortalama dropsure fiyat']);}catch(e){}return L;};
 try{OH_NEWS.push([40,'📦','Kargo maliyetleri','Dropsure verisinden: her ürün hangi ülkeye ortalama kaç dolara gidiyor. Finans › Kargo maliyetleri.','kmal']);}catch(e){}
+
+/* ================= v41 (07.12.2026): ✍️ İlan stüdyosu · 💰 Kâr hesabına gerçek kargo ================= */
+/* Listybox'taki Magic Wand + Guardian + Tag Health fikrinin bize uyarlanmışı (kullanıcı isteği 07.12):
+   - Denetle: başlık, 13 etiket, açıklama; kurallar etsy-ops doğrulayıcısıyla aynı (validate_listing.py'nin JS karşılığı)
+     + genişletilmiş marka listesi + "Asian" yasağı. Bütünüyle tarayıcıda çalışır, hiçbir yere veri göndermez.
+   - Yapay zekâ istemi: ürün bilgisinden ChatGPT / Claude için kurallı istem; dönen yanıt yapıştırılınca denetime düşer.
+   - Toplu tarama: aktif ilanların başlıkları + fotoğraf / etiket / video sayıları + aynı 1688 ürünü iki mağazada açık mı.
+   - Kâr hesaplama: ürün ve ülke seçince kargo maliyetleri panelindeki gerçek ortalama dolar. */
+(function(){var st=document.createElement('style');st.textContent=`
+.ls-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+@media(max-width:1000px){.ls-grid{grid-template-columns:1fr}}
+.ls-grid>.card{margin:0}
+.ls-f{display:grid;gap:4px;margin-top:10px}.ls-f>span{font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.ls-f>span small{font-weight:400;color:var(--ink-2);font-variant-numeric:tabular-nums}.ls-f>span small.bad{color:#c62828;font-weight:700}
+.ls-f textarea{font:inherit;line-height:1.45}
+.ls-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ls-tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;background:var(--surface)}
+.ls-tag small{color:var(--ink-2);font-variant-numeric:tabular-nums}.ls-tag.bad{border-color:#e5a3a3;background:#fdecec;color:#8f1d1d}.ls-tag.warn{border-color:#f0d49a;background:#fff6e0}
+.ls-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ls-sug button{min-height:28px;font-size:12px;padding:2px 10px;border-radius:999px;font-weight:500}
+.ls-flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;margin-top:10px}
+.ls-flags label{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35}.ls-flags input{margin-top:2px;flex:none}
+.ls-res{display:grid;gap:6px}.ls-r{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.4;padding:8px 10px;border-radius:10px}
+.ls-r.e{background:#fdecec;color:#7f1d1d}.ls-r.w{background:#fff6e0;color:#6b4a00}.ls-r.ok{background:var(--green-bg);color:var(--green)}
+.ls-verdict{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;margin-bottom:10px}
+.ls-verdict b{display:inline-grid;place-items:center;min-width:46px;height:30px;border-radius:999px;color:#fff;padding:0 12px;font-size:13px}
+.ls-copy{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.ls-copy button{min-height:32px;font-size:12.5px}
+.ls-pr{width:100%;min-height:220px;font:12.5px/1.45 var(--mono,monospace)}
+.ls-dr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ls-dr button{min-height:28px;font-size:12px;padding:2px 10px;border-radius:999px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ls-r.e,:root:not([data-theme="light"]) .ls-tag.bad{background:#3a1717;color:#ffb4b4;border-color:#6b2a2a}:root:not([data-theme="light"]) .ls-r.w,:root:not([data-theme="light"]) .ls-tag.warn{background:#3a2e12;color:#ffd98a;border-color:#6b5520}}
+:root[data-theme="dark"] .ls-r.e,:root[data-theme="dark"] .ls-tag.bad{background:#3a1717;color:#ffb4b4;border-color:#6b2a2a}:root[data-theme="dark"] .ls-r.w,:root[data-theme="dark"] .ls-tag.warn{background:#3a2e12;color:#ffd98a;border-color:#6b5520}
+`;document.head.appendChild(st);})();
+
+/* ---------- kurallar (validate_listing.py ile aynı; değişirse ikisi birlikte güncellenir) ---------- */
+var LS_STOP={a:1,an:1,and:1,'for':1,'in':1,of:1,on:1,or:1,the:1,to:1,'with':1};
+var LS_BAN=[['öznel kelime',/\b(perfect|best)\b/i],['fiyat veya indirim',/\b(sale|discount|cheap)\b|\d+\s*%\s*off|[$€£]\s*\d/i],['kargo ifadesi',/\bfree\s+shipping\b|\bfast\s+shipping\b/i],['hediye ifadesi (etikete yazılır)',/\bgifts?\b/i]];
+var LS_CLAIM={handmade:[/\bhand[- ]?made\b|\bhand[- ](crochet\w*|knit\w*|woven|sewn|stitched|painted|embroidered)\b/gi,'el yapımı'],us_origin:[/\bus\s+studio\b|\bamerican[- ]made\b|\bmade\s+in\s+(the\s+)?(usa|us|america)\b|\bships?\s+from\s+(the\s+)?(usa|us)\b/gi,'ABD menşei'],material:[/\b100\s*%\s*(wool|cotton|silk|linen|cashmere|leather)\b|\b(genuine|real)\s+(leather|fur|silk)\b/gi,'malzeme']};
+var LS_IP=/\b(pok[eé]mon|magikarp|demon\s+slayer|tanjiro|stray\s+kids|abercrombie|asuka|evangelion|night\s+fury|light\s+fury|how\s+to\s+train\s+your\s+dragon|disney|marvel|hello\s+kitty|sanrio|studio\s+ghibli|naruto|nike|adidas|gucci|chanel|louis\s+vuitton|juicy\s+couture)\b/gi;
+/* genişletilmiş liste: olası marka / karakter, uyarı düzeyinde (sınırlı liste; temiz sonuç hukuki güvence değildir) */
+var LS_IP2=/\b(ugg|crocs|barbie|stanley|labubu|kuromi|my\s+melody|cinnamoroll|pompompurin|squishmallows?|bluey|harry\s+potter|hogwarts|star\s+wars|taylor\s+swift|swiftie|grinch|whoville|peanuts|snoopy|mickey|minnie|frozen|elsa|spider[- ]?man|batman|superman|pixar|lilo|stitch\s+disney|sailor\s+moon|one\s+piece|jujutsu|chainsaw\s+man|my\s+little\s+pony|care\s+bears|hot\s+wheels|lego|nintendo|mario|zelda|playboy|supreme|balenciaga|prada|dior|burberry|versace|fendi|hermes|ralph\s+lauren|tommy\s+hilfiger|carhartt|north\s+face|patagonia|lululemon|skims|shein)\b/gi;
+var LS_ADULT=/\b(lingerie|boudoir|role[- ]?play|sexy|lolita|erotic|fetish)\b/gi;
+var LS_KIDS=/\b(kids?|children|child|toddlers?|bab(?:y|ies)|mommy\s+and\s+me)\b/i;
+function lsUniq(re,txt){var s={};String(txt||'').replace(re,function(m){s[m.toLowerCase()]=1;return m;});return Object.keys(s).sort();}
+function lsTags(raw){return String(raw||'').split(/[,\n;]+/).map(function(t){return t.replace(/\s+/g,' ').trim();}).filter(Boolean);}
+function lsTitleCheck(title,E,W){
+  if(title.length>140)E.push('Başlık '+title.length+' karakter, sınır 140.');
+  var words=title.split(/\s+/).filter(Boolean);if(words.length>14)E.push('Başlık '+words.length+' kelime, 15 kelimeden kısa olmalı.');
+  var tok=String(title).toLowerCase().match(/[\p{L}\p{N}]+(?:[-'][\p{L}\p{N}]+)*/gu)||[],seen={},rep={};
+  tok.forEach(function(t){if(LS_STOP[t])return;if(seen[t])rep[t]=1;seen[t]=1;});
+  if(Object.keys(rep).length)E.push('Başlıkta tekrar eden kelime: '+Object.keys(rep).sort().join(', ')+'.');
+  LS_BAN.forEach(function(b){var m=title.match(b[1]);if(m)E.push('Başlıkta '+b[0]+': “'+m[0]+'”.');});
+  if(/\p{So}/u.test(title))E.push('Başlıkta emoji veya sembol var.');
+  if(title&&title.length<40)W.push('Başlık çok kısa, ayırt edici özellik eklenebilir.');
+}
+function lsValidate(x){
+  var E=[],W=[],title=String(x.title||'').trim(),desc=String(x.desc||''),tags=lsTags(x.tags),f=x.f||{};
+  if(!title)E.push('Başlık boş.');else lsTitleCheck(title,E,W);
+  if(tags.length!==13)E.push(tags.length+' etiket var, 13 olmalı.');
+  var norm=tags.map(function(t){return t.toLowerCase();});
+  tags.forEach(function(t,i){if(norm[i].length>20)E.push('Etiket '+norm[i].length+' karakter, sınır 20: “'+t+'”.');});
+  var dup=norm.filter(function(t,i){return norm.indexOf(t)!==i;});if(dup.length)E.push('Tekrar eden etiket: '+lsUniq(/.+/g,dup.join('\n')).join(', ')+'.');
+  var single=norm.filter(function(t){return t&&t.indexOf(' ')<0;});if(single.length)W.push('Tek kelimelik etiket: '+single.join(', ')+'.');
+  var text=[title,tags.join(' | '),desc].join('\n');
+  Object.keys(LS_CLAIM).forEach(function(k){var hit=lsUniq(LS_CLAIM[k][0],text);if(hit.length&&!f['p_'+k])E.push('Kanıtsız iddia ('+LS_CLAIM[k][1]+'): '+hit.join(', ')+'.');});
+  var ip=lsUniq(LS_IP,text);if(ip.length)E.push('Marka veya karakter adı: '+ip.join(', ')+'. Nötr başlıkla gizlenmez; ürün değişmeli ya da ilan kalkmalı.');
+  var ip2=lsUniq(LS_IP2,text).filter(function(t){return ip.indexOf(t)<0;});if(ip2.length)W.push('Olası marka / karakter adı: '+ip2.join(', ')+'. Ürünü ve görseli kontrol et.');
+  var ad=lsUniq(LS_ADULT,text);if(ad.length&&!f.adult)E.push('Çocuk ürünleriyle aynı vitrinde olamayacak ifade: '+ad.join(', ')+'.');
+  if(LS_KIDS.test(text)&&!f.p_cpsia)W.push('Çocuk ürünü ifadesi var: ABD için CPSIA test ve sertifika durumu doğrulanmalı. Güvenlik iddiası yazma.');
+  if(/\basian\b/i.test(text))E.push('“Asian” kelimesi ilanda geçmez; bedenler yalnız US / EU yazılır.');
+  if(!f.who)W.push('“Who made” seçilmedi (alan senin kararın).');else if(f.who==='i_did'&&f.supplier)E.push('Tedarikçi ürününde “Who made: I did” kullanılamaz (Lumiva ilanı bu yüzden kaldırıldı).');
+  if(!desc.trim())E.push('Açıklama boş.');
+  else{
+    if(f.ai&&!/\bAI\b|artificial intelligence/.test(desc))E.push('AI görsel kullanılıyor ama açıklamada belirtilmemiş.');
+    if(!f.real){W.push('Düzenlenmemiş gerçek ürün fotoğrafı yok: Etsy istiyor (yaptırım 2027 başı), kendi çekimin gerekir.');if(/\bunedited\b|\breal photo\b|\bactual item is included\b/i.test(desc))E.push('Gerçek fotoğraf yokken açıklama varmış gibi yazıyor.');}
+    if(f.sizes){if(!f.p_sizes)E.push('Beden bilgisinin kaynağı işaretlenmedi (tedarikçi tablosu).');
+      if(!/\bcm\b/i.test(desc)||!(/\binch(es)?\b/i.test(desc)||/\d\s*(?:in\b\.?|")/i.test(desc)))E.push('Beden bilgisi hem cm hem inç içermeli.');}
+    if(desc.indexOf('?')<0&&!/\bFAQ\b/i.test(desc))W.push('Sık sorulan sorular bölümü görünmüyor.');
+    if(!/\b(care|wash|clean)\b/i.test(desc))W.push('Bakım talimatı görünmüyor.');
+    var first=desc.trim().split(/(?<=[.!?])\s|\n/)[0]||'';if(first.length>220)W.push('İlk cümle uzun: arama sonucunda görünen ilk 160 karakterde ürün ne, kimin için, ana özelliği ne yazmalı.');
+  }
+  return {E:E,W:W,tags:tags};
+}
+/* başlıktan etiket önerisi: virgülle ayrılmış parçalar ve 2-3 kelimelik öbekler, 20 karakteri geçmeyen, etiketlerde olmayan */
+function lsSuggest(title,tags){
+  var have={};lsTags(tags).forEach(function(t){have[t.toLowerCase()]=1;});var out=[];
+  var add=function(s){s=String(s||'').replace(/\s+/g,' ').trim().toLowerCase();if(s.length>=6&&s.length<=20&&s.indexOf(' ')>0&&!have[s]&&out.indexOf(s)<0&&!/\b(perfect|best|gifts?|sale|separately|size|sizes)\b|\bs-\d|\d+xl\b/.test(s)&&!/^(me|up|and|or|with|fit|to|the|a|an|of|on|in)\s/.test(s))out.push(s);};
+  /* İngilizce ad öbeğinde asıl isim sondadır: "Relaxed Fit Knit Pullover" -> "knit pullover", "relaxed pullover" */
+  String(title||'').split(/[,|–]+|\s-\s/).forEach(function(seg){
+    var w=seg.trim().split(/\s+/).filter(Boolean),fi=w.map(function(x){return x.toLowerCase();}).indexOf('for'),core=fi>0?w.slice(0,fi):w,tail=fi>0?w.slice(fi+1):[];
+    if(!core.length)return;var head=core[core.length-1];
+    add(core.join(' '));
+    if(core.length>=2)add(core.slice(-2).join(' '));
+    if(core.length>=3)add(core.slice(-3).join(' '));
+    if(core.length===3)add(core[0]+' '+head);
+    if(tail.length&&tail.length<=2)add(head+' for '+tail.join(' '));
+  });
+  return out.slice(0,12);
+}
+/* ---------- durum ---------- */
+var LS_FLAGS=[['supplier','Tedarikçi (1688) ürünü'],['ai','Yapay zekâ ile üretilmiş görsel var'],['real','Düzenlenmemiş gerçek ürün fotoğrafı var'],['sizes','Bedenli ürün'],['p_sizes','Beden kaynağı tedarikçi tablosu (kanıt var)'],['p_cpsia','Çocuk ürünü için CPSIA belgesi var'],['p_handmade','El yapımı kanıtı var'],['p_us_origin','ABD menşei kanıtı var'],['p_material','Malzeme oranı kanıtı var'],['adult','Yetişkin vitrini (çocuk ürünü yok)']];
+function lsCur(){var d={title:'',tags:'',desc:'',f:{supplier:1,ai:1}};try{var x=JSON.parse(store.get('oh_ls')||'null');if(x&&typeof x==='object')d=Object.assign(d,x);}catch(e){}return d;}
+function lsSet(x){store.set('oh_ls',JSON.stringify(x));}
+function lsDrafts(){try{var L=JSON.parse(store.get('oh_ls_drafts')||'[]');return Array.isArray(L)?L:[];}catch(e){return [];}}
+function lsResHtml(r){var ok=!r.E.length;
+  return '<div class="ls-verdict">'+(ok?'<b style="background:#15803d">GEÇTİ</b>':'<b style="background:#c62828">KALDI</b>')+'<span>'+r.E.length+' hata · '+r.W.length+' uyarı</span></div><div class="ls-res">'
+    +r.E.map(function(t){return '<div class="ls-r e">✕ <span>'+esc(t)+'</span></div>';}).join('')
+    +r.W.map(function(t){return '<div class="ls-r w">⚠ <span>'+esc(t)+'</span></div>';}).join('')
+    +(ok&&!r.W.length?'<div class="ls-r ok">✓ <span>Bütün kurallar geçti. Marka listesi sınırlıdır: temiz sonuç hukuki güvence değildir.</span></div>':'')+'</div>';}
+function lsTagHtml(tags){return tags.map(function(t){var n=t.length,bad=n>20,warn=!bad&&t.indexOf(' ')<0;return '<span class="ls-tag'+(bad?' bad':warn?' warn':'')+'">'+esc(t)+' <small>'+n+'</small></span>';}).join('');}
+function lsLive(){var c=lsCur(),r=lsValidate(c),tt=String(c.title||'').trim(),w=tt?tt.split(/\s+/).length:0;
+  var set=function(id,h){var e=$('#'+id);if(e)e.innerHTML=h;};
+  set('ls_tc','<small class="'+(tt.length>140?'bad':'')+'">'+tt.length+'/140 karakter</small> <small class="'+(w>14?'bad':'')+'">'+w+'/14 kelime</small>');
+  set('ls_gc','<small class="'+(r.tags.length!==13?'bad':'')+'">'+r.tags.length+'/13 etiket</small>');
+  set('ls_dc','<small>'+String(c.desc||'').length+' karakter</small>');
+  set('ls_tagv',lsTagHtml(r.tags));set('ls_res',lsResHtml(r));
+  var sg=lsSuggest(c.title,c.tags);set('ls_sug',sg.length&&r.tags.length<13?'<span class="hint" style="width:100%">Başlıktan öneri (dokun, eklensin):</span>'+sg.map(function(s){return '<button data-a="lsadd" data-t="'+esc(s)+'">+ '+esc(s)+'</button>';}).join(''):'');}
+/* ---------- yapay zekâ istemi ---------- */
+function lsPrompt(p){
+  var L=[];
+  L.push('You are writing an Etsy listing for a small boutique. Follow every rule exactly; accuracy matters more than SEO.');
+  L.push('');L.push('PRODUCT FACTS (only use these; do not invent materials, sizes, origin or claims):');
+  [['Product type',p.type],['Who it is for',p.who],['Material (supplier statement)',p.mat],['Colors',p.colors],['Sizes',p.sizes],['Size chart (cm, from supplier)',p.chart],['Key features',p.feat],['Package contents',p.pack],['Style / occasion',p.style],['Keywords to consider',p.kw],['Shop',p.shop]].forEach(function(x){if(String(x[1]||'').trim())L.push('- '+x[0]+': '+String(x[1]).trim());});
+  L.push('');L.push('RULES:');
+  L.push('1. Title: fewer than 15 words and at most 140 characters. Start with the product type, then the 2-3 most distinctive features (style, material or cut, who/size). No repeated words. Never use: perfect, best, sale, discount, cheap, % off, prices, free/fast shipping, gift/gifts, emoji.');
+  L.push('2. Tags: exactly 13, each at most 20 characters, multi-word search phrases, all different, all relevant to this product. Put gift/occasion phrases here, not in the title.');
+  L.push('3. Description in this order: (1) first sentence: what it is, who it is for, main feature; (2) product details: material as the supplier states it, fit, closure, colors, sizes, what is included; (3) size chart in BOTH cm and inches; (4) short size advice; (5) 3-4 questions a buyer would really ask, with answers; (6) care instructions; (7) final line: "Photos are AI-generated product visualizations; colors may vary slightly."');
+  L.push('4. Never claim handmade, hand-knit, made in USA, US studio, 100% natural material, real fur or leather, or any safety certification. Never mention brand or character names. Never use the word "Asian"; sizes are US/EU only.');
+  L.push('5. Do not write shipping times or how-to-order steps unless they are in the facts.');
+  L.push('');L.push('Answer with ONLY this JSON, no other text:');
+  L.push('{"title": "...", "tags": ["...", "... 13 items"], "description": "..."}');
+  return L.join('\n');
+}
+function lsParseAnswer(txt){txt=String(txt||'').trim();var m=txt.match(/\{[\s\S]*\}/);
+  if(m){try{var j=JSON.parse(m[0]);if(j&&(j.title||j.description))return {title:String(j.title||''),tags:Array.isArray(j.tags)?j.tags.join(', '):String(j.tags||''),desc:String(j.description||j.desc||'')};}catch(e){}}
+  var sec=function(re){var r=txt.match(re);return r?r[1].trim():'';};
+  var t=sec(/(?:^|\n)\s*\**\s*title\s*\**\s*[:：]\s*(.+)/i),g=sec(/(?:^|\n)\s*\**\s*tags\s*\**\s*[:：]\s*([\s\S]+?)(?:\n\s*\**\s*description\s*\**\s*[:：]|$)/i),d=sec(/(?:^|\n)\s*\**\s*description\s*\**\s*[:：]\s*([\s\S]+)$/i);
+  if(t||d)return {title:t,tags:g.replace(/\n/g,', '),desc:d};return null;}
+/* ---------- toplu tarama (katalog) ---------- */
+function lsAudit(storeKey){
+  var own=kmOwn(),stu=S.role==='student',cat=(S.cat||[]).filter(function(x){return (!x.state||x.state==='active')&&(stu?x.store===(S.stores[0]||''):storeKey==='own'?own.indexOf(x.store)>=0:storeKey==='*'?true:x.store===storeKey);});
+  var offs={},scopeStores=stu?null:storeKey==='*'?null:own;
+  var kids=function(st){try{return /çocuk|cocuk|kid|bebek|baby|anne/i.test(String((shopMeta(st)||{}).niche||''));}catch(e){return false;}};
+  (S.cat||[]).forEach(function(x){if(x.state&&x.state!=='active')return;if(scopeStores&&scopeStores.indexOf(x.store)<0)return;var o=(String(x.links1688||'').match(/offer\/(\d{6,})/)||[])[1];if(o)(offs[o]=offs[o]||{})[x.store]=1;});
+  return cat.map(function(x){var E=[],W=[],t=String(x.title||'').trim();lsTitleCheck(t,E,W);
+    var ip=lsUniq(LS_IP,t);if(ip.length)E.push('Marka / karakter: '+ip.join(', '));var ip2=lsUniq(LS_IP2,t).filter(function(z){return ip.indexOf(z)<0;});if(ip2.length)W.push('Olası marka: '+ip2.join(', '));
+    var ad=lsUniq(LS_ADULT,t);if(ad.length){if(kids(x.store))E.push('Çocuk vitrininde yetişkin ifadesi: '+ad.join(', '));else W.push('Yetişkin ifadesi: '+ad.join(', '));}if(/\basian\b/i.test(t))E.push('“Asian” kelimesi');
+    var m={};try{m=labMeta(x)||{};}catch(e){}
+    if(m.t!=null&&+m.t<13)E.push(m.t+'/13 etiket');if(m.i!=null&&+m.i<8)W.push(m.i+' fotoğraf (kural: 8+)');
+    var o=(String(x.links1688||'').match(/offer\/(\d{6,})/)||[])[1],two=o&&offs[o]?Object.keys(offs[o]):[];if(two.length>1)W.push('Aynı 1688 ürünü '+two.join(' + ')+' mağazalarında aynı anda aktif');
+    return {x:x,E:E,W:W};}).filter(function(r){return r.E.length||r.W.length;}).sort(function(a,b){return b.E.length-a.E.length||b.W.length-a.W.length;});
+}
+/* ---------- sayfa ---------- */
+async function ilanView(){
+  var stu=S.role==='student';if(S.role!=='agent'&&!S.cat){try{await loadCatalog();}catch(e){}}
+  var c=lsCur(),f=c.f||{},dr=lsDrafts(),tab=S.lsTab||'yaz';
+  var tabs='<div class="chips" style="margin:14px 0 0">'+[['yaz','✍️ Yaz ve denetle'],['ai','🪄 Yapay zekâ istemi'],['tara','🔎 Toplu tarama']].map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" data-a="lstab" data-t="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
+  var head=vhead('İlan stüdyosu','Başlık, 13 etiket ve açıklamayı Etsy kurallarına ve mağaza kurallarımıza göre anında denetle; yapay zekâya kurallı istem hazırla; yayındaki ilanları toplu tara.','')+subtabsHTML()+tabs;
+  if(tab==='ai'){var p={};try{p=JSON.parse(store.get('oh_ls_p')||'{}')||{};}catch(e){}
+    var inp=function(k,l,ph,ta){return '<label class="ls-f"><span>'+l+'</span>'+(ta?'<textarea rows="3" data-i="lsp" data-k="'+k+'" placeholder="'+esc(ph||'')+'">'+esc(p[k]||'')+'</textarea>':'<input data-i="lsp" data-k="'+k+'" value="'+esc(p[k]||'')+'" placeholder="'+esc(ph||'')+'">')+'</label>';};
+    return head+'<div class="ls-grid"><div class="card"><h3>Ürün bilgileri <span class="hint">yalnız doğrulanmış bilgi; tedarikçi beyanıysa öyle yaz</span></h3>'
+      +inp('type','Ürün türü','ör. women’s Fair Isle knit beanie')+inp('who','Kimin için','ör. women, teen girls')+inp('mat','Malzeme (tedarikçi beyanı)','ör. acrylic blend (supplier statement)')
+      +inp('colors','Renkler','ör. cream, red, navy')+inp('sizes','Bedenler (US/EU)','ör. one size, fits 54-58 cm head')+inp('chart','Beden tablosu (cm)','ör. S: bust 84, length 60 …',true)
+      +inp('feat','Ayırt edici özellikler','ör. fleece lining, pom pom, snowflake pattern',true)+inp('pack','Paket içeriği','ör. 1 beanie')+inp('style','Stil / kullanım','ör. winter, Christmas, ski trip')
+      +inp('kw','Düşündüğün anahtar kelimeler','ör. fair isle hat, nordic beanie')+inp('shop','Mağaza','ör. Lumiva (adult women) / MiniBoutique (mom & kids)')
+      +'</div><div class="card"><h3>İstem <span class="hint">kopyala → ChatGPT ya da Claude’a yapıştır</span></h3><textarea class="ls-pr" id="ls_pr" readonly>'+esc(lsPrompt(p))+'</textarea>'
+      +'<div class="ls-copy"><button class="pri" data-a="lscp" data-w="pr">İstemi kopyala</button></div>'
+      +'<h3 style="margin-top:16px">Yanıtı yapıştır</h3><textarea id="ls_ans" rows="6" placeholder="Yapay zekânın verdiği JSON’u ya da Title / Tags / Description metnini buraya yapıştır"></textarea>'
+      +'<div class="ls-copy"><button class="pri" data-a="lsans">Denetime al</button></div><p class="hint">Yanıt “Yaz ve denetle” sekmesine yerleşir ve kurallardan geçirilir. Yapay zekâ kuralları atlayabilir; denetim sonucuna bak.</p></div></div>';}
+  if(tab==='tara'){var sk=S.lsStore||'own',own=stu?[]:kmOwn();var R=lsAudit(sk),ne=R.filter(function(r){return r.E.length;}).length;
+    var sel=stu?'':'<select data-c="lsstore" style="width:auto;min-width:200px">'+[['own','Kendi mağazalarım'],].concat(S.stores.map(function(s){return [s,s];}),[['*','Bütün mağazalar']]).map(function(o){return '<option value="'+esc(o[0])+'" '+(sk===o[0]?'selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select>';
+    var T=dcT(['İlan','Mağaza','Hatalar','Uyarılar',''],R.slice(0,300).map(function(r){var x=r.x;return '<tr><td style="min-width:240px;white-space:normal"><b>'+esc(String(x.title||'').slice(0,110))+'</b><div class="hint">'+esc(x.sku||'')+' · #'+esc(x.listingId)+'</div></td><td>'+esc(x.store)+'</td><td style="white-space:normal;color:#b42318">'+r.E.map(esc).join('<br>')+'</td><td style="white-space:normal">'+r.W.map(esc).join('<br>')+'</td><td><span class="kg-btn"><a href="https://www.etsy.com/your/shops/me/listing-editor/edit/'+encodeURIComponent(x.listingId)+'" target="_blank" rel="noopener">Düzenle ↗</a><button data-a="lsload" data-id="'+esc(x.listingId)+'">Stüdyoya al</button></span></td></tr>';}),'Aktif ilanların hepsi başlık kurallarından geçti.');
+    return head+'<div class="km-bar" style="margin-top:12px">'+sel+'<span class="hint">'+R.length+' ilanda bulgu · '+ne+' ilanda hata. Etiket ve açıklama metni katalogda yok: yalnız başlık, fotoğraf / etiket sayısı ve iki mağazada açık aynı ürün taranır. Bir ilanın tamamını denetlemek için “Stüdyoya al”.</span></div><div class="card" style="margin-top:12px">'+T+'</div>';}
+  var fl='<div class="ls-flags">'+LS_FLAGS.map(function(k){return '<label><input type="checkbox" data-c="lsf" data-k="'+k[0]+'" '+(f[k[0]]?'checked':'')+'> <span>'+esc(k[1])+'</span></label>';}).join('')
+    +'<label style="align-items:center">Who made <select data-c="lswho" style="width:auto;margin-left:6px"><option value="">seçilmedi</option><option value="i_did" '+(f.who==='i_did'?'selected':'')+'>I did</option><option value="collective" '+(f.who==='collective'?'selected':'')+'>A member of my shop</option><option value="another" '+(f.who==='another'?'selected':'')+'>Another company or person</option></select></label></div>';
+  return head+'<div class="ls-grid"><div class="card"><h3>İlan metni '+(c.src?'<span class="hint">'+esc(c.src)+'</span>':'')+'</h3>'
+    +'<label class="ls-f"><span>Başlık <span id="ls_tc"></span></span><input id="ls_t" data-i="lsin" data-k="title" value="'+esc(c.title||'')+'" placeholder="Ürün türü + stil + malzeme / kesim + kimin için" autocomplete="off"></label>'
+    +'<label class="ls-f"><span>Etiketler <span id="ls_gc"></span></span><textarea id="ls_g" rows="3" data-i="lsin" data-k="tags" placeholder="virgülle ya da alt alta: fair isle beanie, nordic knit hat, …">'+esc(c.tags||'')+'</textarea></label>'
+    +'<div class="ls-tags" id="ls_tagv"></div><div class="ls-sug" id="ls_sug"></div>'
+    +'<label class="ls-f"><span>Açıklama <span id="ls_dc"></span></span><textarea id="ls_d" rows="12" data-i="lsin" data-k="desc" placeholder="İlk cümle: ürün ne, kimin için, ana özelliği…">'+esc(c.desc||'')+'</textarea></label>'
+    +'<h3 style="margin-top:14px">Ürün durumu <span class="hint">kurallar buna göre değişir</span></h3>'+fl
+    +'<div class="ls-copy"><button data-a="lscp" data-w="title">Başlığı kopyala</button><button data-a="lscp" data-w="tags">Etiketleri kopyala</button><button data-a="lscp" data-w="desc">Açıklamayı kopyala</button><button data-a="lssave">Taslak olarak sakla</button><button data-a="lsclr">Temizle</button></div>'
+    +(dr.length?'<div class="ls-dr"><span class="hint" style="width:100%">Saklanan taslaklar:</span>'+dr.slice(0,30).map(function(d,i){return '<button data-a="lsdr" data-i="'+i+'" title="'+esc(fmtDate(d.at))+'">'+esc(String(d.title||'Adsız').slice(0,40))+'</button>';}).join('')+'</div>':'')
+    +'</div><div class="card"><h3>Denetim</h3><div id="ls_res"></div><p class="hint" style="margin-top:12px">Kurallar: etsy-ops doğrulayıcısı (başlık 15 kelimeden kısa, tekrar yok, “perfect / best / gift / sale / free shipping” yok, 13 etiket × 20 karakter, kanıtsız el yapımı / menşe / malzeme iddiası yok, marka yok, AI notu, cm + inç). Etiket alanına virgülle yapıştırdığın metin Etsy’nin etiket kutusuna da aynı biçimde yapıştırılabilir.</p></div></div>';
+}
+VIEW.ilan=function(){return ilanView();};
+AFTER.ilan=function(){if((S.lsTab||'yaz')==='yaz')lsLive();};
+ACT.lstab=function(x){S.lsTab=x.dataset.t;render();};
+INP.lsin=function(x){var c=lsCur();c[x.dataset.k]=x.value;lsSet(c);clearTimeout(S._lsT);S._lsT=setTimeout(lsLive,120);};
+CHG.lsf=function(x){var c=lsCur();c.f=c.f||{};if(x.checked)c.f[x.dataset.k]=1;else delete c.f[x.dataset.k];lsSet(c);lsLive();};
+CHG.lswho=function(x){var c=lsCur();c.f=c.f||{};c.f.who=x.value;lsSet(c);lsLive();};
+CHG.lsstore=function(x){S.lsStore=x.value;render();};
+INP.lsp=function(x){var p={};try{p=JSON.parse(store.get('oh_ls_p')||'{}')||{};}catch(e){}p[x.dataset.k]=x.value;store.set('oh_ls_p',JSON.stringify(p));var pr=$('#ls_pr');if(pr)pr.value=lsPrompt(p);};
+ACT.lsadd=function(x){var c=lsCur(),t=lsTags(c.tags);if(t.length>=13){toast('13 etiket dolu');return;}t.push(x.dataset.t);c.tags=t.join(', ');lsSet(c);var g=$('#ls_g');if(g)g.value=c.tags;lsLive();};
+ACT.lscp=function(x){var w=x.dataset.w,c=lsCur();if(w==='pr'){var pr=$('#ls_pr');copyText(pr?pr.value:'');return;}
+  copyText(w==='tags'?lsTags(c.tags).join(', '):String(c[w==='desc'?'desc':'title']||''));};
+ACT.lssave=function(){var c=lsCur();if(!String(c.title||'').trim()&&!String(c.desc||'').trim()){toast('Saklanacak metin yok');return;}
+  var L=lsDrafts().filter(function(d){return d.title!==c.title;});L.unshift({at:new Date().toISOString(),title:c.title,tags:c.tags,desc:c.desc,f:c.f});store.set('oh_ls_drafts',JSON.stringify(L.slice(0,50)));toast('Taslak saklandı (bu tarayıcıda) ✓');render();};
+ACT.lsdr=function(x){var d=lsDrafts()[+x.dataset.i];if(!d)return;lsSet({title:d.title||'',tags:d.tags||'',desc:d.desc||'',f:d.f||{supplier:1,ai:1}});render();};
+ACT.lsclr=async function(){if(!await ask('Başlık, etiket ve açıklama temizlensin mi? (Saklanan taslaklar kalır)',{yes:'Temizle'}))return;lsSet({title:'',tags:'',desc:'',f:lsCur().f});render();};
+ACT.lsans=function(){var a=$('#ls_ans'),r=lsParseAnswer(a?a.value:'');if(!r){oops('Yanıtta başlık / açıklama bulunamadı');return;}
+  var c=lsCur();c.title=r.title;c.tags=r.tags;c.desc=r.desc;c.src='yapay zekâ yanıtı';lsSet(c);S.lsTab='yaz';render();toast('Yanıt denetime alındı');};
+ACT.lsload=function(x){var it=(S.cat||[]).find(function(r){return String(r.listingId)===String(x.dataset.id);});if(!it)return;var c=lsCur();
+  c.title=String(it.title||'');c.tags='';c.desc='';c.src=it.store+' · '+(it.sku||'')+' · #'+it.listingId+' (etiket ve açıklamayı Etsy’den yapıştır)';lsSet(c);S.lsTab='yaz';render();};
+/* gezinme: Ürünler alanında sekme (yönetici), Mağazam alanında (öğrenci) */
+var __lsSO=spaceOf;spaceOf=function(v){if(v==='ilan'){if(S.role==='admin')return 'catalog';if(S.role==='student')return 'shop';}return __lsSO.apply(this,arguments);};
+var __lsST=subTabs;subTabs=function(sp){var r=__lsST.apply(this,arguments);try{
+  if(sp==='catalog'&&S.role==='admin'&&!r.some(function(x){return x[0]==='ilan';}))r.splice(1,0,['ilan','İlan stüdyosu']);
+  if(sp==='shop'&&S.role==='student'&&!r.some(function(x){return x[0]==='ilan';}))r.splice(1,0,['ilan','İlan stüdyosu']);}catch(e){}return r;};
+var __lsVV=validView;validView=function(v){if(v==='ilan')return S.role==='admin'||S.role==='student';return __lsVV.apply(this,arguments);};
+try{if(!STU_VIEWS.includes('ilan'))STU_VIEWS.push('ilan');}catch(e){}
+var __lsPP=palPages;palPages=function(){var r=__lsPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('edit'),label:'İlan stüdyosu (başlık, etiket, açıklama denetimi)',kw:'ilan baslik etiket tag aciklama seo denetle dogrula yapay zeka istem prompt listing title',run:function(){goView('ilan');}});}catch(e){}return r;};
+var __lsHR=hrItems;hrItems=function(){var L=__lsHR.apply(this,arguments);try{var g=L.find(function(x){return x[0]==='Ürün';});if(g)g[1].splice(1,0,['✍️','İlan stüdyosu','Başlık, 13 etiket ve açıklamayı kurallara göre anında denetle; yapay zekâya kurallı istem; yayındaki ilanları toplu tara.',function(){goView('ilan');},'ilan baslik etiket seo denetim istem']);}catch(e){}return L;};
+try{OH_NEWS.push([41,'✍️','İlan stüdyosu','Başlık, etiket ve açıklama anında denetlenir; yapay zekâ istemi hazırlanır; yayındaki ilanlar toplu taranır. Ürünler › İlan stüdyosu.','ilan']);}catch(e){}
+
+/* ---------- 💰 Kâr hesaplama: gerçek kargo ---------- */
+function kmProdsOwn(){
+  var own=kmOwn(),P={};
+  kmRows(S.fx||null).filter(function(r){return r.src==='ds'&&r.single&&(S.role==='student'?r.store===(S.stores[0]||''):own.indexOf(r.store)>=0);}).forEach(function(r){var p=P[r.pkey]||(P[r.pkey]={key:r.pkey,rows:[],name:r.name});p.rows.push(r);});
+  return Object.keys(P).map(function(k){var p=P[k],cc={};p.rows.forEach(function(r){(cc[r.cc]=cc[r.cc]||[]).push(r);});
+    p.cc={};Object.keys(cc).forEach(function(c){p.cc[c]={ship:kmStat(cc[c],function(r){return r.ship;}),prod:kmStat(cc[c],function(r){return r.prod;}),tax:kmStat(cc[c],function(r){return r.tax;})};});
+    p.prod=kmStat(p.rows,function(r){return r.prod;});p.n=p.rows.length;return p;}).sort(function(a,b){return b.n-a.n;});
+}
+var __lsCH=calcHTML;calcHTML=function(){var h=__lsCH.apply(this,arguments);try{
+  var P=kmProdsOwn();if(!P.length)return h;S._kmCalcP=P;var sel=S.kmCalc||{};var p=P.find(function(x){return x.key===sel.k;});
+  var cs=p?Object.keys(p.cc).sort(function(a,b){return p.cc[b].ship.n-p.cc[a].ship.n;}):[];
+  var box='<div class="hcard" style="margin-bottom:14px"><h3>📦 Gerçek maliyetle doldur <span class="hint">Dropsure’da maliyeti çıkmış ürünlerden</span></h3><div class="km-bar" style="margin:0">'
+    +'<select data-c="kmcp" style="width:auto;min-width:240px;max-width:100%"><option value="">Ürün seç</option>'+P.slice(0,150).map(function(x){return '<option value="'+esc(x.key)+'" '+(p&&p.key===x.key?'selected':'')+'>'+esc(String(x.name).slice(0,60))+' ('+x.n+')</option>';}).join('')+'</select>'
+    +(p?'<select data-c="kmcc" style="width:auto;min-width:160px">'+cs.map(function(c){return '<option '+(sel.c===c?'selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select><button class="pri" data-a="kmcfill">Ürün + kargo maliyetini yaz</button>':'')+'</div>'
+    +(p&&sel.c&&p.cc[sel.c]?'<div class="hint" style="margin-top:6px">'+esc(sel.c)+': kargo ort. $'+p.cc[sel.c].ship.avg.toFixed(2)+' ('+p.cc[sel.c].ship.n+' sipariş) · ürün ort. $'+(p.cc[sel.c].prod?p.cc[sel.c].prod.avg.toFixed(2):'—')+(p.cc[sel.c].tax?' · vergi ort. $'+p.cc[sel.c].tax.avg.toFixed(2)+' (ürün maliyetine eklenir)':'')+'</div>':'')+'</div>';
+  return box+h;}catch(e){return h;}};
+CHG.kmcp=function(x){var p=(S._kmCalcP||[]).find(function(z){return z.key===x.value;});S.kmCalc={k:x.value,c:p?Object.keys(p.cc).sort(function(a,b){return p.cc[b].ship.n-p.cc[a].ship.n;})[0]:''};render();};
+CHG.kmcc=function(x){S.kmCalc=Object.assign({},S.kmCalc||{},{c:x.value});render();};
+ACT.kmcfill=function(){var s=S.kmCalc||{},p=(S._kmCalcP||[]).find(function(z){return z.key===s.k;}),c=p&&p.cc[s.c];if(!c){toast('Ürün ve ülke seç');return;}
+  var st=calcState();st.cost=((c.prod?c.prod.avg:(p.prod?p.prod.avg:0))+(c.tax?c.tax.avg:0)).toFixed(2);st.ship=c.ship.avg.toFixed(2);store.set('oh_calc',JSON.stringify(st));toast('Ürün $'+st.cost+' · kargo $'+st.ship+' yazıldı');render();};
 </script>
 </body>
 </html>
