@@ -6680,6 +6680,75 @@ var __x43KV=kargoView;kargoView=async function(){
 var __x43HR=hrItems;hrItems=function(){var L=__x43HR.apply(this,arguments);try{var k=L.find(function(x){return x[0]==='Kurulumlar ve yer imleri';});if(k&&S.role==='admin')k[1].push(['🔗','Etsy bağlantısı (takip yazma)','Mağazayı Etsy’ye bir kez bağla: takip numarasını Kargo radarından tek tuşla siparişe yaz.',function(){ACT.etoauth({dataset:{}});},'etsy oauth baglanti takip yaz tracking mark shipped']);}catch(e){}return L;};
 var __x43PP=palPages;palPages=function(){var r=__x43PP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('link'),label:'Etsy bağlantısı (takip numarasını Etsy’ye yaz)',kw:'etsy oauth baglanti takip yaz tracking mark shipped',run:function(){ACT.etoauth({dataset:{}});}});}catch(e){}return r;};
 try{OH_NEWS.push([43,'🔗','Takip numarasını Etsy’ye tek tuşla yaz','Mağazayı Etsy’ye bir kez bağla; Kargo radarındaki “Etsy’ye yaz” düğmesi taşıyıcı ve gönderim tarihiyle birlikte siparişe yazar. Önce önizleme gösterilir.','act:etoauth']);}catch(e){}
+
+/* ================= v44 (07.12.2026): 📣 Reklam adayları · 🛍 Shopify CSV ================= */
+/* Reklam kuralı (kullanıcı, 06.12.2026): Etsy Ads'te yalnız daha önce sipariş almış ürünler kalır.
+   Bu sayfa hub'daki siparişlerle aktif ilanları karşılaştırır: sipariş almış ama 06.12'de reklamda bırakılan listede
+   olmayan ilanlar "reklama ekle" diye çıkar (06.12'den sonra satanlar en üstte). Etsy Ads'in güncel durumu hub'da yok;
+   liste 06.12 temizliğinin sonucudur (md/ilerleme/reklam/reklamda-2026-12-06.json), Etsy'de kontrol edilerek uygulanır.
+   Shopify CSV: katalogdaki aktif ilanlardan Shopify'ın ürün içe aktarma biçiminde dosya (başlık, fiyat, görsel, SKU). */
+var RK_SET={at:'2026-12-06',by:{"MiniBoutique":["4623608749","4622144960","4622689989","4622521322","4622514693","4623621090","4623637231","4623623677","4622517656","4622489498","4622151612","4623596201","4623763104"],"Lumiva":["4623150206","4622167140","4621665676","4622479027","4624145219","4621922083","4622147359","4621651663","4621826084","4624145894","4624182428","4624283466","4624286625","4622467159","4622475861","4624287116","4624154230","4624138344","4622508220","4624181724","4622489058","4621660383","4624278213","4624150959","4624158880","4624135594","4624187425","4624194370","4624178383","4624131514","4624279317","4624126611","4624133577"]}};
+function rkLids(o){var out=[];String((o&&o.productLink)||'').replace(/listing\/(\d{6,})/g,function(m,id){if(out.indexOf(id)<0)out.push(id);return m;});return out;}
+function rkData(){
+  var own=kmOwn().filter(function(s){try{return !(shopMeta(s)||{}).closed;}catch(e){return true;}});
+  if(S.role==='student')own=[S.stores[0]||''];
+  var cat={};(S.cat||[]).forEach(function(x){if(x&&x.listingId)cat[String(x.listingId)]=x;});
+  var O={};(S.orders||[]).forEach(function(o){if(ohArch(o)||o.status==='cancelled'||own.indexOf(o.store)<0)return;
+    rkLids(o).forEach(function(id){var r=O[id]||(O[id]={id:id,store:o.store,n:0,first:'',last:''});r.n++;var c=String(o.created||'').slice(0,10);if(!r.first||c<r.first)r.first=c;if(!r.last||c>r.last)r.last=c;});});
+  return own.map(function(st){
+    var inAds={};((RK_SET.by[st])||[]).forEach(function(id){inAds[id]=1;});
+    var sold=Object.keys(O).map(function(k){return O[k];}).filter(function(r){return r.store===st;});
+    var add=sold.filter(function(r){var c=cat[r.id];return !inAds[r.id]&&(!c||!c.state||c.state==='active');}).sort(function(a,b){return String(b.first).localeCompare(String(a.first));});
+    var gone=Object.keys(inAds).filter(function(id){var c=cat[id];return c&&c.state&&c.state!=='active';});
+    var keep=Object.keys(inAds).filter(function(id){return gone.indexOf(id)<0;}).map(function(id){return {id:id,o:O[id]||null};});
+    return {st:st,add:add,keep:keep,gone:gone,soldN:sold.length,cat:cat};
+  });
+}
+async function reklamView(){
+  if(S.role!=='agent'&&!S.cat){try{await loadCatalog();}catch(e){}}
+  var D=rkData(),totAdd=D.reduce(function(a,d){return a+d.add.length;},0);
+  var nm=function(c,id){return c?esc(String(c.title||'').slice(0,80)):'<span class="hint">katalogda yok #'+esc(id)+'</span>';};
+  var cards=D.map(function(d){var c=d.cat;
+    var aT=dcT(['İlan','Sipariş','İlk sipariş','Son sipariş',''],d.add.map(function(r){var x=c[r.id];var nw=r.first>RK_SET.at;return '<tr><td style="white-space:normal;min-width:220px">'+nm(x,r.id)+'<div class="hint">'+esc((x&&x.sku)||'')+' · #'+esc(r.id)+'</div></td><td>'+r.n+'</td><td>'+esc(fmtDate(r.first))+(nw?' <span class="dc-tag g">06.12’den sonra</span>':'')+'</td><td>'+esc(fmtDate(r.last))+'</td><td><span class="kg-btn"><a href="https://www.etsy.com/listing/'+encodeURIComponent(r.id)+'" target="_blank" rel="noopener">İlan ↗</a><button data-copy="'+esc(r.id)+'">No kopyala</button></span></td></tr>';}),'Sipariş almış her ilan 06.12 reklam listesinde.');
+    var kT=dcT(['İlan','Bu mağazada sipariş'],d.keep.map(function(k){var x=c[k.id];return '<tr><td style="white-space:normal;min-width:220px">'+nm(x,k.id)+'<div class="hint">'+esc((x&&x.sku)||'')+' · #'+esc(k.id)+'</div></td><td>'+(k.o?k.o.n:'<span class="hint">yok (Novelle geçmişiyle kaldı)</span>')+'</td></tr>';}),'Liste boş.');
+    return '<div class="card dc-12"><h3>'+esc(d.st)+' <span class="hint">sipariş almış '+d.soldN+' ilan · 06.12’de reklamda bırakılan '+d.keep.length+'</span></h3>'
+      +'<h4 style="margin:6px 0">📣 Reklama eklenecekler <span class="dc-tag '+(d.add.length?'':'g')+'">'+d.add.length+'</span></h4>'+aT
+      +(d.add.length?'<div class="kv" style="margin-top:6px"><button class="sm" data-copy="'+esc(d.add.map(function(r){return r.id;}).join(', '))+'">Hepsinin numarasını kopyala</button><a class="trk" href="https://www.etsy.com/your/shops/me/advertising" target="_blank" rel="noopener">Etsy Ads ↗</a></div>':'')
+      +(d.gone.length?'<div class="hint" style="margin-top:8px">06.12 listesindeki '+d.gone.length+' ilan artık aktif değil (reklam kendiliğinden durur): '+d.gone.map(esc).join(', ')+'</div>':'')
+      +'<details style="margin-top:10px"><summary>06.12’de reklamda bırakılan '+d.keep.length+' ilan</summary>'+kT+'</details></div>';}).join('');
+  return vhead('Reklam adayları','Kural (06.12): Etsy Ads’te yalnız sipariş almış ürünler kalır. Sipariş alıp reklam listesinde olmayanlar burada; Etsy Ads’te reklamı aç.','',totAdd)+subtabsHTML()
+    +'<div class="box" style="margin-top:12px">Karşılaştırma 06.12 temizliğinin listesiyle yapılır; Etsy Ads’teki güncel durumu Order Hub göremez. Bir ilanı Etsy Ads’te reklama aldıysan bu sayfa onu 06.12 listesinde sanmaz: listeyi Claude’a güncellet. Ölçüt yalnız bu mağazadaki siparişlerdir (iptaller hariç).</div>'
+    +'<div class="dc-grid">'+cards+'</div>';
+}
+VIEW.reklam=function(){return reklamView();};
+/* ---------- Shopify CSV ---------- */
+function shCsv(rows){var q=function(v){v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};return rows.map(function(r){return r.map(q).join(',');}).join('\r\n');}
+function shHandle(t,id){var h=String(t||'').replace(/İ/g,'i').replace(/ı/g,'i').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70);return (h||'urun')+'-'+String(id).slice(-5);}
+ACT.shopify=async function(){
+  if(!S.cat){try{await loadCatalog();}catch(e){}}
+  var st=S.role==='student'?[S.stores[0]]:kmOwn().filter(function(s){try{return !(shopMeta(s)||{}).closed;}catch(e){return true;}});
+  modal('<h2>🛍 Shopify’a aktar (CSV)</h2><p>Katalogdaki aktif ilanlardan Shopify’ın <b>Products › Import</b> biçiminde dosya: başlık, fiyat, kapak görseli, SKU. Açıklama, etiket ve seçenekler katalogda olmadığı için gelmez; Shopify’da tamamlanır. Ürünler taslak (draft) olarak gelir.</p>'
+    +'<div class="kv"><select id="sh_st" style="width:auto">'+st.map(function(s){return '<option>'+esc(s)+'</option>';}).join('')+'</select><button class="pri" id="sh_go">CSV indir</button></div><p class="hint" id="sh_msg"></p>'
+    +'<div class="kv" style="justify-content:flex-end"><button data-a="close">Kapat</button></div>');
+  $('#sh_go').onclick=function(){var s=$('#sh_st').value,L=(S.cat||[]).filter(function(x){return x.store===s&&(!x.state||x.state==='active');});
+    if(!L.length){$('#sh_msg').textContent='Bu mağazada aktif ilan yok';return;}
+    var head=['Handle','Title','Body (HTML)','Vendor','Product Category','Type','Tags','Published','Option1 Name','Option1 Value','Variant SKU','Variant Price','Variant Inventory Policy','Variant Fulfillment Service','Variant Requires Shipping','Image Src','Image Position','Status'];
+    var rows=[head].concat(L.map(function(x){var p=String(x.price||'').replace(/[^0-9.,]/g,'').replace(',','.');var img=String(x.image||'');if(/il_[^./]+\./.test(img))img=img.replace(/il_[^./]+\./,'il_fullxfull.');
+      return [shHandle(x.title,x.listingId),String(x.title||''),'',s,'','','',  'FALSE','Title','Default Title',String(x.sku||''),p,'continue','manual','TRUE',img,img?'1':'','draft'];}));
+    try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+shCsv(rows)],{type:'text/csv;charset=utf-8'}));a.download='shopify-'+s.toLowerCase()+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+      $('#sh_msg').textContent='✓ '+L.length+' ürün indirildi';}catch(e){$('#sh_msg').textContent='⚠ '+(e.message||e);}};
+};
+/* gezinme */
+var __rkSO=spaceOf;spaceOf=function(v){if(v==='reklam'&&S.role!=='agent')return 'kokpit';return __rkSO.apply(this,arguments);};
+var __rkST=subTabs;subTabs=function(sp){var r=__rkST.apply(this,arguments);try{if(sp==='kokpit'&&S.role!=='agent'&&r.length&&!r.some(function(x){return x[0]==='reklam';})){var n=0;try{n=rkData().reduce(function(a,d){return a+d.add.length;},0);}catch(e){}r.push(['reklam','Reklam adayları',n]);}}catch(e){}return r;};
+var __rkVV=validView;validView=function(v){if(v==='reklam')return S.role==='admin'||S.role==='student';return __rkVV.apply(this,arguments);};
+try{if(!STU_VIEWS.includes('reklam'))STU_VIEWS.push('reklam');}catch(e){}
+var __rkPP=palPages;palPages=function(){var r=__rkPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student'){
+  r.push({k:'page',ic:ic('mega'),label:'Reklam adayları (Etsy Ads)',kw:'reklam ads etsy ads siparis alan ilan reklama ekle',run:function(){goView('reklam');}});
+  r.push({k:'page',ic:ic('store'),label:'Shopify’a aktar (CSV)',kw:'shopify csv aktar export disa urun',run:function(){ACT.shopify({dataset:{}});}});}}catch(e){}return r;};
+var __rkHR=hrItems;hrItems=function(){var L=__rkHR.apply(this,arguments);try{var g=L.find(function(x){return x[0]==='Ürün';});if(g){g[1].push(['📣','Reklam adayları','Sipariş alıp Etsy Ads listesinde olmayan ilanlar (kural: reklamda yalnız satmış ürünler).',function(){goView('reklam');},'reklam ads etsy ads']);
+  g[1].push(['🛍','Shopify’a aktar (CSV)','Katalogdaki aktif ilanları Shopify ürün içe aktarma dosyasına çevir.',function(){ACT.shopify({dataset:{}});},'shopify csv aktar']);}}catch(e){}return L;};
+try{OH_NEWS.push([44,'📣','Reklam adayları ve Shopify CSV','Sipariş alıp reklamda olmayan ilanlar tek listede (Kokpit › Reklam adayları). Katalogdan Shopify içe aktarma dosyası (Ctrl K › Shopify).','reklam']);}catch(e){}
 </script>
 </body>
 </html>
