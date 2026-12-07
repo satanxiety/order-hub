@@ -8021,6 +8021,50 @@ var __v55BV=bbView;bbView=async function(){var h=await __v55BV.apply(this,argume
     +'<p class="hint" style="margin-top:6px">.ics dosyasını telefonda açınca takvime eklenir; her buybox gününden 12 saat önce “Etsy’de indirimi kur” hatırlatması gelir.</p>';
   var mk='<h3>Etsy’de kurulacak indirimler';var i=h.indexOf(mk);if(i<0)return h;var j=h.indexOf('</p>',i);if(j<0)return h;j+=4;return h.slice(0,j)+tools+h.slice(j);}catch(e){return h;}};
 try{OH_NEWS.push([55,'🗓️','Buybox günleri takvime','Buybox günlerini telefon takvimine aktar; her günden önce “Etsy’de indirimi kur” hatırlatması. Pazarlama › Buybox planı.','buybox']);}catch(e){}
+
+/* ================= v56 (07.12.2026): 📣 Pazarlama › Özet (tek bakışta pazarlama panosu) ================= */
+/* "Okuması bulması kolay olsun; Order Hub Etsy panelinden çok kullanılsın" isteği için: Pazarlama alanına girince ilk
+   açılan sekme. Pinterest, buybox (bugün / sıradaki gün / uyum), takip mesajları, reklam adayları ve oyun görevleri tek
+   ekranda; her kartta bir sonraki adım düğmesi. Veri yazmaz (yalnız Pinterest dosyasının indirildiği gün yerelde tutulur). */
+(function(){var st=document.createElement('style');st.textContent=`
+.pz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
+.pz-c{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface);display:grid;gap:8px;align-content:start;min-width:0}
+.pz-c h3{margin:0;font-size:15px;display:flex;gap:8px;align-items:center}.pz-c .big{font-size:26px;font-weight:800;line-height:1.1}
+.pz-c .big small{font-size:13px;font-weight:500;color:var(--ink-2);margin-left:6px}.pz-c p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.45}
+.pz-c .kv{flex-wrap:wrap;gap:6px}.pz-c.pz-warn{border-color:var(--amber-hi);background:var(--amber-bg)}.pz-c.pz-good{border-color:color-mix(in srgb,var(--green) 40%,var(--line))}
+`;document.head.appendChild(st);})();
+try{var __pzA=ACT.pncsv;if(typeof __pzA==='function')ACT.pncsv=function(){try{store.set('oh_pin_last',esToday(0));}catch(e){}return __pzA.apply(this,arguments);};}catch(e){}
+async function pzOzetView(){
+  if(S.role!=='admin')return vhead('Pazarlama','Bu sayfa yalnız yönetici içindir.','');
+  if(!S.cat){try{await loadCatalog();}catch(e){}}
+  var C=[],t=esToday(0),fmt=function(d){try{return bbFmt(d,1);}catch(e){return d;}};
+  /* Pinterest */
+  try{var pin=pnItems(),last=store.get('oh_pin_last')||'',ago=last?Math.round((Date.parse(t)-Date.parse(last))/864e5):null;
+    C.push('<div class="pz-c'+(ago==null||ago>=7?' pz-warn':' pz-good')+'"><h3>📌 Pinterest</h3><div class="big">'+pin.length+'<small>hızlı satan ürün (son '+esc(S.pinDays||'30')+' gün)</small></div><p>'+(last?'Son pin dosyası: '+esc(fmt(last))+(ago?' ('+ago+' gün önce)':' (bugün)'):'Henüz pin dosyası indirilmedi.')+' Haftada en az 3 gün pin, Pinterest’te görünürlüğü artırır.</p><div class="kv"><button class="pri sm" data-a="pzgo" data-v="pin">Pin dosyası hazırla</button></div></div>');}catch(e){}
+  /* Buybox */
+  try{var p=bbPlan(),nx=null;for(var i=0;i<60&&!nx;i++){var ds=bbAdd(t,i),ev=p.days.find(function(e){return bbIn(e,ds);});if(ev)nx={ds:ds,i:i,ev:ev};}
+    var base=p.mode==='etkinlik'?0:p.base,up=p.days.filter(function(e){return e.to>=t;}).length;
+    C.push('<div class="pz-c'+(nx&&nx.i<=2?' pz-warn':'')+'"><h3>🏷️ Buybox</h3><div class="big">'+(base?'%'+base:'İndirimsiz')+'<small>bugün, normal gün</small></div><p>'+(nx?'Sıradaki buybox günü: <b>'+esc(nx.ev.n||'Buybox günü')+'</b> · '+esc(fmt(nx.ds))+' · '+(nx.i===0?'bugün':nx.i+' gün sonra')+' · %'+(nx.ev.p!==''?nx.ev.p:p.bb)+(nx.i>0?'. Etsy’de en geç '+esc(fmt(bbAdd(nx.ds,-1)))+' kur.':'.'):'Yaklaşan buybox günü yok. Önerilenler: Green Monday, Super Saturday, Boxing Day, Sevgililer Günü…')+(up?' Planda '+up+' yaklaşan gün.':'')+'</p><div class="kv"><button class="pri sm" data-a="pzgo" data-v="buybox">Buybox planını aç</button></div></div>');
+    if(p.mode==='surekli'&&base>0)C.push('<div class="pz-c pz-warn"><h3>⚖️ Uyum</h3><p>Normal günlerde de %'+base+' indirim var. Etsy Satıcı El Kitabı (12 Ocak 2026) sürekli indirimden kaçınmayı söylüyor; üstü çizili fiyat gerçek, uzun süreli fiyat olmalı; geri sayımı tetiklemek için indirimi her gün yenilemek yasak. Buybox planında “Yalnız buybox günleri” seçeneği hazır, karar senin.</p><div class="kv"><button class="sm" data-a="pzgo" data-v="buybox">Plan türünü gör</button></div></div>');}catch(e){}
+  /* Takip mesajları */
+  try{await TK.once();var q=tkQueue(),byK={};q.L.forEach(function(x){byK[x.k]=(byK[x.k]||0)+1;});var sent=q.done.filter(function(x){return x.mk.s==='g'&&x.mk.at===t;}).length;
+    C.push('<div class="pz-c'+(q.L.length?' pz-warn':' pz-good')+'"><h3>💬 Takip mesajları</h3><div class="big">'+q.L.length+'<small>mesaj hazır · bugün gönderilen '+sent+'</small></div><p>'+(q.L.length?TK_ST.filter(function(s){return byK[s.k];}).map(function(s){return s.ic+' '+esc(s.n)+' '+byK[s.k];}).join(' · '):'Bugün gönderilecek mesaj yok.')+'</p><div class="kv"><button class="pri sm" data-a="pzgo" data-v="takip">Kuyruğu aç</button></div></div>');}catch(e){}
+  /* Reklam adayları */
+  try{var rk=rkData().reduce(function(a,d){return a+d.add.length;},0);
+    C.push('<div class="pz-c'+(rk?' pz-warn':' pz-good')+'"><h3>📣 Reklam adayları</h3><div class="big">'+rk+'<small>ilan sipariş aldı, reklamda değil</small></div><p>Kural: Etsy Ads’te yalnız sipariş geçmişi olan ürünler. Reklamı Etsy’de sen açarsın.</p><div class="kv"><button class="'+(rk?'pri ':'')+'sm" data-a="pzgo" data-v="reklam">Listeyi aç</button></div></div>');}catch(e){}
+  /* Oyun */
+  try{var G=oyG(),m=oyMetrics(G),qs=oyQState(G),qd=qs.filter(function(x){return x.got;}).length,qr=qs.filter(function(x){return x.ok&&!x.got;}).length,W=oyWState(G),wd=W.filter(function(x){return x.got;}).length;
+    C.push('<div class="pz-c"><h3>🎮 Oyun</h3><div style="display:flex;gap:10px;align-items:center">'+oyChar(m.lv,{size:56,eq:G.eq,name:G.name})+'<div><div class="big" style="font-size:20px">'+esc(G.name)+' · Lv '+m.lv+'</div><p>Günlük görev '+qd+'/3'+(qr?' · '+qr+' ödül hazır':'')+' · haftalık '+wd+'/'+W.length+' · 💎 '+m.coins+' · ⚡ '+m.energy+'</p></div></div><div class="kv"><button class="sm" data-a="pzgo" data-v="oyun">Oyunu aç</button></div></div>');}catch(e){}
+  return vhead('Pazarlama','Bugünün pazarlama işleri tek ekranda: Pinterest, buybox, takip mesajları, reklam adayları ve oyun görevleri. Kartın düğmesi bir sonraki adımı açar.','')+subtabsHTML()+'<div class="pz-grid">'+C.join('')+'</div>';
+}
+VIEW.pzozet=function(){return pzOzetView();};
+ACT.pzgo=function(x){goView(x.dataset.v);};
+try{if(PZ_VIEWS.indexOf('pzozet')<0)PZ_VIEWS.push('pzozet');SPACE_FIRST.pazar='pzozet';}catch(e){}
+var __pzOST=subTabs;subTabs=function(sp){var r=__pzOST.apply(this,arguments);try{if(sp==='pazar'&&S.role==='admin'&&!r.some(function(x){return x[0]==='pzozet';}))r=[['pzozet','Özet']].concat(r);}catch(e){}return r;};
+var __pzOVV=validView;validView=function(v){if(v==='pzozet')return S.role==='admin';return __pzOVV.apply(this,arguments);};
+VIEW.pazar=function(){S.view=S.role==='admin'?'pzozet':'pin';return VIEW[S.view]();};
+var __pzOPP=palPages;palPages=function(){var r=__pzOPP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('mega'),label:'Pazarlama özeti',kw:'pazarlama ozet pinterest buybox takip reklam oyun pano',run:function(){goView('pzozet');}});}catch(e){}return r;};
+try{OH_NEWS.push([56,'📣','Pazarlama özeti','Pazarlama’ya girince tek ekranda: Pinterest, buybox, takip mesajları, reklam adayları ve oyun görevleri.','pzozet']);}catch(e){}
 </script>
 </body>
 </html>
