@@ -6803,6 +6803,50 @@ var __x46EO=ACT.etoauth;ACT.etoauth=async function(){await __x46EO.apply(this,ar
   [].slice.call(document.querySelectorAll('#sheet [data-a="etodis"]')).forEach(function(b){var s=b.dataset.s,n=document.createElement('button');n.className='kg-go';n.dataset.a='etsync';n.dataset.s=s;n.textContent='📥 Siparişleri Etsy’den çek';b.parentNode.insertBefore(n,b);});
 }catch(e){}};
 try{OH_NEWS.push([46,'📥','Siparişler Etsy’den, yer imi olmadan','Etsy bağlantısı kurulan mağazada siparişler resmî API’den çekilir: önce önizleme, sonra içe aktarma. Kargo radarı › Etsy bağlantısı.','act:etoauth']);}catch(e){}
+
+/* ================= v47 (07.12.2026): 🔎 İlan stüdyosu: Etsy'den tam tarama ================= */
+/* Sunucu eki v4 (etsyShopListings, yalnız API anahtarıyla, OAuth gerekmez): mağazanın aktif ilanlarının başlığı,
+   etiketleri, açıklaması ve who_made alanı okunur, her ilan İlan stüdyosunun kurallarından geçer. Her ilanda aynı olan
+   uyarılar (gerçek fotoğraf, CPSIA) satır satır yazılmaz, üstte bir kez söylenir. */
+S.lsFull={};
+function lsFullFlags(x,store){
+  var kids=false;try{kids=/çocuk|cocuk|kid|bebek|baby|anne/i.test(String((shopMeta(store)||{}).niche||''));}catch(e){}
+  var who=x.who==='i_did'?'i_did':x.who==='collective'?'collective':x.who?'another':'';
+  var sizes=/size chart|\bbust\b|\bchest\b|\bwaist\b|\blength\b|\bcm\b/i.test(x.desc||'');
+  return {supplier:1,ai:1,real:1,sizes:sizes?1:0,p_sizes:1,p_cpsia:1,adult:kids?0:1,who:who};
+}
+function lsFullRun(store,L){
+  return (L||[]).map(function(x){var r=lsValidate({title:x.title,tags:(x.tags||[]).join(', '),desc:x.desc,f:lsFullFlags(x,store)});
+    return {x:x,E:r.E,W:r.W.filter(function(w){return !/“Who made” seçilmedi/.test(w);})};}).filter(function(r){return r.E.length||r.W.length;}).sort(function(a,b){return b.E.length-a.E.length||b.W.length-a.W.length;});
+}
+function lsFullHtml(){
+  var keys=Object.keys(S.lsFull);if(!keys.length)return '';
+  return keys.map(function(st){var d=S.lsFull[st];if(d.err)return '<div class="card" style="margin-top:12px"><h3>'+esc(st)+'</h3><div class="box warn">⚠ '+esc(d.err)+'</div></div>';
+    var R=d.res,ne=R.filter(function(r){return r.E.length;}).length,cnt={};R.forEach(function(r){r.E.forEach(function(e){var k=e.replace(/“[^”]*”/g,'“…”').replace(/: .*$/,'').replace(/\d+/g,'N').slice(0,60);cnt[k]=(cnt[k]||0)+1;});});
+    var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];}).slice(0,6).map(function(k){return '<span class="dc-tag r">'+cnt[k]+' × '+esc(k)+'</span>';}).join(' ');
+    var T=dcT(['İlan','Hatalar','Uyarılar',''],R.slice(0,300).map(function(r){var x=r.x;return '<tr><td style="min-width:220px;white-space:normal"><b>'+esc(String(x.title||'').slice(0,100))+'</b><div class="hint">#'+esc(x.id)+' · '+(x.tags||[]).length+' etiket · who made: '+esc(x.who||'—')+'</div></td><td style="white-space:normal;color:#b42318">'+r.E.map(esc).join('<br>')+'</td><td style="white-space:normal">'+r.W.map(esc).join('<br>')+'</td><td><span class="kg-btn"><a href="https://www.etsy.com/your/shops/me/listing-editor/edit/'+encodeURIComponent(x.id)+'" target="_blank" rel="noopener">Düzenle ↗</a><button data-a="lsfload" data-s="'+esc(st)+'" data-id="'+esc(x.id)+'">Stüdyoya al</button></span></td></tr>';}),'Bütün ilanlar kurallardan geçti.');
+    return '<div class="card" style="margin-top:12px"><h3>'+esc(st)+' · Etsy’den tam tarama <span class="hint">'+d.n+' aktif ilan · '+ne+' ilanda hata · '+esc(fmtDate(d.at))+'</span></h3>'+(top?'<div class="kv" style="flex-wrap:wrap;gap:6px;margin:0 0 8px">'+top+'</div>':'')+T+'</div>';}).join('');
+}
+ACT.lsfull=async function(x){
+  var stu=S.role==='student',L=stu?[S.stores[0]]:(S.lsStore&&S.lsStore!=='own'&&S.lsStore!=='*'?[S.lsStore]:kmOwn().filter(function(s){try{return !(shopMeta(s)||{}).closed;}catch(e){return true;}}));
+  x.disabled=true;var m=$('#lsf_msg');
+  for(var i=0;i<L.length;i++){var st=L[i];if(m)m.textContent='Etsy’den okunuyor: '+st+' ('+(i+1)+'/'+L.length+')…';
+    try{var r=await api('etsyShopListings',S.pass,st);S.lsFull[st]={n:r.n,at:r.at,res:lsFullRun(st,r.listings),raw:r.listings};}
+    catch(e){S.lsFull[st]={err:String(e.message||e).replace('ETSY_KEY_YOK','Etsy API anahtarı girilmemiş')};}}
+  x.disabled=false;render();
+};
+ACT.lsfload=function(x){var d=S.lsFull[x.dataset.s],it=d&&(d.raw||[]).find(function(r){return r.id===x.dataset.id;});if(!it)return;
+  lsSet({title:it.title,tags:(it.tags||[]).join(', '),desc:it.desc,f:Object.assign({},lsFullFlags(it,x.dataset.s),{real:0,p_cpsia:0}),src:x.dataset.s+' · #'+it.id+' (Etsy’den)'});S.lsTab='yaz';render();};
+var __x47IV=ilanView;ilanView=async function(){var h=await __x47IV.apply(this,arguments);try{
+  if((S.lsTab||'yaz')!=='tara')return h;
+  if(S.caps===null||S.caps===undefined)await ekCaps();
+  var ok=S.caps&&S.caps.ek>=4,key=S.caps&&S.caps.etsy;
+  var box='<div class="card" style="margin-top:12px"><h3>🔭 Etsy’den tam tarama <span class="hint">başlık + 13 etiket + açıklama + who made, aynı kurallarla</span></h3>'
+    +(!ok?'<p class="hint">Sunucu eki bunu henüz desteklemiyor.</p>':!key?'<p>Etsy API anahtarı girilince bütün aktif ilanlar etiket ve açıklamasıyla taranır (OAuth gerekmez). '+(S.role==='admin'?'<button class="sm" data-a="etkey">🔑 Anahtarı gir</button>':'')+'</p>'
+      :'<div class="kv"><button class="pri" data-a="lsfull">Etsy’den tara</button><span class="hint" id="lsf_msg">Seçili mağaza(lar)ın aktif ilanları okunur; günlük Etsy sorgu sınırından ilan başına değil, 100 ilanda 1 sorgu düşer.</span></div><p class="hint" style="margin-top:6px">Toplu taramada her ilanda aynı olan iki madde satırlara yazılmaz: düzenlenmemiş gerçek ürün fotoğrafı (Etsy kuralı, 2027 başı) ve çocuk ürünlerinde CPSIA belgesi. “Who made: I did” tedarikçi ürününde hata olarak görünür (alan senin kararın).</p>')+'</div>';
+  var i=h.indexOf('<div class="km-bar" style="margin-top:12px">');
+  return i>=0?h.slice(0,i)+box+lsFullHtml()+h.slice(i):h+box+lsFullHtml();}catch(e){return h;}};
+try{OH_NEWS.push([47,'🔎','İlanları Etsy’den tam tara','Etsy API anahtarıyla bütün aktif ilanların etiketi, açıklaması ve “Who made” alanı kurallardan geçer. Ürünler › İlan stüdyosu › Toplu tarama.','ilan']);}catch(e){}
 </script>
 </body>
 </html>
