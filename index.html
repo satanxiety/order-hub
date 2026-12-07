@@ -6772,6 +6772,37 @@ var __x45TF=tplFill;tplFill=function(){__x45TF.apply(this,arguments);try{
 /* Bugün: reklam adayları satırı (kargo radarı satırının yanına) */
 var __x45HR=kgHomeRow;kgHomeRow=function(){var h=__x45HR.apply(this,arguments)||'';try{if(S.role==='admin'){var n=rkData().reduce(function(a,d){return a+d.add.length;},0);
   if(n)h+=actRow('violet','mega',n+' ilan sipariş aldı ama reklamda değil','Kural: Etsy Ads’te yalnız satmış ürünler. Listeyi aç, Etsy Ads’te reklamı aç.','data-v="reklam"');}}catch(e){}return h;};
+
+/* ================= v46 (07.12.2026): 📥 siparişleri Etsy API'den çek ================= */
+/* Sunucu eki v3 (Apps Script sürüm 39). Bağlı mağazada yer imi olmadan, resmî API'den: önce önizleme (eklenecek
+   siparişler, gönderildi / iptale geçecekler; alıcı bilgisi gösterilmez), onaylanınca içe aktarma. Var olan siparişin
+   hiçbir alanının üzerine yazılmaz (yer iminin okuduğu vergi işaretleri ve takip özeti korunur). */
+ACT.etsync=async function(x){
+  var st=x.dataset.s;
+  modal('<h2>📥 '+esc(st)+': siparişleri Etsy’den çek</h2><p>Resmî Etsy API’siyle bu mağazanın son siparişleri okunur. Order Hub’da olmayanlar eklenir; var olanlarda yalnız durum ileri gider (gönderildi, iptal). Var olan siparişin hiçbir bilgisinin üzerine yazılmaz.</p>'
+    +'<div class="kv"><label>Son <select id="es_days" style="width:auto"><option value="7">7 gün</option><option value="30" selected>30 gün</option><option value="90">90 gün</option></select></label><button class="pri" id="es_pv">Önizle</button></div>'
+    +'<div id="es_out" style="margin-top:12px"></div>'
+    +'<div class="kv" style="justify-content:space-between;margin-top:12px"><span class="hint" id="es_m"></span><span><button data-a="close">Kapat</button> <button class="pri" id="es_run" disabled>İçe aktar</button></span></div>',{cls:'wide'});
+  var plan=null;
+  $('#es_days').onchange=function(){plan=null;$('#es_run').disabled=true;$('#es_out').innerHTML='';};
+  $('#es_pv').onclick=async function(){var b=this;b.disabled=true;$('#es_m').textContent='Etsy okunuyor…';
+    try{plan=await api('etsyOrdersSync',S.pass,st,{dry:true,days:+$('#es_days').value});
+      var A=plan.add||[],M=plan.move||[];
+      $('#es_out').innerHTML='<div class="dc-kpi"><div><span>Etsy’de okunan</span><b>'+plan.fetched+'</b></div><div><span>Eklenecek yeni sipariş</span><b>'+A.length+'</b></div><div><span>Durumu ilerleyecek</span><b>'+M.length+'</b></div></div>'
+        +(A.length?'<h3>Eklenecekler</h3>'+dcT(['Sipariş','Ülke','Adet','Durum'],A.map(function(r){return '<tr><td>#'+esc(r.no)+'</td><td>'+flag(r.country)+' '+esc(r.country)+'</td><td>'+esc(r.items)+'</td><td>'+esc(t('st_'+r.status))+'</td></tr>';}),''):'')
+        +(M.length?'<h3>Durumu ilerleyecekler</h3>'+dcT(['Sipariş','Şimdi','Etsy’ye göre'],M.map(function(r){return '<tr><td>#'+esc(r.no)+'</td><td>'+esc(t('st_'+r.from))+'</td><td>'+esc(t('st_'+r.to))+'</td></tr>';}),''):'')
+        +(!A.length&&!M.length?'<div class="dc-ok">✓ Order Hub bu dönemde Etsy ile aynı: eklenecek ya da değişecek sipariş yok.</div>':'');
+      $('#es_m').textContent=A.length||M.length?'Önizleme hazır: doğruysa içe aktar.':'';$('#es_run').disabled=!(A.length||M.length);}
+    catch(e){$('#es_m').textContent='⚠ '+(e.message||e);}b.disabled=false;};
+  $('#es_run').onclick=async function(){if(!plan)return;var b=this;b.disabled=true;$('#es_pv').disabled=true;$('#es_m').textContent='İçe aktarılıyor…';
+    try{var r=await api('etsyOrdersSync',S.pass,st,{days:+$('#es_days').value});closeModal(true);toast('📥 '+st+': '+(r.created||0)+' yeni sipariş, '+(r.updated||0)+' güncellendi');await reload();render();}
+    catch(e){$('#es_m').textContent='⚠ '+(e.message||e);$('#es_pv').disabled=false;}};
+};
+var __x46EO=ACT.etoauth;ACT.etoauth=async function(){await __x46EO.apply(this,arguments);try{
+  if(!S.caps||S.caps.ek<3)return;
+  [].slice.call(document.querySelectorAll('#sheet [data-a="etodis"]')).forEach(function(b){var s=b.dataset.s,n=document.createElement('button');n.className='kg-go';n.dataset.a='etsync';n.dataset.s=s;n.textContent='📥 Siparişleri Etsy’den çek';b.parentNode.insertBefore(n,b);});
+}catch(e){}};
+try{OH_NEWS.push([46,'📥','Siparişler Etsy’den, yer imi olmadan','Etsy bağlantısı kurulan mağazada siparişler resmî API’den çekilir: önce önizleme, sonra içe aktarma. Kargo radarı › Etsy bağlantısı.','act:etoauth']);}catch(e){}
 </script>
 </body>
 </html>
