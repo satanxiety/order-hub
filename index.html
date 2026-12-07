@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-tIQi2HkDkgLq+ae36cg2qa8Mf95IxJYBGmZ4ikxBaBw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-ldbB9VKmpUrtpL6VJTOJcd2rq3eNDtb+jprDAtgDvU8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -8672,6 +8672,428 @@ try{var __v59HR=hrItems;hrItems=function(){var L=__v59HR.apply(this,arguments);
   try{if(rbOk()&&L&&L[0]&&Array.isArray(L[0][1]))L[0][1].unshift(['🤖','Claude robotu','Etsy, ilan, fiyat, kargo ve Order Hub sorularını sor; bulunduğun sayfaya göre hazır sorular.',function(){ACT.aiOpen();},'robot claude yapay zeka asistan soru sor yardim ai']);}catch(e){}
   return L;};}catch(e){}
 try{OH_NEWS.push([59,'🤖','Claude robotu','Sağ alttaki robot düğmesine bas: Etsy, ilan, fiyat, kargo ve Order Hub sorularını sor. Sayfaya göre hazır sorular var. Yönetici anahtarı Ayarlar › Güvenlik’te girer.','act:aiOpen']);}catch(e){}
+/* ================= v60 (08.12.2026): 🎓 Akademi ================= */
+/* Etsy'ye yeni başlayan öğrenci için kısa dersler + 3 soruluk mini sınav + XP ve unvan.
+   İlerleme kişiye özel sunucu planında ('akademi', ek v7; öğrencide S_<id>), tarayıcıda oh_ak_<kim>.
+   Yönetici: Mentörlük › Akademi'de öğrenci başına ilerleme (planPeek, yalnız okuma).
+   Rakamlar Etsy'nin kendi yardım sayfalarından (md/ilerleme/hub/arastirma/02-…). */
+(function(){var st=document.createElement('style');st.textContent=`
+.ak-sum{margin-bottom:var(--s4)}
+.ak-sum-r{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:6px}
+.ak-rank{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--pill);background:var(--violet-bg);color:var(--violet);font-weight:700;font-size:var(--f-s)}
+.ak-tr{margin:26px 0 10px;font-size:var(--f-l);font-weight:800;display:flex;gap:8px;align-items:center}
+.ak-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s3)}
+.ak-c{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:var(--s4);border-radius:var(--r-l);border:1px solid var(--line);background:var(--surface);cursor:pointer;color:inherit;font:inherit;font-weight:400;min-height:150px;line-height:1.35;transition:border-color var(--fast),box-shadow var(--fast)}
+.ak-c:hover,.ak-c:focus-visible{border-color:var(--ink);box-shadow:var(--sh-2)}
+.ak-c .e{font-size:28px;line-height:1}
+.ak-c b{font-size:var(--f-l);font-weight:700}
+.ak-c small{color:var(--mute);font-size:var(--f-s)}
+.ak-st{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap}
+.ak-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--s4);align-items:start}
+@media(max-width:900px){.ak-wrap{grid-template-columns:minmax(0,1fr)}}
+.ak-body{line-height:1.6;font-size:var(--f-m)}
+.ak-body p{margin:0 0 10px}
+.ak-body h3{margin:18px 0 6px;font-size:var(--f-l)}
+.ak-body ul{margin:0 0 10px;padding-left:20px}
+.ak-body li{margin:5px 0}
+.ak-key h3{margin:0 0 6px;font-size:var(--f-m)}
+.ak-key ul{padding-left:18px;margin:0 0 14px;line-height:1.5}
+.ak-key li{margin:4px 0}
+.ak-src a{display:flex;gap:6px;align-items:center;margin:5px 0;word-break:break-word;color:var(--blue);text-decoration:none}
+.ak-src a:hover{text-decoration:underline}
+.ak-ask{margin-top:12px;width:100%}
+.ak-quiz{margin-top:var(--s4)}
+.ak-q{padding:14px 0;border-top:1px solid var(--line-2)}
+.ak-q:first-of-type{border-top:0}
+.ak-opts{display:grid;gap:8px;margin-top:10px}
+.ak-o{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-weight:400;cursor:pointer;min-height:var(--tap);line-height:1.4}
+.ak-o:hover:not(:disabled){border-color:var(--ink)}
+.ak-o:disabled{cursor:default;opacity:1}
+.ak-o.on{border-color:var(--blue);background:var(--blue-bg)}
+.ak-o.ok{border-color:var(--green);background:var(--green-bg)}
+.ak-o.no{border-color:var(--red);background:var(--red-bg)}
+.ak-why{margin-top:8px;font-size:var(--f-s);color:var(--ink-2)}
+.ak-res{padding:14px 16px;border-radius:var(--r);margin:14px 0 10px;font-weight:700}
+.ak-res.ok{background:var(--green-bg);color:var(--green)}
+.ak-res.no{background:var(--amber-bg);color:var(--amber)}
+.ak-nav{justify-content:space-between;margin-top:var(--s4);flex-wrap:wrap;gap:8px}
+.ak-tbl{width:100%;border-collapse:collapse;min-width:560px}
+.ak-tbl th,.ak-tbl td{padding:10px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top;font-size:var(--f-s)}
+.ak-tbl th{color:var(--mute);font-weight:600}
+.ak-scroll{overflow-x:auto}
+.ak-home{border-left:4px solid var(--violet)}
+`;document.head.appendChild(st);})();
+
+/* ---------- içerik: 11 ders, her biri 3 soru (d = doğru şıkkın sırası, 0'dan) ---------- */
+function akData(){return [
+ {id:'ilk30',tr:'temel',ic:'🗓️',t:'İlk 30 gün: sırayla ne yapılır',o:'Vitrin, ilk ilanlar, veri okuma ve sipariş düzeni hafta hafta.',dk:4,
+  b:['Etsy’de ilk satış çoğu mağazada birkaç hafta, bazen birkaç ay sürer. Bu normal: düzenli çalışan mağaza zamanla öne çıkar. Bu ders ilk ayı haftalara böler; ayrıntılı görevlerin Koçluk › Yol haritası’nda.',
+   '## 1. hafta: temel',
+   '• Kalıcı bir mağaza adı, logo, banner, About ve politikalar. Eksik vitrin alıcıya güvensiz görünür.',
+   '• Ödeme, vergi ve kimlik doğrulamasını bitir; kargo profilini gerçek işlem süresiyle kur.',
+   '• Ürün fikrini önce Etsy’de ara: benzerleri satıyor mu, kaç rakip var?',
+   '• İlk 5–10 ilan. Etsy bir sayı şart koşmaz; önemli olan düzenli ve özenli ilan eklemek.',
+   '## 2. hafta: ilanları güçlendir',
+   '• 10–20 ilana çık. Her ilanda 13 etiket, dolu özellikler, en az 8 fotoğraf.',
+   '• Order Hub’daki İlan stüdyosu ile başlık ve etiketleri denetle.',
+   '• Pinterest’te pin paylaşmaya başla (Dış trafik dersi).',
+   '## 3. hafta: veriye bak',
+   '• Shop Manager › Stats: görüntülenme, favori, sepete ekleme. Görüntülenme var ama satış yoksa fotoğraf, fiyat ve kargo ücretine; görüntülenme yoksa başlık ve etiketlere bak.',
+   '• Kâr hesaplama ile her ürünün net kârını kontrol et.',
+   '## 4. hafta: sipariş düzeni',
+   '• İlk sipariş gelince Order Hub’da uçtan uca izle; takip numarasıyla “Mark as shipped” yap.',
+   '• Hazır mesaj şablonlarını yaz, haftalık raporunu gir, reklam kararını mentorunla ver.',
+   'Yeni mağazalarda Etsy kazancın bir kısmını bir süre bekletebilir (ödeme rezervi). Ayrıntısı Shop Manager › Finances › Payment account’ta yazar.'],
+  k:['İlk satış haftalar sürebilir; düzen önemli.','Önce vitrin ve kargo profili, sonra ilan.','Görüntülenme yoksa başlık ve etiket; satış yoksa fotoğraf, fiyat, kargo.'],
+  src:[['Etsy Satıcı El Kitabı','https://www.etsy.com/seller-handbook']],
+  q:[{q:'İlanların görüntülenme alıyor ama hiç satış yok. Önce neye bakarsın?',a:['Etiketlere','Fotoğraf, fiyat ve kargo ücretine','Mağaza adına'],d:1,w:'Görüntülenme varsa arama seni buluyor; alıcıyı ikna eden ya da vazgeçiren fotoğraf, fiyat ve kargo.'},
+     {q:'Etsy ilk ay için kaç ilan şart koşar?',a:['En az 50','Tam 10','Bir sayı şart koşmaz'],d:2,w:'Zorunlu bir sayı yok; düzenli ve özenli ilan eklemek önemli.'},
+     {q:'Mağazayı açtın. Hangisi alıcıya güvensiz görünür?',a:['About, politika ve banner eksikliği','Çok sayıda fotoğraf','Kısa ve açık başlık'],d:0,w:'Eksik vitrin güven kaybettirir; About, politikalar, logo ve banner ilk haftanın işi.'}]},
+ {id:'ucret',tr:'temel',ic:'💸',t:'Bir satıştan ne kesilir? Etsy ücretleri',o:'İlan, işlem, ödeme, düzenleyici ücret ve Offsite Ads; Türkiye örneğiyle.',dk:5,
+  b:['Etsy her satıştan birkaç ayrı ücret keser. Fiyatı bunları bilmeden koyarsan zarar edebilirsin. Rakamlar Etsy’nin kendi yardım sayfalarından.',
+   '## Her ilanda',
+   '• **İlan ücreti 0,20 $.** İlan 4 ayda dolar; otomatik yenileme yine 0,20 $. Çok adetli ilanda her ek satılan adet için 0,20 $.',
+   '## Her satışta',
+   '• **İşlem ücreti %6,5:** sipariş toplamından alınır; kargo ve hediye paketi ücretine de uygulanır.',
+   '• **Ödeme işleme ücreti** (işlem ücretine ek; kargo ve vergi dahil toplamdan): ABD %3 + 0,25 $, Türkiye %6,5 + 14 TL, Birleşik Krallık %4 + 0,20 £, Almanya %4 + 0,30 €.',
+   '• **Düzenleyici işletim ücreti:** Türkiye’deki satıcıya %1,67 (ürün + kargo + hediye paketi).',
+   '• Kur çevirisi gerekiyorsa %2,5. Ücretlere KDV eklenebilir. Mağaza açılışında ülkeye göre değişen, bir kerelik bir ücret var.',
+   '## Reklamdan gelen satışta',
+   '• **Offsite Ads:** Etsy’nin site dışı reklamından gelen satışta %15 (son 365 günde 10.000 $’ın altındaysan) ya da %12; bir siparişte en çok 100 $.',
+   '## Örnek: Türkiye’den 30 $ ürün + 5 $ kargo',
+   '• İşlem %6,5 × 35 = 2,28 $ · ödeme %6,5 × 35 + 14 TL ≈ 2,61 $ · düzenleyici %1,67 × 35 ≈ 0,58 $ · ilan 0,20 $',
+   '• Toplam ≈ **5,67 $ (%16)**. Satış Offsite Ads’ten gelirse + 5,25 $ → ≈ **10,92 $ (%31)**. (1 $ ≈ 42 TL varsayımıyla, KDV hariç.)',
+   'Kendi ürününü 💰 Kâr hesaplama sayfasında hesapla; ödeme işleme oranını kendi ülkene göre gir.'],
+  k:['İşlem ücreti %6,5 kargoya da uygulanır.','Türkiye: ödeme %6,5 + 14 TL, düzenleyici %1,67.','Offsite Ads %15 ya da %12, sipariş başına en çok 100 $.'],
+  src:[['Etsy ücretleri ve vergiler','https://help.etsy.com/hc/en-us/articles/115014483627'],['Ödeme işleme ücretleri (ülkeye göre)','https://help.etsy.com/hc/articles/115015628847'],['Düzenleyici işletim ücreti','https://help.etsy.com/hc/articles/1500011073202'],['Offsite Ads nasıl çalışır','https://help.etsy.com/hc/articles/360000338367']],
+  q:[{q:'İşlem ücreti (%6,5) neye uygulanır?',a:['Yalnız ürün fiyatına','Ürün, kargo ve hediye paketi dahil toplama','Yalnız kargo ücretine'],d:1,w:'Etsy: işlem ücreti kargo ve hediye paketi ücretine de uygulanır.'},
+     {q:'Türkiye’deki bir satıcının ödeme işleme ücreti nedir?',a:['%3 + 0,25 $','Ücret yok','%6,5 + 14 TL'],d:2,w:'Etsy’nin ülke tablosunda Türkiye %6,5 + 14 TL; ABD’deki satıcı için %3 + 0,25 $.'},
+     {q:'Offsite Ads ücreti tek bir siparişte en çok ne kadar olabilir?',a:['100 $','15 $','Sınırı yok'],d:0,w:'Etsy: Offsite Ads ücreti bir siparişte 100 $’ı geçmez.'}]},
+ {id:'yaratici',tr:'kural',ic:'⚖️',t:'Ne satabilirim? Yaratıcılık Standartları',o:'Yapılmış, tasarlanmış, seçilmiş, tedarik edilmiş; üretim ortağı ve “Who made”.',dk:5,
+  b:['Etsy’de satılan her ürün satıcı tarafından **yapılmış, tasarlanmış, seçilmiş** (vintage) ya da izin verilen kategorilerde (ör. kraft malzemeleri) **tedarik edilmiş** olmalı. Başkasının hazır ürününü olduğu gibi yeniden satmak bu kurala uymaz.',
+   '## Gerçek bir örnek',
+   '• 22 Kasım 2026’da bir ilan, aynı ürün Amazon’da bulunduğu için Yaratıcılık Standartları gerekçesiyle kaldırıldı; tekrarında mağazanın askıya alınabileceği yazıldı. Etsy ürünleri başka sitelerle karşılaştırabiliyor.',
+   '## Tasarım senin, üretim başkasının',
+   '• Bu bir **üretim ortağıdır** (production partner). Shop Manager › Settings › Production partners’ta tanımla, ilanda seç.',
+   '• “Who made” sorusunu doğru yanıtla. Ürünü başkası üretiyorsa “I did” seçme.',
+   '## Saklamak koruma değildir',
+   '• Görseli aynalamak, ters görsel aramasından gizlemek ya da başlığı değiştirmek ihlali ortadan kaldırmaz; kasıtlı gizleme gibi görünür.',
+   '• Marka, karakter ve telifli tasarımlar: başlıktan marka adını silmek ürünü serbest yapmaz.',
+   '• “Handmade”, “ABD’de üretildi” gibi ifadeleri yalnız kanıtın varsa yaz.',
+   '• Çocuk ürünü ABD’de CPSIA testi ve sertifikası ister; kanıtsız güvenlik iddiası yazma.',
+   'Emin olmadığın bir ürünü listelemeden önce mentoruna sor. Tekrarlanan ihlaller mağazanın askıya alınmasına yol açabilir.'],
+  k:['Yapılmış · tasarlanmış · seçilmiş · izinli kategoride tedarik edilmiş.','Başkası üretiyorsa üretim ortağı ve doğru “Who made”.','Saklamak (aynalama, başlık değiştirme) koruma değildir.'],
+  src:[['Etsy Yaratıcılık Standartları','https://www.etsy.com/legal/creativity/'],['Etsy Satıcı Politikası','https://www.etsy.com/legal/sellers/']],
+  q:[{q:'Senin tasarladığın ürünü bir atölye üretiyor. Doğru olan hangisi?',a:['“Who made: I did” seçmek','Üretim ortağını tanımlamak ve “Who made”ı doğru seçmek','Hiçbir şey belirtmemek'],d:1,w:'Tasarım senin, üretim başkasının: bu bir üretim ortağıdır ve Etsy’de tanımlanır.'},
+     {q:'Bir tedarikçinin hazır ürününü fotoğrafını aynalayarak satmak?',a:['Aynalarsan sorun olmaz','Yalnız ABD’de yasak','Kurala aykırı; aynalamak da koruma sağlamaz'],d:2,w:'Etsy aynı ürünü başka sitelerde bulup ilanı kaldırabilir; gizleme kasıtlı görünür.'},
+     {q:'Markalı bir ürünün başlığından marka adını silersen ne olur?',a:['Ürün yine ihlal sayılır; başlık değiştirmek yetmez','İhlal ortadan kalkar','Etiketleri de silersen serbest olur'],d:0,w:'Sorun ürünün kendisi; adını gizlemek ihlali ortadan kaldırmaz.'}]},
+ {id:'indirim',tr:'kural',ic:'🏷️',t:'İndirim, kupon ve fiyat kuralları',o:'Sürekli indirim, üstü çizili fiyat, çakışan indirimler ve kâr kontrolü.',dk:4,
+  b:['İndirim satış getirir; yanlış kurulursa hem kârı yer hem de alıcıyı yanıltıcı sayılabilir.',
+   '## Etsy’nin söyledikleri (Satıcı El Kitabı, Ocak 2026)',
+   '• Sürekli indirimden kaçın. Üstü çizili fiyat, gerçekten uzun süre uygulanmış fiyat olmalı.',
+   '• Geri sayım sayacını ya da üstü çizili fiyatı tetiklemek için indirimi kapatıp açmak (her gün yeniden başlatmak) yasak.',
+   '• Aynı anda birden çok indirim kampanyası açık olabilir; aynı ilanda en yüksek indirim geçerli olur.',
+   '## Yasal risk',
+   '• Fiyatı şişirip hep “%35 indirim” göstermek ABD’de aldatıcı fiyat kuralına (FTC, 16 CFR 233), AB’de indirimde son 30 günün en düşük fiyatını gösterme kuralına aykırı olabilir.',
+   '## Kâr riski',
+   '• Kampanya indirimi ile kupon birlikte uygulanırsa toplam indirim büyür: %35 + %25 = %51,25. İndirimden sonra kârı Kâr hesaplama ile kontrol et.',
+   '• Büyük alışveriş günlerinde (Black Friday, Cyber Monday, Green Monday…) kısa ve gerçek indirimler planla; kurulum tarihini takvimine yaz.'],
+  k:['Sürekli indirim yok; üstü çizili fiyat gerçek olmalı.','İndirimi her gün yeniden başlatmak yasak.','Aynı ilanda en yüksek indirim geçerli.'],
+  src:[['İndirim kampanyaları (Etsy Yardım)','https://help.etsy.com/hc/en-us/articles/115014260108'],['Etsy Satıcı El Kitabı','https://www.etsy.com/seller-handbook']],
+  q:[{q:'Liste fiyatını yükseltip sürekli %35 indirim göstermek için ne dersin?',a:['Etsy kurallarına ve tüketici kurallarına göre risklidir','Herkes yapıyor, sorun yok','Yalnız Avrupa’da sorun'],d:0,w:'Etsy sürekli indirimden kaçınmayı söyler; ABD ve AB’de yanıltıcı fiyat sayılabilir.'},
+     {q:'Aynı ilanda iki indirim kampanyası çakışırsa ne olur?',a:['İkisi toplanır','İlk kurulan geçerli olur','En yüksek indirim geçerli olur'],d:2,w:'Etsy Yardım: aynı ilanda en yüksek indirim uygulanır.'},
+     {q:'Geri sayım sayacı görünsün diye indirimi her gün kapatıp yeniden açmak?',a:['Serbest','Yasak','Yalnız hafta sonu serbest'],d:1,w:'Satıcı El Kitabı: geri sayım ya da üstü çizili fiyatı tetiklemek için indirim zamanlamasıyla oynamak yasak.'}]},
+ {id:'ilan',tr:'ilan',ic:'✍️',t:'Başlık, 13 etiket ve özellikler',o:'Alıcının arama kutusuna yazdığıyla ilanın buluşması.',dk:4,
+  b:['Alıcı seni arama kutusundan bulur. Başlık, etiketler ve özellikler Etsy’ye ürünün ne olduğunu anlatır.',
+   '## Başlık',
+   '• Kısa ve açık: 15 kelimeyi geçmesin (Etsy en çok 140 karakter kabul eder).',
+   '• Önce ürün türü, sonra en ayırt edici 2–3 özellik: stil, malzeme, kesim, kim için.',
+   '• Aynı kelimeyi tekrarlama; “perfect”, “best”, fiyat, kargo, indirim ve emoji yazma.',
+   '## 13 etiket',
+   '• 13 etiketin hepsini kullan; her biri en çok 20 karakter.',
+   '• Çok kelimeli, birbirinden farklı arama ifadeleri seç (ör. “linen summer dress”, “beach wedding guest”). Ürünle ilgisiz popüler kelime ekleme.',
+   '• Hediye ve vesile ifadeleri (doğum günü, anneler günü) başlığa değil etikete.',
+   '## Özellikler ve açıklama',
+   '• Renk, malzeme, beden gibi özellik alanlarını yalnız doğrulanmış bilgiyle doldur; alıcılar filtrelerde bunları kullanır.',
+   '• Açıklamanın ilk cümlesi: ürün nedir, kim için, ana özelliği ne. Sonra ölçüler, beden tablosu, bakım ve sık sorular.',
+   'Order Hub’daki İlan stüdyosu başlığı, etiketleri ve açıklamayı bu kurallarla denetler.'],
+  k:['Başlık en çok 15 kelime, önce ürün türü.','13 etiket, her biri en çok 20 karakter, hepsi farklı.','Özellikler yalnız doğrulanmış bilgiyle.'],
+  src:[['Etsy Satıcı El Kitabı','https://www.etsy.com/seller-handbook']],
+  q:[{q:'Bir etiket en çok kaç karakter olabilir?',a:['13','20','140'],d:1,w:'Etiket 20 karakter; 140 başlık sınırı, 13 etiket sayısı.'},
+     {q:'İyi bir başlığın başında hangisi olmalı?',a:['Ürün türü','“Best Gift”','Mağaza adı'],d:0,w:'Önce ürün türü, sonra ayırt edici özellikler.'},
+     {q:'“Mother’s Day gift” ifadesini nereye yazarsın?',a:['Başlığın başına','Hiçbir yere','Etikete'],d:2,w:'Vesile ve hediye ifadeleri etikete; başlık ürünü anlatır.'}]},
+ {id:'foto',tr:'ilan',ic:'📸',t:'Fotoğraf seti ve kapak',o:'Kapak kuralları ve 8 karelik set; tedarikçi görseli ve yapay zekâ.',dk:3,
+  b:['Alıcı ürüne dokunamaz; fotoğraf onun gözüdür. Arama sonucunda ilk görünen şey kapak fotoğrafıdır.',
+   '## Kapak (ilk fotoğraf)',
+   '• Kare ya da yatay; ürün net ve büyük. Üzerinde yazı, logo, kolaj olmasın.',
+   '## 8 fotoğraflık set',
+   '• Bir bilgi görseli (ölçüler, malzeme), bir hediye ya da kullanım sahnesi, 1–2 modelli kare, 3–4 modelsiz kare: yakın, uzak, detay, kalite.',
+   '• Gerçek renk, ölçek ve malzeme. Ürünü havada ya da boş düz fonda bırakma; gerçek bir ortamda göster.',
+   '## Kurallar',
+   '• Tedarikçinin fotoğraflarını ilanda kullanma; yalnız referans olarak bak.',
+   '• Yapay zekâ ile üretilen ya da düzenlenen görsel ürünü olduğundan farklı göstermesin; bunu açıklamada belirt. Her ilanda ürünün gerçek bir fotoğrafı kalsın.',
+   'Ürün fotoğraflarını Order Hub’da Ürünlerim’e yükleyip mentoruna gösterebilirsin.'],
+  k:['Kapakta yazı, logo, kolaj yok.','En az 8 kare: bilgi, sahne, model, yakın, detay.','Tedarikçi fotoğrafı yok; yapay zekâ ürünü değiştirmesin.'],
+  src:[['Etsy Satıcı El Kitabı','https://www.etsy.com/seller-handbook']],
+  q:[{q:'Kapak fotoğrafında ne olmamalı?',a:['Ürünün kendisi','Yazı, logo ya da kolaj','Doğal ışık'],d:1,w:'Kapak arama sonucunda görünür; sade ve net olmalı.'},
+     {q:'Tedarikçinin ürün fotoğrafları için doğru olan?',a:['Olduğu gibi kullanılır','Aynalanıp kullanılır','Yalnız referans; ilanda kullanılmaz'],d:2,w:'Başkasının fotoğrafı hem telif hem Yaratıcılık Standartları riski taşır.'},
+     {q:'Yapay zekâ ile düzenlenen bir görsel için doğru olan?',a:['Ürünü gerçek haliyle göstermeli ve açıklamada belirtilmeli','Ürünü olduğundan güzel göstermeli','Hiçbir kuralı yok'],d:0,w:'Alıcı ürünü fotoğraftaki gibi bekler; fark iade ve kötü yorum getirir.'}]},
+ {id:'star',tr:'hizmet',ic:'⭐',t:'Star Seller ve müşteri hizmeti standardı',o:'Rozetin 4 ölçütü, değerlendirme takvimi ve en alt çizgi.',dk:4,
+  b:['Star Seller rozeti alıcıya güvenilir satıcı olduğunu gösterir. Rozet her ayın 1’inde, önceki 3 ayın verisiyle değerlendirilir; ilk satıştan 90 gün sonra uygun olursun.',
+   '## Star Seller hedefleri',
+   '• İlk mesajların **%95’ine 24 saat içinde** yanıt.',
+   '• Siparişlerin **%95’i zamanında**, geçerli takip numarasıyla (ya da Etsy’den alınan kargo etiketiyle).',
+   '• Ortalama yorum puanı **4,8+**.',
+   '• Vaka oranı müşteri hizmeti standardını karşılamalı; son 3 ayda en az **5 sipariş ve 300 $** satış.',
+   '## Müşteri hizmeti standardı (en alt çizgi)',
+   '• İlk mesajların %80’ine 24–48 saatte yanıt; siparişlerin en az %80’i zamanında.',
+   '• 40’tan az yorumun varsa 3 ve altı puanlı en çok 4 yorum; 40 ve üstündeyse bu oran %10’dan az.',
+   '• 300’den az siparişte ödeme hesabından iade edilen en çok 3 vaka; 300 ve üstünde %1’den az.',
+   'Rakamlarını Shop Manager’daki Star Seller bölümünde görürsün. Haftalık raporuna not et, mentorunla birlikte izleyin.'],
+  k:['%95 mesaj (24 saat) · %95 zamanında + takip · 4,8+ puan.','Her ayın 1’i, son 3 ay; en az 5 sipariş ve 300 $.','Alt çizgi: %80 mesaj ve %80 zamanında kargo.'],
+  src:[['Star Seller rozeti nedir','https://help.etsy.com/hc/en-us/articles/4403058372503'],['Star Seller ve hizmet standardı','https://help.etsy.com/hc/articles/29654393638679']],
+  q:[{q:'Star Seller için ilk mesajlara yanıt hedefi nedir?',a:['%80’ine 48 saatte','%95’ine 24 saatte','%100’üne 12 saatte'],d:1,w:'Star Seller: ilk mesajların %95’ine 24 saat içinde.'},
+     {q:'Star Seller ne zaman değerlendirilir?',a:['Her ayın 1’inde, önceki 3 ayla','Her pazartesi','Yılda bir'],d:0,w:'Etsy her ayın 1’inde son 3 ayın verisine bakar.'},
+     {q:'Yeni bir mağaza Star Seller’a ne zaman uygun olur?',a:['İlk ilanı yayınlayınca','100 satıştan sonra','İlk satıştan 90 gün sonra'],d:2,w:'Etsy: ilk satıştan 90 gün sonra uygunluk başlar.'}]},
+ {id:'kargo',tr:'hizmet',ic:'📦',t:'Zamanında kargo, takip ve vergi',o:'İşlem süresi, “zamanında” ölçütü, gecikme ve vergi ödenmiş sipariş.',dk:4,
+  b:['Zamanında kargo hem Star Seller’ın hem de alıcı memnuniyetinin temeli.',
+   '## İşlem süresi',
+   '• Kargo profilindeki işlem süresini gerçekçi gir. Etsy her siparişe bir gönderim tarihi verir.',
+   '• “Zamanında” demek: o tarihe kadar takip numarasıyla “Mark as shipped” yapmak (ya da Etsy’den kargo etiketi almak).',
+   '## Takip ve gecikme',
+   '• Takip numarasını gelir gelmez Etsy’ye gir. Order Hub, kargoda olup Etsy’de “shipped” olmayan siparişleri uyarı olarak gösterir.',
+   '• Gecikme olacaksa alıcıya önce sen yaz: kısa, dürüst, tarih vererek.',
+   '• Yoğun dönemlerde (Noel) son sipariş tarihini gerçekçi duyur; garanti verme.',
+   '## Uluslararası vergi',
+   '• AB, Birleşik Krallık, Norveç, İsviçre, Kanada gibi yerlerde Etsy vergiyi ödeme sırasında alabilir. O zaman gümrük belgesinde bunu belirt ki alıcıdan ikinci kez vergi istenmesin. Order Hub bu siparişleri kırmızı şeritle gösterir.'],
+  k:['Gönderim tarihine kadar takip numarasıyla “Mark as shipped”.','Gecikmede önce sen yaz.','Vergisi ödenmiş siparişte gümrük belgesinde belirt.'],
+  src:[['Star Seller ve hizmet standardı','https://help.etsy.com/hc/articles/29654393638679']],
+  q:[{q:'Bir sipariş ne zaman “zamanında” sayılır?',a:['Teslim tarihine kadar ulaşırsa','Etsy’deki gönderim tarihine kadar takip numarasıyla gönderildi işaretlenirse','Sipariş günü kargolanırsa'],d:1,w:'Ölçüt Etsy’deki gönderim tarihi ve geçerli takip numarası.'},
+     {q:'Kargo gecikecek. Ne yaparsın?',a:['Alıcıya önce ben yazarım, dürüst bir tarih veririm','Alıcı sorana kadar beklerim','Siparişi iptal ederim'],d:0,w:'Önden haber vermek anlaşmazlığı ve kötü yorumu önler.'},
+     {q:'Etsy, AB’deki alıcıdan vergiyi ödeme sırasında aldı. Ne yaparsın?',a:['Hiçbir şey','Alıcıdan tekrar vergi isterim','Gümrük belgesinde vergi ödendiğini belirtirim'],d:2,w:'Belirtmezsen alıcıdan kapıda ikinci kez vergi istenebilir.'}]},
+ {id:'mesaj',tr:'hizmet',ic:'💬',t:'Mesajlar, yorumlar ve sorunlu sipariş',o:'24 saat kuralı, yorum ricası, kötü yorum ve vaka açılmadan çözüm.',dk:3,
+  b:['İyi iletişim kötü bir durumu bile iyi yoruma çevirebilir.',
+   '## Mesajlar',
+   '• İlk mesaja 24 saat içinde dön (Star Seller hedefi %95). Telefonda Etsy uygulamasının bildirimlerini aç.',
+   '• Sık sorulara hazır yanıt yaz: teslim süresi, beden, iade, kişiselleştirme. Order Hub’da Mesaj şablonları var.',
+   '## Yorumlar',
+   '• Teslimden sonra kısa ve tarafsız bir yorum ricası yazabilirsin; karşılığında indirim, hediye ya da para önerme. Yorum karşılığı teşvik Etsy kurallarına aykırı.',
+   '• Kötü yoruma sakin ve kısa bir yanıt ver; önce sorunu çöz, tartışma.',
+   '## Sorunlu sipariş',
+   '• Alıcı vaka açmadan önce çözmeye çalış: değişim, kısmi iade ya da yeniden gönderim. Ödeme hesabından iade edilen vakalar hizmet standardını etkiler.'],
+  k:['İlk mesaja 24 saat içinde dön.','Yorum için karşılık önerme.','Vaka açılmadan çöz.'],
+  src:[['Star Seller ve hizmet standardı','https://help.etsy.com/hc/articles/29654393638679']],
+  q:[{q:'Yorum karşılığında indirim kodu vermek?',a:['Etsy kurallarına aykırı','Serbest','Yalnız 5 yıldız istersen sorun'],d:0,w:'Yorum için karşılık önerilmez; tarafsız rica serbest.'},
+     {q:'Alıcı kötü yorum bıraktı. İlk adım?',a:['Herkese açık tartışırım','Sakin ve kısa yanıt verip sorunu çözmeye çalışırım','Yorumu görmezden gelirim'],d:1,w:'Sakin yanıt ve çözüm, sonraki alıcılara da güven verir.'},
+     {q:'Star Seller için ilk mesaja yanıt süresi?',a:['48 saat','1 hafta','24 saat'],d:2,w:'Hedef: ilk mesajların %95’ine 24 saat içinde yanıt.'}]},
+ {id:'reklam',tr:'buyume',ic:'📣',t:'Etsy Ads ve Offsite Ads',o:'İki reklamın farkı, ROAS, başa baş noktası ve çıkış kuralı.',dk:4,
+  b:['Etsy’de iki ayrı reklam var; ikisini karıştırma.',
+   '## Etsy Ads (site içi)',
+   '• Etsy aramasında ve sayfalarında görünür; tıklama başına ödersin, günlük bütçeyi sen belirlersin.',
+   '• İlk 14 gün veri topla, sonra ROAS’a bak: ROAS = reklamdan gelen satış ÷ reklam harcaması. Kârsız ilanı reklamdan çıkar, bütçeyi satan ilanlara kaydır.',
+   '• Başa baş ROAS = 1 ÷ net kâr oranı. Net kârın satışın %25’iyse ROAS 4’ün altı zarar demektir.',
+   '## Offsite Ads (site dışı)',
+   '• Etsy ilanlarını Google, Instagram gibi yerlerde kendisi reklamlar; yalnız satış olursa ücret alır: %15 ya da %12, sipariş başına en çok 100 $.',
+   '• Tıklamadan sonraki 30 gün içindeki satış sayılır. Son tıklama Etsy Ads ise yalnız Etsy Ads ücreti kesilir.',
+   '• Hiçbir 365 günlük dönemde 10.000 $’a ulaşmadıysan çıkabilirsin: Shop Manager › Settings › Offsite Ads. Ulaşan mağaza için ömür boyu zorunlu.',
+   'Reklam bütçesi ve hangi ilanın reklamda kalacağı kararını mentorunla birlikte ver.'],
+  k:['ROAS = reklam satışı ÷ reklam harcaması.','Başa baş ROAS = 1 ÷ net kâr oranı.','Offsite Ads: 30 gün, %15 ya da %12, en çok 100 $.'],
+  src:[['Offsite Ads nasıl çalışır','https://help.etsy.com/hc/articles/360000338367'],['Etsy Ads kampanyası kurma','https://help.etsy.com/hc/articles/360033701174']],
+  q:[{q:'ROAS 3 ne demek?',a:['Reklama harcanan her 1 $ 3 $ satış getirdi','3 tıklama geldi','Dönüşüm oranı %3'],d:0,w:'ROAS = reklamdan gelen satış ÷ reklam harcaması.'},
+     {q:'Net kâr oranın %25. Etsy Ads için başa baş ROAS kaç?',a:['2','4','25'],d:1,w:'1 ÷ 0,25 = 4; altı zarar.'},
+     {q:'Offsite Ads tıklamasından sonra kaç gün içindeki satış ücret doğurur?',a:['7','365','30'],d:2,w:'Etsy: tıklamadan sonraki 30 gün.'}]},
+ {id:'trafik',tr:'buyume',ic:'📌',t:'Dış trafik: Pinterest ve sosyal medya',o:'İlk ziyaretçileri getirmek, pinleri yaymak ve ölçmek.',dk:3,
+  b:['Etsy tek başına yeterli trafik getirmeyebilir; özellikle yeni mağazada ilk ziyaretçileri sen getirirsin.',
+   '## Pinterest',
+   '• Pinterest bir arama motoru gibi çalışır; bir pin aylarca trafik getirebilir.',
+   '• Her ürün için birkaç farklı pin (farklı fotoğraf, farklı başlık); hepsini bir günde değil, günlere yayarak paylaş.',
+   '• Pin başlığına ve açıklamasına ürünün aranacağı kelimeleri yaz; bağlantı ilanına gitsin.',
+   '## Instagram ve TikTok',
+   '• Kısa ürün videoları: paketleme, kullanım, öncesi ve sonrası. Profilde mağaza bağlantısı.',
+   '## Ölç',
+   '• Shop Manager › Stats’ta trafik kaynaklarına bak; işe yarayan kanala daha çok zaman ayır.',
+   'Order Hub’daki Pinterest sayfası mağazana göre toplu pin dosyası hazırlar (Ctrl K’ye “Pinterest” yaz).'],
+  k:['Pinleri günlere yay.','Her ürüne birkaç farklı pin.','Stats’ta trafik kaynağına bak.'],
+  src:[['Pinterest Business','https://business.pinterest.com/']],
+  q:[{q:'Pinleri nasıl paylaşmak daha iyi?',a:['Hepsini aynı gün','Günlere yayarak, düzenli','Ayda bir kez'],d:1,w:'Düzenli paylaşım Pinterest’te daha uzun süre görünür.'},
+     {q:'Hangi kanalın işe yaradığını nereden görürsün?',a:['Shop Manager › Stats’taki trafik kaynakları','Mağaza adından','Yorum sayısından'],d:0,w:'Stats sayfası trafiğin nereden geldiğini gösterir.'},
+     {q:'Yeni mağazada ilk ziyaretçiler için en doğru beklenti?',a:['Etsy hemen getirir','Reklamsız trafik imkânsız','Dış trafikle sen de getirmelisin'],d:2,w:'Satıcıların ortak deneyimi: ilk trafiği satıcı kendisi de getirir.'}]}
+];}
+var AK=akData(),AK_BY=Object.create(null);AK.forEach(function(l){AK_BY[l.id]=l;});
+var AK_TR=[['temel','🧭','Temel'],['kural','⚖️','Kurallar'],['ilan','✍️','İlan'],['hizmet','🤝','Hizmet ve kargo'],['buyume','📈','Büyüme']];
+var AK_RANK=[[0,'Yeni satıcı'],[120,'Hazırlanan satıcı'],[320,'Bilinçli satıcı'],[560,'Kurallara hâkim'],[800,'Etsy ustası']];
+function akHas(id){return typeof id==='string'&&Object.prototype.hasOwnProperty.call(AK_BY,id);}
+function akNeed(n){return Math.ceil(n*2/3);}
+function akToday(){var t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}   /* yerel gün (UTC değil) */
+function akNorm(x){var d={v:1,d:{},last:'',upd:''};if(!x||typeof x!=='object'||Array.isArray(x))return d;
+  var m=x.d&&typeof x.d==='object'&&!Array.isArray(x.d)?x.d:{};
+  AK.forEach(function(l){if(!Object.prototype.hasOwnProperty.call(m,l.id))return;var o=m[l.id];if(!o||typeof o!=='object')return;
+    var n=l.q.length,s=Math.max(0,Math.min(n,Math.floor(+o.s||0)));
+    d.d[l.id]={s:s,n:n,p:o.p===true&&s>=akNeed(n),k:Math.max(1,Math.min(999,Math.floor(+o.k||1))),at:/^\d{4}-\d{2}-\d{2}$/.test(String(o.at||''))?String(o.at):''};});
+  d.last=akHas(x.last)?x.last:'';d.upd=typeof x.upd==='string'?x.upd.slice(0,30):'';return d;}
+function akMerge(a,b){var o={v:1,d:{},last:'',upd:''};
+  AK.forEach(function(l){var A=a.d[l.id],B=b.d[l.id];if(!A&&!B)return;if(!A||!B){var r=A||B;o.d[l.id]={s:r.s,n:r.n,p:r.p,k:r.k,at:r.at};return;}
+    o.d[l.id]={s:Math.max(A.s,B.s),n:A.n,p:A.p||B.p,k:Math.max(A.k,B.k),at:A.at>B.at?A.at:B.at};});
+  var na=String(a.upd||''),nb=String(b.upd||'');o.upd=na>nb?na:nb;o.last=(na>nb?a.last:b.last)||a.last||b.last||'';return o;}
+function akSig(P){return AK.map(function(l){var r=P.d[l.id];return r?l.id+':'+r.s+(r.p?'p':'')+r.k+r.at:'';}).join('|');}
+function akXp(P){var x=0;AK.forEach(function(l){var r=P.d[l.id];if(r&&r.p)x+=50+10*r.s;});return x;}
+function akRank(xp){var i=0;AK_RANK.forEach(function(r,j){if(xp>=r[0])i=j;});var nx=AK_RANK[i+1];return {n:AK_RANK[i][1],x:AK_RANK[i][0],next:nx?{n:nx[1],x:nx[0]}:null};}
+function akStats(P){var done=0,sc=0,qn=0;AK.forEach(function(l){var r=P.d[l.id];if(r&&r.p)done++;if(r){sc+=r.s;qn+=r.n;}});
+  return {done:done,total:AK.length,xp:akXp(P),pct:Math.round(done*100/AK.length),acc:qn?Math.round(sc*100/qn):null};}
+function akNext(P){for(var i=0;i<AK.length;i++){var r=P.d[AK[i].id];if(!r||!r.p)return AK[i];}return null;}
+function akInl(s){return esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');}
+function akBody(b){var h='',ul=false;(b||[]).forEach(function(x){x=String(x);
+    if(x.indexOf('• ')===0){if(!ul){h+='<ul>';ul=true;}h+='<li>'+akInl(x.slice(2))+'</li>';return;}
+    if(ul){h+='</ul>';ul=false;}
+    h+=x.indexOf('## ')===0?'<h3>'+akInl(x.slice(3))+'</h3>':'<p>'+akInl(x)+'</p>';});
+  if(ul)h+='</ul>';return h;}
+
+/* ---------- eşitleme (yönetici ve öğrenci; önizlemede yalnız tarayıcı) ---------- */
+var AKS={P:null,who:'',rev:null,busy:0,T:0,pulled:''};
+function akWho(){if(S.role==='admin')return 'admin';var m=null;try{m=me();}catch(e){}
+  var id=String((m&&m.id)||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);return (S._pv?'pv_':'s_')+(id||'x');}
+function akOk(){return (S.role==='admin'||S.role==='student')&&!S._pv&&(+S.ek||0)>=7&&!S._authDead;}
+function akGet(){var w=akWho();if(!AKS.P||AKS.who!==w){var x=null;try{x=JSON.parse(store.get('oh_ak_'+w)||'null');}catch(e){}
+    AKS.P=akNorm(x);AKS.who=w;AKS.rev=null;AKS.pulled='';clearTimeout(AKS.T);}return AKS.P;}
+function akPut(P){AKS.P=P;store.set('oh_ak_'+AKS.who,JSON.stringify(P));}
+async function akPull(){if(!akOk())return 'off';
+  try{var r=await api('planLoad',S.pass,'akademi');AKS.rev=+(r&&r.rev)||0;var loc=akGet();
+    if(!(r&&r.data))return Object.keys(loc.d).length?'local':'empty';
+    var srv=akNorm(r.data),m=akMerge(srv,loc),sm=akSig(m);akPut(m);
+    return sm!==akSig(srv)?'local':(sm!==akSig(loc)?'server':'same');}catch(e){return 'err';}}
+async function akPush(tries){if(!akOk())return;tries=tries||0;
+  if(AKS.busy){clearTimeout(AKS.T);AKS.T=setTimeout(akPush,1500);return;}AKS.busy=1;var again=false;
+  try{if(AKS.rev==null){var pr=await akPull();if(AKS.rev==null||pr!=='local')return;}
+    var r=await api('planSave',S.pass,'akademi',akGet(),AKS.rev);
+    if(r&&r.conflict){AKS.rev=+r.rev||0;akPut(akMerge(akNorm(r.data),akGet()));again=tries<2;}
+    else AKS.rev=+(r&&r.rev)||AKS.rev;}catch(e){}finally{AKS.busy=0;}
+  if(again)return akPush(tries+1);}
+function akSave(P){P.upd=new Date().toISOString();akPut(akNorm(P));clearTimeout(AKS.T);if(akOk())AKS.T=setTimeout(akPush,1200);}
+function akOnce(){var w=akWho();akGet();if(!akOk()||AKS.pulled===w)return;AKS.pulled=w;
+  akPull().then(function(pr){if(pr==='local')akPush();if(pr==='server'&&(S.view==='akademi'||S.view==='sHome'))render();});}
+
+/* ---------- görünümler ---------- */
+S.akOpen='';S.akAns={};S.akRes=null;S.akPeek={};
+function akLeft(l){var A=S.akAns||{},n=l.q.filter(function(q,qi){return A[qi]==null;}).length;return n?n+' soru boş':'Hazır';}
+function akListHTML(P){var st=akStats(P),rk=akRank(st.xp),nx=akNext(P),adm=S.role==='admin';
+  var h=vhead('🎓 Akademi','Etsy’de satışın temel kuralları: kısa dersler ve 3 soruluk mini sınavlar. Bilgiler Etsy’nin kendi yardım sayfalarından; her dersin yanında kaynağı var.',
+    adm?'<button data-a="akMentor">'+ic('users')+' Öğrencilerin ilerlemesi</button>':'',st.done+'/'+st.total);
+  h+='<div class="card ak-sum"><div class="ak-sum-r"><span class="ak-rank">🏅 '+esc(rk.n)+'</span><b>'+st.xp+' XP</b>'
+    +(rk.next?'<span class="hint">'+esc(rk.next.n)+' için '+(rk.next.x-st.xp)+' XP</span>':'')
+    +(st.acc!=null?'<span class="hint">Doğru oranı %'+st.acc+'</span>':'')+'</div>'+pbar(st.pct)
+    +'<div class="hint" style="margin-top:6px">'+st.done+'/'+st.total+' ders geçildi'+(nx?' · sıradaki: '+esc(nx.ic+' '+nx.t):' · hepsi tamam 🎉')+'</div>'
+    +(nx?'<button class="pri" style="margin-top:12px" data-a="akGo" data-id="'+esc(nx.id)+'">'+(st.done?'Sıradaki derse geç':'İlk derse başla')+' '+ic('arrow')+'</button>':'')+'</div>';
+  AK_TR.forEach(function(tr){var L=AK.filter(function(l){return l.tr===tr[0];});if(!L.length)return;
+    h+='<h2 class="ak-tr">'+tr[1]+' '+esc(tr[2])+'</h2><div class="ak-grid">'+L.map(function(l){var r=P.d[l.id];
+      var chip=r&&r.p?'<span class="chip g">✓ '+r.s+'/'+r.n+'</span>':r?'<span class="chip o">'+r.s+'/'+r.n+' · yeniden dene</span>':'<span class="chip b">Yeni</span>';
+      return '<button type="button" class="ak-c" data-a="akGo" data-id="'+esc(l.id)+'"><span class="e">'+esc(l.ic)+'</span><b>'+esc(l.t)+'</b><small>'+esc(l.o)+'</small><span class="ak-st">'+chip+'<span class="chip">'+l.dk+' dk · '+l.q.length+' soru</span></span></button>';}).join('')+'</div>';});
+  if(S._pv)h+='<div class="hint" style="margin-top:16px">Önizlemedesin: buradaki cevaplar öğrencinin ilerlemesine yazılmaz.</div>';
+  else if((+S.ek||0)<7)h+='<div class="hint" style="margin-top:16px">İlerlemen bu tarayıcıda saklanıyor; sunucuya eşitleme için ek v7 gerekiyor.</div>';
+  return h;}
+function akLessonHTML(l,P){var r=P.d[l.id],i=AK.indexOf(l),tr=AK_TR.filter(function(t){return t[0]===l.tr;})[0]||['','',''],A=S.akAns||{},R=S.akRes;
+  var h=vhead(esc(l.ic+' '+l.t),esc(tr[2]+' · '+l.dk+' dk okuma · '+l.q.length+' soruluk mini sınav')+(r&&r.p?' · <b>geçtin ✓ '+r.s+'/'+r.n+'</b>':''),
+    '<button data-a="akBack">'+ic('left')+' Tüm dersler</button>');
+  h+='<div class="ak-wrap"><article class="card ak-body">'+akBody(l.b)+'</article><aside class="card ak-key"><h3>📌 Akılda kalsın</h3><ul>'
+    +l.k.map(function(x){return '<li>'+akInl(x)+'</li>';}).join('')+'</ul>'
+    +(l.src&&l.src.length?'<h3>🔗 Kaynak</h3><div class="ak-src">'+l.src.map(function(s){return /^https:\/\/[^\s"<>]+$/.test(s[1])?'<a href="'+esc(s[1])+'" target="_blank" rel="noopener noreferrer">'+esc(s[0])+' '+ic('ext')+'</a>':'';}).join('')+'</div>':'')
+    +(typeof rbOk==='function'&&rbOk()?'<button type="button" class="ak-ask" data-a="akAsk" data-id="'+esc(l.id)+'">🤖 Claude’a sor</button>':'')
+    +'</aside></div>';
+  h+='<div class="card ak-quiz" id="ak_quiz"><h3>✏️ Mini sınav</h3><div class="hint">'+akNeed(l.q.length)+'/'+l.q.length+' doğruyla geçersin. Geçince +50 XP, her doğru +10 XP (en iyi sonucun sayılır).</div>'
+    +l.q.map(function(q,qi){var pick=A[qi];
+      return '<div class="ak-q"><b>'+(qi+1)+'. '+esc(q.q)+'</b><div class="ak-opts">'+q.a.map(function(o,oi){var c='ak-o';
+          if(R){if(oi===q.d)c+=' ok';else if(pick===oi)c+=' no';}else if(pick===oi)c+=' on';
+          return '<button type="button" class="'+c+'" data-a="akPick" data-q="'+qi+'" data-o="'+oi+'"'+(R?' disabled':'')+'>'+esc(o)+'</button>';}).join('')+'</div>'
+        +(R?'<div class="ak-why">'+(pick===q.d?'✓ ':'✗ ')+esc(q.w)+'</div>':'')+'</div>';}).join('')
+    +(R?'<div class="ak-res '+(R.p?'ok':'no')+'">'+(R.p?'🎉 Geçtin: '+R.s+'/'+l.q.length+(R.xp>0?' · +'+R.xp+' XP':''):'Bu sefer '+R.s+'/'+l.q.length+'. Dersi bir daha oku, yeniden dene.')+'</div>'
+        +'<div class="kv"><button data-a="akRetry">'+ic('refresh')+' Yeniden dene</button>'
+        +(AK[i+1]?'<button class="pri" data-a="akGo" data-id="'+esc(AK[i+1].id)+'">Sonraki ders '+ic('arrow')+'</button>':'<button class="pri" data-a="akBack">Derslere dön</button>')+'</div>'
+      :'<div class="kv" style="margin-top:12px;align-items:center"><button class="pri" data-a="akCheck">Cevapları kontrol et</button><span class="hint" id="ak_left">'+akLeft(l)+'</span></div>')
+    +'</div>';
+  h+='<div class="kv ak-nav">'+(AK[i-1]?'<button data-a="akGo" data-id="'+esc(AK[i-1].id)+'">'+ic('left')+' '+esc(AK[i-1].t)+'</button>':'<span></span>')
+    +(AK[i+1]?'<button data-a="akGo" data-id="'+esc(AK[i+1].id)+'">'+esc(AK[i+1].t)+' '+ic('right')+'</button>':'')+'</div>';
+  return h;}
+VIEW.akademi=async function(){
+  if(S.role==='student'){var m0=null;try{m0=me();}catch(e){}if(!(m0&&m0.id)){try{await loadMentor();}catch(e){}}}
+  akOnce();var P=akGet();
+  if(akHas(S.akOpen))return akLessonHTML(AK_BY[S.akOpen],P);
+  S.akOpen='';return akListHTML(P);
+};
+function akScrollQuiz(sm){setTimeout(function(){var q=document.getElementById('ak_quiz');if(q&&q.scrollIntoView)q.scrollIntoView(sm?{behavior:'smooth',block:'start'}:{block:'start'});},60);}
+ACT.akGo=function(x){var id=x&&x.dataset&&x.dataset.id;if(!akHas(id))return;S.akOpen=id;S.akAns={};S.akRes=null;
+  if(S.view!=='akademi')goView('akademi');else{render();window.scrollTo(0,0);}};
+ACT.akBack=function(){S.akOpen='';S.akAns={};S.akRes=null;if(S.view!=='akademi')goView('akademi');else{render();window.scrollTo(0,0);}};
+ACT.akOpenList=ACT.akBack;
+ACT.akPick=function(x){if(S.akRes)return;var qi=+x.dataset.q,oi=+x.dataset.o,l=AK_BY[S.akOpen];if(!l||!l.q[qi]||!(oi>=0&&oi<l.q[qi].a.length))return;
+  S.akAns=S.akAns||{};S.akAns[qi]=oi;var box=x.parentNode;if(box)[].forEach.call(box.querySelectorAll('.ak-o'),function(b){b.classList.toggle('on',b===x);});
+  var e=document.getElementById('ak_left');if(e)e.textContent=akLeft(l);};
+ACT.akCheck=function(){var l=AK_BY[S.akOpen];if(!l)return;var A=S.akAns||{},miss=l.q.filter(function(q,qi){return A[qi]==null;}).length;
+  if(miss){toast(miss+' soru boş');return;}
+  var s=l.q.filter(function(q,qi){return A[qi]===q.d;}).length,p=s>=akNeed(l.q.length),P=akGet(),x0=akXp(P);
+  var r=P.d[l.id]||{s:0,n:l.q.length,p:false,k:0,at:''};
+  P.d[l.id]={s:Math.max(r.s,s),n:l.q.length,p:r.p||p,k:(r.k||0)+1,at:akToday()};P.last=l.id;akSave(P);
+  var gain=akXp(akGet())-x0;S.akRes={s:s,p:p,xp:gain};if(gain>0)toast('+'+gain+' XP');render();akScrollQuiz(true);};
+ACT.akRetry=function(){S.akAns={};S.akRes=null;render();akScrollQuiz(false);};
+ACT.akAsk=function(x){var l=AK_BY[(x&&x.dataset&&x.dataset.id)||S.akOpen];if(!l)return;
+  if(typeof rbOk!=='function'||!rbOk()){toast('Robot henüz açık değil');return;}rbOpen();
+  setTimeout(function(){var q=document.getElementById('rb_q');if(q&&!q.disabled){q.value='“'+l.t+'” dersini Etsy’ye yeni başlayan biri için örneklerle anlatır mısın? Benim mağazam için en önemli 3 nokta ne?';
+    try{q.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}q.focus();}},140);};
+ACT.akMentor=function(){S.mSid=null;S.mPanel='aka';goView('mentor');};
+
+/* ---------- öğrenci: Panom'da akademi kartı ---------- */
+function akHomeCard(){if(S.role!=='student')return '';akOnce();var P=akGet(),st=akStats(P),rk=akRank(st.xp),nx=akNext(P);
+  return '<div class="card ak-home"><div class="kv" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b>🎓 Akademi</b><span class="ak-rank">🏅 '+esc(rk.n)+' · '+st.xp+' XP</span></div>'+pbar(st.pct)
+    +'<div class="hint" style="margin-top:6px">'+st.done+'/'+st.total+' ders · Etsy ücretleri, Star Seller, Yaratıcılık Standartları, ilan, kargo, indirim, reklam</div>'
+    +(nx?'<div style="margin-top:10px">Sıradaki: <b>'+esc(nx.ic+' '+nx.t)+'</b> <span class="hint">'+nx.dk+' dk</span></div><button class="pri" style="margin-top:10px" data-a="akGo" data-id="'+esc(nx.id)+'">Derse başla '+ic('arrow')+'</button>'
+      :'<div style="margin-top:10px">Bütün dersleri geçtin 🎉</div>')+'</div>';}
+var __akSH=sHome;sHome=function(s){var h=__akSH.apply(this,arguments);try{var c=akHomeCard();if(c){var i=h.indexOf('<div class="cols">');h=i>=0?h.slice(0,i)+c+h.slice(i):h+c;}}catch(e){}return h;};
+
+/* ---------- yönetici: Mentörlük › Akademi (öğrenci başına ilerleme, yalnız okuma) ---------- */
+async function akPeekAll(force){if(S.role!=='admin'||(+S.ek||0)<7||S._akPeekBusy)return;
+  var L=((S.mentor&&S.mentor.students)||[]).filter(function(s){return (s.status||'active')==='active'&&s.id;}),now=Date.now();
+  var todo=L.filter(function(s){var c=S.akPeek[s.id];return force||!c||now-c.t>300000;});if(!todo.length)return;S._akPeekBusy=1;
+  try{for(var i=0;i<todo.length;i++){var s=todo[i];
+      try{var r=await api('planPeek',S.pass,'akademi',s.id);S.akPeek[s.id]={t:Date.now(),P:akNorm(r&&r.data),at:String((r&&r.at)||'')};}
+      catch(e){S.akPeek[s.id]={t:Date.now(),P:null,err:String((e&&e.message)||e).slice(0,80)};}}}
+  finally{S._akPeekBusy=0;}
+  if(S.view==='mentor'&&S.mPanel==='aka'&&!S.mSid)render();}
+function akMentorHTML(){var all=((S.mentor&&S.mentor.students)||[]).filter(function(s){return (s.status||'active')==='active';}),mine=akStats(akGet());
+  var h='<div class="card ak-sum"><div class="kv" style="justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px"><div style="min-width:0;flex:1 1 320px"><b>🎓 Akademi</b><div class="hint" style="margin-top:4px">'
+    +AK.length+' kısa ders ve '+AK.reduce(function(a,l){return a+l.q.length;},0)+' soru: Etsy ücretleri, Star Seller, Yaratıcılık Standartları, ilan, fotoğraf, kargo, mesaj, indirim, reklam, dış trafik. Öğrenci menüsünde ve Panom’da “Akademi”yi görür; geçtiği dersler burada.</div></div>'
+    +'<div class="kv"><button data-a="akOpenList">'+ic('book')+' Dersleri aç</button><button data-a="akPeekRe">'+ic('refresh')+' Yenile</button></div></div>'
+    +'<div class="hint" style="margin-top:8px">Senin ilerlemen: '+mine.done+'/'+mine.total+' ders · '+mine.xp+' XP</div></div>';
+  if((+S.ek||0)<7)return h+'<div class="card"><div class="hint">Öğrenci ilerlemesini okumak için sunucu eki v7 gerekiyor.</div></div>';
+  if(!all.length)return h+emptyBox('cap','Aktif öğrenci yok','Öğrenci ekleyince akademi ilerlemesi burada görünür.');
+  setTimeout(function(){akPeekAll(false);},30);
+  var agg={},who=function(s){return '<td><b>'+esc(s.name||'')+'</b><div class="hint">'+esc(s.store||'')+'</div></td>';};
+  var rows=all.map(function(s){var c=S.akPeek[s.id];
+    if(!c)return '<tr>'+who(s)+'<td colspan="4" class="hint">yükleniyor…</td></tr>';
+    if(!c.P)return '<tr>'+who(s)+'<td colspan="4" class="hint">okunamadı'+(c.err?': '+esc(c.err):'')+'</td></tr>';
+    var st=akStats(c.P),rk=akRank(st.xp),last=akHas(c.P.last)?AK_BY[c.P.last]:null,lr=last&&c.P.d[last.id];
+    Object.keys(c.P.d).forEach(function(id){var r=c.P.d[id];agg[id]=agg[id]||{s:0,n:0};agg[id].s+=r.s;agg[id].n+=r.n;});
+    return '<tr>'+who(s)+'<td><b>'+st.done+'/'+st.total+'</b>'+pbar(st.pct)+'</td><td>'+(st.acc==null?'—':'%'+st.acc)+'</td><td>'+st.xp+' XP<div class="hint">'+esc(rk.n)+'</div></td><td>'
+      +(last?esc(last.ic+' '+last.t)+'<div class="hint">'+esc((lr&&lr.at)||'')+'</div>':'<span class="hint">henüz başlamadı</span>')+'</td></tr>';}).join('');
+  var hard=Object.keys(agg).filter(function(id){return akHas(id)&&agg[id].n>0;}).map(function(id){return {l:AK_BY[id],r:agg[id].s/agg[id].n};}).sort(function(a,b){return a.r-b.r;}).filter(function(x){return x.r<1;}).slice(0,3);
+  h+='<div class="card"><h3>Öğrencilerin akademi ilerlemesi</h3><div class="ak-scroll"><table class="ak-tbl"><thead><tr><th>Öğrenci</th><th>Geçilen ders</th><th>Doğru oranı</th><th>XP</th><th>Son ders</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    +(hard.length?'<div class="hint" style="margin-top:10px">En çok zorlanılan: '+hard.map(function(x){return esc(x.l.ic+' '+x.l.t)+' (%'+Math.round(x.r*100)+')';}).join(' · ')+'. Görüşmede bu konuları konuşabilirsin.</div>':'')+'</div>';
+  return h;}
+ACT.akPeekRe=function(){akPeekAll(true);toast('Yenileniyor…');};
+function akTabBtn(on){return '<button class="'+(on?'on':'')+'" data-act="mPanel" data-p="aka">🎓 Akademi</button>';}
+var __akVM=VIEW.mentor;VIEW.mentor=async function(){
+  var aka=S.role==='admin'&&S.mPanel==='aka'&&!S.mSid,h=await __akVM.apply(this,arguments);
+  try{if(S.role!=='admin'||S.mSid)return h;var i=h.indexOf('<div class="subtabs">'),j=i>=0?h.indexOf('</div>',i):-1;if(j<0)return h;
+    if(aka)return h.slice(0,j)+akTabBtn(true)+'</div>'+akMentorHTML();
+    return h.slice(0,j)+akTabBtn(false)+h.slice(j);}catch(e){return h;}};
+
+/* ---------- menü, arama, harita, robot, yenilikler ---------- */
+try{if(!STU_VIEWS.includes('akademi'))STU_VIEWS.push('akademi');}catch(e){}
+try{if(NAVS.student&&!NAVS.student.some(function(x){return x[0]==='akademi';})){var _ci=NAVS.student.findIndex(function(x){return x[0]==='coach';});NAVS.student.splice(_ci>=0?_ci+1:1,0,['akademi','book','Akademi']);}}catch(e){}
+var __akVV=validView;validView=function(v){if(v==='akademi')return S.role==='admin'||S.role==='student';return __akVV.apply(this,arguments);};
+var __akSO=spaceOf;spaceOf=function(v){if(v==='akademi'&&S.role==='admin')return 'mentor';return __akSO.apply(this,arguments);};
+var __akPP=palPages;palPages=function(){var r=__akPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('book'),label:'Akademi (Etsy dersleri ve mini sınav)',kw:'akademi ders egitim sinav quiz etsy ucret kesinti star seller yaraticilik kural indirim kupon reklam offsite pinterest kargo',run:function(){S.akOpen='';goView('akademi');}});}catch(e){}return r;};
+var __akHR=hrItems;hrItems=function(){var L=__akHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&L&&L[0]&&Array.isArray(L[0][1]))L[0][1].push(['🎓','Akademi','Etsy’nin ücretleri, Star Seller, Yaratıcılık Standartları, ilan, fotoğraf, kargo, mesaj, indirim ve reklam kuralları: 11 kısa ders, mini sınav, XP.',function(){S.akOpen='';goView('akademi');},'akademi ders egitim sinav etsy kural ucret']);}catch(e){}return L;};
+if(typeof rbSug==='function'){var __akRS=rbSug;rbSug=function(){var L=__akRS.apply(this,arguments);try{if(S.view==='akademi'){var l=akHas(S.akOpen)?AK_BY[S.akOpen]:null;
+  var q=l?'“'+l.t+'” dersini kendi mağazama göre örnekle anlatır mısın?':'Akademi’de hangi dersten başlamalıyım?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
+try{OH_NEWS.push([60,'🎓','Akademi','Etsy’ye yeni başlayanlar için 11 kısa ders ve mini sınav: ücretler (Türkiye dahil), Star Seller, Yaratıcılık Standartları, ilan, fotoğraf, kargo, indirim, reklam. Öğrenci menüsünde; yönetici Mentörlük › Akademi’de öğrencilerin ilerlemesini görür.','akademi']);}catch(e){}
 </script>
 </body>
 </html>
