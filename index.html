@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-ldbB9VKmpUrtpL6VJTOJcd2rq3eNDtb+jprDAtgDvU8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-5nvdFlnDRTKFd94FdBol+Cw3yUS1EHLCKQHO/B3WYYI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -9094,6 +9094,299 @@ var __akHR=hrItems;hrItems=function(){var L=__akHR.apply(this,arguments);try{if(
 if(typeof rbSug==='function'){var __akRS=rbSug;rbSug=function(){var L=__akRS.apply(this,arguments);try{if(S.view==='akademi'){var l=akHas(S.akOpen)?AK_BY[S.akOpen]:null;
   var q=l?'“'+l.t+'” dersini kendi mağazama göre örnekle anlatır mısın?':'Akademi’de hangi dersten başlamalıyım?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
 try{OH_NEWS.push([60,'🎓','Akademi','Etsy’ye yeni başlayanlar için 11 kısa ders ve mini sınav: ücretler (Türkiye dahil), Star Seller, Yaratıcılık Standartları, ilan, fotoğraf, kargo, indirim, reklam. Öğrenci menüsünde; yönetici Mentörlük › Akademi’de öğrencilerin ilerlemesini görür.','akademi']);}catch(e){}
+/* ================= v61 (08.12.2026): 📊 Mağaza sağlığı ================= */
+/* Trendyol / Hepsiburada satıcı puanı kalıbı (araştırma 01-02): mağaza başlıkları × 25 puan, eşikler açık yazılı, "puanı düşürenler" listesi.
+   1 Vitrin ve ilanlar (aktif ilan sayısı, başlık kuralları, marka adı) · 2 Kargo düzeni (geciken, Etsy'de shipped olmayan, takipsiz)
+   3 Star Seller ölçütleri (öğrencinin Shop Manager'dan ayda bir girdiği rakamlar; eşikler Etsy'nin kendi rakamları)
+   4 Düzen ve öğrenme (haftalık rapor, yol haritası, akademi, geciken ödev; yalnız öğrencide; puana KATILMAZ, ayrı kart ve mentör sütunu).
+   Verisi olmayan başlık hesaba katılmaz (cezalandırılmaz); yerine ne yapılacağı yazılır.
+   Star Seller girişleri plan 'yol' (ek v7, kişiye özel); yönetici öğrencininkini planPeek ile okur. */
+(function(){var st=document.createElement('style');st.textContent=`
+.hs-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s5);align-items:center}
+@media(max-width:620px){.hs-top{grid-template-columns:minmax(0,1fr)}}
+.hs-ring{--p:0;--c:var(--gray);width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--surface-3) 0);position:relative;flex:none}
+.hs-ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--surface)}
+.hs-ring>span{position:relative;text-align:center;line-height:1}
+.hs-ring b{display:block;font-size:40px;font-weight:800;letter-spacing:-.02em}
+.hs-ring small{color:var(--mute);font-size:var(--f-s)}
+.hs-ring.sm{width:64px;height:64px}
+.hs-ring.sm::before{inset:7px}
+.hs-ring.sm b{font-size:20px}
+.hs-band{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:var(--pill);font-weight:700;font-size:var(--f-s)}
+.hs-c-green{--c:var(--green)}.hs-c-teal{--c:var(--teal)}.hs-c-amber{--c:var(--amber-hi)}.hs-c-red{--c:var(--red)}.hs-c-gray{--c:var(--gray)}
+.hs-band.green{background:var(--green-bg);color:var(--green)}.hs-band.teal{background:var(--teal-bg);color:var(--teal)}
+.hs-band.amber{background:var(--amber-bg);color:var(--amber)}.hs-band.red{background:var(--red-bg);color:var(--red)}.hs-band.gray{background:var(--gray-bg);color:var(--gray)}
+.hs-iss{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.hs-iss li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:var(--r);background:var(--surface-2);font-size:var(--f-s)}
+.hs-iss li b{color:var(--red);white-space:nowrap}
+.hs-iss li span{min-width:0;flex:1}
+.hs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:var(--s3);margin-top:var(--s4)}
+.hs-p h3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px;font-size:var(--f-m)}
+.hs-p .hint{margin-top:6px}
+.hs-p ul{margin:8px 0 0;padding-left:18px;font-size:var(--f-s);line-height:1.5}
+.hs-p.na{opacity:.85}
+.hs-p.side{background:var(--surface-2);border-style:dashed}
+.hs-p .chip{margin-bottom:6px}
+.hs-p li .sm{margin-left:6px;padding:2px 10px;min-height:0}
+.hs-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.hs-form label{display:flex;flex-direction:column;gap:4px;font-size:var(--f-s);color:var(--ink-2)}
+.hs-form input{width:100%}
+.hs-hist{width:100%;border-collapse:collapse;margin-top:10px;min-width:420px}
+.hs-hist th,.hs-hist td{padding:6px 8px;border-bottom:1px solid var(--line-2);text-align:left;font-size:var(--f-s)}
+.hs-scroll{overflow-x:auto}
+.hs-chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 10px;border-radius:var(--pill);font-size:var(--f-xs);font-weight:700}
+.hs-home{display:flex;gap:var(--s4);align-items:center;border-left:4px solid var(--teal)}
+.hs-home .hs-txt{min-width:0;flex:1}
+.hs-stores{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:var(--s3)}
+.hs-mini{display:grid;gap:6px;margin-top:10px;font-size:var(--f-s)}
+.hs-mini div{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.hs-mini .pbar{margin-top:0}
+`;document.head.appendChild(st);})();
+
+/* ---------- Star Seller girişleri (plan 'yol') ---------- */
+var HS_F=[['msg','Mesaj yanıtı (%)',0,100,'İlk mesajların yüzde kaçına 24 saatte yanıt'],['ship','Zamanında kargo (%)',0,100,'Zamanında ve takipli gönderilen sipariş yüzdesi'],
+  ['rate','Ortalama puan',1,5,'Yorum puanı ortalaması (1–5)'],['n3','Son 3 ay sipariş',0,100000,'Son 3 ayda sipariş sayısı'],['usd3','Son 3 ay satış ($)',0,10000000,'Son 3 ayda satış tutarı (USD)']];
+/* elle yazılan sayı: "%95", "4,9", "1.650 $" (sipariş ve satışta nokta/virgül + 3 hane binlik ayırıcıdır) */
+function hsParse(v,k){if(v===''||v==null)return null;var s=String(v).replace(/[%$\s]/g,'');if(s==='')return null;
+  if((k==='n3'||k==='usd3')&&/^\d{1,3}([.,]\d{3})+$/.test(s))s=s.replace(/[.,]/g,'');else s=s.replace(',','.');
+  var n=+s;return isFinite(n)?n:NaN;}
+function hsFmt(v){if(v==null||v==='')return '—';var n=+v;return isFinite(n)?n.toLocaleString('tr-TR',{maximumFractionDigits:2}):String(v);}
+function hsNum(v,lo,hi,k){var n=hsParse(v,k);return n==null||isNaN(n)?null:Math.max(lo,Math.min(hi,Math.round(n*100)/100));}
+function hsEntry(e){if(!e||typeof e!=='object')return null;var at=String(e.at||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(at))return null;
+  var r={at:at},any=false;HS_F.forEach(function(f){r[f[0]]=hsNum(e[f[0]],f[2],f[3],f[0]);if(r[f[0]]!=null)any=true;});return any?r:null;}
+function hsKey(k){k=String(k==null?'':k).replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,60);return (!k||k==='__proto__'||k==='constructor'||k==='prototype')?'':k;}
+function hsNormY(x){var d={v:1,ss:{},upd:''};if(!x||typeof x!=='object'||Array.isArray(x))return d;
+  var s=x.ss&&typeof x.ss==='object'&&!Array.isArray(x.ss)?x.ss:{};
+  Object.keys(s).slice(0,40).forEach(function(k0){var k=hsKey(k0);if(!k||!Array.isArray(s[k0]))return;var by={};
+    s[k0].slice(-60).map(hsEntry).filter(Boolean).forEach(function(e){by[e.at]=e;});
+    var L=Object.keys(by).sort().map(function(a){return by[a];}).slice(-12);if(L.length)d.ss[k]=L;});
+  d.upd=typeof x.upd==='string'?x.upd.slice(0,30):'';
+  /* 'yol' planı ileride başka bölümler de taşıyacak (v63 günlük görev): tanımadığı alanları silmeden taşır */
+  Object.keys(x).slice(0,20).forEach(function(k){if(k==='v'||k==='ss'||k==='upd'||hsKey(k)!==k||!/^[A-Za-z0-9_]{1,30}$/.test(k))return;
+    try{var j=JSON.stringify(x[k]);if(j&&j.length<20000)d[k]=JSON.parse(j);}catch(e){}});
+  return d;}
+function hsXtra(P){var o={};Object.keys(P).forEach(function(k){if(k!=='v'&&k!=='ss'&&k!=='upd')o[k]=P[k];});return o;}
+function hsMergeY(a,b){var na=String(a.upd||''),nb=String(b.upd||''),old=na>nb?b:a,neu=na>nb?a:b,o={v:1,ss:{},upd:na>nb?na:nb};
+  [old,neu].forEach(function(x){Object.keys(x.ss).forEach(function(k){var by={};(o.ss[k]||[]).forEach(function(e){by[e.at]=e;});x.ss[k].forEach(function(e){by[e.at]=e;});
+    o.ss[k]=Object.keys(by).sort().map(function(t){return by[t];}).slice(-12);});});
+  var X=hsXtra(old),Y=hsXtra(neu);Object.keys(X).forEach(function(k){o[k]=X[k];});Object.keys(Y).forEach(function(k){o[k]=Y[k];});return o;}
+function hsSigY(P){var X=hsXtra(P);return Object.keys(P.ss).sort().map(function(k){return k+':'+P.ss[k].map(function(e){return e.at+'='+HS_F.map(function(f){return e[f[0]];}).join(',');}).join(';');}).join('|')
+  +'#'+Object.keys(X).sort().map(function(k){return k+'='+JSON.stringify(X[k]);}).join('|');}
+function hsLatest(P,store){var L=P&&P.ss&&store&&Object.prototype.hasOwnProperty.call(P.ss,store)?P.ss[store]:null;return L&&L.length?L[L.length-1]:null;}
+
+/* genel kişiye özel plan eşitleyici (v60 akademi düzeninin genellemesi; kimlik ve izin kuralı akWho / akOk) */
+function pl2Make(o){var st={P:null,who:'',rev:null,busy:0,T:0,pulled:''};
+  function get(){var w=akWho();if(!st.P||st.who!==w){var x=null;try{x=JSON.parse(store.get(o.ls+w)||'null');}catch(e){}st.P=o.norm(x);st.who=w;st.rev=null;st.pulled='';clearTimeout(st.T);}return st.P;}
+  function put(P){st.P=P;store.set(o.ls+st.who,JSON.stringify(P));}
+  async function pull(){if(!akOk())return 'off';
+    try{var r=await api('planLoad',S.pass,o.key);st.rev=+(r&&r.rev)||0;var loc=get();
+      if(!(r&&r.data))return o.sig(loc)!==o.sig(o.norm(null))?'local':'empty';
+      var srv=o.norm(r.data),m=o.merge(srv,loc),sm=o.sig(m);put(m);
+      return sm!==o.sig(srv)?'local':(sm!==o.sig(loc)?'server':'same');}catch(e){return 'err';}}
+  async function push(tries){if(!akOk())return;tries=tries||0;
+    if(st.busy){clearTimeout(st.T);st.T=setTimeout(push,1500);return;}st.busy=1;var again=false;
+    try{if(st.rev==null){var pr=await pull();if(st.rev==null||pr!=='local')return;}
+      var r=await api('planSave',S.pass,o.key,get(),st.rev);
+      if(r&&r.conflict){st.rev=+r.rev||0;put(o.merge(o.norm(r.data),get()));again=tries<2;}else st.rev=+(r&&r.rev)||st.rev;}catch(e){}finally{st.busy=0;}
+    if(again)return push(tries+1);}
+  function save(P){P.upd=new Date().toISOString();put(o.norm(P));clearTimeout(st.T);if(akOk())st.T=setTimeout(push,1200);}
+  function once(views){var w=akWho();get();if(!akOk()||st.pulled===w)return;st.pulled=w;
+    pull().then(function(pr){if(pr==='local')push();
+      var ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);   /* yazarken formu silmesin */
+      if(pr==='server'&&!typing&&(views||[]).indexOf(S.view)>=0)render();});}
+  return {get:get,save:save,once:once,pull:pull,push:push,st:st};}
+var HSY=pl2Make({key:'yol',ls:'oh_yol_',norm:hsNormY,merge:hsMergeY,sig:hsSigY});
+
+/* ---------- puan hesabı ---------- */
+function hsBand(s){if(s==null)return {k:'na',n:'Veri bekleniyor',c:'gray'};if(s>=85)return {k:'a',n:'Çok iyi',c:'green'};if(s>=70)return {k:'b',n:'İyi',c:'teal'};if(s>=50)return {k:'c',n:'Gelişiyor',c:'amber'};return {k:'d',n:'Riskli',c:'red'};}
+function hsCalc(c){var P=[],now=c.now||Date.now(),stu=c.role==='student';
+  /* 1 · vitrin */
+  var cat=c.cat||[],act=cat.filter(function(x){return !x.state||x.state==='active';}),A=act.length;
+  var p1={k:'vitrin',n:'Vitrin ve ilanlar',ic:'🛍️',max:25,pts:0,na:false,is:[],rule:'Aktif ilan: 40+ → 15, 20+ → 12, 10+ → 8, 5+ → 5, 1+ → 2. Başlık kuralına uyan ilan oranı × 10. Marka / karakter adı geçen her başlık −3 (en çok −10).'};
+  if(!cat.length){p1.na=true;p1.is.push({t:stu?'Ürünlerin Order Hub’da yok; Ürünlerim › Etsy senkronu ya da tabloyla ekle.':c.view==='mentor'?'Katalogda öğrencinin ürünü yok (Ürünlerim boş).':'Katalogda bu mağazanın ürünü yok.',w:0,v:stu?'sProducts':''});}
+  else{var pc=A>=40?15:A>=20?12:A>=10?8:A>=5?5:A>=1?2:0,bad=0,ip=0;
+    act.forEach(function(x){var E=[],W=[],ti=String(x.title||'').trim();try{if(typeof lsTitleCheck==='function')lsTitleCheck(ti,E,W);}catch(e){}if(E.length)bad++;
+      try{if(typeof lsUniq==='function'&&typeof LS_IP!=='undefined'&&lsUniq(LS_IP,ti).length)ip++;}catch(e){}});
+    var pt=A?Math.round(10*(1-bad/A)):0,pen=Math.min(10,ip*3);p1.pts=Math.max(0,pc+pt-pen);p1.d=A+' aktif ilan';
+    var dr=cat.filter(function(x){return x.state==='draft';}).length;
+    if(pc<15)p1.is.push({t:'Aktif ilan '+A+(A<20?' (önce 20’ye çıkar; 40+ tam puan)':' (40+ tam puan)')+(dr?' · '+dr+' taslak yayında değil':''),w:15-pc,v:stu?'sProducts':''});
+    if(bad)p1.is.push({t:bad+' ilanın başlığı kurala uymuyor (15 kelime, tekrar, yasak kelime, emoji)',w:10-pt,v:'ilan'});
+    if(ip)p1.is.push({t:ip+' başlıkta marka ya da karakter adı geçiyor (kaldırma riski)',w:pen,v:'ilan'});}
+  P.push(p1);
+  /* 2 · kargo (son 90 gün, iptal hariç) */
+  var O=(c.orders||[]).filter(function(o){var t=o.created?new Date(o.created).getTime():NaN;return o.status!=='cancelled'&&(isNaN(t)||now-t<=90*864e5);});
+  var p2={k:'kargo',n:'Kargo düzeni',ic:'📦',max:25,pts:25,na:false,is:[],rule:'25’ten başlar: gönderim tarihini geçen her sipariş −6 (en çok −18), kargoda ama Etsy’de “shipped” olmayan −3 (en çok −9), takipsiz gönderilmiş −2 (en çok −6).'};
+  if(!O.length){p2.na=true;p2.is.push({t:'Son 90 günde sipariş yok; ilk siparişten sonra hesaplanır.',w:0});}
+  else{var late=O.filter(function(o){try{return urg(o)==='late';}catch(e){return false;}}).length,
+      ne=O.filter(function(o){try{return !!VIEWS.shippedDs(o);}catch(e){return false;}}).length,
+      nt=O.filter(function(o){return (o.status==='shipped'||o.status==='delivered')&&!String(o.tracking||'').trim();}).length;
+    var a=Math.min(18,late*6),b=Math.min(9,ne*3),d=Math.min(6,nt*2);p2.pts=Math.max(0,25-a-b-d);p2.d=O.length+' sipariş (90 gün)';
+    if(late)p2.is.push({t:late+' sipariş gönderim tarihini geçti',w:a,v:'urgent'});
+    if(ne)p2.is.push({t:ne+' sipariş kargoda ama Etsy’de “shipped” değil',w:b,v:'shippedDs'});
+    if(nt)p2.is.push({t:nt+' gönderilmiş siparişte takip numarası yok',w:d,v:'shipped'});}
+  P.push(p2);
+  /* 3 · Star Seller (girilen rakamlar) */
+  var e=c.ss,p3={k:'star',n:'Star Seller ölçütleri',ic:'⭐',max:25,pts:0,na:false,is:[],rule:'Mesaj yanıtı %95+ → 7 (%80+ → 3,5) · zamanında kargo %95+ → 8 (%80+ → 4) · puan 4,8+ → 7 (4,5+ → 3,5) · son 3 ayda 5 sipariş ve 300 $ → 3. Eşikler Etsy’nin Star Seller ve hizmet standardı rakamları.'};
+  if(!e){p3.na=true;p3.is.push({t:c.view==='mentor'?'Star Seller rakamları girilmedi (öğrenci Mağaza sağlığı sayfasından girer).':'Shop Manager’daki Star Seller rakamlarını gir (ayda bir).',w:0,form:1});}
+  else{var age=Math.round((now-new Date(e.at+'T12:00:00').getTime())/864e5);
+    var m=e.msg==null?0:e.msg>=95?7:e.msg>=80?3.5:0,s=e.ship==null?0:e.ship>=95?8:e.ship>=80?4:0,r=e.rate==null?0:e.rate>=4.8?7:e.rate>=4.5?3.5:0,v=(e.n3>=5&&e.usd3>=300)?3:0;
+    p3.pts=m+s+r+v;p3.d=e.at+' tarihli rakamlar';
+    if(e.msg==null||e.msg<95)p3.is.push({t:e.msg==null?'Mesaj yanıt oranı girilmedi':'Mesaj yanıtı %'+hsFmt(e.msg)+' (Star Seller %95, alt çizgi %80)',w:7-m,form:1});
+    if(e.ship==null||e.ship<95)p3.is.push({t:e.ship==null?'Zamanında kargo oranı girilmedi':'Zamanında kargo %'+hsFmt(e.ship)+' (Star Seller %95, alt çizgi %80)',w:8-s,form:1});
+    if(e.rate==null||e.rate<4.8)p3.is.push({t:e.rate==null?'Ortalama puan girilmedi':'Ortalama puan '+hsFmt(e.rate)+' (Star Seller 4,8+)',w:7-r,form:1});
+    if(!v)p3.is.push({t:'Star Seller için son 3 ayda en az 5 sipariş ve 300 $ satış gerekir',w:3});
+    if(age>45)p3.is.push({t:'Rakamlar '+age+' gün önce girildi; güncelle',w:0,form:1});}
+  P.push(p3);
+  /* 4 · düzen ve öğrenme (yalnız öğrenci kaydı varsa) */
+  var p4={k:'duzen',n:'Düzen ve öğrenme',ic:'🧭',max:25,pts:0,na:false,side:true,is:[],rule:'Mağaza puanına katılmaz; koçluk düzenini gösterir. Haftalık rapor 8 gün içinde → 8 (15 gün → 4) · yol haritası yüzdesi × 7 · akademide geçilen ders oranı × 7 · geciken ödev yoksa 3.'};
+  if(!c.stu){p4.na=true;}
+  else{var s4=c.stu,ck=(s4.checkins||[]).map(function(x){return String(x.at||'');}).filter(Boolean).sort().pop(),dd=ck?Math.floor((now-new Date(ck).getTime())/864e5):null;
+    var c1=dd==null||isNaN(dd)?0:dd<=8?8:dd<=15?4:0,rp=0;try{rp=progressOf(s4).pct||0;}catch(err){}
+    var c2=Math.round(7*rp/100),akd=c.ak&&c.ak.d?AK.filter(function(l){var x=c.ak.d[l.id];return x&&x.p;}).length:0,c3=Math.round(7*akd/AK.length);
+    var od=(s4.homework||[]).filter(function(h){var dt=null;try{dt=daysTo(h.due);}catch(err){}return (h.status==='open'||h.status==='revise')&&dt!=null&&dt<0;}).length,c4=od?0:3;
+    p4.pts=c1+c2+c3+c4;p4.d='rapor '+(dd==null||isNaN(dd)?'yok':dd+' gün önce')+' · yol %'+rp+' · akademi '+akd+'/'+AK.length;
+    if(c1<8)p4.is.push({t:dd==null||isNaN(dd)?'Haftalık rapor hiç girilmedi':dd+' gündür haftalık rapor yok',w:8-c1,v:stu?'sCheck':''});
+    if(c2<7)p4.is.push({t:'Yol haritası %'+rp,w:7-c2,v:stu?'sRoad':''});
+    if(c3<7)p4.is.push({t:'Akademi '+akd+'/'+AK.length+' ders'+(c.ak?'':' (okunuyor)'),w:7-c3,v:stu?'akademi':''});
+    if(od)p4.is.push({t:od+' ödevin tarihi geçti',w:3,v:stu?'sHw':''});}
+  P.push(p4);
+  /* puan yalnız mağaza başlıklarından (vitrin, kargo, Star Seller); düzen ayrı gösterilir.
+     08.12 gerçek veride hiçbir öğrenci hub'da rapor / yol haritası kullanmıyordu: düzen puana katılınca herkes "Riskli" çıkıyordu */
+  var mx=0,pt2=0;P.forEach(function(p){if(!p.na&&!p.side){mx+=p.max;pt2+=p.pts;}});
+  var sc=mx?Math.round(pt2*100/mx):null,iss=[],side=[];
+  P.forEach(function(p){p.is.forEach(function(i){(p.side?side:iss).push({p:p.k,t:i.t,w:i.w,v:i.v||'',form:!!i.form});});});
+  var by=function(x,y){return y.w-x.w;};iss.sort(by);side.sort(by);
+  return {score:sc,band:hsBand(sc),P:P,issues:iss,side:side,duzen:p4,used:mx};}
+
+/* ---------- bağlam ---------- */
+function hsCtxStudent(){var s=null;try{s=me();}catch(e){}var st=hsKey((s&&s.store)||(S.stores&&S.stores[0])||'');
+  return {role:'student',store:st,orders:(S.orders||[]).filter(function(o){return !st||o.store===st;}),cat:(S.cat||[]).filter(function(x){return !st||!x.store||x.store===st;}),stu:s,ak:akGet(),ss:hsLatest(HSY.get(),st)};}
+function hsCtxAdminStu(s){var a=S.akPeek&&S.akPeek[s.id],y=S.hsPeek&&S.hsPeek[s.id];
+  return {role:'admin',view:'mentor',store:s.store,orders:(S.orders||[]).filter(function(o){return o.store===s.store;}),cat:(S.cat||[]).filter(function(x){return x.store===s.store;}),stu:s,ak:a&&a.P||null,ss:y&&y.P?hsLatest(y.P,s.store):null};}
+function hsCtxOwn(store){return {role:'admin',store:store,orders:(S.orders||[]).filter(function(o){return o.store===store;}),cat:(S.cat||[]).filter(function(x){return x.store===store;}),stu:null,ak:null,ss:hsLatest(HSY.get(),store)};}
+
+/* ---------- çizim parçaları ---------- */
+function hsRing(R,sm){var b=R.band;return '<div class="hs-ring hs-c-'+b.c+(sm?' sm':'')+'" style="--p:'+(R.score==null?0:R.score)+'" role="img" aria-label="Sağlık puanı '+(R.score==null?'yok':R.score)+'"><span><b>'+(R.score==null?'—':R.score)+'</b>'+(sm?'':'<small>/100</small>')+'</span></div>';}
+function hsBandChip(R){return '<span class="hs-band '+R.band.c+'">'+esc(R.band.n)+'</span>';}
+function hsIssues(R,lim,acts){var L=R.issues.filter(function(i){return i.w>0||i.form;}).slice(0,lim||5);
+  if(!L.length)return '<div class="hint" style="margin-top:8px">Puanı düşüren bir şey yok 🎉</div>';
+  return '<ul class="hs-iss">'+L.map(function(i){var btn='';if(acts){if(i.form)btn='<button class="sm" data-a="hsForm">Rakamları gir</button>';else if(i.v)btn='<button class="sm" data-v="'+esc(i.v)+'">Git</button>';}
+    return '<li><span>'+esc(i.t)+'</span>'+(i.w>0?'<b>−'+(Math.round(i.w*10)/10)+'</b>':'')+btn+'</li>';}).join('')+'</ul>';}
+function hsPillars(R,acts){return '<div class="hs-grid">'+R.P.filter(function(p){return !(p.side&&p.na);}).map(function(p){
+    return '<div class="card hs-p'+(p.na?' na':'')+(p.side?' side':'')+'"><h3><span>'+p.ic+' '+esc(p.n)+'</span><b>'+(p.na?'—':(Math.round(p.pts*10)/10)+'/'+p.max)+'</b></h3>'
+      +(p.side?'<span class="chip">puana katılmaz</span>':'')+(p.na?'':pbar(p.pts*100/p.max))
+      +(p.d?'<div class="hint">'+esc(p.d)+'</div>':'')
+      +(p.is.length?'<ul>'+p.is.map(function(i){return '<li>'+esc(i.t)+(acts&&i.v?' <button class="sm" data-v="'+esc(i.v)+'">Git</button>':'')+(acts&&i.form?' <button class="sm" data-a="hsForm">Gir</button>':'')+'</li>';}).join('')+'</ul>':(p.na?'':'<div class="hint">Tam puan ✓</div>'))
+      +'<div class="hint" style="margin-top:10px">'+esc(p.rule)+'</div></div>';}).join('')+'</div>';}
+function hsFormHTML(store,prefix){var e=hsLatest(HSY.get(),store)||{},Y=HSY.get(),H=(Y.ss[store]||[]).slice().reverse().slice(0,6);
+  return '<div class="hs-form">'+HS_F.map(function(f){return '<label>'+esc(f[1])+'<input type="text" inputmode="decimal" autocomplete="off" id="'+prefix+f[0]+'" placeholder="'+(f[0]==='rate'?'4,9':f[0]==='usd3'?'450':f[0]==='n3'?'12':'95')+'" value="'+(e[f[0]]==null?'':esc(String(e[f[0]]).replace('.',',')))+'" title="'+esc(f[4])+'"></label>';}).join('')
+    +'<label>Tarih<input type="date" id="'+prefix+'at" value="'+esc(akToday())+'"></label></div>'
+    +'<div class="kv" style="margin-top:12px"><button class="pri" data-a="hsSave" data-store="'+esc(store)+'" data-pre="'+esc(prefix)+'">Kaydet</button><span class="hint">Shop Manager’da Star Seller bölümündeki rakamlar. Aynı tarihe yeniden kaydedersen eskisinin yerine geçer.</span></div>'
+    +(H.length?'<div class="hs-scroll"><table class="hs-hist"><thead><tr><th>Tarih</th><th>Mesaj</th><th>Kargo</th><th>Puan</th><th>3 ay sipariş</th><th>3 ay satış</th></tr></thead><tbody>'
+      +H.map(function(x){var f=function(v,s){return v==null?'—':esc((s==='%'?'%':'')+hsFmt(v));};return '<tr><td>'+esc(x.at)+'</td><td>'+f(x.msg,'%')+'</td><td>'+f(x.ship,'%')+'</td><td>'+f(x.rate)+'</td><td>'+f(x.n3)+'</td><td>'+(x.usd3==null?'—':'$'+esc(hsFmt(x.usd3)))+'</td></tr>';}).join('')+'</tbody></table></div>':'');}
+
+/* ---------- öğrenci görünümü ---------- */
+VIEW.saglik=async function(){
+  if(S.role==='admin'){await hsOwnPrep();return hsOwnHTML();}
+  if(S.role!=='student')return '';
+  var m0=null;try{m0=me();}catch(e){}if(!(m0&&m0.id)){try{await loadMentor();}catch(e){}}
+  try{if(typeof loadCatalog==='function')await loadCatalog();}catch(e){}
+  HSY.once(['saglik','sHome']);akOnce();
+  var C=hsCtxStudent(),R=hsCalc(C);
+  var h=vhead('📊 Mağaza sağlığı','Satıcı panellerindeki satıcı puanı gibi: vitrin, kargo ve Star Seller başlıklarından 100 üzerinden. Her başlığın eşiği kartında yazıyor; Star Seller eşikleri Etsy’nin kendi rakamları. Düzen ve öğrenme kartı puana katılmaz.')+subtabsHTML();
+  h+='<div class="card"><div class="hs-top">'+hsRing(R)+'<div style="min-width:0"><div class="kv" style="align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:var(--f-xl)">'+esc(C.store||'Mağazam')+'</b>'+hsBandChip(R)+'</div>'
+    +'<div class="hint" style="margin-top:4px">'+(R.score==null?'Henüz mağaza verisi yok: ürünlerini ekle; ilk siparişten sonra kargo, Shop Manager’dan Star Seller rakamlarını girince o başlıklar da hesaplanır.':'Hesaba katılan başlıklar: '+R.P.filter(function(p){return !p.na&&!p.side;}).map(function(p){return p.n;}).join(', ')+'.')+'</div>'
+    +'<h3 style="margin:14px 0 0;font-size:var(--f-m)">Puanı düşürenler</h3>'+hsIssues(R,5,true)+'</div></div></div>';
+  h+=hsPillars(R,true);
+  h+='<div class="card" id="hs_formc" style="margin-top:var(--s4)"><h3>⭐ Star Seller rakamlarım</h3><div class="hint">Shop Manager’da Star Seller bölümünü aç; mesaj yanıtı, zamanında kargo, ortalama puan ve son 3 ayın sipariş ve satışını buraya yaz. Ayda bir güncellemen yeter; mentorun da görür.</div>'+hsFormHTML(C.store,'hs_')+'</div>';
+  return h;};
+ACT.hsForm=function(){var c=document.getElementById('hs_formc');if(c){c.scrollIntoView({behavior:'smooth',block:'start'});var i=document.getElementById('hs_msg');if(i)setTimeout(function(){i.focus();},400);}else if(S.role==='admin')toast('Mağaza kartındaki “Rakamları gir”e bas');};
+ACT.hsSave=function(x){var store=hsKey(x.dataset.store),pre=x.dataset.pre||'hs_';if(!store){toast('Mağaza adı yok');return;}
+  var e={at:(document.getElementById(pre+'at')||{}).value||akToday()};HS_F.forEach(function(f){var i=document.getElementById(pre+f[0]);e[f[0]]=i?i.value:'';});
+  var bad0=HS_F.filter(function(f){var n=hsParse(e[f[0]],f[0]);return n!=null&&(isNaN(n)||n<f[2]||n>f[3]);});
+  if(bad0.length){toast(bad0.map(function(f){return f[1];}).join(', ')+': geçersiz ya da aralık dışında');return;}
+  var en=hsEntry(e);if(!en){toast('En az bir rakam ve geçerli bir tarih gir');return;}
+  var P=HSY.get(),L=(P.ss[store]||[]).filter(function(y){return y.at!==en.at;});L.push(en);L.sort(function(a,b){return a.at<b.at?-1:1;});P.ss[store]=L.slice(-12);HSY.save(P);
+  try{closeModal();}catch(err){}toast('Kaydedildi ✓');render();};
+
+/* ---------- öğrenci Panom kartı ---------- */
+/* en büyük eksik: önce puan götüren, sonra "ürün yok", sonra Star Seller girişi, en son düzen */
+function hsTop(R){var I=R.issues;return I.filter(function(i){return i.w>0;})[0]||I.filter(function(i){return i.p==='vitrin';})[0]||I.filter(function(i){return i.form;})[0]||R.side.filter(function(i){return i.w>0;})[0]||null;}
+function hsHomeCard(){if(S.role!=='student')return '';HSY.once(['saglik','sHome']);var R=hsCalc(hsCtxStudent()),top=hsTop(R);
+  return '<div class="card hs-home">'+hsRing(R,true)+'<div class="hs-txt"><div class="kv" style="align-items:center;gap:8px;flex-wrap:wrap"><b>📊 Mağaza sağlığı</b>'+hsBandChip(R)+'</div>'
+    +'<div class="hint" style="margin-top:4px">'+(top?esc(top.t):'Puanı düşüren bir şey yok 🎉')+'</div></div><button class="sm" data-v="saglik">Ayrıntı</button></div>';}
+var __hsSH=sHome;sHome=function(s){var h=__hsSH.apply(this,arguments);try{var c=hsHomeCard();if(c){var i=h.indexOf('<div class="card ak-home"');if(i<0)i=h.indexOf('<div class="cols">');h=i>=0?h.slice(0,i)+c+h.slice(i):h+c;}}catch(e){}return h;};
+
+/* ---------- yönetici: kendi mağazaları (Mağazalar › Mağaza sağlığı) ---------- */
+/* yalnız aktif ilanı olan mağazalar: kapanmış mağazanın (Novelle) eski açık siparişleri puanı anlamsızca sıfırlıyordu */
+function hsOwnAll(){try{return typeof kmOwn==='function'?kmOwn():(S.stores||[]).slice();}catch(e){return (S.stores||[]).slice();}}
+function hsOwnStores(){return hsOwnAll().filter(function(st){return (S.cat||[]).some(function(x){return x.store===st&&(!x.state||x.state==='active');});});}
+async function hsOwnPrep(){try{if(typeof loadCatalog==='function')await loadCatalog();}catch(e){}}
+function hsOwnHTML(){HSY.once(['saglik']);var L=hsOwnStores();
+  var h=vhead('📊 Mağaza sağlığı','Satıcı panellerindeki satıcı puanı gibi: her mağaza vitrin, kargo ve Star Seller başlıklarından 100 üzerinden. Star Seller rakamlarını Shop Manager’dan ayda bir gir; öğrencilerinki Mentörlük › 📊 Sağlık’ta.')+subtabsHTML();
+  var off=hsOwnAll().filter(function(s){return L.indexOf(s)<0;}),offH=off.length?'<div class="hint" style="margin-top:12px">Listede olmayan (aktif ilanı yok, kapanmış ya da katalog boş): '+off.map(esc).join(', ')+'. Açık siparişleri Kokpit › Kargo radarı’nda.</div>':'';
+  if(!L.length)return h+emptyBox('store','Aktif ilanı olan mağaza bulunamadı','Katalogda aktif ilanı olan kendi mağazan burada görünür.')+offH;
+  h+='<div class="hs-stores">'+L.map(function(st){var R=hsCalc(hsCtxOwn(st));
+    return '<div class="card"><div class="kv" style="gap:14px;align-items:center">'+hsRing(R,true)+'<div style="min-width:0;flex:1"><b style="font-size:var(--f-l)">'+esc(st)+'</b><div style="margin-top:4px">'+hsBandChip(R)+'</div></div></div>'
+      +'<div class="hs-mini">'+R.P.filter(function(p){return p.k!=='duzen';}).map(function(p){return '<div><span>'+p.ic+' '+esc(p.n.split(' ')[0])+'</span>'+(p.na?'<span class="hint">veri yok</span>':pbar(p.pts*100/p.max))+'<b>'+(p.na?'—':Math.round(p.pts))+'</b></div>';}).join('')+'</div>'
+      +hsIssues(R,3,false)+'<div class="kv" style="margin-top:12px"><button class="sm" data-a="hsOwnForm" data-store="'+esc(st)+'">⭐ Rakamları gir</button><button class="sm" data-a="hsOwnInfo" data-store="'+esc(st)+'">Ayrıntı</button></div></div>';}).join('')+'</div>';
+  return h+offH;}
+ACT.hsOwnForm=function(x){var st=hsKey(x.dataset.store);if(!st)return;modal('<h2>⭐ '+esc(st)+' · Star Seller rakamları</h2><div class="hint">Shop Manager’da bu mağazanın Star Seller bölümündeki rakamlar.</div>'+hsFormHTML(st,'hso_'));};
+ACT.hsOwnInfo=function(x){var st=hsKey(x.dataset.store);if(!st)return;var R=hsCalc(hsCtxOwn(st));
+  modal('<h2>📊 '+esc(st)+'</h2><div class="kv" style="gap:14px;align-items:center">'+hsRing(R,true)+hsBandChip(R)+'</div>'+hsIssues(R,8,false)+hsPillars(R)+'<div class="kv" style="justify-content:flex-end;margin-top:14px"><button class="pri" data-a="close">Tamam</button></div>');};
+
+/* ---------- yönetici: Mentörlük › 📊 Sağlık + öğrenci kartlarına puan ---------- */
+S.hsPeek={};
+async function hsPeekAll(force){if(S.role!=='admin'||(+S.ek||0)<7||S._hsPeekBusy)return;
+  var L=((S.mentor&&S.mentor.students)||[]).filter(function(s){return (s.status||'active')==='active'&&s.id;}),now=Date.now();
+  var todo=L.filter(function(s){var c=S.hsPeek[s.id];return force||!c||now-c.t>300000;});if(!todo.length)return false;S._hsPeekBusy=1;
+  try{for(var i=0;i<todo.length;i++){var s=todo[i];
+      try{var r=await api('planPeek',S.pass,'yol',s.id);S.hsPeek[s.id]={t:Date.now(),P:hsNormY(r&&r.data)};}
+      catch(e){S.hsPeek[s.id]={t:Date.now(),P:null,err:String((e&&e.message)||e).slice(0,80)};}}}
+  finally{S._hsPeekBusy=0;}return true;}
+/* akademi + yol okumaları; bir şey değiştiyse true döner (çizimi çağıran karar verir) */
+async function hsPeekBoth(force){var a=false,b=false,c=false;
+  try{if(!S.cat&&typeof loadCatalog==='function'){await loadCatalog();c=!!S.cat;}}catch(e){}
+  try{if(typeof akPeekAll==='function'){var sig=function(){return JSON.stringify(Object.keys(S.akPeek||{}).map(function(k){return S.akPeek[k].t;}));},c0=sig();await akPeekAll(force);a=c0!==sig();}}catch(e){}
+  try{b=!!(await hsPeekAll(force));}catch(e){}
+  return a||b||c;}
+function hsMentorHTML(){var all=((S.mentor&&S.mentor.students)||[]).filter(function(s){return (s.status||'active')==='active';});
+  var h='<div class="card"><b>📊 Öğrencilerin mağaza sağlığı</b><div class="hint" style="margin-top:4px">Puan 100 üzerinden yalnız mağaza başlıklarından: vitrin ve ilanlar, kargo düzeni, Star Seller rakamları (öğrenci girer). Verisi olmayan başlık hesaba katılmaz. 🧭 Düzen sütunu (rapor, yol haritası, akademi, ödev) puana katılmaz; koçluk düzenini gösterir.</div><div class="kv" style="margin-top:10px"><button data-a="hsPeekRe">'+ic('refresh')+' Yenile</button></div></div>';
+  if((+S.ek||0)<7)return h+'<div class="card"><div class="hint">Öğrenci rakamlarını okumak için sunucu eki v7 gerekiyor.</div></div>';
+  if(!all.length)return h+emptyBox('cap','Aktif öğrenci yok','');
+  setTimeout(async function(){var ch=await hsPeekBoth(false);if(ch&&S.view==='mentor'&&!S.mSid&&S.mPanel==='saglik')render();},40);
+  var rows=all.map(function(s){var R=hsCalc(hsCtxAdminStu(s)),pc=function(k){var p=R.P.filter(function(x){return x.k===k;})[0];return p.na?'<span class="hint">—</span>':Math.round(p.pts)+'<span class="hint">/25</span>';},top=hsTop(R);
+    return '<tr><td><b>'+esc(s.name||'')+'</b><div class="hint">'+esc(s.store||'')+'</div></td><td><div class="kv" style="gap:8px;align-items:center">'+hsRing(R,true)+hsBandChip(R)+'</div></td><td>'+pc('vitrin')+'</td><td>'+pc('kargo')+'</td><td>'+pc('star')+'</td><td>'+pc('duzen')+'</td><td>'+(top?esc(top.t):'<span class="hint">—</span>')+'</td><td><button class="sm" data-sid="'+esc(s.id)+'" data-a="hsStu">Aç</button></td></tr>';}).join('');
+  return h+'<div class="card"><div class="ak-scroll"><table class="ak-tbl" style="min-width:820px"><thead><tr><th>Öğrenci</th><th>Puan</th><th>🛍️ Vitrin</th><th>📦 Kargo</th><th>⭐ Star</th><th>🧭 Düzen</th><th>En büyük eksik</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';}
+ACT.hsPeekRe=function(){hsPeekBoth(true);toast('Yenileniyor…');};
+ACT.hsStu=function(x){var sid=x.dataset.sid;if(!sid)return;goView('mentor:'+sid);};
+function hsTabBtn(on){return '<button class="'+(on?'on':'')+'" data-act="mPanel" data-p="saglik">📊 Sağlık</button>';}
+var __hsVM=VIEW.mentor;VIEW.mentor=async function(){
+  var mine=S.role==='admin'&&S.mPanel==='saglik'&&!S.mSid,h=await __hsVM.apply(this,arguments);
+  try{if(S.role!=='admin'||S.mSid)return h;var i=h.indexOf('<div class="subtabs">'),j=i>=0?h.indexOf('</div>',i):-1;if(j<0)return h;
+    if(mine)return h.slice(0,j)+hsTabBtn(true)+'</div>'+hsMentorHTML();
+    return h.slice(0,j)+hsTabBtn(false)+h.slice(j);}catch(e){return h;}};
+/* öğrenci kartlarına puan rozeti: çizimden sonra eklenir, veriler gelince yerinde güncellenir (sayfa yeniden çizilmez, arama kutusu odağı kaybolmaz) */
+function hsChipPaint(){if(S.role!=='admin'||S.view!=='mentor'||S.mSid||S.mPanel)return;
+  var M=((S.mentor&&S.mentor.students)||[]);[].forEach.call(document.querySelectorAll('.stu[data-sid]'),function(el){var old=el.querySelector('.hs-chip');
+    var s=M.filter(function(x){return x.id===el.getAttribute('data-sid');})[0];if(!s||(s.status||'active')!=='active'){if(old)old.remove();return;}
+    var R=hsCalc(hsCtxAdminStu(s)),cls='hs-chip hs-band '+R.band.c,txt='📊 Sağlık '+(R.score==null?'— · '+R.band.n:R.score+' · '+R.band.n);
+    if(old&&old.className===cls&&old.textContent===txt)return;if(!old){old=document.createElement('div');el.appendChild(old);}old.className=cls;old.textContent=txt;});}
+function hsMentorChips(){hsChipPaint();if(S.role!=='admin'||S.mSid||S.mPanel)return;
+  setTimeout(async function(){var ch=await hsPeekBoth(false);if(ch)hsChipPaint();},60);}
+var __hsAF=AFTER.mentor;AFTER.mentor=function(){var r;if(typeof __hsAF==='function')r=__hsAF.apply(this,arguments);try{hsMentorChips();}catch(e){}return r;};
+
+/* ---------- menü, arama, harita, robot, yenilikler ---------- */
+try{if(!STU_VIEWS.includes('saglik'))STU_VIEWS.push('saglik');}catch(e){}
+var __hsVV=validView;validView=function(v){if(v==='saglik')return S.role==='admin'||S.role==='student';return __hsVV.apply(this,arguments);};
+var __hsSO=spaceOf;spaceOf=function(v){if(v==='saglik')return S.role==='student'?'shop':S.role==='admin'?'shops':__hsSO.apply(this,arguments);return __hsSO.apply(this,arguments);};
+var __hsST=subTabs;subTabs=function(sp){var r=__hsST.apply(this,arguments);try{
+  if(sp==='shop'&&S.role==='student'&&!r.some(function(x){return x[0]==='saglik';}))r=r.slice(0,1).concat([['saglik','Mağaza sağlığı']],r.slice(1));
+  if(sp==='shops'&&S.role==='admin'&&!r.some(function(x){return x[0]==='saglik';}))r=r.concat([['saglik','Mağaza sağlığı']]);}catch(e){}return r;};
+var __hsPP=palPages;palPages=function(){var r=__hsPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('pulse'),label:'Mağaza sağlığı (100 üzerinden puan, Star Seller)',kw:'magaza saglik puan skor star seller performans satici puani kargo vitrin',run:function(){goView('saglik');}});}catch(e){}return r;};
+var __hsHR=hrItems;hrItems=function(){var L=__hsHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&L&&L[0]&&Array.isArray(L[0][1]))L[0][1].push(['📊','Mağaza sağlığı','Vitrin ve ilanlar, kargo düzeni ve Star Seller rakamlarından 100 üzerinden puan; puanı düşürenler listesi; ayrı düzen ve öğrenme kartı.',function(){goView('saglik');},'magaza saglik puan star seller performans']);}catch(e){}return L;};
+if(typeof rbSug==='function'){var __hsRS=rbSug;rbSug=function(){var L=__hsRS.apply(this,arguments);try{if(S.view==='saglik'){var q='Mağaza sağlık puanımı en hızlı nasıl yükseltirim?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
+try{OH_NEWS.push([61,'📊','Mağaza sağlığı','Satıcı panellerindeki puan gibi: vitrin, kargo ve Star Seller başlıklarından 100 üzerinden puan ve puanı düşürenler listesi; düzen ve öğrenme ayrı kartta. Öğrenci Mağazam’da ve Panom’da görür; yönetici Mağazalar ve Mentörlük › 📊 Sağlık’ta.','saglik']);}catch(e){}
 </script>
 </body>
 </html>
