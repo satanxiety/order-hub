@@ -7986,6 +7986,41 @@ function oyXpMap(){if(S._oyXM&&S._oyXMo===S.orders&&S._oyXMn===(S.orders||[]).le
 var __v54OC=ocard;ocard=function(o){var h=__v54OC.apply(this,arguments);try{if(S.role!=='admin'||!o)return h;var r=oyXpMap()[o.id];if(!r)return h;
   return h.replace('<div class="oc-r"><div>','<div class="oc-r"><div><span class="oy-xp" title="'+esc(r.P.map(function(p){return p[0]+' +'+p[1];}).join(' · '))+'">+'+r.xp+' XP</span>');}catch(e){return h;}};
 try{OH_NEWS.push([54,'📅','Haftalık görevler ve sipariş XP’si','Her sipariş kartında kazandırdığı XP; Oyun’da haftalık pazarlama görevleri (Pinterest, takip mesajı, buybox).','oyun']);}catch(e){}
+
+/* ================= v55 (07.12.2026): 🗓️ Buybox günleri takvime (.ics) + indirim planı metni ================= */
+/* Etsy API indirim açmadığı için indirimi kullanıcı Etsy'de kurar; unutulmasın diye buybox günleri telefon / Google
+   takvimine aktarılır: her gün (ya da aralık) tüm gün etkinliği, başlamadan 12 saat önce hatırlatma ("Etsy'de indirimi
+   kur"). Ayrıca "Etsy'de kurulacak indirimler"in tamamı tek metin olarak kopyalanır (not defteri, Ivy, takvim için). */
+function bbIcsEsc(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');}
+function bbIcsFold(l){var out=[],s=l;while(s.length>72){out.push(s.slice(0,72));s=' '+s.slice(72);}out.push(s);return out.join('\r\n');}
+function bbIcs(){
+  var p=bbPlan(),t=esToday(0),now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Order Hub//Buybox//TR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Order Hub buybox'];
+  var ev=p.days.filter(function(e){return e.to>=t;});
+  ev.forEach(function(e,i){var pct=e.p!==''?e.p:p.bb,st=e.st||'bütün mağazalar',end=bbAdd(e.to,1).replace(/-/g,'');
+    var desc='Buybox günü: '+(e.n||'Buybox')+' · %'+pct+' · '+st+'\nEtsy: Marketing › Sales and discounts › Run a sale (başlangıç '+e.d+', bitiş '+e.to+').\nİlan listesi: Order Hub › Pazarlama › Buybox planı › Etsy’de kurulacak indirimler.';
+    L.push('BEGIN:VEVENT','UID:bb-'+e.d.replace(/-/g,'')+'-'+i+'-'+String(e.n||'').replace(/[^A-Za-z0-9]/g,'').slice(0,12)+'@orderhub','DTSTAMP:'+now,
+      'DTSTART;VALUE=DATE:'+e.d.replace(/-/g,''),'DTEND;VALUE=DATE:'+end,bbIcsFold('SUMMARY:'+bbIcsEsc('🏷️ Buybox: '+(e.n||'Buybox günü')+' %'+pct)),bbIcsFold('DESCRIPTION:'+bbIcsEsc(desc)),
+      'BEGIN:VALARM','ACTION:DISPLAY',bbIcsFold('DESCRIPTION:'+bbIcsEsc('Etsy’de indirimi kur: '+(e.n||'Buybox')+' %'+pct)),'TRIGGER:-PT12H','END:VALARM','END:VEVENT');});
+  L.push('END:VCALENDAR');return {txt:L.join('\r\n')+'\r\n',n:ev.length};
+}
+ACT.bbics=function(){var r=bbIcs();if(!r.n){toast('Yaklaşan buybox günü yok');return;}
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.txt],{type:'text/calendar;charset=utf-8'}));a.download='buybox-gunleri-'+esToday(0)+'.ics';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);toast('🗓️ '+r.n+' buybox günü takvim dosyasına yazıldı');}catch(e){oops('İndirilemedi: '+(e.message||e));}};
+function bbPlanText(){
+  var p=bbPlan(),R=S._bbRows||[],H=[7,14,30].indexOf(+S.bbH)>=0?+S.bbH:14,days=bbDaysAhead(H),out=['Etsy indirim planı · '+esToday(0)+' · '+H+' gün'];
+  var by={};R.forEach(function(r){(by[r.x.store]=by[r.x.store]||[]).push(r);});
+  Object.keys(by).forEach(function(st){var L=by[st],g={};out.push('','== '+st+' ==');
+    L.forEach(function(r){var e=bbEff(p,r,null);if(e.pct>0)(g[e.pct]=g[e.pct]||[]).push(r);});
+    Object.keys(g).sort(function(a,b){return b-a;}).forEach(function(pc){out.push('Normal günler: %'+pc+' · '+g[pc].length+' ilan'+(g[pc].length===L.length?' (bütün aktif ilanlar)':''));});
+    if(!Object.keys(g).length)out.push('Normal günler: indirim yok');
+    bbSegs(p,L,days).forEach(function(sg){Object.keys(sg.groups).sort(function(a,b){return b-a;}).forEach(function(pc){out.push('Buybox '+sg.from+(sg.to!==sg.from?' → '+sg.to:'')+': %'+pc+' · '+sg.groups[pc].length+' ilan · '+Object.keys(sg.ev).join(', '));});});});
+  return out.join('\n');}
+var __v55BV=bbView;bbView=async function(){var h=await __v55BV.apply(this,arguments);try{if(S.role!=='admin')return h;
+  var p=bbPlan(),n=p.days.filter(function(e){return e.to>=esToday(0);}).length;
+  var tools='<div class="kv" style="flex-wrap:wrap;gap:8px;margin-top:10px"><button class="sm" data-a="bbics" '+(n?'':'disabled title="Önce buybox günü ekle"')+'>🗓️ Takvime aktar (.ics, '+n+' gün)</button><button class="sm" data-copy="'+esc(bbPlanText())+'">📋 Bütün planı metin olarak kopyala</button></div>'
+    +'<p class="hint" style="margin-top:6px">.ics dosyasını telefonda açınca takvime eklenir; her buybox gününden 12 saat önce “Etsy’de indirimi kur” hatırlatması gelir.</p>';
+  var mk='<h3>Etsy’de kurulacak indirimler';var i=h.indexOf(mk);if(i<0)return h;var j=h.indexOf('</p>',i);if(j<0)return h;j+=4;return h.slice(0,j)+tools+h.slice(j);}catch(e){return h;}};
+try{OH_NEWS.push([55,'🗓️','Buybox günleri takvime','Buybox günlerini telefon takvimine aktar; her günden önce “Etsy’de indirimi kur” hatırlatması. Pazarlama › Buybox planı.','buybox']);}catch(e){}
 </script>
 </body>
 </html>
