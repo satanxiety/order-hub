@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-5nvdFlnDRTKFd94FdBol+Cw3yUS1EHLCKQHO/B3WYYI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-CztSAZPFTzwdD0rbnYB8oUQw3boBPaRjN2bapz2BRTQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -9387,6 +9387,276 @@ var __hsPP=palPages;palPages=function(){var r=__hsPP.apply(this,arguments);try{i
 var __hsHR=hrItems;hrItems=function(){var L=__hsHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&L&&L[0]&&Array.isArray(L[0][1]))L[0][1].push(['📊','Mağaza sağlığı','Vitrin ve ilanlar, kargo düzeni ve Star Seller rakamlarından 100 üzerinden puan; puanı düşürenler listesi; ayrı düzen ve öğrenme kartı.',function(){goView('saglik');},'magaza saglik puan star seller performans']);}catch(e){}return L;};
 if(typeof rbSug==='function'){var __hsRS=rbSug;rbSug=function(){var L=__hsRS.apply(this,arguments);try{if(S.view==='saglik'){var q='Mağaza sağlık puanımı en hızlı nasıl yükseltirim?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
 try{OH_NEWS.push([61,'📊','Mağaza sağlığı','Satıcı panellerindeki puan gibi: vitrin, kargo ve Star Seller başlıklarından 100 üzerinden puan ve puanı düşürenler listesi; düzen ve öğrenme ayrı kartta. Öğrenci Mağazam’da ve Panom’da görür; yönetici Mağazalar ve Mentörlük › 📊 Sağlık’ta.','saglik']);}catch(e){}
+/* ================= v62 (08.12.2026): 🛡️ Politika riski + 📅 Sezon takvimi ================= */
+/* Araştırma 03 (md/ilerleme/hub/arastirma/03-politika-riskleri-ve-sezon-takvimi.md).
+   1) İlan stüdyosu › Toplu tarama: başlık düzeyinde politika kuralları. Kırmızı (kaldırma riski): marka / karakter, taklit
+      (dupe, replica), Etsy dışına yönlendirme, tıbbi iddia, tedarikçi ürününde "handmade" ya da ABD menşei. Turuncu (kanıt
+      ya da kontrol ister): olası marka, "inspired by", sağlık iddiası gibi okunan ifade, kanıtsız handmade / ABD / malzeme.
+      Mağaza notları: çocuk ürünü → CPC (ABD), yetişkin içerik → aileye uygun ilk görsel, ikisi aynı vitrinde → kırmızı.
+      Özet kartı + "yalnız politika" süzgeci; stüdyonun tam denetimine (lsValidate) taklit, Etsy dışı ve tıbbi iddia eklenir.
+   2) Mağaza sağlığı vitrin başlığı: marka cezası yerine politika kırmızıları (ilan başına −3, karışık vitrin −3, en çok −10).
+   3) 📅 Sezon takvimi: özel günler her yıl hesaplanır (Paskalya, ayın n. pazarı / perşembesi); hazırlık, reklam ve son Çin
+      siparişi tarihleri; öğrencinin takvimine de düşer. Öğrenci: Takvim › Sezon takvimi; yönetici: Mağazalar › Sezon takvimi. */
+(function(){var st=document.createElement('style');st.textContent=`
+.py-card h3{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:0 0 4px}
+.py-sum{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.py-n{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:var(--pill);font-weight:700;font-size:var(--f-s)}
+.py-n.r{background:var(--red-bg);color:var(--red)}.py-n.o{background:var(--orange-bg);color:var(--orange)}
+.py-n.i{background:var(--blue-bg);color:var(--blue)}.py-n.g{background:var(--green-bg);color:var(--green)}
+.py-notes{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.py-notes li{padding:10px 12px;border-radius:var(--r);background:var(--surface-2);font-size:var(--f-s);line-height:1.5;border-left:4px solid var(--blue)}
+.py-notes li.r{border-left-color:var(--red)}
+.py-kinds{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.py-kinds span{font-size:var(--f-xs);padding:3px 10px;border-radius:var(--pill);background:var(--surface-3);color:var(--ink-2)}
+.py-kinds span.r{background:var(--red-bg);color:var(--red)}.py-kinds span.o{background:var(--orange-bg);color:var(--orange)}
+.py-links{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:var(--f-s)}
+.py-tgl.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.c-season{background:var(--pink-bg);color:var(--pink)}
+.sz-set{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sz-set input{width:84px}
+.sz-now{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:var(--s3);margin-top:var(--s3)}
+.sz-ev{border-left:4px solid var(--pink)}
+.sz-ev h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-size:var(--f-m)}
+.sz-steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:var(--f-s)}
+.sz-steps li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center}
+.sz-steps li.past{color:var(--mute)}
+.sz-steps li.past span:nth-child(2){text-decoration:line-through}
+.sz-steps li.cur{font-weight:700;color:var(--pink)}
+.sz-soon{display:grid;gap:6px;margin-top:var(--s3);font-size:var(--f-s)}
+.sz-row{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.sz-row:last-child{border-bottom:0}
+.sz-date{text-align:center;border-radius:var(--r);background:var(--pink-bg);color:var(--pink);padding:6px 2px;line-height:1.1;align-self:start}
+.sz-date b{display:block;font-size:22px;font-weight:800}
+.sz-date small{font-size:var(--f-xs);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.sz-row h4{margin:0;font-size:var(--f-m);display:flex;gap:4px 10px;flex-wrap:wrap;align-items:baseline}
+.sz-ms{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sz-ms span{font-size:var(--f-xs);padding:3px 9px;border-radius:var(--pill);background:var(--surface-3);color:var(--ink-2)}
+.sz-ms span.done{opacity:.55;text-decoration:line-through}
+.sz-ms span.on{background:var(--pink-bg);color:var(--pink);font-weight:700}
+.sz-mo{margin:18px 0 0;font-size:var(--f-xs);font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.sz-mo:first-of-type{margin-top:6px}
+`;document.head.appendChild(st);})();
+
+/* ---------- politika kuralları (saf) ---------- */
+/* çocuk ürünü: "baby tee / baby pink / baby blue / baby doll / baby hair / baby shower / baby's breath" yetişkin moda ve renk adı, sayılmaz */
+var PY_KIDS=/\b(kids?|children|child|toddlers?|infants?|newborns?|bab(?:y|ies)(?!\s+(?:tees?|t-?shirts?|pink|blue|dolls?|hair|shower)\b)(?!['’]s\s+breath)|mommy\s+and\s+me)\b/i;
+/* çocuk ürünüyle aynı vitrinde olamayacak yetişkin ürünü (iç çamaşırı, yetişkin kostümü); yalnız "sexy" ya da "lolita" (moda akımı) sayılmaz */
+var PY_ADULT=/\b(lingerie|boudoir|role[- ]?play|erotic|fetish|bdsm|sexy\s+(?:[a-z]+\s+){0,2}(?:costumes?|outfits?|bodysuits?|teddy|nightwear|sleepwear))\b/i;
+var PY_DUPE=/\b(replicas?|counterfeits?|knock[- ]?offs?|dupes?|look[- ]?alikes?)\b/gi;
+var PY_INSP=/\binspired\s+by\b/gi;
+/* "text me when you get home" bir ürün adı; "dm me" Etsy mesajı da olabilir: ikisi sayılmaz */
+var PY_OFF=/\b(whats\s?app|venmo|cash\s?app|zelle|pay\s?pal(?:\.me)?|we\s?chat)\b/gi;
+var PY_MED=/\b(cures?|fda[- ]approved|(?:treats?|heals?)\s+(?:anxiety|depression|pain|arthritis|eczema|psoriasis|acne|insomnia|cancer|adhd|autism|diabetes|migraines?|wounds?)|relieves?\s+(?:anxiety|depression|pain|arthritis|migraines?|headaches?|insomnia)|reduces?\s+inflammation)\b/gi;
+/* "digital detox" (günlük, planlayıcı) ve "stress relief" (oyuncak) sağlık iddiası değil */
+var PY_MED2=/\b(anti[- ]?anxiety|(?<!digital\s)detox(?:ify|ifying)?|pain\s+relief|immune\s+boost(?:er|ing)?)\b/gi;
+/* tür: [ad, politika, kırmızı mı, kısa ad] */
+var PY_K={ip:['Marka / karakter adı','Fikrî mülkiyet',1,'marka'],dupe:['Taklit ifadesi (dupe, replica)','Fikrî mülkiyet',1,'taklit'],
+  off:['Etsy dışına yönlendirme','Satıcı kuralları',1,'Etsy dışı'],med:['Tıbbi iddia','Yasaklı ürünler',1,'tıbbi iddia'],
+  hm_sup:['Tedarikçi ürününde “handmade”','Yaratıcılık Standartları',1,'tedarikçi ürününde handmade'],us_sup:['Tedarikçi ürününde ABD menşei','Yanıltıcı beyan',1,'tedarikçi ürününde ABD menşei'],
+  ip2:['Olası marka','Fikrî mülkiyet',0,'olası marka'],insp:['“inspired by”','Fikrî mülkiyet',0,'inspired by'],med2:['Sağlık iddiası gibi okunan ifade','Yasaklı ürünler',0,'sağlık iddiası'],
+  hm:['Kanıtsız “handmade”','Kanıt gerekir',0,'handmade iddiası'],us:['Kanıtsız ABD menşei','Kanıt gerekir',0,'ABD menşei iddiası'],mat:['Malzeme iddiası','Kanıt gerekir',0,'malzeme iddiası']};
+function pySup(x){return !!(x&&(String(x.links1688||'').trim()||String(x.alt1688||'').trim()));}
+function pyCheck(x){var t=String((x&&x.title)||''),sup=pySup(x),r=[],o=[],u=function(re){try{return lsUniq(re,t);}catch(e){return [];}};
+  var ip=u(LS_IP);if(ip.length)r.push({k:'ip',h:ip});
+  var ip2=u(LS_IP2).filter(function(z){return ip.indexOf(z)<0;});if(ip2.length)o.push({k:'ip2',h:ip2});
+  var d=u(PY_DUPE);if(d.length)r.push({k:'dupe',h:d});
+  var of=u(PY_OFF);if(of.length)r.push({k:'off',h:of});
+  var m=u(PY_MED);if(m.length)r.push({k:'med',h:m});
+  var m2=u(PY_MED2);if(m2.length)o.push({k:'med2',h:m2});
+  var ins=u(PY_INSP);if(ins.length)o.push({k:'insp',h:ins});
+  var hm=u(LS_CLAIM.handmade[0]);if(hm.length)(sup?r:o).push({k:sup?'hm_sup':'hm',h:hm});
+  var us=u(LS_CLAIM.us_origin[0]);if(us.length)(sup?r:o).push({k:sup?'us_sup':'us',h:us});
+  var mt=u(LS_CLAIM.material[0]);if(mt.length)o.push({k:'mat',h:mt});
+  return {r:r,o:o,kid:PY_KIDS.test(t),ad:PY_ADULT.test(t),sup:sup};}
+/* satır metni (marka ve olası marka lsAudit'te zaten yazılı: boş döner) */
+function pyMsg(z){var h=(z.h||[]).join(', ');
+  switch(z.k){case 'dupe':return 'Taklit ifadesi: '+h+' (fikrî mülkiyet; ilan kaldırılabilir)';
+    case 'off':return 'Etsy dışına yönlendirme: '+h+' (satış ve iletişim Etsy içinde kalmalı)';
+    case 'med':return 'Tıbbi iddia: '+h+' (yasaklı ürünler kapsamında)';
+    case 'hm_sup':return 'Tedarikçi ürününde “'+h+'”: Handmade’de yeniden satış yasak; kanıt ve üretim ortağı beyanı yoksa çıkar';
+    case 'us_sup':return 'Tedarikçi ürününde ABD menşei: '+h+' (yanıltıcı beyan)';
+    case 'insp':return '“inspired by”: marka, karakter ya da sanatçı adıyla kullanılırsa fikrî mülkiyet riski';
+    case 'med2':return 'Sağlık iddiası gibi okunabilir: '+h;
+    case 'hm':return '“'+h+'” iddiası: kanıtın yoksa çıkar';
+    case 'us':return 'ABD menşei iddiası: '+h+' (kanıtın yoksa çıkar)';
+    case 'mat':return 'Malzeme iddiası: '+h+' (tedarikçi belgesiyle doğrula)';}
+  return '';}
+/* ilan listesi özeti: kırmızı ilan (en az bir kırmızı), turuncu ilan (yalnız turuncu), türler, mağaza başına çocuk / yetişkin / karışık */
+function pySum(items){var by=Object.create(null),T={n:0,r:0,o:0,kid:0,ad:0,mix:0,kinds:{}};
+  (items||[]).forEach(function(x){var c=pyCheck(x),st=String((x&&x.store)||''),b=by[st]||(by[st]={st:st,n:0,r:0,o:0,kid:0,ad:0,mix:false});
+    b.n++;T.n++;if(c.r.length){b.r++;T.r++;}else if(c.o.length){b.o++;T.o++;}
+    c.r.concat(c.o).forEach(function(z){T.kinds[z.k]=(T.kinds[z.k]||0)+1;});
+    if(c.kid){b.kid++;T.kid++;}if(c.ad){b.ad++;T.ad++;}});
+  Object.keys(by).forEach(function(k){var b=by[k];b.mix=b.kid>0&&b.ad>0;if(b.mix)T.mix++;});
+  return {by:by,T:T};}
+function pyTopKinds(K,red,n){return Object.keys(K||{}).filter(function(k){return PY_K[k]&&(!!PY_K[k][2])===!!red;})
+  .sort(function(a,b){return (K[b]-K[a])||(a<b?-1:1);}).slice(0,n||2).map(function(k){return PY_K[k][3];}).join(', ');}
+/* toplu tarama satırlarına politika bulgusu ekler: lsAudit çıktısı + kapsamdaki ilanlar; only = yalnız politika satırları */
+function pyMergeAudit(R,items,only){var rows=new Map();R.forEach(function(r){rows.set(r.x,r);});
+  (items||[]).forEach(function(x){var c=pyCheck(x);if(!c.r.length&&!c.o.length)return;var r=rows.get(x);
+    if(!r){r={x:x,E:[],W:[]};rows.set(x,r);R.push(r);}
+    r.py={r:c.r.length,o:c.o.length};
+    c.r.forEach(function(z){var m=pyMsg(z);if(m)r.E.push('🛡️ '+m);});c.o.forEach(function(z){var m=pyMsg(z);if(m)r.W.push('🛡️ '+m);});});
+  if(only)R=R.filter(function(r){return !!r.py;});
+  return R.sort(function(a,b){var pa=a.py||{r:0,o:0},pb=b.py||{r:0,o:0};return (only?(pb.r-pa.r)||(pb.o-pa.o):0)||(b.E.length-a.E.length)||(b.W.length-a.W.length);});}
+/* İlan stüdyosu tam denetimine ek kurallar (başlık + etiket + açıklama) */
+function pyValidateExtra(x,r){var f=(x&&x.f)||{},tg=[];try{tg=lsTags(x&&x.tags);}catch(e){}
+  var text=[String((x&&x.title)||''),tg.join(' | '),String((x&&x.desc)||'')].join('\n');
+  var d=lsUniq(PY_DUPE,text);if(d.length)r.E.push('Taklit ifadesi: '+d.join(', ')+'. Fikrî mülkiyet ihlali sayılır; ilan kaldırılabilir.');
+  var o=lsUniq(PY_OFF,text);if(o.length)r.E.push('Etsy dışına yönlendirme: '+o.join(', ')+'. Satış ve iletişim Etsy içinde kalmalı (satıcı kuralları).');
+  var m=lsUniq(PY_MED,text);if(m.length)r.E.push('Tıbbi iddia: '+m.join(', ')+'. Hastalığı tedavi eder ya da iyileştirir iddiası yasaklı ürünler kapsamında.');
+  var m2=lsUniq(PY_MED2,text);if(m2.length)r.W.push('Sağlık iddiası gibi okunabilir: '+m2.join(', ')+'.');
+  if(lsUniq(PY_INSP,text).length)r.W.push('“inspired by”: marka, karakter ya da sanatçı adıyla kullanılırsa fikrî mülkiyet riski.');
+  if(f.supplier&&f.p_handmade&&lsUniq(LS_CLAIM.handmade[0],text).length)r.W.push('Tedarikçi ürününde “handmade”: tasarımında ya da yapımında payın yoksa Etsy bunu yeniden satış sayar (Handmade’de yasak).');
+  return r;}
+/* Mağaza sağlığı vitrin başlığı: marka cezası yerine politika kırmızıları; puan, bant ve listeler yeniden hesaplanır (v61 hsCalc sonu ile aynı) */
+function pyVitrinAdj(R,c){var p1=((R&&R.P)||[]).filter(function(p){return p.k==='vitrin';})[0];if(!p1||p1.na)return R;
+  var act=((c&&c.cat)||[]).filter(function(x){return !x.state||x.state==='active';}),A=act.length,bad=0;
+  act.forEach(function(x){var E=[],W=[];try{lsTitleCheck(String(x.title||'').trim(),E,W);}catch(e){}if(E.length)bad++;});
+  var pc=A>=40?15:A>=20?12:A>=10?8:A>=5?5:A>=1?2:0,pt=A?Math.round(10*(1-bad/A)):0,Y=pySum(act).T,nr=Y.r+Y.mix,pen=Math.min(10,nr*3);
+  p1.pts=Math.max(0,pc+pt-pen);p1.py=Y;
+  p1.rule='Aktif ilan: 40+ → 15, 20+ → 12, 10+ → 8, 5+ → 5, 1+ → 2. Başlık kuralına uyan ilan oranı × 10. Politika riski taşıyan her ilan (marka, taklit, Etsy dışı, tıbbi iddia, tedarikçi ürününde handmade / ABD menşei) −3, aynı vitrinde yetişkin + çocuk ürünü −3 (en çok −10).';
+  p1.is=p1.is.filter(function(i){return !/marka ya da karakter adı geçiyor/.test(i.t);});
+  if(nr){var top=pyTopKinds(Y.kinds,1,2);
+    p1.is.push({t:(Y.r?Y.r+' ilanda politika riski'+(top?' ('+top+')':''):'')+(Y.r&&Y.mix?' · ':'')+(Y.mix?'aynı vitrinde yetişkin ve çocuk ürünü':''),w:pen,v:'uyum'});}
+  var mx=0,sum=0;R.P.forEach(function(p){if(!p.na&&!p.side){mx+=p.max;sum+=p.pts;}});
+  R.score=mx?Math.round(sum*100/mx):null;R.band=hsBand(R.score);R.used=mx;
+  var iss=[],side=[];R.P.forEach(function(p){p.is.forEach(function(i){(p.side?side:iss).push({p:p.k,t:i.t,w:i.w,v:i.v||'',form:!!i.form});});});
+  var by=function(a,b){return b.w-a.w;};iss.sort(by);side.sort(by);R.issues=iss;R.side=side;return R;}
+
+/* ---------- toplu tarama ---------- */
+function pyScope(sk){var own=[];try{own=kmOwn();}catch(e){}var stu=S.role==='student',mine=(S.stores&&S.stores[0])||'';
+  return (S.cat||[]).filter(function(x){return (!x.state||x.state==='active')&&(stu?x.store===mine:sk==='own'?own.indexOf(x.store)>=0:sk==='*'?true:x.store===sk);});}
+var __pyLA=lsAudit;lsAudit=function(sk){var R=__pyLA.apply(this,arguments);try{R=pyMergeAudit(R,pyScope(sk),!!S.pyOnly);}catch(e){}return R;};
+function pyCardHTML(sk){var L=pyScope(sk),Y=pySum(L),T=Y.T,stu=S.role==='student',notes=[];
+  Object.keys(Y.by).sort().forEach(function(st){var b=Y.by[st],nm=esc(st||'Mağazam');
+    if(b.mix)notes.push('<li class="r"><b>'+nm+':</b> aynı vitrinde yetişkin ürünü ('+b.ad+' ilan) ve çocuk ürünü ('+b.kid+' ilan). Mağaza kuralımız: iç çamaşırı ve yetişkin kostümü çocuk ürünleriyle aynı vitrinde olmaz; ayrı mağaza ya da ürünü kaldırma kararı gerekir.</li>');
+    if(b.kid)notes.push('<li><b>'+nm+':</b> '+b.kid+' ilan çocuk ürünü gibi görünüyor. ABD’ye satışta çocuk ürünü için Children’s Product Certificate (CPC) gerekir; el yapımı ürün de muaf değil. Etsy’nin Çocuk ve Bebek Ürünleri politikası 2 Haziran 2026’dan beri yürürlükte. İlanda güvenlik iddiası yazma.</li>');
+    if(b.ad&&!b.mix)notes.push('<li><b>'+nm+':</b> '+b.ad+' yetişkin içerikli ilan: ilk görsel aileye uygun olmalı, yetişkin içerik küçük resimde görünmemeli (Etsy).</li>');});
+  var kinds=Object.keys(T.kinds).sort(function(a,b){return (PY_K[b][2]-PY_K[a][2])||(T.kinds[b]-T.kinds[a]);});
+  var any=T.r||T.o||T.mix||notes.length;
+  return '<div class="card py-card" style="margin-top:12px"><h3>🛡️ Politika riski <span class="hint">'+L.length+' aktif ilan · '+(stu?'mağazan':sk==='own'?'kendi mağazaların':sk==='*'?'bütün mağazalar':esc(sk))+'</span></h3>'
+    +'<div class="hint">Etsy ilanı dört politikayla kaldırır: Yaratıcılık Standartları, Yasaklı ürünler, Yaptırımlar ve Fikrî mülkiyet. Kırmızı kaldırma riski demek; turuncu kanıt ya da kontrol ister.</div>'
+    +'<div class="py-sum">'+(any?(T.r?'<span class="py-n r">🔴 '+T.r+' ilan</span>':'')+(T.mix?'<span class="py-n r">🔴 '+T.mix+' karışık vitrin</span>':'')+(T.o?'<span class="py-n o">🟠 '+T.o+' ilan</span>':'')+(notes.length?'<span class="py-n i">ℹ️ '+notes.length+' mağaza notu</span>':''):'<span class="py-n g">✓ Politika bulgusu yok</span>')+'</div>'
+    +(notes.length?'<ul class="py-notes">'+notes.join('')+'</ul>':'')
+    +(kinds.length?'<div class="py-kinds">'+kinds.map(function(k){return '<span class="'+(PY_K[k][2]?'r':'o')+'">'+T.kinds[k]+' × '+esc(PY_K[k][0])+'</span>';}).join('')+'</div>':'')
+    +'<div class="py-links">'+(T.r||T.o||S.pyOnly?'<button class="sm py-tgl'+(S.pyOnly?' on':'')+'" data-a="pyOnly" aria-pressed="'+(S.pyOnly?'true':'false')+'">🛡️ Yalnız politika bulguları</button>':'')
+    +'<a href="https://help.etsy.com/hc/articles/360061329494" target="_blank" rel="noopener">İlan neden kaldırılır ↗</a><a href="https://help.etsy.com/hc/articles/360024112614" target="_blank" rel="noopener">Etsy’de ne satılabilir ↗</a>'
+    +(T.kid?'<a href="https://www.cpsc.gov/Business--Manufacturing/Online-Sellers-Safety-Guide" target="_blank" rel="noopener">CPSC çevrimiçi satıcı rehberi ↗</a>':'')+'<button class="sm" data-v="akademi">🎓 Akademi</button></div>'
+    +'<div class="hint" style="margin-top:8px">Katalogda yalnız başlık var: etiket ve açıklama için “Stüdyoya al” ya da Etsy’den tam tarama. Kural listesi sınırlıdır; temiz sonuç hukuki güvence değildir.</div></div>';}
+var __pyIV=ilanView;ilanView=async function(){var h=await __pyIV.apply(this,arguments);try{
+  if((S.lsTab||'yaz')!=='tara'||(S.role!=='admin'&&S.role!=='student'))return h;
+  var card=pyCardHTML(S.role==='student'?'':(S.lsStore||'own')),i=h.indexOf('<div class="km-bar" style="margin-top:12px">'),j=i>=0?h.indexOf('</span></div>',i):-1;
+  if(j>=0){j+=13;return h.slice(0,j)+card+h.slice(j);}
+  return h+card;}catch(e){return h;}};
+ACT.pyOnly=function(){S.pyOnly=!S.pyOnly;render();};
+/* "uyum": sağlık kartındaki "Git" ve yenilikler penceresi buradan İlan stüdyosu › Toplu tarama'ya, süzgeç açık gelir */
+var __pyGV=goView;goView=function(v){if(v==='uyum'){if(S.role!=='admin'&&S.role!=='student')return;S.lsTab='tara';S.pyOnly=true;return __pyGV.call(this,'ilan');}return __pyGV.apply(this,arguments);};
+var __pyLV=lsValidate;lsValidate=function(x){var r=__pyLV.apply(this,arguments);try{pyValidateExtra(x,r);}catch(e){}return r;};
+try{LS_KIDS=PY_KIDS;}catch(e){}   /* stüdyonun CPSIA uyarısı da "baby tee / baby pink" gibi moda adlarında çıkmasın */
+var __pyHC=hsCalc;hsCalc=function(c){var R=__pyHC.apply(this,arguments);try{pyVitrinAdj(R,c);}catch(e){}return R;};
+
+/* ---------- sezon hesapları (saf) ---------- */
+var SZ_MON=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],SZ_MONL=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+function szS(d){return d.toISOString().slice(0,10);}
+function szD(y,m,d){return new Date(Date.UTC(y,m-1,d));}
+function szAdd(ds,n){var p=String(ds).split('-');return szS(szD(+p[0],+p[1],+p[2]+n));}
+function szDiff(a,b){var p=String(a).split('-'),q=String(b).split('-');return Math.round((Date.UTC(+q[0],+q[1]-1,+q[2])-Date.UTC(+p[0],+p[1]-1,+p[2]))/864e5);}   /* b − a, gün */
+/* Paskalya (Gregoryen takvim, Meeus/Jones/Butcher) */
+function szEaster(Y){var a=Y%19,b=Math.floor(Y/100),c=Y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,
+  i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),x=h+l-7*m+114;return szS(szD(Y,Math.floor(x/31),(x%31)+1));}
+/* ayın n. haftagünü (0 pazar … 6 cumartesi) */
+function szNth(Y,mo,dow,n){var f=szD(Y,mo,1).getUTCDay();return szS(szD(Y,mo,1+((dow-f+7)%7)+(n-1)*7));}
+var SZ_LNY={2027:'2027-02-06',2028:'2028-01-26',2029:'2029-02-13'};   /* Çin Yeni Yılı (timeanddate, rmg.co.uk, publicholidays); sonrası eklenecek */
+var SZ_EV=[
+  {k:'val',ic:'💝',n:'Sevgililer Günü',mk:'Dünya',at:function(Y){return Y+'-02-14';},lead:60,ads:21,ship:1,tip:'Çift ürünleri, kişiye özel takı ve aksesuar, hediye kutusu.'},
+  {k:'stp',ic:'☘️',n:'St. Patrick’s Day',mk:'ABD · İrlanda',at:function(Y){return Y+'-03-17';},lead:45,ads:14,ship:1,tip:'Yeşil aksesuar, tişört, parti süsü.'},
+  {k:'mumuk',ic:'💐',n:'Anneler Günü (BK)',mk:'Birleşik Krallık',at:function(Y){return szAdd(szEaster(Y),-21);},lead:45,ads:21,ship:1,tip:'Paskalya’dan üç hafta önceki pazar; ABD’deki Anneler Günü’nden farklı tarih.'},
+  {k:'easter',ic:'🐣',n:'Paskalya',mk:'ABD · Avrupa',at:szEaster,lead:45,ads:21,ship:1,tip:'Ev dekoru, sepet, bahar renkleri. Çocuk ürününde ABD için CPC belgesi gerekir.'},
+  {k:'mumus',ic:'🌷',n:'Anneler Günü (ABD)',mk:'ABD · Kanada',at:function(Y){return szNth(Y,5,0,2);},lead:60,ads:21,ship:1,tip:'Mayıs’ın 2. pazarı. Kişiye özel takı, ev dekoru, anneye hediye.'},
+  {k:'grad',ic:'🎓',n:'Mezuniyet sezonu',mk:'ABD',at:function(Y){return Y+'-05-15';},lead:60,ads:21,ship:1,yak:1,tip:'Mayıs–Haziran boyunca: mezuniyet hediyesi, parti süsü.'},
+  {k:'dad',ic:'👔',n:'Babalar Günü',mk:'ABD · BK',at:function(Y){return szNth(Y,6,0,3);},lead:60,ads:21,ship:1,tip:'Haziran’ın 3. pazarı. Erkek aksesuarı, kişiye özel hediye.'},
+  {k:'bts',ic:'🎒',n:'Okula dönüş',mk:'ABD',at:function(Y){return Y+'-08-01';},lead:60,ads:21,ship:1,yak:1,tip:'Temmuz–Ağustos boyunca: çanta, kırtasiye, öğretmen hediyesi.'},
+  {k:'hal',ic:'🎃',n:'Cadılar Bayramı',mk:'ABD · BK',at:function(Y){return Y+'-10-31';},lead:75,ads:30,ship:1,tip:'Kostüm ve dekor; dekor alışverişi erken başlar.'},
+  {k:'tg',ic:'🦃',n:'Şükran Günü',mk:'ABD',at:function(Y){return szNth(Y,11,4,4);},lead:60,ads:21,ship:1,tip:'Kasım’ın 4. perşembesi. Sofra ve sonbahar dekoru.'},
+  {k:'bf',ic:'🖤',n:'Kara Cuma',mk:'Dünya',at:function(Y){return szAdd(szNth(Y,11,4,4),1);},lead:45,ads:30,ship:0,tip:'İndirimi gerçek satış fiyatından yap: indirimden önce fiyatı yükseltmek Etsy kuralına aykırı.'},
+  {k:'cm',ic:'💻',n:'Siber Pazartesi',mk:'Dünya',at:function(Y){return szAdd(szNth(Y,11,4,4),4);},lead:45,ads:30,ship:0,tip:'Kara Cuma haftasonunun son günü.'},
+  {k:'xmas',ic:'🎄',n:'Noel',mk:'Dünya',at:function(Y){return Y+'-12-25';},lead:90,ads:30,ship:1,tip:'Etsy’ye göre önce dekor, sonra hediye alınır. Son sipariş tarihini mağaza duyurusuna yaz.'},
+  {k:'nye',ic:'🎆',n:'Yılbaşı gecesi',mk:'Dünya',at:function(Y){return Y+'-12-31';},lead:60,ads:21,ship:1,tip:'Parti kıyafeti, aksesuar ve süs.'},
+  {k:'lny',ic:'🧧',n:'Çin Yeni Yılı',mk:'Tedarik',at:function(Y){return SZ_LNY[Y]||'';},lead:45,ads:0,ship:0,sup:14,tip:'Bayram boyunca Çin’de üretim ve kargo yavaşlar ya da durur: tedarik siparişini ve stoku önceden planla.'}];
+var SZ_SL={prep:'Hazırlık',ads:'Reklam',last:'Son sipariş'};
+function szShipN(v){var n=parseInt(String(v==null?'':v).replace(/\D/g,''),10);return n>=5&&n<=60?n:17;}
+/* from'dan sonraki days gün içindeki özel günler; her birinde tarih sıralı adımlar (hazırlık, reklam, son sipariş, gün) */
+function szList(from,days,ship){var Y=+String(from).slice(0,4),end=szAdd(from,days),out=[];
+  [Y-1,Y,Y+1,Y+2].forEach(function(y){SZ_EV.forEach(function(e){var d='';try{d=e.at(y)||'';}catch(err){}if(!d||d<from||d>end)return;
+    var st=[{k:'prep',ic:'🚀',t:'Hazırlık: ilanları ve stoku hazırla',d:szAdd(d,-e.lead)}];
+    if(e.ads)st.push({k:'ads',ic:'📣',t:'Reklam ve sosyal medya',d:szAdd(d,-e.ads)});
+    if(e.sup)st.push({k:'last',ic:'📦',t:'Son tedarik siparişi önerisi (bayramdan '+e.sup+' gün önce)',d:szAdd(d,-e.sup)});
+    else if(e.ship)st.push({k:'last',ic:'📦',t:'Son Çin siparişi ('+ship+' gün kargo)',d:szAdd(d,-ship)});
+    st.push({k:'day',ic:e.ic,t:e.sup?'Bayram başlıyor':'Özel gün',d:d});
+    st.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});
+    out.push({k:e.k,y:y,ic:e.ic,n:e.n,mk:e.mk,tip:e.tip,yak:!!e.yak,date:d,open:st[0].d,st:st});});});
+  return out.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});}
+function szRel(n){return n===0?'bugün':n===1?'yarın':n===-1?'dün':n>0?n+' gün sonra':(-n)+' gün önce';}
+function szFmt(ds){return (+String(ds).slice(8,10))+' '+SZ_MON[+String(ds).slice(5,7)-1];}
+function szFmtL(ds){return (+String(ds).slice(8,10))+' '+SZ_MONL[+String(ds).slice(5,7)-1]+' '+String(ds).slice(0,4);}
+/* öğrenci takvimine düşen kayıtlar (bugünden 62 gün öncesinden 418 gün sonrasına) */
+function szCal(today,ship){var out=[],from=szAdd(today,-62);szList(from,480,ship).forEach(function(o){o.st.forEach(function(s){if(s.d<from)return;
+    out.push({date:s.d,ic:s.ic,t:s.k==='day'?o.n+(o.yak?' (≈)':''):o.n+': '+(s.k==='prep'?'hazırlık':s.k==='ads'?'reklam':o.k==='lny'?'son tedarik siparişi':'son Çin siparişi'),cls:'c-season',v:'sezon'});});});
+  return out;}
+
+/* ---------- sezon sayfası ---------- */
+function szToday(){try{return trToday();}catch(e){return new Date().toISOString().slice(0,10);}}
+function szShip(){return szShipN(store.get('oh_sz_ship'));}
+function szStepsHTML(o,t){var nx=o.st.filter(function(s){return s.d>=t;})[0];
+  return '<ul class="sz-steps">'+o.st.map(function(s){return '<li class="'+(s.d<t?'past':s===nx?'cur':'')+'"><span>'+s.ic+'</span><span>'+esc(s.t)+'</span><span>'+esc(szFmt(s.d))+(s===nx?' · '+esc(szRel(szDiff(t,s.d))):'')+'</span></li>';}).join('')+'</ul>';}
+VIEW.sezon=async function(){
+  var t=szToday(),ship=szShip(),L=szList(t,366,ship),open=L.filter(function(o){return o.open<=t;}),soon=L.filter(function(o){var n=szDiff(t,o.open);return n>0&&n<=30;}).sort(function(a,b){return a.open<b.open?-1:a.open>b.open?1:0;});
+  var h=vhead('📅 Sezon takvimi','Etsy’de alışveriş önce dekorla başlar, sonra hediyeye döner: ürünü erken listele, stoku erken hazırla. Tarihler her yıl kendiliğinden hesaplanır.')+subtabsHTML();
+  h+='<div class="card"><div class="sz-set"><b>📦 Çin’den kargo süresi</b><input id="sz_ship" type="text" inputmode="numeric" autocomplete="off" value="'+ship+'" aria-label="Çin’den kargo süresi, gün"><span>gün</span><button class="sm" data-a="szSave">Kaydet</button></div>'
+    +'<div class="hint" style="margin-top:6px">“Son Çin siparişi” özel günden bu kadar gün önceye konur (varsayılan 17). Hazırlık, ilanın aramada yer edinmesi ve stok için; reklam, trafiğin arttığı son haftalar için.</div></div>';
+  h+='<div class="card" style="margin-top:var(--s4)"><h3 style="margin:0">⏳ Şimdi</h3>'
+    +(open.length?'<div class="sz-now">'+open.map(function(o){var span=Math.max(1,szDiff(o.open,o.date)),gone=Math.max(0,Math.min(span,szDiff(o.open,t))),left=szDiff(t,o.date);
+        return '<div class="card sz-ev"><h3><span>'+o.ic+' '+esc(o.n)+'</span><span class="hint">'+esc(left===0?'bugün':left+' gün')+'</span></h3><div class="hint">'+esc(o.mk)+' · '+esc(szFmtL(o.date))+(o.yak?' (yaklaşık)':'')+'</div>'
+          +pbar(gone*100/span,'var(--pink)')+szStepsHTML(o,t)+'<div class="hint" style="margin-top:8px">'+esc(o.tip)+'</div></div>';}).join('')+'</div>'
+      :'<div class="hint" style="margin-top:6px">Şu an açık bir hazırlık penceresi yok.</div>')
+    +(soon.length?'<div class="sz-soon">'+soon.map(function(o){return '<div>🔜 <b>'+o.ic+' '+esc(o.n)+'</b> hazırlığı '+esc(szRel(szDiff(t,o.open)))+' başlıyor ('+esc(szFmt(o.open))+').</div>';}).join('')+'</div>':'')
+    +'<div class="kv" style="margin-top:12px"><button class="sm" data-v="ilan">✍️ İlan stüdyosu</button></div></div>';
+  var rows='',lastM='';
+  L.forEach(function(o){var m=o.date.slice(0,7),nx=o.st.filter(function(s){return s.d>=t;})[0];
+    if(m!==lastM){lastM=m;rows+='<div class="sz-mo">'+esc(SZ_MONL[+m.slice(5)-1]+' '+m.slice(0,4))+'</div>';}
+    rows+='<div class="sz-row"><div class="sz-date"><b>'+(+o.date.slice(8))+'</b><small>'+SZ_MON[+o.date.slice(5,7)-1]+'</small></div><div style="min-width:0"><h4><span>'+o.ic+' '+esc(o.n)+(o.yak?' ≈':'')+'</span><span class="hint">'+esc(o.mk)+' · '+esc(szRel(szDiff(t,o.date)))+'</span></h4>'
+      +'<div class="hint" style="margin-top:2px">'+esc(o.tip)+'</div><div class="sz-ms">'+o.st.filter(function(s){return s.k!=='day';}).map(function(s){return '<span class="'+(s.d<t?'done':s===nx?'on':'')+'">'+s.ic+' '+esc(SZ_SL[s.k])+' '+esc(szFmt(s.d))+'</span>';}).join('')+'</div></div></div>';});
+  h+='<div class="card" style="margin-top:var(--s4)"><h3 style="margin:0 0 6px">🗓️ Önümüzdeki 12 ay</h3>'+(rows||'<div class="hint">Önümüzdeki 12 ayda özel gün bulunamadı.</div>')+'</div>';
+  h+='<div class="hint" style="margin-top:var(--s3)">Kaynak: Etsy topluluk ekibi (“alışveriş önce dekorla başlar, sonra hediyeye döner”, ürünü erken stokla). Zirveden 60–90 gün önce listeleme önerisi satıcı rehberlerinden, eğilimdir. Tarihler hesapla bulunur; ≈ işaretliler bir sezonun ortası. Çin Yeni Yılı tarihleri 2029’a kadar girili. '
+    +'<a href="https://community.etsy.com/forum/etsy-success-300/topic/etsy-insights-key-dates-this-holiday-season-140729/" target="_blank" rel="noopener">Etsy: önemli tarihler ↗</a></div>';
+  return h;};
+ACT.szSave=function(){var i=document.getElementById('sz_ship'),n=parseInt(String(i?i.value:'').replace(/\D/g,''),10);
+  if(!(n>=5&&n<=60)){toast('Kargo süresi 5 ile 60 gün arasında olmalı');return;}store.set('oh_sz_ship',String(n));toast('Kaydedildi ✓');render();};
+/* öğrenci takvimi: sezon kayıtları + Takvim / Sezon takvimi sekmeleri */
+var __szCI=calItems;calItems=function(students){var out=__szCI.apply(this,arguments);try{if(S.role==='student')out=out.concat(szCal(szToday(),szShip()));}catch(e){}return out;};
+var __szVS=VIEW.student;VIEW.student=async function(){var h=await __szVS.apply(this,arguments);try{
+  if(S.role==='student'&&S.view==='sCal'&&typeof h==='string'&&h.indexOf('class="subtabs"')<0){var tb=subtabsHTML();
+    if(tb){var i=h.indexOf('<div class="vh-act">'),j=i>=0?h.indexOf('</div></div>',i):-1;h=j>=0?h.slice(0,j+12)+tb+h.slice(j+12):tb+h;}}}catch(e){}return h;};
+
+/* ---------- menü, arama, harita, robot, yenilikler ---------- */
+try{if(!STU_VIEWS.includes('sezon'))STU_VIEWS.push('sezon');}catch(e){}
+var __pyVV=validView;validView=function(v){if(v==='sezon')return S.role==='admin'||S.role==='student';return __pyVV.apply(this,arguments);};
+var __pySO=spaceOf;spaceOf=function(v){if(v==='sezon'){if(S.role==='student')return 'sCal';if(S.role==='admin')return 'shops';}return __pySO.apply(this,arguments);};
+var __pyST=subTabs;subTabs=function(sp){var r=__pyST.apply(this,arguments);try{var has=function(k){return r.some(function(x){return x[0]===k;});};
+  if(sp==='sCal'&&S.role==='student'&&!has('sezon'))r=[['sCal','Takvim'],['sezon','Sezon takvimi']].concat(r.filter(function(x){return x[0]!=='sCal';}));
+  if(sp==='shops'&&S.role==='admin'&&!has('sezon')){var i=r.map(function(x){return x[0];}).indexOf('calendar');r=r.slice(0,i+1).concat([['sezon','Sezon takvimi']],r.slice(i+1));}}catch(e){}return r;};
+var __pyPP=palPages;palPages=function(){var r=__pyPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student'){
+  r.push({k:'page',ic:ic('calendar'),label:'Sezon takvimi (özel günler, hazırlık, reklam ve son sipariş tarihleri)',kw:'sezon takvim ozel gun sevgililer noel yilbasi black friday kara cuma anneler babalar cadilar halloween paskalya cin yeni yili hazirlik reklam son siparis',run:function(){goView('sezon');}});
+  r.push({k:'page',ic:ic('shield'),label:'Politika riski taraması (kaldırma riski taşıyan ilanlar)',kw:'politika risk uyum marka telif handmade tedarikci taklit dupe cpsia cocuk yetiskin kaldirma etsy kurallari',run:function(){goView('uyum');}});}}catch(e){}return r;};
+var __pyHR=hrItems;hrItems=function(){var L=__pyHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&L&&L[0]&&Array.isArray(L[0][1])){
+  L[0][1].push(['🛡️','Politika riski','İlan stüdyosu › Toplu tarama: kaldırma riski taşıyan başlıklar (marka, taklit, Etsy dışı, tıbbi iddia, tedarikçi ürününde handmade), çocuk ürünü ve yetişkin içerik notları.',function(){goView('uyum');},'politika risk marka handmade cpsia taklit']);
+  L[0][1].push(['📅','Sezon takvimi','Özel günler her yıl kendiliğinden hesaplanır: hazırlık, reklam ve son Çin siparişi tarihleri. '+(S.role==='student'?'Takvim › Sezon takvimi.':'Mağazalar › Sezon takvimi.'),function(){goView('sezon');},'sezon takvim ozel gun noel sevgililer']);}}catch(e){}return L;};
+if(typeof rbSug==='function'){var __pyRS=rbSug;rbSug=function(){var L=__pyRS.apply(this,arguments);try{
+  var q=S.view==='sezon'?'Önümüzdeki özel gün için hangi ürünleri ne zaman listelemeliyim?':S.view==='ilan'&&S.lsTab==='tara'?'Politika uyarısı çıkan bir ilanı nasıl düzeltirim?':'';
+  if(q)L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}catch(e){}return L;};}
+try{OH_NEWS.push([62,'🛡️','Politika riski taraması','Toplu taramada kaldırma riski taşıyan başlıklar kırmızı: marka, taklit, Etsy dışına yönlendirme, tıbbi iddia, tedarikçi ürününde handmade. Çocuk ürünü ve yetişkin içerik için mağaza notları; Mağaza sağlığı da bunları sayar.','uyum'],
+  [62,'📅','Sezon takvimi','Sevgililer Günü’nden Noel’e özel günler her yıl kendiliğinden hesaplanır: hazırlık, reklam ve son Çin siparişi tarihleri. Öğrencinin takvimine de düşer.','sezon']);}catch(e){}
 </script>
 </body>
 </html>
