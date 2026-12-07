@@ -1,4 +1,4 @@
-/* Order Hub · Fikir yakala (v38, 07.12.2026)
+/* Order Hub · Fikir yakala (v39, 07.12.2026)
    Yer imi olarak bir ürün sayfasında çalışır (Etsy ilanı, 1688 / AliExpress ürünü, Amazon, Temu ...).
    Sayfada HİÇBİR ŞEY değiştirmez, yeni istek atmaz: yalnız açık sayfadaki ürün adını, fiyatı, görseli ve
    görünen talep işaretlerini (sepet sayısı, yorum, rozet) okur ve Order Hub'ın "Ürün fikirleri" defterine yollar.
@@ -7,6 +7,7 @@
   const HUB = 'https://satanxiety.github.io/order-hub/';
   const HUB_ORIGIN = 'https://satanxiety.github.io';
   if (window.__ohIdea) { window.__ohIdea.now(); return; }
+  /*OKU-BAS*/
   const host = location.hostname.replace(/^www\./, '');
   const src = /etsy\.com$/.test(host) ? 'etsy' : /1688\.com$/.test(host) ? '1688' : /aliexpress\./.test(host) ? 'aliexpress' : /alibaba\.com$/.test(host) ? 'alibaba' : /taobao\.com$|tmall\.com$/.test(host) ? 'taobao' : /amazon\./.test(host) ? 'amazon' : /temu\.com$/.test(host) ? 'temu' : /walmart\.com$/.test(host) ? 'walmart' : 'web';
   const meta = n => { const e = document.querySelector('meta[property="' + n + '"],meta[name="' + n + '"]'); return e ? String(e.content || '').trim() : ''; };
@@ -52,6 +53,7 @@
     out.note = out.cur && out.cur !== 'USD' && out.price ? 'Sayfadaki fiyat: ' + out.price + ' ' + out.cur : '';
     return out;
   }
+  /*OKU-SON*/
   window.__ohIdeaRead = read;   /* deneme ve eklenti için */
 
   const box = document.createElement('div');

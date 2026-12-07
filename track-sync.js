@@ -1,4 +1,4 @@
-/* Order Hub · 17TRACK durum okuyucu (v37, 07.12.2026)
+/* Order Hub · 17TRACK durum okuyucu (v39, 07.12.2026)
    Yer imi olarak t.17track.net takip sayfasında çalışır. 17TRACK'te HİÇBİR ŞEY değiştirmez, yeni istek atmaz:
    yalnız ekranda görünen takip kartlarını okur ve Order Hub penceresine yollar. "Vardı" işareti Order Hub'da,
    önizlemeyi onaylayınca yazılır.
@@ -12,6 +12,7 @@
   if (!/(^|\.)17track\.net$/.test(location.hostname)) { alert('Order Hub: bu düğme yalnız 17TRACK takip sayfasında (t.17track.net) çalışır.'); return; }
   if (window.__ohTR) { window.__ohTR.now(); return; }
 
+  /*OKU-BAS*/
   const ST = /^(Not found|Info received|In transit|Pick ?up|Out for delivery|Undelivered|Delivered|Alert|Expired)\b/i;
   const NUM = /^[A-Z0-9]{8,40}$/;
   const DATE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/;
@@ -51,6 +52,7 @@
     });
     return out;
   }
+  /*OKU-SON*/
   window.__ohTRread = read;   /* deneme ve eklenti için */
 
   const box = document.createElement('div');

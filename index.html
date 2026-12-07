@@ -5624,7 +5624,7 @@ async function kargoView(){
     return '<tr><td>'+kgOrd(o)+'<div class="hint">'+dcName(o)+'</div></td><td>'+flag(o.country)+'</td><td class="ds-num">'+kgTrkCell(x)+'</td><td>'+(x.days==null?'—':x.days+' gün')+'</td><td>'+kgEtsySt(x)+'</td><td><span class="kg-btn">'+kgLinks(x)+'</span></td><td><span class="kg-btn"><button class="go" data-a="kgarr" data-id="'+esc(o.id)+'" data-on="1">Vardı ✓</button></span></td></tr>';}),
     'Varış kontrolü bekleyen takip numarası yok.');
   var eT=dcT(['Sipariş','Ürün','Takip no (kopyalamak için tıkla)','Etsy’de taşıyıcı','Durum','Son kargo tarihi',''],d.enter.map(function(x){var o=x.o,c=kgCarrier(x.trk[0],o.carrier,kgCC(o));
-    return '<tr><td>'+kgOrd(o)+' '+flag(o.country)+'</td><td>'+dcName(o)+'</td><td class="ds-num">'+kgTrkCell(x)+'</td><td><b>'+esc(c[0])+'</b></td><td>'+kgEtsySt(x)+(x.arr&&x.arr.d?'<div class="hint">vardı: '+esc(fmtDate(x.arr.d))+'</div>':'')+'</td><td>'+(x.e.st==='notrk'?'<span class="hint">Etsy’de gönderildi işaretli</span>':kgSb(x.sb,o.shipBy))+'</td><td><span class="kg-btn"><a href="https://www.etsy.com/your/orders/sold?order_id='+encodeURIComponent(o.etsyOrderId)+'" target="_blank" rel="noopener">Etsy’de aç ↗</a><button data-a="kgdone" data-id="'+esc(o.id)+'" data-on="1">Girdim ✓</button>'+(x.arr&&(x.arr.src==='not'||x.arr.src==='yerel')?'<button data-a="kgarr" data-id="'+esc(o.id)+'" data-on="0" title="Varış işaretini kaldır">↩ Varmadı</button>':'')+'</span></td></tr>';}),
+    return '<tr><td>'+kgOrd(o)+' '+flag(o.country)+'</td><td>'+dcName(o)+'</td><td class="ds-num">'+kgTrkCell(x)+'</td><td><b>'+esc(c[0])+'</b></td><td>'+kgEtsySt(x)+(x.arr&&x.arr.d?'<div class="hint">vardı: '+esc(fmtDate(x.arr.d))+'</div>':'')+'</td><td>'+(x.e.st==='notrk'?'<span class="hint">Etsy’de gönderildi işaretli</span>':kgSb(x.sb,o.shipBy))+'</td><td><span class="kg-btn"><a href="https://www.etsy.com/your/orders/sold?order_id='+encodeURIComponent(o.etsyOrderId)+'#ohtrk='+encodeURIComponent(x.trk[0])+'&amp;ohcar='+encodeURIComponent(c[0])+'" target="_blank" rel="noopener">Etsy’de aç ↗</a><button data-a="kgdone" data-id="'+esc(o.id)+'" data-on="1">Girdim ✓</button>'+(x.arr&&(x.arr.src==='not'||x.arr.src==='yerel')?'<button data-a="kgarr" data-id="'+esc(o.id)+'" data-on="0" title="Varış işaretini kaldır">↩ Varmadı</button>':'')+'</span></td></tr>';}),
     d.rule==='arr'?'Varış ülkesine ulaşıp Etsy’ye girilmemiş takip numarası yok.':'Etsy’ye girilmemiş takip numarası yok.');
   var wT=dcT(['Sipariş','Ürün','Ülke','Aşama','Son kargo tarihi'],d.wait.slice(0,60).map(function(x){var o=x.o;
     return '<tr><td>'+kgOrd(o)+'</td><td>'+dcName(o)+'</td><td>'+flag(o.country)+'</td><td><span class="pill p-'+esc(o.status||'new')+'">'+esc(t('st_'+(o.status||'new')))+'</span>'+(dsNoteOf(o)?' <span class="hint">Dropsure’a ödendi</span>':'')+'</td><td>'+kgSb(x.sb,o.shipBy)+'</td></tr>';}),
@@ -6041,6 +6041,195 @@ function ohNewsShow(){try{
 }catch(e){}}
 ACT.nwgo=function(x){closeModal();goView(x.dataset.v);};
 var __nwAL=applyLoad;applyLoad=function(d){var r=__nwAL.apply(this,arguments);try{if(!S._nwOnce){S._nwOnce=1;setTimeout(ohNewsShow,3500);}}catch(e){}return r;};
+
+/* ================= v39 (07.12.2026): 🧩 Chrome eklentisi · bağlantıyla sayfa açma ================= */
+/* "Order Hub Yardımcısı" eklentisi (order-hub-yardimcisi.zip) okuduğu veriyi bu sayfaya kendi kökeninden
+   window.postMessage ile iletir (ext:1). Aynı doğrulamalar geçerli: takip durumları önizleme onaylanmadan yazılmaz,
+   fikirler temizlenerek kaydedilir. Adres sonuna #git=kargo yazılarak sayfa doğrudan açılabilir. */
+function ohExtVer(){try{return document.documentElement.dataset.ohExt||'';}catch(e){return '';}}
+function kgTrackTake(rowsIn,reply){
+  var cut=function(v,n){return String(v==null?'':v).replace(/[\u0000-\u001f]/g,' ').slice(0,n);};
+  var rows=(Array.isArray(rowsIn)?rowsIn:[]).slice(0,200).map(function(r){r=r||{};return {n:cut(r.n,40).toUpperCase().replace(/[^A-Z0-9]/g,''),st:cut(r.st,40),from:cut(r.from,40),car:cut(r.car,40),to:cut(r.to,40),at:cut(r.at,16),ev:cut(r.ev,240)};}).filter(function(r){return r.n.length>=8;});
+  if(!rows.length){reply({error:'takip satırı gelmedi'});return;}
+  var M=kgSeenMap(),now=Date.now();rows.forEach(function(r){M[r.n]={st:r.st,at:r.at,ev:r.ev,from:r.from,car:r.car,to:r.to,seen:now};});
+  Object.keys(M).forEach(function(k){if(now-(M[k].seen||0)>45*864e5)delete M[k];});store.set('oh_kg_trk',JSON.stringify(M));
+  var plan=kgTrackPlan(rows),hit=plan.filter(function(p){return p.o;}).length;
+  reply({msg:rows.length+' takip alındı · '+hit+' sipariş eşleşti · Order Hub’da önizleme açık'});
+  kgTrackModal(plan,reply);
+  if(S.view==='kargo')render();
+}
+async function fkIdeaTake(idea,reply){
+  var fx=null;try{if((idea||{}).cur&&String(idea.cur).toUpperCase()!=='USD')fx=await getFx();}catch(x){}
+  var r=fkTake(idea||{},fx);reply({msg:r.msg});toast('💡 '+r.msg);
+  if(S.view==='fikir')render();else goView('fikir');
+}
+window.addEventListener('message',function(e){
+  if(e.source!==window||e.origin!==window.origin)return;
+  var d=e.data||{};if(d.ext!==1||(d.type!=='oh-track'&&d.type!=='oh-idea'))return;
+  var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1},m),window.origin);}catch(x){}};
+  if(!['admin','student'].includes(S.role)){reply({error:'Order Hub’a giriş yap'});return;}
+  try{if(d.type==='oh-track')kgTrackTake(d.rows,reply);else fkIdeaTake(d.idea,reply).catch(function(err){reply({error:String(err.message||err)});});}
+  catch(err){reply({error:String(err.message||err)});}
+});
+/* adres sonundaki #git=sayfa ile doğrudan aç (eklenti ve yer imleri kullanır) */
+function ohHashGo(){try{var m=String(location.hash||'').match(/git=([a-zA-Z]+)/);if(!m||!S.role)return;
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  if(validView(m[1])||VIEWS[m[1]])goView(m[1]);}catch(e){}}
+window.addEventListener('hashchange',ohHashGo);
+var __x39AL=applyLoad;applyLoad=function(d){var r=__x39AL.apply(this,arguments);try{if(!S._hashOnce){S._hashOnce=1;setTimeout(ohHashGo,600);}}catch(e){}return r;};
+ACT.exthelp=function(){var v=ohExtVer();
+  modal('<h2>🧩 Order Hub Yardımcısı (Chrome eklentisi)</h2>'
+    +(v?'<div class="box" style="margin:0 0 10px"><b>Bu tarayıcıda kurulu ✓</b> <span class="hint">sürüm '+esc(v)+'</span></div>':'<p class="hint">Bu tarayıcıda kurulu görünmüyor.</p>')
+    +'<p>Yer imlerinin yaptığı işleri tek simgede toplar ve iki işi kendiliğinden yapar:</p>'
+    +'<ul style="line-height:1.75;padding-left:20px"><li><b>Kargo durumu:</b> Kargo radarından “17TRACK’te aç”a basınca, sonuçlar yüklenir yüklenmez durumlar buraya gelir ve önizleme açılır. Yer imine basmak gerekmez.</li>'
+    +'<li><b>Fikir yakala:</b> Etsy, 1688, AliExpress, Amazon, Temu sayfasında eklenti simgesine bas, “fikir olarak kaydet” de.</li>'
+    +'<li><b>Etsy sipariş sayfası:</b> “Etsy’de aç” ile açtığın siparişte takip numarası ve seçeceğin taşıyıcı köşede görünür, tek tıkla kopyalanır.</li>'
+    +'<li><b>Etsy ve Dropsure senkronu</b> simgeden başlatılır.</li></ul>'
+    +'<h3>Kurulum (mağaza başına her Chrome’da bir kez)</h3><ol style="line-height:1.8;padding-left:20px"><li><a class="trk" href="order-hub-yardimcisi.zip" download>order-hub-yardimcisi.zip</a> dosyasını indir, bir klasöre çıkar.</li>'
+    +'<li>Chrome’da adres çubuğuna <b>chrome://extensions</b> yaz, sağ üstten <b>Geliştirici modu</b>nu aç.</li><li><b>Paketlenmemiş öğe yükle</b>’ye bas, çıkardığın <b>order-hub-yardimcisi</b> klasörünü seç.</li><li>Order Hub sekmesini yenile; bu pencerede “kurulu ✓” yazar.</li></ol>'
+    +'<p class="hint">Eklenti yalnız şunlara erişir: Order Hub sayfası, 17TRACK takip sayfası, Etsy sipariş sayfası ve simgesine bastığın andaki açık sekme. Hiçbir veriyi saklamaz, başka yere göndermez. Yer imleri de çalışmaya devam eder.</p>'
+    +'<div class="kv" style="justify-content:flex-end"><button class="pri" data-a="close">Tamam</button></div>',{cls:'wide'});};
+var __x39SB=kgSyncBar;kgSyncBar=function(){var h=__x39SB.apply(this,arguments);try{var v=ohExtVer();
+  return h.replace('<button data-a="kgbml">',(v?'<span class="dc-tag g">eklenti kurulu: 17TRACK sekmesinden kendiliğinden gelir</span>':'<button data-a="exthelp">🧩 Eklentiyle otomatik</button>')+'<button data-a="kgbml">');}catch(e){return h;}};
+var __x39HR=hrItems;hrItems=function(){var L=__x39HR.apply(this,arguments);try{var g=L[L.length-1];if(g&&g[1])g[1].splice(4,0,['🧩','Chrome eklentisi','Yer imlerini tek simgede toplar; kargo durumları ve ürün fikirleri kendiliğinden gelir.',function(){ACT.exthelp();},'eklenti extension chrome addon yardimci']);}catch(e){}return L;};
+try{OH_NEWS.push([39,'🧩','Chrome eklentisi','Kargo durumları ve ürün fikirleri tek tıkla, yer imine basmadan gelir.','act:exthelp']);}catch(e){}
+ACT.nwgo=function(x){closeModal();var v=String(x.dataset.v||'');if(v.indexOf('act:')===0){var f=ACT[v.slice(4)];if(f)setTimeout(function(){f({dataset:{}});},250);}else goView(v);};
+/* 17TRACK bağlantısına ?oh=1: eklenti sekmenin Order Hub'dan açıldığını anlar ve sonuçları kendiliğinden yollar */
+var __x39K17=kg17;kg17=function(nums){return __x39K17(nums).replace('17track.net/en#','17track.net/en?oh=1#');};
+
+/* ================= v40 (07.12.2026): 📦 Kargo maliyetleri (ürün × ülke) ================= */
+/* Kullanıcı önerisi (07.12): Dropsure'da maliyeti çıkmış siparişlerden her ürünün hangi ülkeye ortalama kaç dolara
+   gittiğini gösteren panel; mağaza mağaza ve toplu. Kaynak: siparişteki "Dropsure:" satırı (kargo, ürün, vergi ayrı),
+   yoksa Ivy'nin girdiği USD maliyet. Aynı 1688 ürünü farklı ilanlarda / mağazalarda satıldıysa tek satırda birleşir
+   (aynı paket = aynı kargo). Eksik ülke, ürünün başka ülkedeki ortalaması × ülkeler arası oranla tahmin edilir (≈). */
+(function(){var st=document.createElement('style');st.textContent=`
+.km-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}
+.km-bar select{width:auto;flex:none;min-width:150px}.km-bar input[type=search]{width:auto;flex:1;min-width:200px;max-width:320px}
+.km-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
+.km-seg button{min-height:30px;padding:3px 12px;border:0;border-radius:999px;background:transparent;font-size:12.5px}
+.km-seg button.on{background:var(--ink);color:var(--bg)}
+.km-m td,.km-m th{white-space:nowrap}.km-m td.km-p{white-space:normal;min-width:220px;max-width:320px}
+.km-pi{display:flex;gap:10px;align-items:center;cursor:pointer}.km-pi img,.km-pi .km-ph{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;background:var(--bg-2,#f2f2f5)}
+.km-pi b{display:block;font-size:13px;line-height:1.3;font-weight:600}.km-pi small{color:var(--ink-2);font-size:11.5px}
+.km-c{font-variant-numeric:tabular-nums;text-align:right}.km-c b{font-weight:700}.km-c small{display:block;color:var(--ink-2);font-size:11px}
+.km-c.est{color:var(--ink-2);font-style:italic}.km-c.none{color:var(--line-3,#bbb)}
+.km-cc{display:flex;flex-wrap:wrap;gap:6px}.km-cc span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+`;document.head.appendChild(st);})();
+
+S.kmStore=null;S.kmPer='all';S.kmShow='ship';S.kmQ='';S.kmEst=store.get('oh_km_est')!=='0';S.kmIvy=store.get('oh_km_ivy')==='1';
+function kmStudentStores(){var m={};try{Object.values((S.mentor&&S.mentor.students)||{}).forEach(function(x){if(x&&x.store)m[x.store]=1;});}catch(e){}return m;}
+/* yöneticinin kendi mağazaları: kapanmış olanlar da (geçmiş maliyet verisi değerli), öğrenci ve demo hariç */
+function kmOwn(){var stu=kmStudentStores();return (S.stores||[]).filter(function(s){return !stu[s]&&!/^Demo/i.test(s);});}
+function kmMoney(v){var n=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(n)?n:0;}
+function kmUsd(v,cur,fx){v=kmMoney(v);cur=String(cur||'USD').toUpperCase();if(!v)return 0;if(cur==='USD')return v;if(fx&&fx[cur]&&fx.USD)return v*fx[cur]/fx.USD;return 0;}
+function kmName(o){return String((o&&o.productName)||'').split('\n')[0].replace(/^\d+×\s*/,'').trim();}
+function kmRows(fx){
+  var out=[];
+  (S.orders||[]).forEach(function(o){
+    if(ohArch(o)||o.status==='cancelled')return;
+    var d=dsParse(o),ship=0,prod=0,tax=0,paid=0,line='',src='';
+    if(d&&d.ship>0){ship=d.ship;prod=d.prod;tax=d.tax||0;paid=d.paid||(d.prod+d.ship+tax);line=d.line||'';src='ds';}
+    else{ship=kmUsd(o.costShip,o.costCurrency,fx);prod=kmUsd(o.costProduct,o.costCurrency,fx);paid=ship+prod;src='ivy';}
+    if(!(ship>0))return;
+    var lines=String(o.productName||'').split('\n').filter(Boolean),single=lines.length<=1&&(+o.qty||1)===1;
+    var off=(String(o.links1688||'').match(/offer\/(\d{6,})/)||[])[1]||'',sku=dsSku(o),lid=(String(o.productLink||'').match(/listing\/(\d+)/)||[])[1]||'';
+    out.push({o:o,store:o.store,cc:String(o.country||'?').trim()||'?',ship:ship,prod:prod,tax:tax,paid:paid,line:line,src:src,single:single,
+      off:off,pkey:off?'o'+off:(o.store+'|'+(sku?'s'+sku.toLowerCase():lid?'l'+lid:'n'+nrm(kmName(o)).slice(0,50))),
+      t:Date.parse(o.created)||0,name:kmName(o),img:String(o.photos||'').split('\n')[0]||'',sku:sku,lid:lid});
+  });
+  return out;
+}
+function kmScope(){var stu=S.role==='student';if(stu)return function(r){return r.store===(S.stores[0]||'');};
+  var k=S.kmStore||'own';if(k==='*')return function(){return true;};if(k==='own'){var own=kmOwn();return function(r){return own.includes(r.store);};}
+  return function(r){return r.store===k;};}
+function kmStat(L,f){var v=L.map(f).filter(function(x){return x>0;});if(!v.length)return null;var s=v.reduce(function(a,b){return a+b;},0);
+  return {n:v.length,avg:s/v.length,min:Math.min.apply(null,v),max:Math.max.apply(null,v)};}
+function kmVal(r){return S.kmShow==='total'?(r.prod+r.ship+r.tax):r.ship;}
+function kmData(fx){
+  var per=S.kmPer,now=Date.now(),from=per==='30'?now-30*864e5:per==='90'?now-90*864e5:per==='365'?now-365*864e5:0;
+  var inS=kmScope(),R0=kmRows(fx).filter(function(r){return inS(r)&&r.t>=from;});
+  /* Ivy'nin elle girdiği maliyette kargo / ürün ayrımı güvenilmez (ör. vergi kargo alanına yazılmış): varsayılan dışarıda */
+  var ivyN=R0.filter(function(r){return r.src==='ivy';}).length,R=S.kmIvy?R0:R0.filter(function(r){return r.src==='ds';});
+  var C={};R.forEach(function(r){(C[r.cc]=C[r.cc]||[]).push(r);});
+  var countries=Object.keys(C).map(function(c){var L=C[c];return {c:c,n:L.length,ship:kmStat(L,function(r){return r.ship;}),prod:kmStat(L,function(r){return r.prod;}),tax:kmStat(L,function(r){return r.tax;}),tot:kmStat(L,function(r){return r.prod+r.ship+r.tax;}),v:kmStat(L,kmVal)};}).sort(function(a,b){return b.n-a.n||a.c.localeCompare(b.c);});
+  var gAvg={};countries.forEach(function(c){if(c.v)gAvg[c.c]=c.v;});
+  var P={};R.filter(function(r){return r.single;}).forEach(function(r){var p=P[r.pkey]||(P[r.pkey]={key:r.pkey,rows:[],stores:{},off:r.off});p.rows.push(r);p.stores[r.store]=1;});
+  var cat={};try{(S.cat||[]).forEach(function(x){if(x&&x.listingId)cat[String(x.listingId)]=x;});}catch(e){}
+  var prods=Object.keys(P).map(function(k){var p=P[k];p.rows.sort(function(a,b){return b.t-a.t;});var top=p.rows[0],c=top.lid&&cat[top.lid];
+    p.name=(c&&c.title)||top.name||'Ürün';p.img=(c&&c.image)||top.img;p.sku=top.sku;p.n=p.rows.length;p.last=top.t;
+    p.prod=kmStat(p.rows,function(r){return r.prod;});p.all=kmStat(p.rows,kmVal);
+    var by={};p.rows.forEach(function(r){(by[r.cc]=by[r.cc]||[]).push(r);});
+    p.cc={};Object.keys(by).forEach(function(cn){p.cc[cn]={v:kmStat(by[cn],kmVal),ship:kmStat(by[cn],function(r){return r.ship;}),rows:by[cn]};});
+    /* tahmin tabanı: ürünün en çok verisi olan ve genel ortalaması bilinen ülke */
+    var base=Object.keys(p.cc).filter(function(cn){return gAvg[cn]&&gAvg[cn].n>=2;}).sort(function(a,b){return p.cc[b].v.n-p.cc[a].v.n;})[0];
+    p.est=function(cn){if(p.cc[cn]||!base||!gAvg[cn]||gAvg[cn].n<2)return null;return p.cc[base].v.avg*gAvg[cn].avg/gAvg[base].avg;};
+    p.base=base;return p;});
+  var q=nrm(S.kmQ||'');if(q)prods=prods.filter(function(p){return nrm(p.name+' '+(p.sku||'')+' '+Object.keys(p.stores).join(' ')).indexOf(q)>=0;});
+  prods.sort(function(a,b){return b.n-a.n||b.last-a.last;});
+  var multi=R.filter(function(r){return !r.single;}).length;
+  return {R:R,countries:countries,prods:prods,multi:multi,all:kmStat(R,kmVal),gAvg:gAvg,ivyN:ivyN};
+}
+function kmU(v){return v==null?'—':'$'+(+v).toFixed(2);}
+function kmCell(p,cn){var c=p.cc[cn];if(c)return '<td class="km-c"><b>'+kmU(c.v.avg)+'</b><small>'+c.v.n+' sipariş'+(c.v.n>1&&c.v.max-c.v.min>=0.5?' · '+kmU(c.v.min)+'–'+kmU(c.v.max):'')+'</small></td>';
+  var e=S.kmEst?p.est(cn):null;return e?'<td class="km-c est" title="Tahmin: ürünün '+esc(p.base)+' ortalaması × ülkeler arası oran">≈'+kmU(e)+'<small>tahmin</small></td>':'<td class="km-c none">—</td>';}
+async function kmView(){
+  var stu=S.role==='student';
+  if(S.role!=='agent'&&!S.cat){try{await loadCatalog();}catch(e){}}
+  var fx=null;try{fx=await getFx();}catch(e){}
+  if(!stu&&S.kmStore&&!['own','*'].includes(S.kmStore)&&!S.stores.includes(S.kmStore))S.kmStore='own';
+  var d=kmData(fx),own=stu?[]:kmOwn(),sk=S.kmStore||'own',lbl=S.kmShow==='total'?'toplam maliyet (ürün + kargo + vergi)':'kargo';
+  var sel=stu?'':'<select data-c="kmstore" aria-label="Mağaza">'+[['own','Kendi mağazalarım ('+own.join(', ')+')']].concat(S.stores.map(function(s){return [s,s];}),[['*','Bütün mağazalar (öğrenciler dahil)']]).map(function(p){return '<option value="'+esc(p[0])+'" '+(sk===p[0]?'selected':'')+'>'+esc(p[1])+'</option>';}).join('')+'</select>';
+  var seg=function(k,cur,opts){return '<span class="km-seg">'+opts.map(function(o){return '<button class="'+(cur===o[0]?'on':'')+'" data-a="kmseg" data-k="'+k+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>';}).join('')+'</span>';};
+  var bar='<div class="km-bar">'+sel+seg('kmShow',S.kmShow,[['ship','Kargo'],['total','Toplam maliyet']])+seg('kmPer',S.kmPer,[['30','30 gün'],['90','90 gün'],['365','1 yıl'],['all','Hepsi']])
+    +'<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" data-c="kmest" '+(S.kmEst?'checked':'')+'> Eksik ülkeyi tahmin et</label>'
+    +'<label style="display:flex;gap:6px;align-items:center;font-size:13px" title="Dropsure senkronundan gelmeyen, Ivy’nin elle girdiği maliyetler. Kargo ve ürün ayrımı güvenilmez olabilir."><input type="checkbox" data-c="kmivy" '+(S.kmIvy?'checked':'')+'> Elle girilen maliyetleri de say</label></div>';
+  var head=vhead('Kargo maliyetleri','Dropsure’da maliyeti çıkmış siparişlerden: hangi ürün hangi ülkeye ortalama kaç dolara gidiyor. Fiyat verirken ve yeni ülke açarken bak.','')+subtabsHTML()+bar;
+  if(!d.R.length)return head+emptyBox('box','Bu seçimde maliyeti bilinen sipariş yok','Dropsure senkronu siparişlere gerçek kargo maliyetini yazdıkça burası dolar. Dönemi “Hepsi” yap ya da başka mağaza seç.','<button class="pri" data-a="dssync">🚚 Dropsure senkron</button>');
+  var us=d.countries.find(function(c){return c.c==='United States';});
+  var kpi='<div class="dc-kpi" style="margin-top:14px"><div><span>Maliyeti bilinen sipariş</span><b>'+d.R.length+'</b><small>'+d.prods.length+' üründe, '+d.countries.length+' ülkede</small></div>'
+    +'<div><span>Ortalama '+(S.kmShow==='total'?'toplam maliyet':'kargo')+'</span><b>'+kmU(d.all&&d.all.avg)+'</b><small>'+(d.all?kmU(d.all.min)+' – '+kmU(d.all.max):'')+'</small></div>'
+    +(us&&us.v?'<div><span>ABD ortalaması</span><b>'+kmU(us.v.avg)+'</b><small>'+us.n+' sipariş</small></div>':'')
+    +((function(){var o=d.countries.filter(function(c){return c.c!=='United States'&&c.v;});if(!o.length)return '';var s=o.reduce(function(a,c){return a+c.v.avg*c.n;},0),n=o.reduce(function(a,c){return a+c.n;},0);return '<div><span>ABD dışı ortalama</span><b>'+kmU(s/n)+'</b><small>'+n+' sipariş, '+o.length+' ülke</small></div>';})())+'</div>';
+  var cT=dcT(['Ülke','Sipariş','Ort. kargo','En düşük – en yüksek','Ort. ürün maliyeti','Ort. vergi (Tax & Duty)','Ort. toplam'],d.countries.map(function(c){
+    return '<tr><td>'+flag(c.c)+' '+esc(c.c)+'</td><td>'+c.n+'</td><td class="km-c"><b>'+kmU(c.ship&&c.ship.avg)+'</b></td><td class="km-c">'+(c.ship?kmU(c.ship.min)+' – '+kmU(c.ship.max):'—')+'</td><td class="km-c">'+kmU(c.prod&&c.prod.avg)+'</td><td class="km-c">'+(c.tax?kmU(c.tax.avg)+' <small>'+c.tax.n+' siparişte</small>':'—')+'</td><td class="km-c">'+kmU(c.tot&&c.tot.avg)+'</td></tr>';}),'Veri yok.');
+  var cols=d.countries.slice(0,7).map(function(c){return c.c;});
+  var pT=dcT(['Ürün','Sipariş','Ort. ürün maliyeti'].concat(cols.map(function(c){return '<span title="'+esc(c)+'">'+flag(c)+'</span>';}),['Tüm ülkeler']),d.prods.map(function(p,i){
+    var stores=Object.keys(p.stores);
+    return '<tr><td class="km-p"><div class="km-pi" data-a="kmp" data-i="'+i+'">'+(p.img?'<img src="'+su(p.img)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<span class="km-ph"></span>')+'<span><b>'+esc(String(p.name).slice(0,70))+'</b><small>'+esc([p.sku,stores.join(' + ')].filter(Boolean).join(' · '))+'</small></span></div></td>'
+      +'<td>'+p.n+'</td><td class="km-c">'+kmU(p.prod&&p.prod.avg)+'</td>'+cols.map(function(c){return kmCell(p,c);}).join('')+'<td class="km-c"><b>'+kmU(p.all&&p.all.avg)+'</b></td></tr>';}),'Eşleşen ürün yok.');
+  S._kmProds=d.prods;S._kmCols=d.countries;S._kmG=d.gAvg;
+  return head+kpi
+    +'<div class="dc-grid"><div class="card dc-12"><h3>Ürüne göre ortalama '+esc(lbl)+' <span class="hint">satıra dokun: bütün ülkeler ve siparişler</span></h3>'
+    +'<div class="km-bar" style="margin:0 0 10px"><input type="search" placeholder="Ürün ya da SKU ara" value="'+esc(S.kmQ||'')+'" data-i="kmq" id="km_q"></div>'
+    +'<div class="km-m">'+pT+'</div><div class="hint" style="margin-top:6px">Yalnız tek ürünlü, tek adetli siparişler ürün ortalamasına girer'+(d.multi?' ('+d.multi+' çok ürünlü ya da çok adetli sipariş yalnız ülke tablosunda)':'')+'. Aynı 1688 ürünü farklı ilanlarda satıldıysa tek satırda birleşir.'+(!S.kmIvy&&d.ivyN?' Elle girilmiş maliyetli '+d.ivyN+' sipariş sayılmadı (kutuyu işaretleyince girer).':'')+' ≈ ile yazılanlar tahmindir: ürünün bilinen ülkedeki ortalaması × iki ülkenin genel ortalamaları arasındaki oran.</div></div>'
+    +'<div class="card dc-12"><h3>Ülkeye göre ortalama <span class="hint">bütün ürünler birlikte</span></h3>'+cT+'</div></div>';
+}
+VIEW.kmal=function(){return kmView();};
+ACT.kmseg=function(x){S[x.dataset.k]=x.dataset.v;render();};
+CHG.kmstore=function(x){S.kmStore=x.value;render();};
+CHG.kmivy=function(x){S.kmIvy=x.checked;store.set('oh_km_ivy',x.checked?'1':'0');render();};
+CHG.kmest=function(x){S.kmEst=x.checked;store.set('oh_km_est',x.checked?'1':'0');render();};
+INP.kmq=function(x){S.kmQ=x.value;clearTimeout(S._kmT);S._kmT=setTimeout(function(){var pos=x.selectionStart;render().then(function(){var y=$('#km_q');if(y){y.focus();try{y.setSelectionRange(pos,pos);}catch(e){}}});},220);};
+ACT.kmp=function(x){var p=(S._kmProds||[])[+x.dataset.i];if(!p)return;var G=S._kmG||{};
+  var known=Object.keys(p.cc).sort(function(a,b){return p.cc[b].v.n-p.cc[a].v.n;});
+  var est=(S._kmCols||[]).map(function(c){return c.c;}).filter(function(c){return !p.cc[c]&&p.est(c);});
+  var cRows=known.map(function(cn){var c=p.cc[cn];return '<tr><td>'+flag(cn)+' '+esc(cn)+'</td><td>'+c.v.n+'</td><td class="km-c"><b>'+kmU(c.v.avg)+'</b></td><td class="km-c">'+kmU(c.v.min)+' – '+kmU(c.v.max)+'</td><td class="km-c">'+(G[cn]?kmU(G[cn].avg):'—')+'</td></tr>';})
+    .concat(S.kmEst?est.map(function(cn){return '<tr><td>'+flag(cn)+' '+esc(cn)+'</td><td><span class="hint">veri yok</span></td><td class="km-c est">≈'+kmU(p.est(cn))+'</td><td></td><td class="km-c">'+kmU(G[cn].avg)+'</td></tr>';}):[]);
+  var oRows=p.rows.slice(0,60).map(function(r){return '<tr><td>#'+esc(r.o.etsyOrderId||r.o.id)+'</td><td>'+esc(fmtDate(r.o.created))+'</td><td>'+esc(r.store)+'</td><td>'+flag(r.cc)+'</td><td class="km-c">'+kmU(r.ship)+'</td><td class="km-c">'+kmU(r.prod)+'</td><td class="km-c">'+(r.tax?kmU(r.tax):'—')+'</td><td class="hint">'+esc(r.line||(r.src==='ivy'?'Ivy maliyeti':''))+'</td></tr>';});
+  modal('<h2>📦 '+esc(String(p.name).slice(0,90))+'</h2><p class="hint">'+esc([p.sku,Object.keys(p.stores).join(' + '),p.off?'1688 #'+p.off:''].filter(Boolean).join(' · '))+'</p>'
+    +'<h3>Ülkelere göre '+(S.kmShow==='total'?'toplam maliyet':'kargo')+'</h3><div class="tscroll" style="overflow:auto"><table class="ds-t"><thead><tr><th>Ülke</th><th>Sipariş</th><th>Bu ürün ort.</th><th>Aralık</th><th>Bütün ürünler ort.</th></tr></thead><tbody>'+cRows.join('')+'</tbody></table></div>'
+    +'<h3 style="margin-top:14px">Siparişler</h3><div class="tscroll" style="max-height:38vh;overflow:auto"><table class="ds-t"><thead><tr><th>Sipariş</th><th>Tarih</th><th>Mağaza</th><th>Ülke</th><th>Kargo</th><th>Ürün</th><th>Vergi</th><th>Hat</th></tr></thead><tbody>'+oRows.join('')+'</tbody></table></div>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:12px"><button class="pri" data-a="close">Tamam</button></div>',{cls:'wide'});};
+/* gezinme: Finans alanında yeni sekme; öğrencide Mağazam alanında */
+var __kmSO=spaceOf;spaceOf=function(v){if(v==='kmal'){if(S.role==='admin')return 'finance';if(S.role==='student')return 'shop';}return __kmSO.apply(this,arguments);};
+var __kmST=subTabs;subTabs=function(sp){var r=__kmST.apply(this,arguments);try{
+  if(sp==='finance'&&S.role==='admin'&&!r.some(function(x){return x[0]==='kmal';})){var i=r.findIndex(function(x){return x[0]==='dsc';});r.splice(i>=0?i+1:r.length,0,['kmal','Kargo maliyetleri']);}
+  if(sp==='shop'&&S.role==='student'&&!r.some(function(x){return x[0]==='kmal';})){var j=r.findIndex(function(x){return x[0]==='sDs';});r.splice(j>=0?j+1:r.length,0,['kmal','Kargo maliyetleri']);}}catch(e){}return r;};
+var __kmVV=validView;validView=function(v){if(v==='kmal')return S.role==='admin'||S.role==='student';return __kmVV.apply(this,arguments);};
+try{if(!STU_VIEWS.includes('kmal'))STU_VIEWS.push('kmal');}catch(e){}
+var __kmPP=palPages;palPages=function(){var r=__kmPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('truck'),label:'Kargo maliyetleri (ürün × ülke)',kw:'kargo maliyet ulke ortalama dropsure shipping cost country fiyat',run:function(){goView('kmal');}});}catch(e){}return r;};
+var __kmHR=hrItems;hrItems=function(){var L=__kmHR.apply(this,arguments);try{var g=L.find(function(x){return x[0]==='Para';});if(g)g[1].splice(1,0,['📦','Kargo maliyetleri','Her ürün hangi ülkeye ortalama kaç dolara gidiyor; mağaza mağaza ya da hepsi birlikte.',function(){goView('kmal');},'kargo maliyet ulke ortalama dropsure fiyat']);}catch(e){}return L;};
+try{OH_NEWS.push([40,'📦','Kargo maliyetleri','Dropsure verisinden: her ürün hangi ülkeye ortalama kaç dolara gidiyor. Finans › Kargo maliyetleri.','kmal']);}catch(e){}
 </script>
 </body>
 </html>
