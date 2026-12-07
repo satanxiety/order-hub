@@ -2597,6 +2597,7 @@ function adminHome(){
   if(late)A.push(actRow('red','alert',`${late} sipariş gecikmiş ya da bugün gönderilmeli`,'Ivy’nin ekranında da en üstte durur. Sorun varsa siparişi açıp not yaz.','data-v="urgent"'));
   if(soon)A.push(actRow('orange','clock',`${soon} siparişin gönderimine 1–2 gün kaldı`,'Depoya geldi mi, takip numarası girildi mi kontrol et.','data-v="todo" data-sort="urgent"'));
   if(nds)A.push(actRow('amber','truck',`${nds} kargo Etsy’de işaretlenmedi`,'Takip numarasını kopyala, Etsy’de “Mark as shipped” yap.','data-v="shippedDs"'));
+  {const kr=kgHomeRow();if(kr)A.push(kr);}   /* v36: kargo radarı */
   if(S.unread)A.push(actRow('blue','chat',`Ivy’den ${S.unread} okunmamış mesaj`,'Cevabın Ivy’nin yardım sayfasında görünür.','data-v="msgs"'));
   const F=((S.mentor&&S.mentor.students)||[]).filter(s=>(s.status||'active')==='active').map(stuFlags),sum=k=>F.reduce((a,f)=>a+(+f[k]||0),0);
   if(F.length&&(sum('hw')||sum('q')||sum('bk')))A.push(actRow('violet','cap','Öğrenciler seni bekliyor',[sum('hw')&&sum('hw')+' ödev onay bekliyor',sum('q')&&sum('q')+' mesaj',sum('bk')&&sum('bk')+' randevu talebi'].filter(Boolean).join(' · '),'data-go="mentor"'));
@@ -5517,6 +5518,162 @@ applyLoad=function(d){
   try{if(S.role==='admin'&&!S._dupWarned){const n=ohDupGroups().length;if(n){S._dupWarned=1;setTimeout(()=>toast(`🧹 ${n} sipariş iki kez kayıtlı · Eksikler › Tekrarlı sipariş › Birleştir`),1500);}}}catch(e){}
   return r;
 };
+
+/* ================= v36 (07.12.2026): 🚚 Kargo radarı ================= */
+/* Takip numarası çıkan siparişler tek ekranda: varış kontrolü (17TRACK ve taşıyıcı sitesi tek tıkla),
+   "Etsy'ye girilecek" kuyruğu (Etsy'de "No tracking" kalanlar dahil), takip bekleyenler son kargo tarihine göre.
+   Varış işareti siparişin not alanına "Arrived: YYYY-AA-GG" satırı olarak yazılır (yalnız yönetici);
+   Etsy ve Dropsure senkronları bu satıra dokunmaz. Öğrencide işaret yalnız o tarayıcıda tutulur. */
+(function(){var st=document.createElement('style');st.textContent=`
+.kg-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 4px}
+@media(max-width:800px){.kg-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kg-k{display:block;min-height:0;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface);text-align:left;cursor:pointer;font:inherit;font-weight:400;color:inherit;line-height:1.3}
+.kg-k:hover{border-color:var(--ink-2)}
+.kg-k b{display:block;font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kg-k span{font-size:12.5px;color:var(--ink-2)}.kg-k small{display:block;color:var(--ink-2);margin-top:2px;font-size:12px}
+.kg-k.hot b{color:#c2410c}.kg-k.ok b{color:var(--green)}
+.kg-rule{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;font-size:13px;color:var(--ink-2)}
+.kg-rule button{min-height:30px;font-size:12.5px;padding:4px 12px;border-radius:999px}
+.kg-rule button.on{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}
+.kg-btn{display:inline-flex;gap:6px;flex-wrap:wrap}
+.kg-btn a,.kg-btn button{display:inline-flex;align-items:center;min-height:28px;font-size:12px;font-weight:600;line-height:1.2;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;text-decoration:none;white-space:nowrap;cursor:pointer;font-family:inherit}
+.kg-btn a:hover,.kg-btn button:hover{border-color:var(--ink-2)}
+.kg-btn button.go{background:var(--green-bg);color:var(--green);border-color:transparent;font-weight:700}
+.kg-trk{font-variant-numeric:tabular-nums;cursor:pointer;font-weight:700;word-break:break-all}
+.kg-how{margin:0;padding-left:18px;line-height:1.7;font-size:13.5px}
+`;document.head.appendChild(st);})();
+
+function kgTrks(o){return String((o&&o.tracking)||'').split(/[\s,;]+/).map(function(x){return x.trim();}).filter(Boolean);}
+function kgLine(o,re){return String((o&&o.agentNote)||'').split('\n').find(function(l){return re.test(l);})||'';}
+/* Etsy'deki durum: none = Etsy'de gönderildi işareti yok · notrk = gönderildi ama takip no yok · ok = takip no girilmiş */
+function kgEtsy(o){var l=kgLine(o,/^Etsy: shipped/);if(!l)return {st:'none',sum:''};var sum=(l.split(' · ')[1]||'').trim();return {st:/no tracking/i.test(sum)?'notrk':'ok',sum:sum};}
+function kgLocal(k){try{return JSON.parse(store.get(k)||'{}')||{};}catch(e){return {};}}
+function kgCC(o){try{return DS_CC[String(o.country||'').trim()]||'';}catch(e){return '';}}
+/* Taşıyıcı: [Etsy'de seçilecek ad, taşıyıcının kendi takip sayfası (yoksa ''), varış ülkesinin kendi taşıyıcısı mı] */
+function kgCarrier(n,car,cc){
+  n=String(n||'').toUpperCase().replace(/\s/g,'');car=String(car||'');var e=encodeURIComponent(n);
+  if(/^(420\d{5})?9[2-5]\d{20}$/.test(n)||/^USPS$/i.test(car))return ['USPS','https://tools.usps.com/go/TrackConfirmAction?tLabels='+e,true];
+  if(/^1Z[A-Z0-9]{16}$/.test(n))return ['UPS','https://www.ups.com/track?tracknum='+e,true];
+  if(/^[A-Z]{2}\d{9}GB$/.test(n))return ['Royal Mail','https://www.royalmail.com/track-your-item#/tracking-results/'+e,cc==='GB'||!cc];
+  if(/^\d{16}$/.test(n)&&(cc==='CA'||/Canada Post/i.test(car)))return ['Canada Post','https://www.canadapost-postescanada.ca/track-reperage/en#/details/'+e,true];
+  if(/^GF[A-Z]{2}/.test(n))return ['Other · GOFO Express','',true];
+  if(/^UUS/.test(n))return ['Other · UniUni','',true];
+  if(/^SWX/.test(n))return ['Other · SwiftX','',true];
+  if(/^YT\d{16}$/.test(n))return ['Other · YunExpress','https://www.yuntrack.com/parcelTracking?id='+e,false];
+  if(/^WNB/.test(n))return ['Other · Wanb Express','',false];
+  if(/^(JD|JJD)\d+/.test(n))return ['DHL','https://www.dhl.com/global-en/home/tracking.html?tracking-id='+e,false];
+  if(/^[A-Z]{2}\d{9}[A-Z]{2}$/.test(n))return ['Other · '+(car&&!/^Dropsure/i.test(car)?car:'Posta '+n.slice(-2)),'',n.slice(-2)===cc];
+  return ['Other · '+(car&&!/^Dropsure/i.test(car)?car:'Standard shipping'),'',false];
+}
+function kg17(nums){return 'https://t.17track.net/en#nums='+nums.map(function(n){return encodeURIComponent(n);}).join(',');}
+/* Varış: {d:'2026-12-07', src:'not'|'yerel'|'etsy'|'teslim'} ya da null */
+function kgArr(o){
+  var l=kgLine(o,/^Arrived: /);if(l)return {d:l.slice(9,19),src:'not'};
+  var m=kgLocal('oh_kg_arr')[o.id];if(m)return {d:String(m),src:'yerel'};
+  if(o.status==='delivered')return {d:'',src:'teslim'};
+  var e=kgEtsy(o),n=kgTrks(o)[0]||'';
+  if(e.st==='ok'&&/in transit|out for delivery|deliver|attempt|pick ?up|arriv/i.test(e.sum)&&kgCarrier(n,o.carrier,kgCC(o))[2])return {d:'',src:'etsy'};
+  return null;
+}
+function kgRule(){return store.get('oh_kg_rule')==='now'?'now':'arr';}
+/* yöneticinin kendi aktif mağazaları: öğrenci mağazası, demo ve kapanmış mağaza sayılmaz */
+function kgOwn(){try{var stu={};Object.values((S.mentor&&S.mentor.students)||{}).forEach(function(x){if(x&&x.store)stu[x.store]=1;});
+  var L=(S.stores||[]).filter(function(s){var m={};try{m=shopMeta(s)||{};}catch(e){}return !stu[s]&&!/^Demo/i.test(s)&&!m.closed;});return L.length?L:(S.stores||[]);}catch(e){return S.stores||[];}}
+function kgScope(key){if(S.role!=='admin')return function(){return true;};
+  var k=key||S.kgStore||'own';if(k==='*')return function(){return true;};
+  if(k==='own'){var own=kgOwn();return function(o){return own.includes(o.store);};}
+  return function(o){return o.store===k;};}
+function kgData(key){
+  var done=kgLocal('oh_kg_done'),rule=kgRule(),now=Date.now(),inS=kgScope(key);
+  var O=(S.orders||[]).filter(function(o){return inS(o)&&!ohArch(o)&&o.status!=='cancelled';});
+  var T=O.filter(function(o){return kgTrks(o).length&&o.status!=='delivered';}).map(function(o){
+    var t1=dsLogAt(o,/tracking=|status=shipped/)||Date.parse(o.updated)||0;
+    return {o:o,trk:kgTrks(o),e:kgEtsy(o),arr:kgArr(o),days:t1?Math.max(0,Math.floor((now-t1)/864e5)):null,sb:daysTo(o.shipBy),done:done[o.id]||''};});
+  T=T.filter(function(x){return x.days==null||x.days<=60;});          /* 60 günden eski takip: artık bu ekranın işi değil */
+  var P=T.filter(function(x){return x.e.st!=='ok';});                 /* Etsy'de takip numarası henüz yok */
+  var check=rule==='arr'?P.filter(function(x){return !x.arr&&!x.done;}).sort(function(a,b){return (b.days||0)-(a.days||0);}):[];
+  var enter=P.filter(function(x){return !x.done&&(rule==='now'||x.arr);}).sort(function(a,b){return (a.sb==null?99:a.sb)-(b.sb==null?99:b.sb);});
+  var said=P.filter(function(x){return x.done;});
+  var way=T.filter(function(x){return x.e.st==='ok';}).sort(function(a,b){return (b.days||0)-(a.days||0);});
+  var wait=O.filter(function(o){return OPEN_ST.includes(o.status||'new')&&!kgTrks(o).length;}).map(function(o){return {o:o,sb:daysTo(o.shipBy)};}).sort(function(a,b){return (a.sb==null?999:a.sb)-(b.sb==null?999:b.sb);});
+  return {T:T,check:check,enter:enter,said:said,way:way,wait:wait,soon:wait.filter(function(x){return x.sb!=null&&x.sb<=2;}).length,rule:rule};
+}
+function kgBadge(){try{var d=kgData('own');return (d.enter.length+d.check.length)||0;}catch(e){return 0;}}
+function kgSb(sb,shipBy){if(sb==null)return '<span class="hint">—</span>';var d=esc(fmtDate(shipBy));
+  return sb<0?d+' <span class="dc-tag r">'+(-sb)+' gün geçti</span>':sb===0?d+' <span class="dc-tag r">bugün</span>':sb<=2?d+' <span class="dc-tag">'+sb+' gün</span>':d+' <span class="hint">'+sb+' gün</span>';}
+function kgEtsySt(x){return x.e.st==='none'?'<span class="dc-tag">Etsy’de gönderilmedi</span>':x.e.st==='notrk'?'<span class="dc-tag r">Etsy’de takip no yok</span>':'<span class="dc-tag g">'+esc(x.e.sum||'takipli')+'</span>';}
+function kgLinks(x){var o=x.o,cc=kgCC(o);
+  return x.trk.map(function(n){var c=kgCarrier(n,o.carrier,cc);
+    return '<a href="'+esc(kg17([n]))+'" target="_blank" rel="noopener">17TRACK ↗</a>'+(c[1]?'<a href="'+esc(c[1])+'" target="_blank" rel="noopener">'+esc(c[0].replace(/^Other · /,''))+' ↗</a>':'');}).join('');}
+function kgTrkCell(x){var o=x.o,cc=kgCC(o);
+  return x.trk.map(function(n){return '<span class="kg-trk" data-copy="'+esc(n)+'" title="Kopyalamak için tıkla">'+esc(n)+'</span>';}).join('<br>')+'<div class="hint">'+esc(String(o.carrier||'').replace(/^Dropsure · /,'')||kgCarrier(x.trk[0],o.carrier,cc)[0].replace(/^Other · /,''))+'</div>';}
+function kgOrd(o){return '<b>#'+esc(o.etsyOrderId||o.id)+'</b>'+(S.role==='admin'&&S._kgMulti?'<div class="hint">'+esc(o.store)+'</div>':'');}
+async function kargoView(){
+  var adm=S.role==='admin',own=adm?kgOwn():[];
+  if(adm&&S.kgStore&&S.kgStore!=='own'&&S.kgStore!=='*'&&!S.stores.includes(S.kgStore))S.kgStore='own';
+  var sk=adm?(S.kgStore||'own'):'';S._kgMulti=adm&&(sk==='*'||(sk==='own'&&own.length>1));
+  var d=kgData();
+  var kpi='<div class="kg-kpi">'
+    +'<button class="kg-k '+(d.check.length?'hot':'ok')+'" data-kg="check"><span>Varış kontrolü bekleyen</span><b>'+d.check.length+'</b><small>takip no var, varış ülkesine ulaştığı işaretlenmedi</small></button>'
+    +'<button class="kg-k '+(d.enter.length?'hot':'ok')+'" data-kg="enter"><span>Etsy’ye girilecek takip no</span><b>'+d.enter.length+'</b><small>'+(d.rule==='arr'?'varış ülkesine ulaşanlar':'takip numarası çıkan her sipariş')+'</small></button>'
+    +'<button class="kg-k '+(d.soon?'hot':'')+'" data-kg="wait"><span>Takip bekleyen sipariş</span><b>'+d.wait.length+'</b><small>'+(d.soon?d.soon+' tanesinin son kargo tarihi 2 gün içinde ya da geçti':'yakın son kargo tarihi yok')+'</small></button>'
+    +'<button class="kg-k" data-kg="way"><span>Etsy’de takipli, yolda</span><b>'+d.way.length+'</b><small>teslim edilince kendiliğinden düşer</small></button></div>';
+  var rule='<div class="kg-rule"><span>Takip numarasını Etsy’ye ne zaman giriyorsun?</span><button class="'+(d.rule==='arr'?'on':'')+'" data-a="kgrule" data-r="arr">Varış ülkesine ulaşınca</button><button class="'+(d.rule==='now'?'on':'')+'" data-a="kgrule" data-r="now">Takip çıkar çıkmaz</button></div>';
+  var all=d.check.reduce(function(a,x){return a.concat(x.trk);},[]);
+  var cT=dcT(['Sipariş','Ülke','Takip no (kopyalamak için tıkla)','Kaç gündür','Etsy','Kontrol et',''],d.check.map(function(x){var o=x.o;
+    return '<tr><td>'+kgOrd(o)+'<div class="hint">'+dcName(o)+'</div></td><td>'+flag(o.country)+'</td><td class="ds-num">'+kgTrkCell(x)+'</td><td>'+(x.days==null?'—':x.days+' gün')+'</td><td>'+kgEtsySt(x)+'</td><td><span class="kg-btn">'+kgLinks(x)+'</span></td><td><span class="kg-btn"><button class="go" data-a="kgarr" data-id="'+esc(o.id)+'" data-on="1">Vardı ✓</button></span></td></tr>';}),
+    'Varış kontrolü bekleyen takip numarası yok.');
+  var eT=dcT(['Sipariş','Ürün','Takip no (kopyalamak için tıkla)','Etsy’de taşıyıcı','Durum','Son kargo tarihi',''],d.enter.map(function(x){var o=x.o,c=kgCarrier(x.trk[0],o.carrier,kgCC(o));
+    return '<tr><td>'+kgOrd(o)+' '+flag(o.country)+'</td><td>'+dcName(o)+'</td><td class="ds-num">'+kgTrkCell(x)+'</td><td><b>'+esc(c[0])+'</b></td><td>'+kgEtsySt(x)+(x.arr&&x.arr.d?'<div class="hint">vardı: '+esc(fmtDate(x.arr.d))+'</div>':'')+'</td><td>'+(x.e.st==='notrk'?'<span class="hint">Etsy’de gönderildi işaretli</span>':kgSb(x.sb,o.shipBy))+'</td><td><span class="kg-btn"><a href="https://www.etsy.com/your/orders/sold?order_id='+encodeURIComponent(o.etsyOrderId)+'" target="_blank" rel="noopener">Etsy’de aç ↗</a><button data-a="kgdone" data-id="'+esc(o.id)+'" data-on="1">Girdim ✓</button>'+(x.arr&&(x.arr.src==='not'||x.arr.src==='yerel')?'<button data-a="kgarr" data-id="'+esc(o.id)+'" data-on="0" title="Varış işaretini kaldır">↩ Varmadı</button>':'')+'</span></td></tr>';}),
+    d.rule==='arr'?'Varış ülkesine ulaşıp Etsy’ye girilmemiş takip numarası yok.':'Etsy’ye girilmemiş takip numarası yok.');
+  var wT=dcT(['Sipariş','Ürün','Ülke','Aşama','Son kargo tarihi'],d.wait.slice(0,60).map(function(x){var o=x.o;
+    return '<tr><td>'+kgOrd(o)+'</td><td>'+dcName(o)+'</td><td>'+flag(o.country)+'</td><td><span class="pill p-'+esc(o.status||'new')+'">'+esc(t('st_'+(o.status||'new')))+'</span>'+(dsNoteOf(o)?' <span class="hint">Dropsure’a ödendi</span>':'')+'</td><td>'+kgSb(x.sb,o.shipBy)+'</td></tr>';}),
+    'Takip numarası bekleyen açık sipariş yok.');
+  var yT=dcT(['Sipariş','Ülke','Takip no','Etsy’nin gördüğü durum','Kontrol et'],d.way.slice(0,40).map(function(x){var o=x.o;
+    return '<tr><td>'+kgOrd(o)+'<div class="hint">'+dcName(o)+'</div></td><td>'+flag(o.country)+'</td><td class="ds-num">'+kgTrkCell(x)+'</td><td>'+kgEtsySt(x)+'</td><td><span class="kg-btn">'+kgLinks(x)+'</span></td></tr>';}),
+    'Etsy’de takipli yolda sipariş yok.');
+  var said=d.said.length?'<div class="hint" style="margin-top:8px">'+d.said.length+' sipariş “girdim” diye işaretli; Etsy senkronu doğrulayınca listeden kendiliğinden düşer. '+d.said.map(function(x){return '<button class="sm" data-a="kgdone" data-id="'+esc(x.o.id)+'" data-on="0">#'+esc(x.o.etsyOrderId)+' geri al</button>';}).join(' ')+'</div>':'';
+  var head=vhead('Kargo radarı','Takip numarası çıkan paketler nerede, hangisi Etsy’ye girilecek, hangi siparişin süresi doluyor.',(adm&&S.stores.length>1?'<select data-c="kgstore" style="min-width:200px">'+[['own','Kendi mağazalarım'+(own.length?' ('+own.join(', ')+')':'')]].concat(S.stores.map(function(s){return [s,s];}),[['*',t('store_all')]]).map(function(p){return '<option value="'+esc(p[0])+'" '+(sk===p[0]?'selected':'')+'>'+esc(p[1])+'</option>';}).join('')+'</select>':''))+subtabsHTML();
+  return head+kpi+rule+'<div class="dc-grid">'
+    +(d.rule==='now'?'<div class="card dc-12" id="kg_check"><h3>Varış kontrolü</h3><div class="dc-ok">“Takip çıkar çıkmaz” kuralı seçili: varış beklenmez, takip numarası çıkan sipariş doğrudan aşağıdaki listeye düşer.</div></div>':
+     '<div class="card dc-12" id="kg_check"><h3>Varış kontrolü <span class="hint">paket varış ülkesindeki taşıyıcıya ulaştı mı?</span></h3>'
+      +(all.length>1?'<div class="kv" style="margin:0 0 8px"><a class="trk" href="'+esc(kg17(all.slice(0,40)))+'" target="_blank" rel="noopener">🚚 '+Math.min(all.length,40)+' numaranın hepsini 17TRACK’te tek sayfada aç ↗</a></div>':'')
+      +cT+'<div class="hint" style="margin-top:6px">Takip sayfasında paket varış ülkesinde görünüyorsa “Vardı ✓”e bas'+(adm?'':' (işaret yalnız bu tarayıcıda tutulur)')+'. “Label created” ya da “We’re expecting your parcel” yazıyorsa paket henüz o ülkenin taşıyıcısına ulaşmamıştır.</div></div>')
+    +'<div class="card dc-12" id="kg_enter"><h3>Etsy’ye girilecek takip numaraları <span class="hint">numarayı kopyala, Etsy’de siparişi aç, taşıyıcıyı seç</span></h3>'+eT+said+'</div>'
+    +'<div class="card dc-6" id="kg_wait"><h3>Takip bekleyenler <span class="hint">son kargo tarihine göre</span></h3>'+wT+(d.wait.length>60?'<div class="hint">İlk 60 sipariş gösteriliyor.</div>':'')+'</div>'
+    +'<div class="card dc-6" id="kg_way"><h3>Etsy’de takipli, yolda</h3>'+yT+'</div>'
+    +'<div class="card dc-12"><h3>Nasıl çalışır?</h3><ol class="kg-how"><li>Dropsure senkronu takip numarasını getirir; sipariş “Varış kontrolü” listesine düşer.</li><li>17TRACK ya da taşıyıcı sitesinden bak. Paket varış ülkesindeki taşıyıcıya geçtiyse “Vardı ✓”.</li><li>Sipariş “Etsy’ye girilecek” listesine geçer. “Etsy’de taşıyıcı” sütunu Etsy’deki açılır listede ne seçeceğini söyler; “Other” yazanlarda adı elle yazarsın.</li><li>Etsy senkronu takip numarasını görünce sipariş “Etsy’de takipli” listesine iner. Etsy’de “gönderildi” işaretli ama takip numarası girilmemiş siparişler de kırmızı etiketle burada görünür.</li></ol></div>'
+    +'</div>';
+}
+VIEW.kargo=function(){return kargoView();};
+AFTER.kargo=function(){var box=$('#app');if(!box)return;box.querySelectorAll('[data-kg]').forEach(function(b){b.onclick=function(){var el=document.getElementById('kg_'+b.dataset.kg);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};});};
+CHG.kgstore=function(x){S.kgStore=x.value;render();};
+ACT.kgrule=function(x){store.set('oh_kg_rule',x.dataset.r==='now'?'now':'arr');S._shell=null;render();};
+ACT.kgdone=function(x){var m=kgLocal('oh_kg_done');if(x.dataset.on==='1')m[x.dataset.id]=trToday();else delete m[x.dataset.id];store.set('oh_kg_done',JSON.stringify(m));S._shell=null;render();};
+ACT.kgarr=async function(x){
+  var o=(S.orders||[]).find(function(r){return String(r.id)===String(x.dataset.id);});if(!o)return;
+  var on=x.dataset.on==='1',d=trToday();
+  if(S.role==='admin'){
+    var lines=String(o.agentNote||'').split('\n').filter(function(l){return l&&!/^Arrived: /.test(l);});if(on)lines.push('Arrived: '+d);
+    var note=lines.join('\n');x.disabled=true;
+    try{await api('saveOrder',S.pass,{id:o.id,agentNote:note});o.agentNote=note;toast(on?'Vardı olarak işaretlendi ✓':'Varış işareti kaldırıldı');}
+    catch(e){x.disabled=false;oops('Kaydedilemedi: '+(e.message||e));return;}
+  }else{var m=kgLocal('oh_kg_arr');if(on)m[o.id]=d;else delete m[o.id];store.set('oh_kg_arr',JSON.stringify(m));}
+  S._shell=null;render();
+};
+/* gezinme: Kokpit alanına yeni sekme */
+var __kgSO=spaceOf;spaceOf=function(v){if(v==='kargo'&&S.role!=='agent')return 'kokpit';return __kgSO.apply(this,arguments);};
+var __kgST=subTabs;subTabs=function(sp){var r=__kgST.apply(this,arguments);try{if(sp==='kokpit'&&S.role!=='agent'&&r.length&&!r.some(function(x){return x[0]==='kargo';}))r.push(['kargo','Kargo radarı',kgBadge()]);}catch(e){}return r;};
+var __kgVV=validView;validView=function(v){if(v==='kargo')return S.role==='admin'||S.role==='student';return __kgVV.apply(this,arguments);};
+try{if(!STU_VIEWS.includes('kargo'))STU_VIEWS.push('kargo');}catch(e){}
+var __kgPP=palPages;palPages=function(){var r=__kgPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('truck'),label:'Kargo radarı',kw:'kargo takip tracking varış 17track etsy gönderim shipping',run:function(){goView('kargo');}});}catch(e){}return r;};
+/* Bugün sayfası: radar satırı */
+function kgHomeRow(){try{var d=kgData('own');if(!d.check.length&&!d.enter.length)return '';
+  return actRow('amber','truck','Kargo radarı: '+[d.check.length&&d.check.length+' paket varış kontrolü bekliyor',d.enter.length&&d.enter.length+' takip no Etsy’ye girilecek'].filter(Boolean).join(' · '),'Takip sayfalarını tek tıkla aç, varanı işaretle, Etsy’ye gireceklerini gör.','data-v="kargo"');}catch(e){return '';}}
+/* yöneticiye bir kez haber ver */
+var __kgAL=applyLoad;applyLoad=function(d){var r=__kgAL.apply(this,arguments);
+  try{if(S.role==='admin'&&!store.get('oh_news36')){store.set('oh_news36','1');setTimeout(function(){toast('🆕 Yeni: Kargo radarı · Kokpit › Kargo radarı');},2500);}}catch(e){}
+  return r;};
 </script>
 </body>
 </html>
