@@ -8065,6 +8065,254 @@ var __pzOVV=validView;validView=function(v){if(v==='pzozet')return S.role==='adm
 VIEW.pazar=function(){S.view=S.role==='admin'?'pzozet':'pin';return VIEW[S.view]();};
 var __pzOPP=palPages;palPages=function(){var r=__pzOPP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('mega'),label:'Pazarlama özeti',kw:'pazarlama ozet pinterest buybox takip reklam oyun pano',run:function(){goView('pzozet');}});}catch(e){}return r;};
 try{OH_NEWS.push([56,'📣','Pazarlama özeti','Pazarlama’ya girince tek ekranda: Pinterest, buybox, takip mesajları, reklam adayları ve oyun görevleri.','pzozet']);}catch(e){}
+
+/* ================= v57 (07.12.2026): ⚔️ Kıvılcım'ın Kargo Yolculuğu (boşta ilerleyen macera) ================= */
+/* Kullanıcı isteği (07.12 23:40): "Steam'deki idle desktop hero RPG tarzı bir şey." Türün mekaniği, özgün tema ve
+   karakterle (başka oyunun adı, görseli, karakteri kullanılmadı):
+   - Ekranın altında hep duran şerit: Kıvılcım kargo yolunda kendi kendine yürür, e-ticaret canavarlarıyla savaşır.
+     Her bölge 10 aşama, 10. aşama boss (30 sn süre). Bölgeler: Tedarik Pazarı, Depo Labirenti, Gümrük Kapısı,
+     Okyanus Rotası, Son Kilometre, Yorum Kalesi; sonra II, III… diye zorlaşarak döner.
+   - Ganimet: silah / zırh / tılsım, 6 nadirlik (Sıradan → RGB). Daha güçlüsü kendiliğinden takılır; altınla güçlendirilir.
+   - Kahramanın temel gücü sipariş XP'sinden gelen seviye (v52). Her yeni sipariş bir "Sipariş sandığı": en az Nadir
+     eşya, altın yağmuru, 10 dk Coşku (×2 saldırı ve +%100 altın). Görev ödülü almak 15 dk Coşku verir.
+   - Sen yokken: sayfa kapalıyken geçen süre geri dönünce yarım verimle hesaplanır (en çok 12 saat); sekme arka plandayken
+     tam verim. Durum oyun planında (rpg alanı): tarayıcıya 10 sn'de bir, sunucuya 5 dk'da bir yazılır.
+   Yalnız yönetici. Ivy ve öğrenciler görmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.rpg-bar{position:fixed;left:calc(var(--rail-w,236px) + 16px);right:max(16px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));height:78px;z-index:35;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.35);background:#0b1030;color:#fff;user-select:none;-webkit-user-select:none}
+.rpg-bar canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rpg-hud{position:absolute;left:12px;top:7px;right:84px;display:flex;gap:12px;align-items:center;font:700 12px/1.2 system-ui,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.7);pointer-events:none;white-space:nowrap;overflow:hidden}
+.rpg-hud .g{color:#ffd23b}.rpg-hud .b{color:#ff9a4b}.rpg-hud .d{opacity:.85}
+.rpg-btns{position:absolute;right:8px;top:7px;display:flex;gap:6px}
+.rpg-btns button{min-height:28px;width:32px;padding:0;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.35);color:#fff;font-size:14px;cursor:pointer;line-height:1}
+.rpg-btns button:hover,.rpg-btns button:focus-visible{background:rgba(255,255,255,.18)}
+.rpg-msg{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:800 12.5px/1.3 system-ui,sans-serif;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.3);pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.rpg-msg[hidden]{display:none}
+.rpg-pill{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:35;display:flex;gap:8px;align-items:center;min-height:36px;padding:6px 14px;border-radius:999px;background:#0b1030;color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 24px rgba(0,0,0,.3);font:700 12.5px/1 system-ui,sans-serif;cursor:pointer}
+body.rpg-on #app{padding-bottom:120px}
+@media(max-width:760px){.rpg-bar{left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));height:66px}
+  .rpg-pill{bottom:calc(76px + env(safe-area-inset-bottom,0px));right:max(10px,env(safe-area-inset-right,0px))}body.rpg-on #app{padding-bottom:calc(176px + env(safe-area-inset-bottom,0px))}.rpg-hud{gap:8px;font-size:11px}}
+.rpg-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}
+.rpg-stats div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}.rpg-stats span{display:block;font-size:11.5px;color:var(--ink-2)}.rpg-stats b{font-size:17px}
+.rpg-prog{height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden;margin:6px 0}.rpg-prog i{display:block;height:100%;background:linear-gradient(90deg,#ff8a3b,#ffd23b)}
+.rpg-it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rpg-it:first-of-type{border-top:0}
+.rpg-ie{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:23px;background:var(--surface-2);border:2px solid var(--rc,#999)}
+.rpg-it b{font-size:13.5px}.rpg-it small{display:block;font-size:12px;color:var(--ink-2)}
+.rpg-inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.rpg-card{border:2px solid var(--rc,#999);border-radius:12px;padding:8px;font-size:12px;display:grid;gap:4px;min-width:0}.rpg-card .e{font-size:22px;line-height:1}.rpg-card b{font-size:12.5px}
+.rpg-card .kv{gap:4px;flex-wrap:wrap}.rpg-card button{min-height:28px;font-size:12px;padding:2px 8px}
+.rpg-rgb{border-color:transparent!important;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(90deg,#ff3b6b,#ffd23b,#3bd16b,#3bc8ff,#a35bff) border-box}
+.rpg-rep{border-left:4px solid #ffd23b;background:color-mix(in srgb,#ffd23b 14%,var(--surface));padding:8px 12px;border-radius:10px;font-size:13px;margin-bottom:10px}
+`;document.head.appendChild(st);})();
+
+/* ---------- dünya, eşya, sayı ---------- */
+var RPG_Z=[
+  {n:'Tedarik Pazarı',bg:['#1d1640','#4a2f7a'],m:['🦗','🐀','🕷️'],mn:['Fiyat Kurdu','Sahte Ürün Faresi','Ağ Örümceği'],boss:{e:'🧛',n:'Kartel Tedarikçi'}},
+  {n:'Depo Labirenti',bg:['#10202f','#2e5576'],m:['👻','🕸️','📦'],mn:['Kayıp Koli Hayaleti','Bant Ağı','Mimik Koli'],boss:{e:'🗿',n:'Depo Bekçisi'}},
+  {n:'Gümrük Kapısı',bg:['#2a1a10','#71502f'],m:['🦇','👾','📜'],mn:['Evrak Yarasası','Vergi Canavarı','Sonsuz Form'],boss:{e:'👹',n:'Gümrük Lordu'}},
+  {n:'Okyanus Rotası',bg:['#08202f','#176282'],m:['🦀','🦈','🌊'],mn:['Konteyner Yengeci','Rota Köpekbalığı','Fırtına Dalgası'],boss:{e:'🐙',n:'Kraken Konteyner'}},
+  {n:'Son Kilometre',bg:['#0f2a1d','#2f7352'],m:['👺','🌫️','🐕'],mn:['Gecikme Goblini','Yanlış Adres Sisi','Kapı Bekçisi Köpek'],boss:{e:'🤴',n:'Gecikme Kralı'}},
+  {n:'Yorum Kalesi',bg:['#2a0f1d','#7a2f52'],m:['🤖','💬','🌀'],mn:['Spam Golemi','Kötü Yorum Balonu','İade Girdabı'],boss:{e:'🐉',n:'Tek Yıldız Ejderhası'}}];
+var RPG_RAR=[{n:'Sıradan',c:'#9aa0a6',m:1},{n:'Sağlam',c:'#2fbf5f',m:1.45},{n:'Nadir',c:'#3b8bff',m:2.1},{n:'Destansı',c:'#a35bff',m:3.1},{n:'Efsanevi',c:'#ff8a2b',m:4.6},{n:'RGB',c:'rgb',m:7}];
+var RPG_SL={w:{n:'Silah',e:['🗡️','⚔️','🔪','🪓','🔱'],nm:['Kargo Bıçağı','Koli Kesici','Bant Kılıcı','Etiket Hançeri','Teslimat Baltası']},
+  a:{n:'Zırh',e:['🛡️','🥋','🧥','🦺','🛡️'],nm:['Kabarcıklı Zırh','Karton Kalkan','Streç Pelerin','Palet Göğüslüğü','Köşebent Zırh']},
+  c:{n:'Tılsım',e:['💍','📿','🔮','🧿','💍'],nm:['Barkod Yüzüğü','Takip Tılsımı','Beş Yıldız Kolyesi','Gümrük Mührü','Şans Etiketi']}};
+var RPG_PF=['Bantlı','Barkodlu','Gümrüksüz','Hızlı','Ekspres','Sigortalı','Kırılmaz','Takipli','Parlak','Yıldızlı'];
+var RPG_ROM=['','II','III','IV','V','VI','VII','VIII','IX','X'];
+var rpgRnd=Math.random;
+function rpgFmt(n){n=+n||0;if(n<1000)return String(Math.floor(n));var u=[[1e15,'Kt'],[1e12,'Tn'],[1e9,'Mr'],[1e6,'Mn'],[1e3,'B']];for(var i=0;i<u.length;i++)if(n>=u[i][0])return (n/u[i][0]).toFixed(n/u[i][0]<10?1:0).replace('.',',')+' '+u[i][1];return String(Math.floor(n));}
+function rpgDur(s){s=Math.floor(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' sa '+m+' dk':m?m+' dk':s+' sn';}
+function rpgZone(z){var b=RPG_Z[z%RPG_Z.length],t=Math.floor(z/RPG_Z.length);return {n:b.n+(t?' '+RPG_ROM[Math.min(9,t)]:''),bg:b.bg,m:b.m,mn:b.mn,boss:b.boss};}
+function rpgSt(st){var z=Math.floor((st-1)/10);return (z+1)+'-'+(((st-1)%10)+1);}
+function rpgMon(st){var z=Math.floor((st-1)/10),k=((st-1)%10)+1,boss=k===10,Z=rpgZone(z),i=(st*7+k)%Z.m.length;
+  return {st:st,z:z,k:k,boss:boss,zn:Z.n,bg:Z.bg,hp:20*Math.pow(1.15,st)*(boss?8:1),atk:2*Math.pow(1.13,st)*(boss?2.5:1),gold:2*Math.pow(1.12,st)*(boss?12:1),e:boss?Z.boss.e:Z.m[i],n:boss?Z.boss.n:Z.mn[i]};}
+function rpgItemStats(it){var m=RPG_RAR[it.r].m*Math.pow(1.08,it.up||0),b=Math.pow(1.12,it.il);
+  if(it.s==='w')return {atk:2.2*b*m,hp:0,crit:0,gold:0};if(it.s==='a')return {atk:0,hp:14*b*m,crit:0,gold:0};
+  return {atk:0.6*b*m,hp:0,crit:2+it.r*3,gold:5+it.r*8};}
+function rpgPower(it){var s=rpgItemStats(it);return s.atk*3+s.hp*0.5+s.crit*20+s.gold*5;}
+function rpgName(it){return RPG_PF[it.p%RPG_PF.length]+' '+RPG_SL[it.s].nm[it.n%RPG_SL[it.s].nm.length];}
+function rpgEmo(it){return RPG_SL[it.s].e[it.e%RPG_SL[it.s].e.length];}
+function rpgStatTxt(it){var s=rpgItemStats(it);return it.s==='w'?'Saldırı +'+rpgFmt(s.atk):it.s==='a'?'Can +'+rpgFmt(s.hp):'Kritik +%'+s.crit+' · Altın +%'+s.gold+' · Saldırı +'+rpgFmt(s.atk);}
+function rpgUpCost(it){return Math.round(15*Math.pow(1.12,it.il)*Math.pow(1.25,it.up||0)*RPG_RAR[it.r].m);}
+function rpgSell(it){return Math.round(5*Math.pow(1.12,it.il)*RPG_RAR[it.r].m*Math.pow(1.1,it.up||0));}
+function rpgStats(R,lv,now){var atk=6+2.2*lv,hp=60+14*lv,crit=5,gold=0;
+  ['w','a','c'].forEach(function(k){var it=R.eq[k];if(!it)return;var s=rpgItemStats(it);atk+=s.atk;hp+=s.hp;crit+=s.crit;gold+=s.gold;});
+  var bf=(R.buff||0)>(now||Date.now());crit=Math.min(60,crit);if(bf){atk*=2;gold+=100;}return {lv:lv,atk:atk,hp:hp,crit:crit,gold:gold,buff:bf,dps:atk*(1+crit/100)};}
+function rpgRar(boost){var r=rpgRnd(),c=[0.55,0.82,0.94,0.985,0.998,1],i=0;while(i<5&&r>c[i])i++;return Math.min(5,i+(boost||0));}
+function rpgInvAdd(R,it){R.inv.push(it);if(R.inv.length>24){R.inv.sort(function(a,b){return rpgPower(a)-rpgPower(b);});var x=R.inv.shift();R.gold+=rpgSell(x);}}
+function rpgDrop(R,il,boost,ev){var s=['w','a','c'][Math.floor(rpgRnd()*3)%3],it={id:(R.nid=(R.nid||1)+1),s:s,r:rpgRar(boost),il:Math.max(1,Math.round(il)),up:0,n:Math.floor(rpgRnd()*5),p:Math.floor(rpgRnd()*RPG_PF.length),e:Math.floor(rpgRnd()*5)};
+  R.found=(R.found||0)+1;var cur=R.eq[s];
+  if(!cur||rpgPower(it)>rpgPower(cur)){if(cur)rpgInvAdd(R,cur);R.eq[s]=it;if(ev)ev('equip',it);}else{rpgInvAdd(R,it);if(ev)ev('drop',it);}return it;}
+function rpgNew(now){var R={v:1,st:1,best:1,kills:0,gold:0,inv:[],eq:{w:null,a:null,c:null},auto:true,retry:0,buff:0,tk:0,bosses:0,found:0,chests:0,nid:1,last:now||Date.now(),ot:0};
+  ['w','a','c'].forEach(function(s){R.eq[s]={id:++R.nid,s:s,r:1,il:1,up:0,n:0,p:3,e:0};});return R;}
+
+/* bir adım (gerçek zamanlı, dt saniye) */
+function rpgStep(R,dt,S2,now,ev){
+  if(R.faint>0){R.faint=Math.max(0,R.faint-dt);if(R.faint===0){R.hhp=S2.hp;R.mhp=null;}return;}
+  if(!R.auto&&R.retry&&now>=R.retry){R.auto=true;R.retry=0;}
+  var M=rpgMon(R.st);if(R.mhp==null||R.mhp>M.hp)R.mhp=M.hp;if(R.hhp==null||R.hhp>S2.hp)R.hhp=S2.hp;
+  var cr=rpgRnd()<S2.crit/100,d=S2.atk*dt*(cr?2:1);R.mhp-=d;if(ev)ev('hit',{d:d,cr:cr});
+  R.hhp=Math.min(S2.hp,R.hhp-M.atk*dt+S2.hp*0.03*dt);
+  if(M.boss)R.bt=(R.bt||0)+dt;
+  if(R.mhp<=0){var g=M.gold*(1+S2.gold/100);R.gold+=g;R.tk=(R.tk||0)+1;if(ev)ev('kill',{g:g,M:M});
+    if(M.boss||rpgRnd()<0.04)rpgDrop(R,M.st,M.boss?2:0,ev);
+    if(M.boss){R.bt=0;R.bosses=(R.bosses||0)+1;R.st++;R.kills=0;if(ev)ev('boss',M);}
+    else{R.kills=(R.kills||0)+1;if(R.kills>=10&&R.auto){R.st++;R.kills=0;}}
+    R.best=Math.max(R.best||1,R.st);R.mhp=null;return;}
+  if(M.boss&&R.bt>=30){R.bt=0;R.st=Math.max(1,R.st-1);R.kills=0;R.auto=false;R.retry=now+60000;R.mhp=null;if(ev)ev('bossfail',M);return;}
+  if(R.hhp<=0){R.faint=5;R.hhp=0;R.mhp=null;R.kills=0;R.bt=0;if(R.st>1){R.st--;R.auto=false;R.retry=now+60000;}if(ev)ev('faint',M);}
+}
+/* toplu ilerleme (sekme kapalı / arka planda): eff verim, en çok 12 saat */
+function rpgOffline(R,sec,lv,eff,now){
+  var rep={sec:sec,kills:0,gold:0,items:0,st0:R.st,st1:R.st,boss:0},t=Math.min(sec,12*3600),S2=rpgStats(R,lv,now),guard=0,drops=0;
+  while(t>0.5&&guard++<6000){var M=rpgMon(R.st),ttk=Math.max(0.5,M.hp/S2.dps),ok=(M.atk-S2.hp*0.03)*ttk<S2.hp,g;
+    if(M.boss){if(ok&&ttk<=30){t-=ttk;g=M.gold*(1+S2.gold/100)*eff;R.gold+=g;rep.gold+=g;rep.kills++;rep.boss++;R.bosses=(R.bosses||0)+1;R.st++;R.kills=0;drops+=1;continue;}
+      t-=Math.min(30,ttk);R.st=Math.max(1,R.st-1);R.kills=0;R.auto=false;continue;}
+    if(!ok){t-=5;if(R.st<=1)break;R.st--;R.kills=0;R.auto=false;continue;}
+    var per=ttk+0.6,n;
+    if(R.auto===false){var ft=Math.min(t,60);n=Math.floor(ft/per);t-=ft;R.auto=true;R.retry=0;}
+    else{n=Math.min(Math.floor(t/per),10-(R.kills||0));if(n<1)break;t-=n*per;R.kills=(R.kills||0)+n;if(R.kills>=10){R.st++;R.kills=0;}}
+    g=n*M.gold*(1+S2.gold/100)*eff;R.gold+=g;rep.gold+=g;rep.kills+=n;drops+=n*0.04*eff;}
+  var k=Math.min(8,Math.floor(drops));for(var i=0;i<k;i++)rpgDrop(R,R.st,0);rep.items=k;R.tk=(R.tk||0)+rep.kills;
+  R.best=Math.max(R.best||1,R.st);rep.st1=R.st;R.mhp=null;R.hhp=null;R.faint=0;R.bt=0;return rep;}
+/* sipariş sandığı: her yeni sipariş */
+function rpgOrderChest(R,cnt,now,ev){var out=[],n=Math.min(cnt,10);
+  for(var i=0;i<n;i++){var M=rpgMon(Math.max(1,R.best||R.st)),g=M.gold*30;R.gold+=g;out.push({g:g,it:rpgDrop(R,Math.max(R.st,R.best||1),2,ev)});}
+  R.buff=Math.min(now+2*3600000,Math.max(R.buff||0,now)+cnt*10*60000);R.chests=(R.chests||0)+cnt;return out;}
+function rpgBuffAdd(R,min,now){R.buff=Math.min(now+2*3600000,Math.max(R.buff||0,now)+min*60000);}
+/* temizlik (sunucudan / tarayıcıdan gelen durum) */
+function rpgNum(v,max){var n=+v;return isFinite(n)?Math.max(0,Math.min(n,max)):0;}
+function rpgItemNorm(it){if(!it||typeof it!=='object'||['w','a','c'].indexOf(it.s)<0)return null;
+  return {id:Math.floor(rpgNum(it.id,1e9)),s:it.s,r:Math.floor(rpgNum(it.r,5)),il:Math.max(1,Math.floor(rpgNum(it.il,9999))),up:Math.floor(rpgNum(it.up,999)),n:Math.floor(rpgNum(it.n,99)),p:Math.floor(rpgNum(it.p,99)),e:Math.floor(rpgNum(it.e,99))};}
+function rpgNormR(x){if(!x||typeof x!=='object')return null;
+  var R={v:1,st:Math.max(1,Math.floor(rpgNum(x.st,9999))),best:Math.max(1,Math.floor(rpgNum(x.best,9999))),kills:Math.floor(rpgNum(x.kills,10)),gold:rpgNum(x.gold,1e30),
+    inv:(Array.isArray(x.inv)?x.inv:[]).map(rpgItemNorm).filter(Boolean).slice(0,24),eq:{},auto:x.auto!==false,retry:rpgNum(x.retry,4e12),buff:rpgNum(x.buff,4e12),
+    tk:Math.floor(rpgNum(x.tk,1e12)),bosses:Math.floor(rpgNum(x.bosses,1e9)),found:Math.floor(rpgNum(x.found,1e9)),chests:Math.floor(rpgNum(x.chests,1e9)),nid:Math.floor(rpgNum(x.nid,1e9)),
+    last:rpgNum(x.last,4e12),ot:rpgNum(x.ot,4e12)};
+  ['w','a','c'].forEach(function(s){var it=rpgItemNorm(x.eq&&x.eq[s]);R.eq[s]=it&&it.s===s?it:null;});
+  if(x.rep&&typeof x.rep==='object')R.rep={sec:rpgNum(x.rep.sec,1e6),kills:Math.floor(rpgNum(x.rep.kills,1e9)),gold:rpgNum(x.rep.gold,1e30),items:Math.floor(rpgNum(x.rep.items,99)),st0:Math.floor(rpgNum(x.rep.st0,9999)),st1:Math.floor(rpgNum(x.rep.st1,9999)),boss:Math.floor(rpgNum(x.rep.boss,9999)),at:rpgNum(x.rep.at,4e12)};
+  return R;}
+var __v57N=oyNorm;oyNorm=function(x){var d=__v57N.apply(this,arguments);try{d.rpg=rpgNormR(x&&x.rpg);}catch(e){d.rpg=null;}return d;};
+
+/* ---------- çalışma zamanı ---------- */
+var RPG={on:false,iv:0,raf:0,fx:[],lastSave:0,lastPush:0,lv:1,lvAt:0,lt:0,mon:null,mx:0,die:0,atk:0,msgT:0,W:0,H:0};
+function rpgOk(){return S.role==='admin';}
+function rpgR(){var G=oyG();if(!G.rpg)G.rpg=rpgNew(Date.now());return G.rpg;}
+function rpgLv(){var now=Date.now();if(now-RPG.lvAt>30000){RPG.lvAt=now;try{RPG.lv=oyMetrics().lv;}catch(e){}}return RPG.lv||1;}
+function rpgSave(push){try{var G=oyG();if(G.rpg)G.rpg.last=Date.now();if(push){RPG.lastPush=Date.now();oySave(G);}else store.set(OY_LS,JSON.stringify(G));}catch(e){}}
+function rpgMsg(t,ms){var m=document.getElementById('rpg_msg');if(!m)return;m.textContent=t;m.hidden=false;clearTimeout(RPG.msgT);RPG.msgT=setTimeout(function(){m.hidden=true;},ms||3500);}
+function rpgFx(t,c,big){RPG.fx.push({t:t,c:c,a:1,y:0,big:!!big,x:(rpgRnd()-0.5)*16});if(RPG.fx.length>14)RPG.fx.shift();}
+function rpgEv(k,d){
+  if(k==='hit'){RPG.atk=1;if(d.cr)rpgFx('KRİTİK '+rpgFmt(d.d*4),'#ff9a4b',true);}
+  else if(k==='kill'){RPG.die=1;rpgFx('+'+rpgFmt(d.g)+' 🪙','#ffd23b');}
+  else if(k==='boss'){rpgMsg('👑 Boss yenildi: '+d.n+'! Yeni bölge: '+rpgZone(Math.floor((rpgR().st-1)/10)).n,5000);try{oyConfetti();}catch(e){}}
+  else if(k==='bossfail')rpgMsg('⏳ '+d.n+' kaçtı; güçlenip 1 dk sonra yeniden denenecek',4500);
+  else if(k==='faint')rpgMsg('💫 Kıvılcım yoruldu, bir geri aşamada dinleniyor',4000);
+  else if(k==='equip')rpgMsg('✨ '+RPG_RAR[d.r].n+' '+rpgName(d)+' takıldı',4500);
+  else if(k==='drop')rpgFx('🎒 +1','#a3d8ff');}
+function rpgTick(){
+  if(!RPG.on||!rpgOk())return;var now=Date.now(),R=rpgR(),lv=rpgLv(),dt=(now-(R.last||now))/1000;R.last=now;
+  if(dt>3){var rep=rpgOffline(R,dt,lv,1,now);if(rep.kills)rpgMsg('⏱ Arka planda '+rpgDur(dt)+': '+rep.kills+' canavar, +'+rpgFmt(rep.gold)+' 🪙'+(rep.items?', '+rep.items+' eşya':''),5000);}
+  else if(dt>0)rpgStep(R,dt,rpgStats(R,lv,now),now,rpgEv);
+  if(now-RPG.lastSave>10000){RPG.lastSave=now;rpgSave(now-RPG.lastPush>300000);}
+  rpgHud(R,lv,now);}
+function rpgHud(R,lv,now){var h=document.getElementById('rpg_hud');R=R||rpgR();var M=rpgMon(R.st),S2=rpgStats(R,lv||rpgLv(),now||Date.now());
+  var left=M.boss?'<span class="b">BOSS '+Math.max(0,Math.ceil(30-(R.bt||0)))+' sn</span>':'<span class="d">'+(R.kills||0)+'/10</span>';
+  var txt='<span>'+esc(M.zn)+' · '+rpgSt(R.st)+'</span>'+left+'<span class="g">🪙 '+rpgFmt(R.gold)+'</span><span class="d">⚔️ '+rpgFmt(S2.dps)+'/sn</span>'+(S2.buff?'<span class="b">🔥 Coşku '+rpgDur(((R.buff||0)-Date.now())/1000)+'</span>':'');
+  if(h&&h._t!==txt){h.innerHTML=txt;h._t=txt;}
+  var p=document.getElementById('rpg_pill');if(p){var pt='⚔️ '+rpgSt(R.st)+' · 🪙 '+rpgFmt(R.gold)+(S2.buff?' · 🔥':'');if(p._t!==pt){p.textContent=pt;p._t=pt;}}
+  var lv2=document.getElementById('rpg_live');if(lv2){var lt=esc(M.zn)+' · aşama '+rpgSt(R.st)+' · '+(M.boss?'boss savaşı, '+Math.max(0,Math.ceil(30-(R.bt||0)))+' sn':(R.kills||0)+'/10 canavar')+' · 🪙 '+rpgFmt(R.gold);if(lv2._t!==lt){lv2.innerHTML=lt;lv2._t=lt;}}}
+function rpgDraw(ts){
+  RPG.raf=0;if(!RPG.on)return;var cv=document.getElementById('rpg_cv');if(!cv){return;}
+  RPG.raf=requestAnimationFrame(rpgDraw);if(ts-RPG.lt<33)return;var dtA=Math.min(0.1,(ts-(RPG.lt||ts))/1000);RPG.lt=ts;
+  var dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  if(RPG.W!==W||RPG.H!==H||cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);RPG.W=W;RPG.H=H;}
+  var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  var R=rpgR(),M=rpgMon(R.st),Z=rpgZone(M.z),t=ts/1000,gy=H-14;
+  var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,Z.bg[0]);g.addColorStop(1,Z.bg[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,255,255,.06)';ctx.beginPath();ctx.moveTo(0,gy);for(var x=0;x<=W;x+=12)ctx.lineTo(x,gy-10-Math.sin((x+t*14)/46)*7);ctx.lineTo(W,gy);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,gy,W,H-gy);ctx.fillStyle='rgba(255,255,255,.18)';for(var dx=-(t*40%24);dx<W;dx+=24)ctx.fillRect(dx,gy+5,10,2);
+  var hx=Math.max(54,Math.min(W*0.22,260)),hy=gy-15;RPG.atk=Math.max(0,RPG.atk-dtA*5);var lunge=Math.sin(Math.min(1,RPG.atk)*Math.PI)*8;
+  if(R.faint>0){ctx.globalAlpha=0.45;}
+  var hue=(ts/12)%360,pg=ctx.createRadialGradient(hx-5+lunge,hy-6,3,hx+lunge,hy,22);pg.addColorStop(0,'hsl('+hue+',100%,72%)');pg.addColorStop(1,'hsl('+((hue+140)%360)+',100%,50%)');
+  ctx.shadowColor='hsl('+hue+',100%,60%)';ctx.shadowBlur=14;ctx.fillStyle=pg;ctx.beginPath();ctx.ellipse(hx+lunge,hy+Math.sin(t*4)*1.5,20,16,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(hx+lunge-6,hy-3,4,0,7);ctx.fill();ctx.beginPath();ctx.arc(hx+lunge+7,hy-3,4,0,7);ctx.fill();
+  ctx.fillStyle='#1a1030';ctx.beginPath();ctx.arc(hx+lunge-5,hy-2,2,0,7);ctx.fill();ctx.beginPath();ctx.arc(hx+lunge+8,hy-2,2,0,7);ctx.fill();
+  ctx.save();ctx.translate(hx+lunge+20,hy-2);ctx.rotate(-0.6+Math.min(1,RPG.atk)*1.1);ctx.fillStyle='#e8ecff';ctx.fillRect(0,-2,18,4);ctx.fillStyle='#ffd23b';ctx.fillRect(-3,-4,4,8);ctx.restore();
+  ctx.globalAlpha=1;
+  var hp=rpgStats(R,rpgLv(),Date.now()).hp,hh=Math.max(0,Math.min(1,(R.hhp==null?hp:R.hhp)/hp));ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(hx-20,gy+4,40,4);ctx.fillStyle='#3bd16b';ctx.fillRect(hx-20,gy+4,40*hh,4);
+  if(RPG.mon!==M.st+':'+R.tk){RPG.mon=M.st+':'+R.tk;RPG.mx=34;}RPG.mx=Math.max(0,RPG.mx-dtA*120);RPG.die=Math.max(0,RPG.die-dtA*3);
+  var mx=Math.min(W-90,hx+Math.max(90,Math.min(200,W*0.16)))+RPG.mx,my=gy-(M.boss?20:15)+Math.sin(t*3+1)*2,fs=M.boss?34:26,EF='px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  if(!M.boss&&W>420){var left=Math.max(0,9-(R.kills||0));ctx.globalAlpha=0.32;ctx.font='20'+EF;for(var q=1;q<=Math.min(4,left);q++){var qx=mx+q*64;if(qx>W-70)break;ctx.fillText(Z.m[(R.st*7+q+(R.kills||0))%Z.m.length],qx,gy-13+Math.sin(t*3+q)*2);}
+    if(W>700&&mx+5*64<W-90){ctx.font='24'+EF;ctx.fillText(Z.boss.e,Math.min(W-110,mx+5*64+30),gy-16);ctx.font='bold 10px system-ui,sans-serif';ctx.fillStyle='#ffb0b0';ctx.fillText('BOSS',Math.min(W-110,mx+5*64+30),gy-36);}ctx.globalAlpha=1;}
+  if(M.boss){ctx.shadowColor='#ff4b4b';ctx.shadowBlur=18;}
+  ctx.font=fs+EF;ctx.fillText(M.e,mx,my);ctx.shadowBlur=0;
+  var mh=Math.max(0,Math.min(1,(R.mhp==null?M.hp:R.mhp)/M.hp)),bw=M.boss?60:44;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(mx-bw/2,my-fs/2-10,bw,4);ctx.fillStyle=M.boss?'#ff4b4b':'#ff8a5b';ctx.fillRect(mx-bw/2,my-fs/2-10,bw*mh,4);
+  if(M.boss){var tb=Math.max(0,1-(R.bt||0)/30);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(mx-bw/2,my-fs/2-5,bw,2);ctx.fillStyle='#ffd23b';ctx.fillRect(mx-bw/2,my-fs/2-5,bw*tb,2);}
+  ctx.font='bold 12px system-ui,sans-serif';RPG.fx.forEach(function(f){f.y+=dtA*26;f.a-=dtA*0.9;ctx.globalAlpha=Math.max(0,f.a);ctx.fillStyle=f.c;ctx.font=(f.big?'bold 13px ':'bold 11px ')+'system-ui,sans-serif';ctx.fillText(f.t,mx+f.x,my-fs/2-16-f.y);});ctx.globalAlpha=1;
+  RPG.fx=RPG.fx.filter(function(f){return f.a>0;});
+  if(R.faint>0){ctx.fillStyle='#fff';ctx.font='bold 12px system-ui,sans-serif';ctx.fillText('💫 '+Math.ceil(R.faint)+' sn',hx,hy-40);}
+}
+function rpgBarMode(){var v=store.get('oh_rpg_bar');if(v==='open'||v==='min'||v==='off')return v;return window.matchMedia&&matchMedia('(max-width:760px)').matches?'min':'open';}
+function rpgBarBuild(){
+  ['rpg_bar','rpg_pill'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});document.body.classList.remove('rpg-on');
+  if(!RPG.on)return;var mode=rpgBarMode();if(mode==='off')return;
+  if(mode==='min'){var p=document.createElement('button');p.id='rpg_pill';p.className='rpg-pill';p.type='button';p.title='Macerayı aç';p.onclick=function(){store.set('oh_rpg_bar','open');rpgBarBuild();};document.body.appendChild(p);rpgHud();return;}
+  var b=document.createElement('div');b.id='rpg_bar';b.className='rpg-bar';b.setAttribute('role','region');b.setAttribute('aria-label','Kıvılcım’ın Kargo Yolculuğu');
+  b.innerHTML='<canvas id="rpg_cv" aria-hidden="true"></canvas><div class="rpg-hud" id="rpg_hud"></div><div class="rpg-btns"><button type="button" data-rpgb="go" title="Macera sayfası">⚔️</button><button type="button" data-rpgb="min" title="Küçült">▾</button></div><div class="rpg-msg" id="rpg_msg" hidden></div>';
+  b.onclick=function(e){var x=e.target.closest('[data-rpgb]');if(!x)return;if(x.dataset.rpgb==='min'){store.set('oh_rpg_bar','min');rpgBarBuild();}else{S.oyTab='rpg';goView('oyun');}};
+  document.body.appendChild(b);document.body.classList.add('rpg-on');rpgHud();if(!RPG.raf)RPG.raf=requestAnimationFrame(rpgDraw);}
+function rpgOrders(){if(!RPG.on)return;try{var R=rpgR(),L=oyOrders();if(!L.length)return;var maxT=L[L.length-1].t;if(!R.ot){R.ot=maxT;rpgSave(false);return;}
+  var nw=L.filter(function(x){return x.t>R.ot;});if(!nw.length)return;R.ot=maxT;var res=rpgOrderChest(R,nw.length,Date.now(),null);
+  var best=res.slice().sort(function(a,b){return b.it.r-a.it.r;})[0];rpgMsg('📦 '+nw.length+' sipariş sandığı! '+RPG_RAR[best.it.r].n+' '+rpgName(best.it)+' · +'+rpgFmt(res.reduce(function(a,x){return a+x.g;},0))+' 🪙 · 🔥 Coşku',7000);
+  try{oyConfetti();}catch(e){}rpgSave(true);}catch(e){}}
+function rpgStart(){
+  if(RPG.on||!rpgOk())return;RPG.on=true;var now=Date.now(),G=oyG(),fresh=!G.rpg,R=rpgR(),lv=rpgLv();
+  if(!fresh&&R.last&&now-R.last>60000){var rep=rpgOffline(R,(now-R.last)/1000,lv,0.5,now);rep.at=now;R.rep=rep;}
+  R.last=now;if(fresh)R.ot=0;rpgOrders();rpgSave(fresh);rpgBarBuild();
+  if(R.rep&&R.rep.at===now&&R.rep.kills)rpgMsg('🌙 Sen yokken '+rpgDur(R.rep.sec)+': '+R.rep.kills+' canavar, +'+rpgFmt(R.rep.gold)+' 🪙'+(R.rep.items?', '+R.rep.items+' eşya':''),7000);
+  RPG.iv=setInterval(rpgTick,250);
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&RPG.on)rpgSave(false);});
+  window.addEventListener('pagehide',function(){if(RPG.on)rpgSave(false);});}
+function rpgStop(){RPG.on=false;clearInterval(RPG.iv);RPG.iv=0;if(RPG.raf)cancelAnimationFrame(RPG.raf);RPG.raf=0;['rpg_bar','rpg_pill'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});document.body.classList.remove('rpg-on');}
+
+/* ---------- Oyun sayfası: macera bölümü ---------- */
+function rpgItemRow(it,slot){var R=rpgR(),rc=RPG_RAR[it.r].c,cost=rpgUpCost(it);
+  return '<div class="rpg-it"><span class="rpg-ie'+(rc==='rgb'?' rpg-rgb':'')+'" style="--rc:'+(rc==='rgb'?'#a35bff':rc)+'">'+rpgEmo(it)+'</span><span><b style="color:'+(rc==='rgb'?'inherit':rc)+'">'+esc(RPG_RAR[it.r].n)+' '+esc(rpgName(it))+(it.up?' +'+it.up:'')+'</b><small>'+esc(RPG_SL[it.s].n)+' · seviye '+it.il+' · '+esc(rpgStatTxt(it))+'</small></span>'
+    +'<button class="sm'+(R.gold>=cost?' pri':'')+'" data-a="rpgup" data-s="'+slot+'" '+(R.gold>=cost?'':'disabled')+' title="Güçlendir: istatistik ×1,08">⬆ '+rpgFmt(cost)+' 🪙</button></div>';}
+function rpgPage(){
+  var R=rpgR(),lv=rpgLv(),now=Date.now(),S2=rpgStats(R,lv,now),M=rpgMon(R.st),bossSt=Math.floor((R.st-1)/10)*10+10;
+  var rep=R.rep&&R.rep.kills&&now-(R.rep.at||0)<6*3600000?'<div class="rpg-rep">🌙 <b>Sen yokken '+rpgDur(R.rep.sec)+'</b>: '+R.rep.kills+' canavar, '+R.rep.boss+' boss, +'+rpgFmt(R.rep.gold)+' 🪙, '+R.rep.items+' eşya · aşama '+rpgSt(R.rep.st0)+' → '+rpgSt(R.rep.st1)+' (sayfa kapalıyken yarım verim)</div>':'';
+  var stats='<div class="rpg-stats"><div><span>Kahraman seviyesi</span><b>Lv '+lv+'</b><span>siparişlerden</span></div><div><span>Saldırı</span><b>'+rpgFmt(S2.atk)+'</b></div><div><span>Can</span><b>'+rpgFmt(S2.hp)+'</b></div><div><span>Kritik</span><b>%'+S2.crit.toFixed(0)+'</b></div><div><span>Altın bonusu</span><b>%'+S2.gold.toFixed(0)+'</b></div><div><span>Saniyede hasar</span><b>'+rpgFmt(S2.dps)+'</b></div><div><span>Altın</span><b>🪙 '+rpgFmt(R.gold)+'</b></div><div><span>En iyi aşama</span><b>'+rpgSt(R.best)+'</b></div></div>';
+  var zone='<div style="margin-top:12px"><div class="kv" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><b id="rpg_live">'+esc(M.zn)+' · aşama '+rpgSt(R.st)+'</b><span class="hint">'+(R.auto?'otomatik ilerliyor':'bu aşamada güçleniyor'+(R.retry?' · boss '+rpgDur(Math.max(0,(R.retry-now)/1000))+' sonra yeniden':''))+'</span></div>'
+    +'<div class="rpg-prog"><i style="width:'+(M.boss?100:(R.kills||0)*10)+'%"></i></div>'
+    +'<div class="kv" style="flex-wrap:wrap;gap:6px"><button class="sm'+(R.auto?'':' pri')+'" data-a="rpgauto">'+(R.auto?'⏸ Bu aşamada kal':'▶ Otomatik ilerle')+'</button>'+(R.best>=bossSt&&R.st<bossSt?'<button class="sm" data-a="rpgboss">👑 Boss’a git ('+rpgSt(bossSt)+')</button>':'')+(R.st>1?'<button class="sm" data-a="rpgback">◀ Bir aşama geri</button>':'')+'</div>'
+    +'<p class="hint" style="margin:8px 0 0">'+(S2.buff?'🔥 <b>Coşku</b> '+rpgDur((R.buff-now)/1000)+' daha: saldırı ×2, altın +%100. ':'')+'Her yeni sipariş: Sipariş sandığı (en az Nadir eşya, altın yağmuru, 10 dk Coşku). Görev ödülü almak 15 dk Coşku verir. Boss 30 saniyede yenilmezse Kıvılcım bir aşama geri dönüp güçlenir, 1 dk sonra yeniden dener.</p></div>';
+  var eq='<div class="card"><h3>🧰 Ekipman <span class="hint">daha güçlüsü düşünce kendiliğinden takılır</span></h3>'+['w','a','c'].map(function(s){return R.eq[s]?rpgItemRow(R.eq[s],s):'<div class="rpg-it"><span class="rpg-ie">·</span><span><b>'+RPG_SL[s].n+' yok</b></span><span></span></div>';}).join('')+'</div>';
+  var inv=R.inv.slice().sort(function(a,b){return rpgPower(b)-rpgPower(a);});
+  var bag='<div class="card"><h3>🎒 Çanta <span class="hint">'+inv.length+'/24 · dolunca en zayıfı satılır</span></h3>'+(inv.length?'<div class="rpg-inv">'+inv.map(function(it){var rc=RPG_RAR[it.r].c,cur=R.eq[it.s],better=!cur||rpgPower(it)>rpgPower(cur);
+      return '<div class="rpg-card'+(rc==='rgb'?' rpg-rgb':'')+'" style="--rc:'+(rc==='rgb'?'#a35bff':rc)+'"><span class="e">'+rpgEmo(it)+'</span><b>'+esc(RPG_RAR[it.r].n)+' '+esc(rpgName(it))+(it.up?' +'+it.up:'')+'</b><span class="hint">'+esc(RPG_SL[it.s].n)+' · sv '+it.il+' · '+esc(rpgStatTxt(it))+'</span><div class="kv"><button class="sm'+(better?' pri':'')+'" data-a="rpgeq" data-id="'+it.id+'">Tak</button><button class="sm" data-a="rpgsell" data-id="'+it.id+'">Sat '+rpgFmt(rpgSell(it))+' 🪙</button></div></div>';}).join('')+'</div>'
+    +(inv.some(function(it){return it.r<=1;})?'<div class="kv" style="margin-top:8px"><button class="sm" data-a="rpgsellw">Sıradan ve Sağlam eşyaları sat</button></div>':''):'<div class="hint">Çanta boş. Canavarlardan %4, bosslardan her zaman eşya düşer.</div>')+'</div>';
+  var log='<p class="hint" style="margin-top:10px">Toplam '+rpgFmt(R.tk||0)+' canavar · '+(R.bosses||0)+' boss · '+(R.found||0)+' eşya · '+(R.chests||0)+' sipariş sandığı. Alttaki şerit her sayfada açık kalır (▾ küçültür). <button class="sm" data-a="rpgbar">'+(rpgBarMode()==='off'?'Şeridi aç':'Şeridi gizle')+'</button></p>';
+  return '<div class="card"><h3>⚔️ Kıvılcım’ın Kargo Yolculuğu <span class="hint">sen çalışırken kendi kendine ilerler</span></h3>'+rep+stats+zone+log+'</div><div class="oy-grid">'+eq+bag+'</div>';
+}
+var __v57V=oyView;oyView=function(){var h=__v57V.apply(this,arguments);try{if(!rpgOk()||!RPG.on)return h;var mk='<div class="card"><div class="oy-top">',i=h.indexOf(mk);if(i<0)return h;return h.slice(0,i)+rpgPage()+'<div style="height:16px"></div>'+h.slice(i);}catch(e){return h;}};
+ACT.rpgup=function(x){var R=rpgR(),it=R.eq[x.dataset.s];if(!it)return;var c=rpgUpCost(it);if(R.gold<c){toast('Yeterli altın yok');return;}R.gold-=c;it.up=(it.up||0)+1;rpgSave(true);render();toast('⬆ '+rpgName(it)+' +'+it.up);};
+ACT.rpgeq=function(x){var R=rpgR(),id=+x.dataset.id,i=R.inv.findIndex(function(it){return it.id===id;});if(i<0)return;var it=R.inv.splice(i,1)[0],cur=R.eq[it.s];if(cur)R.inv.push(cur);R.eq[it.s]=it;R.hhp=null;rpgSave(true);render();};
+ACT.rpgsell=function(x){var R=rpgR(),id=+x.dataset.id,i=R.inv.findIndex(function(it){return it.id===id;});if(i<0)return;var it=R.inv.splice(i,1)[0],v=rpgSell(it);R.gold+=v;rpgSave(true);render();toast('+'+rpgFmt(v)+' 🪙');};
+ACT.rpgsellw=function(){var R=rpgR(),v=0,keep=[];R.inv.forEach(function(it){if(it.r<=1)v+=rpgSell(it);else keep.push(it);});R.inv=keep;R.gold+=v;rpgSave(true);render();toast('+'+rpgFmt(v)+' 🪙');};
+ACT.rpgauto=function(){var R=rpgR();R.auto=!R.auto;R.retry=0;rpgSave(true);render();};
+ACT.rpgback=function(){var R=rpgR();if(R.st>1){R.st--;R.kills=0;R.auto=false;R.retry=0;R.mhp=null;R.bt=0;}rpgSave(true);render();};
+ACT.rpgboss=function(){var R=rpgR(),b=Math.floor((R.st-1)/10)*10+10;if(R.best>=b){R.st=b;R.kills=0;R.auto=true;R.retry=0;R.mhp=null;R.bt=0;}rpgSave(true);render();};
+ACT.rpgbar=function(){store.set('oh_rpg_bar',rpgBarMode()==='off'?'open':'off');rpgBarBuild();render();};
+/* görev ödülü: 15 dk Coşku */
+['oyclaim','oywclaim'].forEach(function(k){var f=ACT[k];if(typeof f!=='function')return;ACT[k]=function(){var R0=null;try{R0=rpgR();}catch(e){}var before=R0?R0.buff:0;var r=f.apply(this,arguments);try{if(RPG.on){var R=rpgR();rpgBuffAdd(R,15,Date.now());rpgMsg('🔥 Görev ödülü: 15 dk Coşku',3500);rpgSave(true);}}catch(e){}return r;};});
+/* başlatma, rol değişimi, yeni sipariş */
+var __v57R=render;render=function(){try{if(RPG.on&&!rpgOk())rpgStop();if(RPG.on&&S.orders&&S.orders.length!==RPG.on2){RPG.on2=S.orders.length;setTimeout(rpgOrders,1200);}}catch(e){}return __v57R.apply(this,arguments);};
+var __v57AL=applyLoad;applyLoad=function(d){var r=__v57AL.apply(this,arguments);try{if(!S._rpgOnce&&S.role==='admin'){S._rpgOnce=1;setTimeout(function(){try{if(S.role==='admin'){rpgStart();RPG.on2=(S.orders||[]).length;}}catch(e){}},4600);}}catch(e){}return r;};
+var __v57PP=palPages;palPages=function(){var r=__v57PP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('trophy'),label:'Macera (Kıvılcım’ın Kargo Yolculuğu)',kw:'macera rpg idle oyun kahraman ekipman boss canavar altin sandik',run:function(){goView('oyun');}});}catch(e){}return r;};
+try{OH_NEWS.push([57,'⚔️','Kıvılcım’ın Kargo Yolculuğu','Altta hep açık macera şeridi: Kıvılcım sen çalışırken kendi kendine savaşır, ganimet toplar; her sipariş bir Sipariş sandığı. Oyun › Macera.','oyun']);}catch(e){}
 </script>
 </body>
 </html>
