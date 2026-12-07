@@ -7925,6 +7925,67 @@ var __tkHI=hrItems;hrItems=function(){var L=__tkHI.apply(this,arguments);try{var
 try{if(typeof OY_Q!=='undefined'&&!OY_Q.some(function(q){return q.id==='mesaj';}))OY_Q.push({id:'mesaj',t:'Bir takip mesajı gönder',s:'Pazarlama › Takip mesajları › Gönderildi',xp:40,c:5,ev:'msg',go:'takip'});}catch(e){}
 var __tkAL=applyLoad;applyLoad=function(d){var r=__tkAL.apply(this,arguments);try{if(!S._tkOnce&&S.role==='admin'){S._tkOnce=1;setTimeout(function(){ekCaps().then(function(){return TK.once();}).then(function(pr){if(pr==='server'&&['home','takip'].indexOf(S.view)>=0&&!$('#modal').classList.contains('on'))render();}).catch(function(){});},3800);}}catch(e){}return r;};
 try{OH_NEWS.push([53,'💬','Takip mesajları','Bugün hangi alıcıya hangi mesaj gitmeli: gecikme özrü, vergi bilgisi, Noel uyarısı, kargo yolda, yorum ricası. Pazarlama › Takip mesajları.','takip']);}catch(e){}
+
+/* ================= v54 (07.12.2026): 🎮 Oyun eklentileri: sipariş kartında XP, karşılama, haftalık görevler ================= */
+/* - Sipariş listesinde (yalnız yönetici) her kartta o siparişin kazandırdığı XP rozeti: "her sipariş bir şey kazandırsın".
+   - Karşılama kalıcı: oyun sayfası bir kez açılana kadar Bugün kartında "Yeni: tanış" vurgusu (ilk açılış kutlaması
+     kullanıcı yokken çıkıp kaybolabiliyordu).
+   - Haftalık görevler (pazartesi başlar, TR saati): bu hafta 10 sipariş, 3 gün Pinterest dosyası, 5 takip mesajı,
+     10 günlük görev ödülü, önümüzdeki 14 günde bir buybox günü. Ödül XP + elmas; durum oyun planında (wq). */
+(function(){var st=document.createElement('style');st.textContent=`
+.oy-xp{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-right:4px;color:#fff;background:linear-gradient(90deg,#ff3b6b,#a35bff,#3b9bff);vertical-align:middle}
+.oy-hero.new{box-shadow:0 0 0 2px var(--violet),0 0 24px color-mix(in srgb,var(--violet) 40%,transparent)}
+.oy-new{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--violet);border-radius:999px;padding:1px 8px}
+.oy-w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.oy-w:first-of-type{border-top:0}
+.oy-w small{color:var(--ink-2);font-size:12px}.oy-w .oy-bar{grid-column:1/-1;height:7px;margin:2px 0 0}
+`;document.head.appendChild(st);})();
+
+/* ---------- oyun durumu: yeni alanlar (intro, haftalık görevler) ---------- */
+var __v54N=oyNorm;oyNorm=function(x){var d=__v54N.apply(this,arguments);try{d.intro=!!(x&&x.intro);d.wq={};
+  var wq=x&&x.wq&&typeof x.wq==='object'?x.wq:{},keep=oyWeek(esToday(-35));
+  Object.keys(wq).forEach(function(k){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||k<keep)return;d.wq[k]=(Array.isArray(wq[k])?wq[k]:[]).map(String).filter(function(s,i,a){return /^w_[a-z]{2,10}$/.test(s)&&a.indexOf(s)===i;}).slice(0,10);});}catch(e){}
+  return d;};
+/* haftanın başı (pazartesi), YYYY-MM-DD */
+function oyWeek(ds){var d=new Date(ds+'T12:00:00Z'),w=(d.getUTCDay()+6)%7;return new Date(d.getTime()-w*864e5).toISOString().slice(0,10);}
+var OY_WQ=[
+  {id:'w_siparis',t:'Bu hafta 10 sipariş',s:'Siparişler geldikçe dolar',xp:300,c:40,f:function(c){return [c.orders,10];}},
+  {id:'w_pin',t:'Bu hafta 3 gün Pinterest dosyası hazırla',s:'Pazarlama › Pinterest › CSV indir',xp:250,c:35,f:function(c){return [c.pinDays,3];},go:'pin'},
+  {id:'w_mesaj',t:'Bu hafta 5 takip mesajı gönder',s:'Pazarlama › Takip mesajları › Gönderildi',xp:250,c:35,f:function(c){return [c.msgs,5];},go:'takip'},
+  {id:'w_gorev',t:'Bu hafta 10 günlük görev ödülü al',s:'Oyun › Günlük görevler',xp:300,c:40,f:function(c){return [c.claims,10];}},
+  {id:'w_buybox',t:'Önümüzdeki 14 günde bir buybox günü planla',s:'Pazarlama › Buybox planı › Buybox günleri',xp:150,c:20,f:function(c){return [c.bbDays,1];},go:'buybox'}];
+function oyWCtx(G){G=G||oyG();var t=esToday(0),wk=oyWeek(t),c={orders:0,pinDays:0,msgs:0,claims:0,bbDays:0,wk:wk};
+  try{oyOrders().forEach(function(x){if(oyDay(x.t)>=wk)c.orders++;});}catch(e){}
+  Object.keys(G.ev||{}).forEach(function(d){if(d>=wk&&G.ev[d].pncsv)c.pinDays++;});
+  Object.keys(G.q||{}).forEach(function(d){if(d>=wk)c.claims+=(G.q[d]||[]).length;});
+  try{var P=TK.get();Object.keys(P.m||{}).forEach(function(id){Object.keys(P.m[id]).forEach(function(k){var v=P.m[id][k];if(v.s==='g'&&v.at>=wk)c.msgs++;});});}catch(e){}
+  try{var B=bbPlan(),lim=oyAddD(t,14);c.bbDays=B.days.filter(function(e){return e.to>=t&&e.d<=lim;}).length;}catch(e){}
+  return c;}
+function oyWState(G){G=G||oyG();var c=oyWCtx(G),got=(G.wq||{})[c.wk]||[];
+  return OY_WQ.map(function(q){var v=q.f(c),n=Math.min(v[0],v[1]);return {q:q,n:n,of:v[1],ok:v[0]>=v[1],got:got.indexOf(q.id)>=0,wk:c.wk};});}
+function oyWHtml(){var G=oyG(),W=oyWState(G),done=W.filter(function(x){return x.got;}).length,wk=W[0]?W[0].wk:oyWeek(esToday(0));
+  return '<div class="card" style="margin-top:16px"><h3>📅 Haftalık görevler <span class="hint">'+done+'/'+W.length+' · hafta '+esc(fmtDate(wk))+' – '+esc(fmtDate(oyAddD(wk,6)))+'</span></h3>'
+    +W.map(function(x){var q=x.q;return '<div class="oy-w"><span><b>'+esc(q.t)+'</b> <small>'+esc(q.s)+' · +'+q.xp+' XP, +'+q.c+' 💎</small></span>'
+      +(x.got?'<span class="hint">alındı ✓</span>':x.ok?'<button class="sm pri" data-a="oywclaim" data-id="'+q.id+'">Ödülü al</button>':(q.go?'<button class="sm" data-a="oyqgo" data-v="'+q.go+'">'+x.n+'/'+x.of+' · Git</button>':'<span class="hint">'+x.n+'/'+x.of+'</span>'))
+      +'<div class="oy-bar"><i style="width:'+(x.n/x.of*100).toFixed(0)+'%"></i></div></div>';}).join('')+'</div>';}
+ACT.oywclaim=function(x){var G=oyG(),s=oyWState(G).find(function(y){return y.q.id===x.dataset.id;});if(!s||!s.ok||s.got)return;
+  var before=oyMetrics(G).lv;G.wq=G.wq||{};G.wq[s.wk]=(G.wq[s.wk]||[]).concat([s.q.id]);G.qxp=(G.qxp||0)+s.q.xp;G.earn=(G.earn||0)+s.q.c;oySave(G);var m=oyMetrics(oyG());
+  oyConfetti();toast('📅 Haftalık görev: +'+s.q.xp+' XP, +'+s.q.c+' 💎'+(m.lv>before?' · Lv '+m.lv+'!':''));render();};
+
+/* ---------- Oyun sayfası: haftalık kart + karşılama bayrağı ---------- */
+var __v54V=oyView;oyView=function(){var h=__v54V.apply(this,arguments);try{if(S.role!=='admin')return h;
+  var G=oyG();if(!G.intro){G.intro=true;oySave(G);}
+  var mk='<div class="oy-grid"><div class="card"><h3>🏅 Rozetler';var i=h.indexOf(mk);if(i>0)h=h.slice(0,i)+oyWHtml()+h.slice(i);}catch(e){}return h;};
+var __v54H=oyHero;oyHero=function(){var h=__v54H.apply(this,arguments);try{if(!h)return h;var G=oyG(),W=oyWState(G),wr=W.filter(function(x){return x.ok&&!x.got;}).length,wd=W.filter(function(x){return x.got;}).length;
+  h=h.replace('<span>🎯 Görev','<span>📅 Hafta <b>'+wd+'/'+W.length+'</b>'+(wr?' · <b style="color:var(--green)">'+wr+' hazır</b>':'')+'</span><span>🎯 Görev');
+  if(!G.intro)h=h.replace('class="oy-hero"','class="oy-hero new"').replace('<h3>','<h3><span class="oy-new">Yeni · tanış</span> ');}catch(e){}return h;};
+var __v54NB=navBadge;navBadge=function(id){var r=__v54NB.apply(this,arguments);if(id==='oyun'){try{var w=oyWState().filter(function(x){return x.ok&&!x.got;}).length;r=[(r[0]||0)+w+(oyG().intro?0:1),false];}catch(e){}}return r;};
+
+/* ---------- sipariş kartında XP ---------- */
+function oyXpMap(){if(S._oyXM&&S._oyXMo===S.orders&&S._oyXMn===(S.orders||[]).length)return S._oyXM;
+  var M={};try{oyMetrics().log.forEach(function(l){M[l.x.o.id]=l.r;});}catch(e){}S._oyXM=M;S._oyXMo=S.orders;S._oyXMn=(S.orders||[]).length;return M;}
+var __v54OC=ocard;ocard=function(o){var h=__v54OC.apply(this,arguments);try{if(S.role!=='admin'||!o)return h;var r=oyXpMap()[o.id];if(!r)return h;
+  return h.replace('<div class="oc-r"><div>','<div class="oc-r"><div><span class="oy-xp" title="'+esc(r.P.map(function(p){return p[0]+' +'+p[1];}).join(' · '))+'">+'+r.xp+' XP</span>');}catch(e){return h;}};
+try{OH_NEWS.push([54,'📅','Haftalık görevler ve sipariş XP’si','Her sipariş kartında kazandırdığı XP; Oyun’da haftalık pazarlama görevleri (Pinterest, takip mesajı, buybox).','oyun']);}catch(e){}
 </script>
 </body>
 </html>
