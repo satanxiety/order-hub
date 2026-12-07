@@ -7795,6 +7795,136 @@ var __oyAL=applyLoad;applyLoad=function(d){var r=__oyAL.apply(this,arguments);tr
 var __oyPP=palPages;palPages=function(){var r=__oyPP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('trophy'),label:'Oyun (Kıvılcım, görevler, Kargo Yakala)',kw:'oyun xp seviye karakter kivilcim gorev rozet sandik elmas mini oyun kargo yakala',run:function(){goView('oyun');}});}catch(e){}return r;};
 var __oyHR=hrItems;hrItems=function(){var L=__oyHR.apply(this,arguments);try{if(S.role==='admin')L.splice(1,0,['Oyun',[['🎮','Oyun','Siparişle gelişen RGB karakter Kıvılcım; günlük görevler, rozetler, sandıklar, dükkân ve Kargo Yakala mini oyunu.',function(){goView('oyun');},'oyun xp seviye karakter gorev rozet']]]);}catch(e){}return L;};
 try{OH_NEWS.push([52,'🎮','Oyun: Kıvılcım','Her sipariş XP, elmas ve oyun hakkı kazandırır; siparişle evrilen RGB karakter, günlük görevler, rozetler, sandıklar ve Kargo Yakala mini oyunu. Menü › Oyun.','oyun']);}catch(e){}
+
+/* ================= v53 (07.12.2026): 💬 Pazarlama › Takip mesajları ================= */
+/* Kullanıcı isteği (07.12, Alura "Follow-ups" karşılığı): siparişin aşamasına göre bugün hangi alıcıya hangi mesajın
+   gideceği tek listede. Şablon o siparişle dolar (Mesaj şablonları'ndaki TPL); kullanıcı kopyalayıp Etsy'de gönderir,
+   "Gönderildi" ya da "Atla" der. Order Hub mesaj GÖNDERMEZ.
+   Aşamalar: gecikme özrü (son kargo tarihi geçti, takip yok) · vergi bilgisi (Etsy AB/BK/… vergisini aldı) · Noel uyarısı
+   (Aralık, yetişmeyebilir) · kargoya verildi (Etsy kendi bildirimini de yollar: varsayılan kapalı) · yolda (8+ gündür
+   takipte, varmadı) · yorum ricası (vardı/teslim edildi ya da 21+ gün). Etsy kuralı: yorum karşılığında indirim/hediye
+   önerilmez, yalnız 5 yıldız istenmez; şablon tarafsız.
+   İşaretler sunucuda (ek v6 planSave 'takip') ve tarayıcıda (oh_takip). Oyun: "Bir takip mesajı gönder" günlük görevi. */
+(function(){var st=document.createElement('style');st.textContent=`
+.tk-it{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}.tk-it:first-child{border-top:0}
+.tk-it .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);font-size:18px}
+.tk-it b{font-size:13.5px}.tk-it .why{display:block;color:var(--ink-2);font-size:12.5px;margin-top:2px}
+.tk-it .kv{margin-top:6px;flex-wrap:wrap;gap:6px}.tk-it .kv button,.tk-it .kv a{min-height:30px;font-size:12.5px;padding:3px 10px}
+.tk-it details{margin-top:6px}.tk-it details pre{white-space:pre-wrap;font:12.5px/1.5 inherit;background:var(--surface-2);border-radius:10px;padding:8px 10px;margin:6px 0 0;max-height:220px;overflow:auto}
+.tk-on{display:grid;gap:6px}.tk-on label{display:flex;gap:8px;align-items:flex-start;font-size:13px}.tk-on label small{display:block;color:var(--ink-2)}
+.tk-sum{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.tk-sum span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+`;document.head.appendChild(st);})();
+
+/* ---------- şablon ekleri ---------- */
+try{if(!TPL.some(function(x){return x[0]==='Vergi Etsy’de ödendi (genel)';}))TPL.push(['Vergi Etsy’de ödendi (genel)','Hi {name},\n\nGood to know: for orders to {country}, Etsy collected the import tax at checkout, so you should not have to pay it again on delivery. If the carrier asks you for any fee, please do not pay it and message me first, and I will take care of it.']);}catch(e){}
+
+/* ---------- genel plan eşitleme (sunucu ek v6 anahtarı + tarayıcı) ---------- */
+function plMake(key,ls,norm,minEk){var st={P:null,rev:null,busy:0,T:0,pulled:0};
+  var ok=function(){return S.role==='admin'&&(+S.ek||0)>=(minEk||6);};
+  var get=function(){if(!st.P){var x=null;try{x=JSON.parse(store.get(ls)||'null');}catch(e){}st.P=norm(x);}return st.P;};
+  var pull=async function(){if(!ok())return 'off';try{var r=await api('planLoad',S.pass,key);st.rev=+(r&&r.rev)||0;var loc=get();
+      if(r&&r.data){var srv=norm(r.data);if(String(srv.upd||'')>String(loc.upd||'')){st.P=srv;store.set(ls,JSON.stringify(srv));return 'server';}return String(srv.upd||'')===String(loc.upd||'')?'same':'local';}
+      return loc.upd?'local':'empty';}catch(e){return 'err';}};
+  var push=async function(tries){if(!ok())return;tries=tries||0;if(st.busy){clearTimeout(st.T);st.T=setTimeout(push,1500);return;}st.busy=1;var again=false;
+    try{if(st.rev==null){var pr=await pull();if(st.rev==null||pr==='server'||pr==='same')return;}
+      var r=await api('planSave',S.pass,key,get(),st.rev);
+      if(r&&r.conflict){var srv=norm(r.data);st.rev=+r.rev||0;if(String(srv.upd||'')>String(get().upd||'')){st.P=srv;store.set(ls,JSON.stringify(srv));}else again=tries<2;}
+      else st.rev=+(r&&r.rev)||st.rev;}catch(e){}finally{st.busy=0;}
+    if(again)return push(tries+1);};
+  var save=function(p){p.upd=new Date().toISOString();st.P=norm(p);store.set(ls,JSON.stringify(st.P));clearTimeout(st.T);if(ok())st.T=setTimeout(push,1200);};
+  var once=function(){if(!ok()||st.pulled)return Promise.resolve();st.pulled=1;return pull().then(function(pr){if(pr==='local')push();return pr;});};
+  return {get:get,save:save,pull:pull,push:push,ok:ok,once:once,st:st};}
+
+/* ---------- takip kuyruğu ---------- */
+var TK_ST=[
+  {k:'gecikme',ic:'⏰',n:'Gecikme özrü',d:'Son kargo tarihi geçti, takip numarası yok.',on:true},
+  {k:'vergi',ic:'🧾',n:'Vergi ödendi bilgisi',d:'Etsy AB / BK / Norveç / Kanada vergisini ödeme sırasında aldı; kapıda ücret istenirse ödemesin.',on:true},
+  {k:'noel',ic:'🎄',n:'Noel teslimi bilgisi',d:'Aralık siparişi, Noel’e yetişmeyebilir (dürüst bilgilendirme; anlaşmazlığı önler ama bazı alıcılar iptal isteyebilir).',on:false},
+  {k:'kargo',ic:'📦',n:'Kargoya verildi',d:'Takip numarası yeni girildi. Etsy kendi kargo e-postasını da gönderir.',on:false},
+  {k:'yolda',ic:'🚚',n:'Kargo yolda',d:'8+ gündür takipte, henüz varmadı: “paketin yolda” bilgisi.',on:true},
+  {k:'yorum',ic:'⭐',n:'Yorum ricası',d:'Paket vardı ya da teslim edildi (ya da 21+ gün oldu). Tarafsız rica; karşılık önerilmez.',on:true}];
+function tkNorm(x){var d={v:1,on:{},m:{},upd:''};TK_ST.forEach(function(s){d.on[s.k]=s.on;});if(!x||typeof x!=='object')return d;
+  var on=x.on&&typeof x.on==='object'?x.on:{};TK_ST.forEach(function(s){if(typeof on[s.k]==='boolean')d.on[s.k]=on[s.k];});
+  var m=x.m&&typeof x.m==='object'?x.m:{};Object.keys(m).slice(-3000).forEach(function(id){if(!/^[A-Za-z0-9_-]{1,40}$/.test(id))return;var o=m[id]||{},r={};
+    TK_ST.forEach(function(s){var v=o[s.k];if(v&&typeof v==='object'&&(v.s==='g'||v.s==='a'))r[s.k]={s:v.s,at:String(v.at||'').slice(0,10)};});if(Object.keys(r).length)d.m[id]=r;});
+  d.upd=typeof x.upd==='string'?x.upd.slice(0,30):'';return d;}
+var TK=plMake('takip','oh_takip',tkNorm,6);
+function tkDays(t){return t?Math.floor((Date.now()-t)/864e5):null;}
+function tkShipT(o){try{return dsLogAt(o,/tracking=|status=shipped/)||Date.parse(o.updated)||0;}catch(e){return Date.parse(o.updated)||0;}}
+function tkTrkSt(o){try{var r=kgSeenMap()[String(kgTrks(o)[0]||'').toUpperCase()];if(r&&r.st)return r.st;var e=kgEtsy(o);return e.sum||'';}catch(e){return '';}}
+function tkTplFor(k,o){
+  if(k==='gecikme')return 'Gecikme özrü';
+  if(k==='vergi')return /EU VAT PAID/i.test(o.taxCode||'')?'AB: vergi Etsy’de ödendi (IOSS)':'Vergi Etsy’de ödendi (genel)';
+  if(k==='noel')return 'Noel teslimi garanti değil';
+  if(k==='kargo')return 'Kargoya verildi';
+  if(k==='yolda')return tkTrkSt(o)&&!/not found|no info|pending|label/i.test(tkTrkSt(o))?'Kargo yolda, sabır':'Takip henüz güncellenmiyor';
+  return 'Yorum rica';}
+function tkFill(name,o){var T=null;try{T=TPL.find(function(x){return x[0]===name;});}catch(e){}if(!T)return '';
+  var sb=o.shipBy?new Date(String(o.shipBy).slice(0,10)+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric'}):'[ship-by date]';
+  var f={name:String(o.buyerName||'').trim().split(/\s+/)[0]||'there',product:String(o.productName||'').split('\n')[0].replace(/^\d+×\s*/,'').slice(0,60)||'your item',
+    tracking:o.tracking||'[tracking number]',carrier:o.carrier?String(o.carrier).replace(/^Dropsure.*$/,'standard shipping'):'standard shipping',eta:'within the next 7-10 days',
+    shipBy:sb,country:o.country||'your country',trackstatus:tkTrkSt(o)||'[latest status]'};
+  return T[1].replace(/\{(\w+)\}/g,function(m,k){return f[k]!==undefined?f[k]:m;});}
+/* bir siparişin bugünkü aşamaları: [{k, why, pri}] */
+function tkStagesOf(o,now){
+  var out=[],trk=kgTrks(o).length>0,open=OPEN_ST.indexOf(o.status||'new')>=0&&!trk,sb=null;try{sb=daysTo(o.shipBy);}catch(e){}
+  var ct=Date.parse(o.created)||0,age=tkDays(ct),shipT=trk?tkShipT(o):0,sd=shipT?tkDays(shipT):null,arr=null;try{arr=kgArr(o);}catch(e){}
+  if(open&&sb!=null&&sb<0)out.push({k:'gecikme',why:(-sb)+' gün gecikti (son kargo '+fmtDate(o.shipBy)+')',pri:0});
+  if(/PAID BY ETSY/i.test(o.taxCode||'')&&age!=null&&age<=30&&o.status!=='delivered'&&!arr)out.push({k:'vergi',why:String(o.taxCode).split(':')[0].trim(),pri:1});
+  var d=new Date(now),md=d.getUTCMonth()===11&&d.getUTCDate()<=24;
+  if(md&&ct&&new Date(ct).getUTCMonth()===11&&!arr&&o.status!=='delivered'&&!/Turkey|Türkiye/i.test(o.country||''))out.push({k:'noel',why:'Aralık siparişi; Noel’e yetişmeyebilir',pri:2});
+  if(trk&&o.status==='shipped'&&sd!=null&&sd<=4)out.push({k:'kargo',why:'Takip '+(sd===0?'bugün':sd+' gün önce')+' girildi',pri:4});
+  if(trk&&o.status==='shipped'&&sd!=null&&sd>=8&&!arr)out.push({k:'yolda',why:sd+' gündür yolda'+(tkTrkSt(o)?' · son durum: '+tkTrkSt(o).slice(0,50):''),pri:3});
+  var arrD=arr&&arr.d?tkDays(Date.parse(arr.d+'T12:00:00Z')):null;
+  if((arr&&(arrD==null||arrD>=2))||o.status==='delivered'||(trk&&sd!=null&&sd>=21)){if(sd==null||sd<=75)out.push({k:'yorum',why:arr?'Paket vardı'+(arr.d?' ('+fmtDate(arr.d)+')':''):o.status==='delivered'?'Teslim edildi':sd+' gün önce kargolandı',pri:5});}
+  return out;}
+function tkQueue(){
+  var P=TK.get(),now=Date.now(),own=[];try{own=kgOwn();}catch(e){own=S.stores||[];}
+  var L=[],done=[],all={};
+  (S.orders||[]).forEach(function(o){if(!o||own.indexOf(o.store)<0||o.status==='cancelled'||ohArch(o))return;
+    tkStagesOf(o,now).forEach(function(s){var mk=(P.m[o.id]||{})[s.k];if(!mk)all[s.k]=(all[s.k]||0)+1;if(!P.on[s.k])return;var it={o:o,k:s.k,why:s.why,pri:s.pri};if(mk)done.push(Object.assign(it,{mk:mk}));else L.push(it);});});
+  L.sort(function(a,b){return a.pri-b.pri||(Date.parse(a.o.created)||0)-(Date.parse(b.o.created)||0);});
+  return {L:L,done:done,all:all};}
+function tkCount(){try{return tkQueue().L.length;}catch(e){return 0;}}
+function tkItem(x){var st=TK_ST.find(function(s){return s.k===x.k;}),o=x.o,tn=tkTplFor(x.k,o),txt=tkFill(tn,o);
+  return '<div class="tk-it"><span class="ic">'+st.ic+'</span><div><b>'+esc(st.n)+' · #'+esc(o.etsyOrderId||o.id)+'</b> <span class="hint">'+esc(o.store)+' · '+flag(o.country||'')+' · '+esc(String(o.productName||'').split('\n')[0].replace(/^\d+×\s*/,'').slice(0,50))+'</span>'
+    +'<span class="why">'+esc(x.why)+' · şablon: '+esc(tn)+'</span>'
+    +'<div class="kv"><button class="pri" data-copy="'+esc(txt)+'">Metni kopyala</button>'+(o.etsyOrderId?'<span class="kg-btn"><a href="https://www.etsy.com/your/orders/sold?order_id='+encodeURIComponent(o.etsyOrderId)+'" target="_blank" rel="noopener">Etsy’de aç ↗</a></span>':'')
+    +'<button data-a="tkmark" data-id="'+esc(o.id)+'" data-k="'+x.k+'" data-s="g">✓ Gönderildi</button><button data-a="tkmark" data-id="'+esc(o.id)+'" data-k="'+x.k+'" data-s="a">Atla</button></div>'
+    +'<details><summary class="hint">Metni gör</summary><pre>'+esc(txt)+'</pre></details></div></div>';}
+async function tkView(){
+  if(S.role!=='admin')return vhead('Takip mesajları','Bu sayfa yalnız yönetici içindir.','');
+  await TK.once();
+  var P=TK.get(),q=tkQueue(),byK={};q.L.forEach(function(x){byK[x.k]=(byK[x.k]||0)+1;});
+  var sum=TK_ST.filter(function(s){return P.on[s.k]&&byK[s.k];}).map(function(s){return '<span>'+s.ic+' '+esc(s.n)+': <b>'+byK[s.k]+'</b></span>';}).join('');
+  var list=q.L.slice(0,80).map(tkItem).join('');
+  var today=esToday(0),sentToday=q.done.filter(function(x){return x.mk.s==='g'&&x.mk.at===today;}).length;
+  var on='<div class="tk-on">'+TK_ST.map(function(s){var n=q.all[s.k]||0;return '<label><input type="checkbox" data-c="tkon" data-k="'+s.k+'" '+(P.on[s.k]?'checked':'')+'><span><b>'+s.ic+' '+esc(s.n)+'</b> <span class="hint">'+(P.on[s.k]?'':'kapalı · ')+n+' sipariş</span><small>'+esc(s.d)+'</small></span></label>';}).join('')+'</div>';
+  var hist=dcT(['Sipariş','Mesaj','Durum','Tarih',''],q.done.sort(function(a,b){return String(b.mk.at).localeCompare(String(a.mk.at));}).slice(0,40).map(function(x){var st=TK_ST.find(function(s){return s.k===x.k;});
+    return '<tr><td>#'+esc(x.o.etsyOrderId||x.o.id)+'</td><td>'+st.ic+' '+esc(st.n)+'</td><td>'+(x.mk.s==='g'?'✓ gönderildi':'atlandı')+'</td><td>'+esc(x.mk.at||'')+'</td><td><button class="sm" data-a="tkundo" data-id="'+esc(x.o.id)+'" data-k="'+x.k+'">Geri al</button></td></tr>';}),'Henüz işaretlenen mesaj yok.');
+  return vhead('Takip mesajları','Bugün hangi alıcıya hangi mesaj gitmeli: gecikme özrü, vergi bilgisi, Noel uyarısı, kargo yolda, yorum ricası. Metin siparişle dolar; kopyala, Etsy’de sen gönder.','<span class="hint">'+(TK.ok()?'☁ İşaretler sunucuda':'💾 Bu tarayıcıda')+'</span>',q.L.length)+subtabsHTML()
+    +'<div class="bb-grid"><div class="card"><h3>Bugünkü kuyruk <span class="hint">'+q.L.length+' mesaj · bugün gönderilen '+sentToday+'</span></h3>'+(sum?'<div class="tk-sum">'+sum+'</div>':'')+(list||'<div class="dc-ok">✓ Bugün gönderilecek takip mesajı yok.</div>')
+    +(q.L.length>80?'<p class="hint">İlk 80 gösteriliyor.</p>':'')+'</div>'
+    +'<div class="card"><h3>Hangi mesajlar <span class="hint">aç / kapat</span></h3>'+on
+    +'<p class="hint" style="margin-top:10px">Mesajı Etsy’de siparişin sayfasındaki “Message buyer” ile gönder. Etsy kuralı: yorum karşılığında indirim, hediye ya da para önerme, yalnız 5 yıldız isteme. Şablonların metnini Kokpit › Mesaj şablonları’nda görebilirsin.</p>'
+    +'<h3 style="margin-top:14px">Son işaretlenenler</h3>'+hist+'</div></div>';
+}
+VIEW.takip=function(){return tkView();};
+ACT.tkmark=function(x){var P=TK.get(),id=x.dataset.id,k=x.dataset.k;P.m[id]=P.m[id]||{};P.m[id][k]={s:x.dataset.s,at:esToday(0)};TK.save(P);
+  if(x.dataset.s==='g'){try{oyMark('msg');}catch(e){}toast('✓ İşaretlendi: gönderildi');}else toast('Atlandı');render();};
+ACT.tkundo=function(x){var P=TK.get(),id=x.dataset.id,k=x.dataset.k;if(P.m[id]){delete P.m[id][k];if(!Object.keys(P.m[id]).length)delete P.m[id];}TK.save(P);render();};
+CHG.tkon=function(x){var P=TK.get();P.on[x.dataset.k]=x.checked;TK.save(P);render();};
+
+/* ---------- gezinme, Bugün satırı, oyun görevi ---------- */
+try{if(PZ_VIEWS.indexOf('takip')<0)PZ_VIEWS.push('takip');}catch(e){}
+pzExtraTabs=(function(prev){return function(){return (prev?prev():[]).concat(S.role==='admin'?[['takip','Takip mesajları',tkCount()]]:[]);};})(typeof pzExtraTabs==='function'?pzExtraTabs:null);
+var __tkVV=validView;validView=function(v){if(v==='takip')return S.role==='admin';return __tkVV.apply(this,arguments);};
+var __tkHR=kgHomeRow;kgHomeRow=function(){var h=__tkHR.apply(this,arguments)||'';try{if(S.role==='admin'){var n=tkCount();if(n)h+=actRow('blue','chat',n+' takip mesajı hazır','Gecikme özrü, vergi bilgisi, kargo yolda, yorum ricası. Metni kopyala, Etsy’de gönder.','data-v="takip"');}}catch(e){}return h;};
+var __tkPP=palPages;palPages=function(){var r=__tkPP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('chat'),label:'Takip mesajları (gecikme, vergi, yolda, yorum ricası)',kw:'takip mesaj follow up yorum review gecikme vergi ioss noel alici mesaj kuyruk',run:function(){goView('takip');}});}catch(e){}return r;};
+var __tkHI=hrItems;hrItems=function(){var L=__tkHI.apply(this,arguments);try{var g=L.find(function(x){return x[0]==='Pazarlama';});if(g&&S.role==='admin')g[1].push(['💬','Takip mesajları','Siparişin aşamasına göre bugün gönderilecek mesajlar; şablon dolu gelir, Etsy’de sen gönderirsin.',function(){goView('takip');},'takip mesaj yorum gecikme vergi']);}catch(e){}return L;};
+try{if(typeof OY_Q!=='undefined'&&!OY_Q.some(function(q){return q.id==='mesaj';}))OY_Q.push({id:'mesaj',t:'Bir takip mesajı gönder',s:'Pazarlama › Takip mesajları › Gönderildi',xp:40,c:5,ev:'msg',go:'takip'});}catch(e){}
+var __tkAL=applyLoad;applyLoad=function(d){var r=__tkAL.apply(this,arguments);try{if(!S._tkOnce&&S.role==='admin'){S._tkOnce=1;setTimeout(function(){ekCaps().then(function(){return TK.once();}).then(function(pr){if(pr==='server'&&['home','takip'].indexOf(S.view)>=0&&!$('#modal').classList.contains('on'))render();}).catch(function(){});},3800);}}catch(e){}return r;};
+try{OH_NEWS.push([53,'💬','Takip mesajları','Bugün hangi alıcıya hangi mesaj gitmeli: gecikme özrü, vergi bilgisi, Noel uyarısı, kargo yolda, yorum ricası. Pazarlama › Takip mesajları.','takip']);}catch(e){}
 </script>
 </body>
 </html>
