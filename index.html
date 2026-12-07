@@ -6847,6 +6847,35 @@ var __x47IV=ilanView;ilanView=async function(){var h=await __x47IV.apply(this,ar
   var i=h.indexOf('<div class="km-bar" style="margin-top:12px">');
   return i>=0?h.slice(0,i)+box+lsFullHtml()+h.slice(i):h+box+lsFullHtml();}catch(e){return h;}};
 try{OH_NEWS.push([47,'🔎','İlanları Etsy’den tam tara','Etsy API anahtarıyla bütün aktif ilanların etiketi, açıklaması ve “Who made” alanı kurallardan geçer. Ürünler › İlan stüdyosu › Toplu tarama.','ilan']);}catch(e){}
+
+/* ================= v48 (07.12.2026): ✅ Kurulum kontrol listesi (Bugün) ================= */
+/* Yeni özelliklerin çalışması için kullanıcının yapacağı adımlar tek kartta, durumuyla: Etsy API anahtarı, mağaza
+   bağlantıları (OAuth), Chrome eklentisi. Hepsi tamamsa kart görünmez. Yalnız yönetici. */
+(function(){var st=document.createElement('style');st.textContent=`
+.ck-row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.ck-row:first-of-type{border-top:0}
+.ck-row>b.ck{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--bg-2,#f2f2f5);color:var(--ink-2)}
+.ck-row.done>b.ck{background:var(--green-bg);color:var(--green)}
+.ck-row span{flex:1;min-width:0;font-size:13.5px;line-height:1.4}.ck-row span small{display:block;color:var(--ink-2);font-size:12px}
+.ck-row button{flex:none;min-height:30px;font-size:12.5px;padding:3px 12px}
+`;document.head.appendChild(st);})();
+function ckItems(){
+  var c=S.caps||{},own=[];try{own=kmOwn().filter(function(s){try{return !(shopMeta(s)||{}).closed;}catch(e){return true;}});}catch(e){}
+  var oa=(S.etOauth&&S.etOauth.by)||{},conn=own.filter(function(s){return oa[s];}).length;
+  return [
+    {done:!!c.etsy,t:'Etsy API anahtarı',s:'Etiket sağlığı, anahtar kelime keşfi ve ilanların Etsy’den tam taraması bununla çalışır. etsy.com/developers › uygulama › keystring:shared_secret.',a:'etkey',l:'Anahtarı gir'},
+    {done:own.length>0&&conn===own.length,t:'Mağazaları Etsy’ye bağla ('+conn+'/'+own.length+')',s:'Takip numarasını tek tuşla Etsy’ye yazmak ve siparişleri yer imi olmadan çekmek için. Önce uygulamanın Callback URL’sine Order Hub adresini ekle.',a:'etoauth',l:'Bağlantıyı aç',need:!!c.etsy},
+    {done:!!ohExtVer(),t:'Chrome eklentisi (Order Hub Yardımcısı)',s:'17TRACK durumları ve ürün fikirleri tek tıkla gelir; Etsy sipariş sayfasında takip numarası köşede görünür.',a:'exthelp',l:'Kurulumu göster'}
+  ];
+}
+function ckCard(){
+  if(S.role!=='admin'||!S.caps||S.caps.ek<2)return '';
+  var L=ckItems(),left=L.filter(function(x){return !x.done;});if(!left.length)return '';
+  return '<div class="card"><h3>✅ Kurulum <span class="hint">'+(L.length-left.length)+'/'+L.length+' tamam · yeni özellikleri açar</span></h3>'
+    +L.map(function(x){return '<div class="ck-row'+(x.done?' done':'')+'"><b class="ck">'+(x.done?'✓':'•')+'</b><span><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span>'+(x.done?'':'<button class="sm'+(x.need===false?'':' pri')+'" data-a="'+x.a+'" '+(x.need===false?'disabled title="Önce Etsy API anahtarı"':'')+'>'+esc(x.l)+'</button>')+'</div>';}).join('')+'</div>';
+}
+var __x48AH=adminHome;adminHome=function(){var h=__x48AH.apply(this,arguments);try{var c=ckCard();if(c)h=h.replace('<div class="card"><h3>Kısayollar</h3>',c+'<div class="card"><h3>Kısayollar</h3>');}catch(e){}return h;};
+var __x48AL=applyLoad;applyLoad=function(d){var r=__x48AL.apply(this,arguments);try{if(!S._ckOnce&&S.role==='admin'){S._ckOnce=1;setTimeout(function(){ekCaps().then(function(c){if(!c)return null;return esOauthLoad();}).then(function(){if(S.view==='home'&&!$('#modal').classList.contains('on'))render();}).catch(function(){});},1800);}}catch(e){}return r;};
+var __x48HR=hrItems;hrItems=function(){var L=__x48HR.apply(this,arguments);try{var k=L.find(function(x){return x[0]==='Kurulumlar ve yer imleri';});if(k&&S.role==='admin')k[1].unshift(['✅','Kurulum kontrol listesi','Yeni özellikleri açan adımlar ve durumları (Bugün sayfasında da var).',function(){goView('home');},'kurulum kontrol liste adim setup']);}catch(e){}return L;};
 </script>
 </body>
 </html>
