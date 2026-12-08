@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-/5NQvR2Qquiw8BnW13g2jdMkPNtv/6t6UW29dk7P7lI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-HdAQlGYvSJpDbYpKc92c62vNstBkbgnMNWCzzD9Fffk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -10891,6 +10891,342 @@ var __hfPP=palPages;palPages=function(){var r=__hfPP.apply(this,arguments);try{i
 var __hfHR=hrItems;hrItems=function(){var L=__hfHR.apply(this,arguments);try{if(S.role==='admin'&&L&&L[0]&&Array.isArray(L[0][1]))
   L[0][1].push(['🗓️','Haftalık özet','Mentörlük › 🗓️ Haftalık: her öğrencinin haftası tek kartta (etkin gün, sipariş, ders, ödev, rapor, kahraman XP’si), dikkat edilecekler, gelecek haftanın hedefleri ve hazır mesaj taslağı.',function(){ACT.hfOpen();},'haftalik ozet karne ogrenci mesaj taslagi']);}catch(e){}return L;};
 try{OH_NEWS.push([66,'🗓️','Haftalık özet','Mentörlük › 🗓️ Haftalık: her öğrencinin haftası tek kartta (etkin gün, sipariş, ders, yol haritası, ödev, rapor, kahraman XP’si), önce ilgi isteyenler, gelecek haftanın 3 hedefi ve verilerden yazılmış mesaj taslağı.','act:hfOpen']);}catch(e){}
+/* ================= v67 (08.12.2026): 📉 Satış hunisi ================= */
+/* Araştırma 07: "görüntülenme var, satış yok" teşhisi.
+   Öğrenci (ya da yönetici kendi mağazası için) ayda bir Etsy › İstatistikler › Son 30 gün rakamlarını girer: ziyaret, sipariş, gelir,
+   ilan görüntüleme, favori, aktif ilan, ziyaret kaynakları; reklam veriyorsa Etsy Ads rakamları.
+   Zincir: ziyaret → görüntüleme (ziyaret başına) → favori (100 görüntülemede) → sipariş (100 ziyarette). Hub en zayıf halkayı ve işleri gösterir,
+   her işin yanında kaynağı yazar (Etsy, eRank, hub). Eşikler: dönüşüm %1–5 (Etsy Satıcı El Kitabı), 100 ziyaretin altında oran yorumlanmaz
+   (hub kuralı), ROAS 1’in altı zarar (ROAS = reklam geliri ÷ harcama, Etsy). Diğer oranlar için Etsy eşik vermiyor: önceki ölçümle kıyaslanır.
+   Arama görünürlüğü listesi Etsy’nin Search Visibility sayfasındaki maddeler.
+   Veri plan 'yol' içinde hn alanında: {e:{mağaza:[≤12 giriş]}, ck:{mağaza:{madde:gün}}}; mentor planPeek ile okur. Sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.hn-chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:700px){.hn-chain{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}}
+.hn-step{position:relative;padding:12px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line-2);min-width:0}
+.hn-step>span{display:block;font-size:var(--f-s);color:var(--ink-2)}
+.hn-step>b{display:block;font-size:var(--f-xl);font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px;letter-spacing:-.01em}
+.hn-step>small{display:block;font-size:var(--f-xs);color:var(--mute);margin-top:4px}
+.hn-step.weak{border-color:var(--red);background:var(--red-bg)}
+.hn-step.weak::after{content:"en zayıf halka";position:absolute;top:-9px;right:8px;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 8px;border-radius:var(--pill)}
+.hn-up{color:var(--green);font-weight:700}.hn-dn{color:var(--red);font-weight:700}
+.hn-f{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.hn-f>li{padding:12px 14px;border-radius:var(--r);background:var(--surface-2);border-left:4px solid var(--gray)}
+.hn-f>li.l1{border-left-color:var(--red)}.hn-f>li.l2{border-left-color:var(--amber-hi)}.hn-f>li.l3{border-left-color:var(--teal)}.hn-f>li.ok{border-left-color:var(--green)}
+.hn-f h4{margin:0;font-size:var(--f-m)}
+.hn-acts{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.hn-acts li{display:flex;gap:8px;align-items:center;font-size:var(--f-s);flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--line-2)}
+.hn-acts li>span:first-child{flex:1 1 220px;min-width:0}
+.hn-acts .sm{padding:2px 10px;min-height:30px}
+.hn-src{display:inline-block;padding:1px 8px;border-radius:var(--pill);font-size:10px;font-weight:700;background:var(--gray-bg);color:var(--gray);white-space:nowrap}
+.hn-src.etsy{background:var(--orange-bg);color:var(--orange)}
+.hn-src.erank{background:var(--teal-bg);color:var(--teal)}
+.hn-bars{display:grid;gap:8px;margin-top:10px}
+.hn-bars>div{display:grid;grid-template-columns:150px minmax(0,1fr) 76px;gap:8px;align-items:center;font-size:var(--f-s)}
+@media(max-width:520px){.hn-bars>div{grid-template-columns:104px minmax(0,1fr) 66px}}
+.hn-bars .pbar{margin-top:0}
+.hn-bars b{text-align:right;font-variant-numeric:tabular-nums}
+.hn-ck{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:6px}
+.hn-ck label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:var(--r);background:var(--surface-2);font-size:var(--f-s);cursor:pointer;min-height:44px}
+.hn-ck input{margin-top:2px;flex:none;width:18px;height:18px}
+.hn-ck small{display:block;color:var(--mute)}
+.hn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:var(--s3);margin-top:var(--s4)}
+.hn-guide{margin-top:10px;font-size:var(--f-s)}
+.hn-guide summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+.hn-guide ol{margin:8px 0 0;padding-left:20px;line-height:1.6}
+.hn-kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:10px}
+.hn-kv>div{padding:8px 10px;border-radius:var(--r);background:var(--surface-2);min-width:0}
+.hn-kv span{display:block;font-size:var(--f-xs);color:var(--mute)}
+.hn-kv b{font-variant-numeric:tabular-nums}
+.hn-form h4{margin:16px 0 0;font-size:var(--f-s);color:var(--ink-2)}
+.hn-hist td .sm{padding:2px 8px;min-height:28px}
+`;document.head.appendChild(st);})();
+
+/* ---------- huni hesapları (saf) ---------- */
+var HN_MIN=100;
+/* [anahtar, etiket, para mı, en çok, Etsy'de nerede] */
+var HN_F=[['v','Ziyaret',0,1e7,'İstatistikler › Visits'],['o','Sipariş',0,1e6,'İstatistikler › Orders'],['r','Gelir ($)',1,1e8,'İstatistikler › Revenue'],
+  ['lv','İlan görüntüleme',0,1e8,'İstatistikler › ilanların görüntüleme (views) toplamı'],['f','Favori',0,1e7,'İstatistikler › ilanların favori toplamı'],['n','Aktif ilan',0,1e5,'Shop Manager › Listings › Active'],
+  ['se','Etsy araması',0,1e7,'How shoppers found you › Etsy search'],['sa','Etsy Ads',0,1e7,'How shoppers found you › Etsy Ads'],['so','Sosyal medya',0,1e7,'How shoppers found you › Social media'],['sd','Doğrudan ve diğer',0,1e7,'How shoppers found you › Direct & other traffic'],
+  ['av','Reklam görüntülenme',0,1e9,'Etsy Ads › Views'],['ac','Reklam tıklama',0,1e8,'Etsy Ads › Clicks'],['ao','Reklamdan sipariş',0,1e6,'Etsy Ads › Orders'],['asp','Reklam harcaması ($)',1,1e7,'Etsy Ads › Spend'],['ar','Reklam geliri ($)',1,1e8,'Etsy Ads › Revenue']];
+var HN_PH={v:'850',o:'9',r:'240',lv:'2.400',f:'60',n:'35',se:'420',sa:'150',so:'40',sd:'90',av:'12.000',ac:'180',ao:'3',asp:'25',ar:'75'};
+/* Etsy › Search Visibility sayfasının maddeleri: [anahtar, madde, bölüm] */
+var HN_CK=[['ph2k','Kapak fotoğrafı en az 2000 px (genişlik ve yükseklik)','İlanlar'],['phone','Kapakta tek ve bitmiş ürün; kolaj yok','İlanlar'],['phlit','Kapak net ve iyi ışıklı','İlanlar'],
+  ['cat','Kategori olabildiğince özel','İlanlar'],['ret','İade politikası var (“No returns” bile olsa)','İlanlar'],['logo','Mağaza logosu var','Mağaza'],
+  ['msg','Mesajlara zamanında yanıt','Müşteri hizmeti'],['ship','Zamanında ve takipli kargo','Müşteri hizmeti'],['rev','Olumlu yorum puanı, az vaka','Müşteri hizmeti']];
+/* işler: t metin, src kaynak; düğme: ak (akademi dersi), a (eylem), v (sayfa); need:'etsy' Etsy API bağlıysa, değilse alt */
+var HN_ACT={
+  more:{t:'Aktif ilan sayısını artır: her yeni ilan aramada yeni bir kapı (mağaza sağlığında 40+ aktif ilan tam puan)',src:'hub',v:'ilan',b:'İlan stüdyosu'},
+  kw:{t:'Etsy › İstatistikler’de “Etsy search” kaynağını seç: seni bulduran arama terimleri görünür; ilgisiz terimler tıklayıp çıkan ziyaret getirir',src:'Etsy · eRank',a:'hnKw',need:'etsy',b:'🔭 Anahtar kelime'},
+  cat:{t:'Kategoriyi olabildiğince özel seç; renk, malzeme, beden gibi özellikleri doldur (arama özellikleri de tarar)',src:'Etsy',ak:'ilan',b:'Ders'},
+  pin:{t:'Pinterest’te düzenli pin paylaş: dışarıdan ilk ziyaretçiler',src:'hub',v:'pin',b:'Pinterest'},
+  'l-trafik':{t:'Ders: Dış trafik, Pinterest ve sosyal medya',src:'hub',ak:'trafik',b:'Derse git'},
+  cover:{t:'Kapak: tek ve bitmiş ürün, kolaj yok, net ve iyi ışıklı, en az 2000 px; kare ya da yatay (dikey kapak küçük resimde kırpılır)',src:'Etsy · eRank',ak:'foto',b:'Fotoğraf dersi'},
+  photos:{t:'Detayı, ölçeği ve paketi gösteren fotoğraflar ekle (ilan başına 20’ye kadar)',src:'eRank',ak:'foto',b:'Fotoğraf dersi'},
+  price:{t:'Fiyatını aynı aramadaki ilk 100 ilanın fiyat aralığıyla kıyasla: çok yüksek alıcıyı kaçırır, çok düşük şüpheli görünür',src:'eRank',a:'hnKw',need:'etsy',b:'🔭 Fiyat aralığı',alt:{v:'calc',b:'Kâr hesaplama'}},
+  ship:{t:'Hazırlama süresini gerçeğe göre yaz; ücretsiz kargoyu ancak uygunsa ver (eşikli ücretsiz kargo kuponu ya da set de olur)',src:'eRank',ak:'kargo',b:'Kargo dersi'},
+  rev:{t:'Yorumlara kısa ve kibar, herkese açık yanıt ver (Etsy 100 gün içinde izin verir)',src:'eRank',ak:'mesaj',b:'Ders'},
+  season:{t:'Dönemi hesaba kat: ilkbahar ve yazda dönüşüm genelde düşer; nişindeki diğer mağazalarla kıyasla',src:'eRank',v:'sezon',b:'Sezon takvimi'},
+  keep:{t:'İyi satan ilanın başlık ve etiketlerine dokunma',src:'eRank'},
+  srch:{t:'Etsy araması başlık, etiket ve özellikleri tarar: başlık ürün türüyle başlasın, 13 etiketin hepsi dolsun',src:'Etsy · hub',ak:'ilan',b:'Başlık ve etiket dersi'},
+  vis:{t:'Aşağıdaki arama görünürlüğü listesini tamamla',src:'Etsy',a:'hnCkGo',b:'Listeye git'},
+  adq:{t:'Tıklama oranı düşükse ya da sipariş azsa ilanı en iyi uygulamalarla güncelle (başlık, fotoğraf); kalitesi düşük ilanda tıklama maliyeti artabilir',src:'Etsy',ak:'reklam',b:'Reklam dersi'},
+  adhist:{t:'Reklamı önce sipariş geçmişi olan ilanlarda dene',src:'hub',ak:'reklam',b:'Reklam dersi'},
+  ad30:{t:'Bir reklamı kapatmadan önce 30 gün çalıştır; grafiklere en az 30 günlük aralıkla bak',src:'Etsy'}};
+var HN_DAY=/^\d{4}-\d{2}-\d{2}$/;
+/* elle yazılan sayı. Adet: "1.234", "1,234", "1 234" binlik; ondalık kabul etmez. Para: son ayırıcıdan sonra 1-2 hane ondalıktır
+   ("12,5", "12.50", "1.234,56", "1,234.56"); tek ayırıcı ve 3 hane binliktir ("1.500" = 1500). Negatif yok. */
+function hnParse(v,money){if(v==null)return null;var s=String(v).replace(/US\$|USD|TL|[\s$%₺ ]/gi,'');if(s==='')return null;
+  if(!/^\d[\d.,]*$/.test(s)||/[.,]$/.test(s))return NaN;
+  if(/^\d{1,3}([.,]\d{3})+$/.test(s)&&(s.indexOf('.')<0||s.indexOf(',')<0))return +s.replace(/[.,]/g,'');
+  if(!money)return /^\d+$/.test(s)?+s:NaN;
+  var i=Math.max(s.lastIndexOf('.'),s.lastIndexOf(','));if(i<0)return +s;
+  var dec=s.slice(i+1),int=s.slice(0,i).replace(/[.,]/g,'');if(!/^\d{1,2}$/.test(dec)||!/^\d+$/.test(int))return NaN;return +(int+'.'+dec);}
+function hnNum(v,f){var n=typeof v==='number'?(isFinite(v)?v:null):hnParse(v,f[2]===1);if(n==null||isNaN(n)||n<0)return null;n=Math.min(f[3],n);return f[2]===1?Math.round(n*100)/100:Math.round(n);}
+/* giriş: tarih + ziyaret + sipariş zorunlu; boş alan saklanmaz */
+function hnEntry(e){if(!e||typeof e!=='object'||Array.isArray(e))return null;var at=String(e.at||'');if(!HN_DAY.test(at))return null;
+  var r={at:at},sv=String(e.sv||'');if(HN_DAY.test(sv))r.sv=sv;
+  HN_F.forEach(function(f){var n=hnNum(e[f[0]],f);if(n!=null)r[f[0]]=n;});
+  return r.v==null||r.o==null?null:r;}
+/* tutarlılık: elle yazımda olası yanlışlar (kayıt engellenir) */
+function hnCheck(e){if(!e)return 'Ziyaret ve sipariş sayısını gir (sipariş yoksa 0)';
+  if(e.o>e.v)return 'Sipariş ziyaretten fazla görünüyor; rakamları kontrol et';
+  if(e.ac!=null&&e.av!=null&&e.ac>e.av)return 'Reklam tıklaması görüntülenmeden fazla olamaz';
+  return '';}
+function hsKeyHn(k){return typeof hsKey==='function'?hsKey(k):String(k||'');}
+function hnNorm(x){var d={e:{},ck:{}};if(!x||typeof x!=='object'||Array.isArray(x))return d;
+  var E=x.e&&typeof x.e==='object'&&!Array.isArray(x.e)?x.e:{};
+  Object.keys(E).slice(0,20).forEach(function(k0){var k=hsKeyHn(k0);if(!k||!Array.isArray(E[k0]))return;var by={};
+    E[k0].slice(-40).map(hnEntry).filter(Boolean).forEach(function(e){by[e.at]=e;});
+    var L=Object.keys(by).sort().map(function(a){return by[a];}).slice(-12);if(L.length)d.e[k]=L;});
+  var C=x.ck&&typeof x.ck==='object'&&!Array.isArray(x.ck)?x.ck:{};
+  Object.keys(C).slice(0,20).forEach(function(k0){var k=hsKeyHn(k0),c=C[k0];if(!k||!c||typeof c!=='object'||Array.isArray(c))return;var o={},n=0;
+    HN_CK.forEach(function(it){var v=String(c[it[0]]||'');if(HN_DAY.test(v)){o[it[0]]=v;n++;}});if(n)d.ck[k]=o;});
+  return d;}
+function hnOf(P){return hnNorm(P&&P.hn);}
+/* 'yol' planında başka alanlar da var (Star Seller, seri, kahraman); huni 16 KB'yi geçmesin: en kalabalık mağazanın en eski girişi düşer */
+function hnFit(H,max){max=max||16000;var g=0;while(JSON.stringify(H).length>max&&g++<500){var K=Object.keys(H.e).sort(function(a,b){return H.e[b].length-H.e[a].length;});if(!K.length)break;
+    if(H.e[K[0]].length>1)H.e[K[0]].shift();else delete H.e[K[0]];}return H;}
+/* öğrencinin mağaza adı plandaki anahtardan farklı yazılmışsa tek mağazalı planı yine bulur */
+function hnPick(H,st){if(st&&(H.e[st]||H.ck[st]))return st;var K=Object.keys(H.e);return K.length===1?K[0]:st;}
+function hnRatio(a,b,m){return a!=null&&b!=null&&b>0?a/b*(m||1):null;}
+var HN_SRC=[['se','Etsy araması'],['sa','Etsy Ads'],['so','Sosyal medya'],['sd','Doğrudan ve diğer']];
+function hnCalc(e,p){if(!e)return null;
+  var c={e:e,v:e.v,o:e.o,conv:hnRatio(e.o,e.v,100),vpv:hnRatio(e.lv,e.v),fav:hnRatio(e.f,e.lv,100),aov:hnRatio(e.r,e.o),vpl:hnRatio(e.v,e.n),enough:e.v>=HN_MIN,prev:null},sum=0,any=false;
+  c.src=HN_SRC.map(function(s){var n=e[s[0]];if(n!=null){sum+=n;any=true;}return {k:s[0],n:s[1],v:n==null?null:n,sh:n!=null&&e.v>0?n/e.v*100:null};});
+  c.srcAny=any;c.srcOther=any&&e.v>sum?e.v-sum:0;c.srcOver=any&&sum>e.v*1.05;
+  c.top=any?c.src.filter(function(s){return s.v!=null;}).sort(function(a,b){return b.v-a.v;})[0]:null;
+  c.ad=(e.av!=null||e.ac!=null||e.asp!=null||e.ar!=null||e.ao!=null)?{av:e.av,ac:e.ac,ao:e.ao,asp:e.asp,ar:e.ar,ctr:hnRatio(e.ac,e.av,100),cpc:hnRatio(e.asp,e.ac),roas:hnRatio(e.ar,e.asp),share:hnRatio(e.ao,e.o,100)}:null;
+  if(p){var q=hnCalc(p,null);c.prev={at:p.at,v:p.v,o:p.o,conv:q.conv,vpv:q.vpv,fav:q.fav,ctr:q.ad?q.ad.ctr:null,enough:q.enough};}
+  return c;}
+/* sayı biçimleri */
+function hnFmt(n){return n==null||!isFinite(n)?'—':(+n).toLocaleString('tr-TR',{maximumFractionDigits:2});}
+function hnPct(n,d){if(n==null||!isFinite(n))return '—';d=d==null?(n!==0&&Math.abs(n)<1?2:1):d;var m=Math.pow(10,d);return String(Math.round(n*m)/m).replace('.',',');}
+function hnMoney(n){return n==null||!isFinite(n)?'—':'$'+(+n).toLocaleString('tr-TR',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
+function hnDate(d){d=String(d||'');return HN_DAY.test(d)?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'—';}
+/* en zayıf halka: az trafik → ziyaret; satış yok ya da dönüşüm %1 altı → sipariş; yoksa önceki ölçüme göre en çok düşen (%30+) adım */
+function hnWeak(c){if(!c)return null;if(!c.enough)return 'v';if(!c.o||c.conv<1)return 'o';var p=c.prev;if(!p||!p.enough)return null;
+  var D=[['lv',c.vpv,p.vpv],['f',c.fav,p.fav],['o',c.conv,p.conv],['v',c.v,p.v]].map(function(x){return {k:x[0],r:x[1]!=null&&x[2]>0?x[1]/x[2]:null};})
+    .filter(function(x){return x.r!=null&&x.r<0.7;});
+  D.sort(function(a,b){return a.r-b.r;});return D.length?D[0].k:null;}
+/* teşhis: {k, lv (1 acil, 2 uyarı, 3 bilgi), t, d, acts, g (mentor hedefi ve Bugün işi)} */
+function hnDiag(c,ck){var F=[];if(!c)return F;var e=c.e,P=c.prev,i=0;
+  function add(k,lv,t,d,acts,g){F.push({k:k,lv:lv,t:t,d:d,acts:acts,g:g||'',i:i++});}
+  if(!c.enough){
+    if(P&&P.enough&&e.v<P.v)add('az',2,'Ziyaret düştü: '+hnFmt(P.v)+' → '+hnFmt(e.v),'Önceki ölçüm '+hnDate(P.at)+'. 100 ziyaretin altında oranlar yanıltır (hub kuralı); önce ziyaret toparlanmalı.',['kw','keep','more','season'],'Satış hunisi: ziyaret düştü; Etsy arama terimlerine ve son değişen ilanlara bak');
+    else add('az',2,'Trafik henüz az: 30 günde '+hnFmt(e.v)+' ziyaret','100 ziyaretin altında oranlar yanıltır (hub kuralı). Önce mağazaya gelen ziyaret artmalı.',['more','kw','cat','pin','l-trafik'],'Satış hunisi: trafik az; yeni ilan ekle ve Etsy arama terimlerine bak');}
+  else if(!e.o)add('nosale',1,'Görüntülenme var, satış yok',hnFmt(e.v)+' ziyaret, 0 sipariş. eRank’in saydığı nedenler: dönem, fotoğraf, fiyat, hazırlama süresi ve kargo, yorumlar, yanlış anahtar kelime.',['cover','photos','price','ship','kw','season'],'Satış hunisi: ziyaret var satış yok; kapak fotoğrafını ve fiyatı rakiplerle kıyasla');
+  else if(c.conv<1)add('conv',2,'Dönüşüm %'+hnPct(c.conv)+': Etsy’de birçok mağaza %1–5','Her 100 ziyaretten '+hnPct(c.conv)+' sipariş. Yeni mağazada daha düşük olabilir; alıcıyı kapak, fiyat, kargo ve yorumlar ikna eder.',['cover','photos','price','ship','rev'],'Satış hunisi: dönüşüm %'+hnPct(c.conv)+'; kapak, fiyat ve kargo süresini gözden geçir');
+  var a=c.ad;
+  if(a&&a.asp>0){if(!a.ar)add('adnone',2,'Reklam 30 günde gelir getirmedi',hnMoney(a.asp)+' harcama, reklamdan gelir yok. Etsy: bir reklamı kapatmadan önce 30 gün çalıştır; kalitesi düşük ilanda tıklama maliyeti artabilir.',['adq','adhist','ad30'],'Etsy Ads: reklamdaki ilanların başlık ve fotoğrafını güncelle; önce sipariş almış ilanlarda dene');
+    else if(a.roas<1)add('adloss',1,'Reklam zararda: ROAS '+hnPct(a.roas,2),'Harcanan her 1 $ için '+hnMoney(Math.round(a.roas*100)/100)+' reklam geliri; harcamayı bile karşılamıyor. ROAS, reklam gelirinin harcamaya oranı (Etsy).',['adq','adhist','ad30'],'Etsy Ads zararda (ROAS '+hnPct(a.roas,2)+'); reklamdaki ilanları gözden geçir');}
+  var se=c.src[0];
+  if(c.enough&&se.sh!=null&&se.sh<50){var tp=c.top&&c.top.k!=='se'&&c.top.v>se.v?c.top:null;
+    add('src',c.conv!=null&&c.conv>=1?3:2,'Ziyaretin %'+Math.round(se.sh)+'’i Etsy aramasından','Yarıdan az (hub kuralı). '+(tp&&tp.k==='sa'?'En çok ziyaret reklamdan: reklam durunca ziyaret de düşer.':tp&&tp.k==='so'?'Sosyal medya iyi çalışıyor; aramadan gelen de artmalı.':tp&&tp.k==='sd'?'En çok ziyaret doğrudan geliyor (bağlantı, yer imi).':'Etsy araması başlık, etiket ve özellikleri tarar.'),
+      ['srch','kw','cat','vis'],'Satış hunisi: Etsy aramasından gelen az; başlıkları ürün türüyle başlat, 13 etiketi doldur');}
+  if(P&&P.enough&&c.enough){
+    if(e.o&&P.conv>0&&c.conv<P.conv*0.7)add('convdn',2,'Dönüşüm düştü: %'+hnPct(P.conv)+' → %'+hnPct(c.conv),'Önceki ölçüm '+hnDate(P.at)+'. eRank: ilkbahar ve yazda dönüşüm genelde düşer; nişindeki diğer mağazalarla kıyasla.',['season','keep','price','cover'],'Satış hunisi: dönüşüm düştü; son değişen ilanlara ve fiyata bak');
+    if(e.v<P.v*0.7)add('visdn',2,'Ziyaret düştü: '+hnFmt(P.v)+' → '+hnFmt(e.v),'Önceki ölçüm '+hnDate(P.at)+'. Arama terimlerine ve son değiştirdiğin ilanlara bak.',['kw','keep','more','season'],'Satış hunisi: ziyaret düştü; Etsy arama terimlerine bak');
+    if(P.fav>0&&c.fav!=null&&e.lv>=HN_MIN&&c.fav<P.fav*0.7)add('favdn',3,'100 görüntülemede favori düştü: '+hnPct(P.fav)+' → '+hnPct(c.fav),'Etsy bu oran için eşik vermiyor; önceki ölçümünle kıyaslandı.',['cover','photos','price']);}
+  if(a&&P&&P.ctr>0&&a.ctr!=null&&a.av>=1000&&a.ctr<P.ctr*0.7)add('ctrdn',3,'Reklam tıklama oranı düştü: %'+hnPct(P.ctr,2)+' → %'+hnPct(a.ctr,2),'En az 1000 gösterimde bakılır (hub kuralı). Etsy: tıklama oranı düşükse ilanı en iyi uygulamalarla güncelle.',['adq']);
+  if(ck){var miss=HN_CK.filter(function(it){return !ck[it[0]];}).length;if(miss)add('vis',3,'Arama görünürlüğü listesinde '+miss+' madde işaretsiz','Etsy’nin resmî maddeleri: eksiği olan ilan ya da mağaza aramada geri kalabilir.',['vis']);}
+  F.sort(function(x,y){return x.lv-y.lv||x.i-y.i;});return F;}
+function hnTop(F){return (F||[]).filter(function(f){return f.lv<=2;})[0]||null;}
+/* mentor ve Bugün kartı için özet. due: hiç giriş yok ya da son giriş 30 günden eski; top: son 45 günün girişinde en önemli uyarı */
+function hnInfo(H,st,t){st=hnPick(H,st);var L=(st&&H.e[st])||[],e=L[L.length-1]||null;if(!e)return {due:true,none:true,age:null,sv:'',top:null};
+  var sv=e.sv||e.at,age=Math.max(0,szDiff(sv,t)),F=hnDiag(hnCalc(e,L.length>1?L[L.length-2]:null),H.ck[st]||{});
+  return {due:age>30,none:false,age:age,sv:sv,at:e.at,top:age<=45?hnTop(F):null};}
+/* haftalık özete: giriş bu hafta yapıldıysa öne çıkan; uyarı varsa dikkat (haftalık rapordaki dönüşüm uyarısıyla aynıysa eklenmez) */
+function hnNoteAdd(N,h,R){if(!h||!N)return N;R=R||{};
+  if(h.sv&&R.a&&h.sv>=R.a&&h.sv<=(R.b||R.a))N.w.push(['📉','Satış hunisi rakamları girildi']);
+  if(h.top&&!((h.top.k==='conv'||h.top.k==='nosale')&&N.c.some(function(c){return c[0]==='📉';})))N.c.push(['📉','Satış hunisi: '+h.top.t]);
+  return N;}
+/* hedefler: huni uyarısı akademi, yol haritası ve etkinlik hedeflerinin önüne geçer; ay dolduysa "rakamları gir" boş yer varsa eklenir */
+function hnGoalAdd(G,h){if(!h)return G;var g=h.top&&h.top.g?h.top.g:h.due?(h.none?'Satış hunisini doldur: Etsy › İstatistikler’den son 30 günün rakamları':'Bu ayın satış hunisi rakamlarını gir (son giriş '+h.age+' gün önce)'):'';
+  if(!g||G.indexOf(g)>=0)return G;G=G.slice();var i=-1;
+  if(h.top&&h.top.g===g)for(var j=0;j<G.length;j++)if(/^(Akademi: |Yol haritası: |Haftada en az )/.test(G[j])){i=j;break;}
+  if(i>=0)G.splice(i,0,g);else G.push(g);return G.slice(0,3);}
+/* Bugün kartı: ay dolunca "rakamları gir"; acil uyarı (satış yok, reklam zararda) varsa "Yaptım"lı iş */
+function hnCap(s){s=String(s||'');return s.charAt(0).toLocaleUpperCase('tr-TR')+s.slice(1);}
+function hnTaskAdd(T,c){var h=c&&c.hn;if(!h)return T;var tod=((c.mk||{})[c.t])||[];T=T.slice();
+  if(h.due){if(!T.some(function(o){return o.k==='hn';}))T.push({k:'hn',ic:'📉',t:h.none?'Satış hunini doldur (5 dakika)':'Bu ayın satış hunisi rakamlarını gir',
+      d:h.none?'Etsy › İstatistikler › Son 30 gün: ziyaret ve sipariş yeter; hub en zayıf halkayı gösterir.':'Son giriş '+h.age+' gün önce. Etsy › İstatistikler › Son 30 gün.',pri:9,v:'huni',b:'Huniye git'});}
+  else if(h.top&&h.top.lv===1){var k='hn-'+h.top.k;if(/^[a-z0-9-]{1,40}$/.test(k)&&tod.indexOf(k)<0&&!T.some(function(o){return o.k===k;}))
+      T.push({k:k,ic:'📉',t:hnCap(String(h.top.g||h.top.t).replace(/^Satış hunisi: /,'')),d:'Satış hunisi · '+h.top.t,pri:9,v:'huni',b:'Huniye git',man:1});}
+  T.sort(function(a,b){return a.pri-b.pri;});return T;}
+
+/* ---------- huni çizimi ---------- */
+function hnArrow(n,p){if(n==null||p==null||!isFinite(n)||!isFinite(p))return '';if(p===0&&n===0)return '';var r=p>0?(n-p)/p*100:null;
+  if(r!=null&&Math.abs(r)<5)return '<span class="hint" title="Önceki ölçüme yakın">≈</span>';
+  return '<span class="'+(n>p?'hn-up':'hn-dn')+'" title="Önceki ölçüme göre">'+(n>p?'▲':'▼')+(r==null?'':' %'+Math.abs(Math.round(r)))+'</span>';}
+function hnChainHTML(c){var w=hnWeak(c),p=c.prev,A=function(n,q){return p?' '+hnArrow(n,q):'';};
+  var st=[['v','👀 Ziyaret',hnFmt(c.v),c.vpl!=null?'ilan başına '+hnPct(c.vpl):'son 30 gün',A(c.v,p&&p.v)],
+    ['lv','🖼️ İlan görüntüleme',hnFmt(c.e.lv),c.vpv!=null?'ziyaret başına '+hnPct(c.vpv):'girilmedi',A(c.vpv,p&&p.vpv)],
+    ['f','❤️ Favori',hnFmt(c.e.f),c.fav!=null?'100 görüntülemede '+hnPct(c.fav):'girilmedi',A(c.fav,p&&p.fav)],
+    ['o','🛒 Sipariş',hnFmt(c.o),c.conv!=null?'dönüşüm %'+hnPct(c.conv):'',A(c.conv,p&&p.conv)]];
+  return '<div class="hn-chain" role="list" aria-label="Satış hunisi zinciri">'+st.map(function(s){return '<div class="hn-step'+(w===s[0]?' weak':'')+'" role="listitem"'+(w===s[0]?' aria-label="'+esc(s[1].replace(/^\S+ /,''))+': en zayıf halka"':'')+'><span>'+s[1]+'</span><b>'+s[2]+'</b><small>'+esc(s[3])+s[4]+'</small></div>';}).join('')+'</div>'
+    +(c.aov!=null||c.e.r!=null?'<div class="hint" style="margin-top:10px">'+(c.e.r!=null?'Gelir '+hnMoney(c.e.r):'')+(c.aov!=null?(c.e.r!=null?' · ':'')+'ortalama sipariş '+hnMoney(Math.round(c.aov*100)/100):'')+(c.e.n!=null?' · '+hnFmt(c.e.n)+' aktif ilan':'')+'</div>':'');}
+function hnActHTML(k,edit){var a=HN_ACT[k];if(!a)return '';var b='',src=String(a.src||'hub');
+  if(edit){var x=a;if(a.need==='etsy'&&!(S.caps&&S.caps.etsy))x=a.alt||null;
+    if(x){if(x.ak)b='<button type="button" class="sm" data-a="akGo" data-id="'+esc(x.ak)+'">'+esc(x.b)+'</button>';
+      else if(x.a)b='<button type="button" class="sm" data-a="'+esc(x.a)+'">'+esc(x.b)+'</button>';
+      else if(x.v){var v=x.v==='calc'&&S.role==='student'?'sCalc':x.v;b='<button type="button" class="sm" data-v="'+esc(v)+'">'+esc(x.b)+'</button>';}}}
+  return '<li><span>'+esc(a.t)+'</span><span class="hn-src'+(/Etsy/.test(src)?' etsy':/eRank/.test(src)?' erank':'')+'" title="Kaynak">'+esc(src)+'</span>'+b+'</li>';}
+function hnFindHTML(F,c,edit){var L=F.filter(function(f){return f.lv<=2;}),I=F.filter(function(f){return f.lv>2;}),h='';
+  if(!L.length&&c&&c.enough&&c.o)h+='<ul class="hn-f"><li class="ok"><h4>✅ Zincir sağlam</h4><div class="hint" style="margin-top:4px">Dönüşüm %'+hnPct(c.conv)+' (Etsy’de birçok mağaza %1–5). Şimdi trafiği büyütme zamanı.</div><ul class="hn-acts">'+['more','pin','adhist'].map(function(k){return hnActHTML(k,edit);}).join('')+'</ul></li></ul>';
+  if(L.length||I.length)h+='<ul class="hn-f">'+L.concat(I).map(function(f){return '<li class="l'+f.lv+'"><h4>'+(f.lv===1?'🔴 ':f.lv===2?'🟠 ':'🔵 ')+esc(f.t)+'</h4><div class="hint" style="margin-top:4px">'+esc(f.d)+'</div>'
+      +(f.acts.length?'<ul class="hn-acts">'+f.acts.slice(0,5).map(function(k){return hnActHTML(k,edit);}).join('')+'</ul>':'')+'</li>';}).join('')+'</ul>';
+  return h||'<div class="hint">Teşhis için rakam yok.</div>';}
+function hnSrcHTML(c){var h='<div class="card"><h3>🧭 Ziyaret nereden geliyor</h3>';
+  if(!c.srcAny)return h+'<div class="hint">Kaynak rakamı girilmedi. Etsy › İstatistikler’de “How shoppers found you” bölümündeki ziyaret sayılarını gir: en çok ziyaret Etsy aramasından mı, reklamdan mı, dışarıdan mı geliyor görürsün.</div></div>';
+  var R=c.src.filter(function(s){return s.v!=null;});if(c.srcOther>0)R.push({k:'ot',n:'Diğer',v:c.srcOther,sh:c.v>0?c.srcOther/c.v*100:null});
+  return h+'<div class="hn-bars">'+R.map(function(s){return '<div><span>'+esc(s.n)+'</span>'+pbar(Math.min(100,s.sh||0),s.k==='se'?'var(--teal)':s.k==='sa'?'var(--amber-hi)':'')+'<b>'+hnFmt(s.v)+' <span class="hint">%'+Math.round(s.sh||0)+'</span></b></div>';}).join('')+'</div>'
+    +(c.srcOver?'<div class="hint" style="margin-top:8px;color:var(--red)">Kaynakların toplamı ziyaretten fazla: yüzde değil ziyaret sayısı girilmeli, rakamları kontrol et.</div>':'')
+    +'<div class="hint" style="margin-top:8px">Etsy getirdi: arama, uygulama ve diğer sayfalar, pazarlama. Sen getirdin: doğrudan, sosyal medya, Etsy Ads, site dışı reklam.'+(c.srcOther>0?' “Diğer”: girilmeyen kaynaklar (Etsy uygulaması, pazarlama, site dışı reklam).':'')+'</div></div>';}
+function hnAdHTML(c){var a=c.ad,h='<div class="card"><h3>📣 Etsy Ads <span class="hint">son 30 gün</span></h3>';
+  if(!a)return h+'<div class="hint">Reklam rakamı girilmedi. Reklam veriyorsan Shop Manager › Marketing › Etsy Ads’ten son 30 günü gir: görüntülenme, tıklama, sipariş, harcama, gelir.</div></div>';
+  var K=[['Görüntülenme',hnFmt(a.av)],['Tıklama',hnFmt(a.ac)],['Tıklama oranı',a.ctr==null?'—':'%'+hnPct(a.ctr,2)],['Tıklama maliyeti',a.cpc==null?'—':hnMoney(Math.round(a.cpc*100)/100)],
+    ['Reklamdan sipariş',hnFmt(a.ao)],['Harcama',hnMoney(a.asp)],['Reklam geliri',hnMoney(a.ar)],['ROAS',a.roas==null?'—':hnPct(a.roas,2)]];
+  return h+'<div class="hn-kv">'+K.map(function(k){return '<div><span>'+esc(k[0])+'</span><b>'+esc(k[1])+'</b></div>';}).join('')+'</div>'
+    +'<div class="hint" style="margin-top:8px">ROAS: reklam gelirinin harcamaya oranı (Etsy). 1’in altı harcamayı karşılamıyor; 1’in üstü de kâr demek değil, ürün maliyeti ve Etsy kesintileri de çıkmalı. Tıklama maliyeti: harcama ÷ tıklama. Reklamdan sipariş: tıklamadan sonraki 30 gün içinde gelenler.</div>'
+    +(a.share!=null?'<div class="hint" style="margin-top:4px">Siparişlerin %'+Math.min(100,Math.round(a.share))+'’i reklamdan.</div>':'')+'</div>';}
+function hnCkHTML(ck,store,edit){var n=HN_CK.filter(function(it){return ck[it[0]];}).length;
+  return '<div class="card" id="hn_ck" style="margin-top:var(--s4)"><h3>🔎 Arama görünürlüğü listesi <span class="hint" id="hn_ckn">'+n+'/'+HN_CK.length+'</span></h3><div class="hint">Etsy’nin Search Visibility sayfasındaki maddeler: eksiği olan ilan ya da mağaza aramada geri kalabilir. Düzelttikten sonra uyarı genelde 24 saatte kalkar.</div>'
+    +'<ul class="hn-ck">'+HN_CK.map(function(it){var d=ck[it[0]];return '<li><label><input type="checkbox"'+(d?' checked':'')+(edit?' data-c="hnCk" data-k="'+it[0]+'" data-store="'+esc(store)+'"':' disabled')+'><span>'+esc(it[1])+'<small>'+esc(it[2])+(d?' · ✓ '+hnDate(d):'')+'</small></span></label></li>';}).join('')+'</ul>'
+    +'<div class="hint" style="margin-top:8px">ABD içinde gönderilen ilanlarda kargo 6 $’ın altındaysa Etsy aramada öne alır.</div></div>';}
+function hnGuideHTML(){return '<details class="hn-guide"><summary>Rakamları nereden bulurum?</summary><ol>'
+  +'<li><b>Ziyaret, sipariş, gelir:</b> Shop Manager › İstatistikler (Stats), tarih aralığı “Son 30 gün”; üstteki kutular.</li>'
+  +'<li><b>İlan görüntüleme ve favori:</b> aynı sayfada ilanlar bölümü her ilanın görüntüleme ve favorisini verir; toplamı bulamıyorsan boş bırak.</li>'
+  +'<li><b>Kaynaklar:</b> “How shoppers found you”: Etsy search, Etsy Ads, Social media, Direct &amp; other traffic satırlarındaki ziyaret sayıları (yüzde değil).</li>'
+  +'<li><b>Etsy Ads:</b> Shop Manager › Marketing › Etsy Ads, son 30 gün: Views, Clicks, Orders, Spend, Revenue.</li>'
+  +'<li><b>Aktif ilan:</b> Shop Manager › Listings, “Active” sayısı.</li></ol>'
+  +'<div class="hint">Ziyaret ile görüntüleme farklı: aramadan gelip 5 ilana daha bakan alıcı 1 ziyaret, 6 görüntülemedir (Etsy’nin örneği). Ziyaret sayısı gün sonunda bot trafiği ayıklanınca biraz düşebilir.</div></details>';}
+function hnHistHTML(L,store,edit){if(!L.length)return '';
+  return '<div class="hs-scroll" style="margin-top:12px"><table class="hs-hist hn-hist" style="min-width:'+(edit?640:520)+'px"><thead><tr><th>Tarih</th><th>Ziyaret</th><th>Sipariş</th><th>Dönüşüm</th><th>Görüntüleme</th><th>Favori</th><th>Gelir</th><th>ROAS</th>'+(edit?'<th></th>':'')+'</tr></thead><tbody>'
+    +L.slice().reverse().map(function(e){var c=hnCalc(e,null);return '<tr><td>'+hnDate(e.at)+'</td><td>'+hnFmt(e.v)+'</td><td>'+hnFmt(e.o)+'</td><td>'+(c.conv==null?'—':'%'+hnPct(c.conv))+'</td><td>'+hnFmt(e.lv)+'</td><td>'+hnFmt(e.f)+'</td><td>'+hnMoney(e.r)+'</td><td>'+(c.ad&&c.ad.roas!=null?hnPct(c.ad.roas,2):'—')+'</td>'
+      +(edit?'<td style="white-space:nowrap"><button type="button" class="sm" data-a="hnEdit" data-store="'+esc(store)+'" data-at="'+esc(e.at)+'">Düzenle</button> <button type="button" class="sm" data-a="hnDel" data-store="'+esc(store)+'" data-at="'+esc(e.at)+'">Sil</button></td>':'')+'</tr>';}).join('')+'</tbody></table></div>';}
+function hnFormHTML(store,L){var FB={};HN_F.forEach(function(f){FB[f[0]]=f;});var t=trToday();
+  var grp=[['Mağaza (ziyaret ve sipariş zorunlu)',['v','o','r','lv','f','n']],['Ziyaret kaynakları (isteğe bağlı)',['se','sa','so','sd']],['Etsy Ads (reklam veriyorsan)',['av','ac','ao','asp','ar']]];
+  var h='<div class="card hn-form" id="hn_formc" style="margin-top:var(--s4)"><h3>✍️ Bu ayın rakamları</h3><div class="hint">Etsy › Shop Manager › İstatistikler’de tarih aralığını “Son 30 gün” yap ve rakamları yaz. Aynı tarihe yeniden kaydedersen eskisinin yerine geçer.'+(S.role==='student'?' Mentorun da görür.':'')+'</div>'+hnGuideHTML();
+  grp.forEach(function(g){h+='<h4>'+esc(g[0])+'</h4><div class="hs-form">'+g[1].map(function(k){var f=FB[k];return '<label>'+esc(f[1])+'<input type="text" inputmode="'+(f[2]?'decimal':'numeric')+'" autocomplete="off" id="hn_'+k+'" placeholder="'+esc(HN_PH[k]||'')+'" title="'+esc(f[4])+'"></label>';}).join('')+'</div>';});
+  h+='<div class="hs-form"><label>Tarih (30 günün son günü)<input type="date" id="hn_at" value="'+esc(t)+'" max="'+esc(t)+'"></label></div>';
+  h+='<div class="kv" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button type="button" class="pri" data-a="hnSave" data-store="'+esc(store)+'">Kaydet</button>'+(S.role==='admin'?'<button type="button" data-a="hnFill" data-store="'+esc(store)+'">Yer iminden doldur</button>':'')+'</div>';
+  return h+hnHistHTML(L,store,true)+'</div>';}
+function hnAge(e){try{return Math.max(0,szDiff(e.sv||e.at,trToday()));}catch(x){return 0;}}
+/* sayfa gövdesi; edit false: mentor için salt okunur */
+function hnBody(H,store,edit){if(!edit)store=hnPick(H,store);var L=H.e[store]||[],e=L[L.length-1]||null,p=L.length>1?L[L.length-2]:null,c=hnCalc(e,p),ck=H.ck[store]||{},F=hnDiag(c,ck),h='';
+  if(!e)h+='<div class="card"><b>Huni nasıl okunur?</b><div class="hint" style="margin-top:6px">Alıcı dört adımda kazanılır ya da kaybedilir: mağazaya gelir (ziyaret), ilanlara bakar (görüntüleme), beğenir (favori), satın alır (sipariş). Hangi adımda takıldığını bilmek doğru işe zaman ayırtır. '
+    +(edit?'Aşağıya Etsy › İstatistikler’den son 30 günün rakamlarını gir; ziyaret ve sipariş yeter, gerisi teşhisi güçlendirir.':'Öğrenci henüz rakam girmedi.')+'</div></div>';
+  else{var ag=hnAge(e);
+    h+='<div class="card"><div class="kv" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b>'+esc(store)+' · son 30 gün</b><span class="hint">'+hnDate(e.at)+' tarihli'+(p?' · önceki '+hnDate(p.at):'')+'</span></div>'
+      +(ag>30?'<div class="hint" style="margin-top:4px;color:var(--red)">Rakamlar '+ag+' gün önce girildi; bu ayınkini gir.</div>':'')+hnChainHTML(c)+'</div>';
+    h+='<div class="card" style="margin-top:var(--s4)"><h3>🩺 Teşhis</h3>'+hnFindHTML(F,c,edit)+'</div>';
+    h+='<div class="hn-grid">'+hnSrcHTML(c)+hnAdHTML(c)+'</div>';}
+  h+=hnCkHTML(ck,store,edit);
+  h+=edit?hnFormHTML(store,L):(L.length?'<div class="card" style="margin-top:var(--s4)"><h3>Geçmiş</h3>'+hnHistHTML(L,store,false)+'</div>':'');
+  return h;}
+
+/* ---------- sayfa ---------- */
+function hnOwnList(){var L=[];try{L=hsOwnStores();if(!L.length)L=hsOwnAll();}catch(e){}return L;}
+function hnCanEdit(st){if(!st)return false;if(S.role==='student'){try{return st===hsCtxStudent().store;}catch(e){return false;}}return S.role==='admin'&&hnOwnList().indexOf(st)>=0;}
+VIEW.huni=async function(){
+  if(S.role!=='admin'&&S.role!=='student')return '';
+  var store='',own=[];
+  if(S.role==='student'){var m0=null;try{m0=me();}catch(e){}if(!(m0&&m0.id)){try{await loadMentor();}catch(e){}}try{store=hsCtxStudent().store;}catch(e){}}
+  else{try{if(typeof loadCatalog==='function')await loadCatalog();}catch(e){}own=hnOwnList();store=own.indexOf(S.hnStore)>=0?S.hnStore:(own[0]||'');}
+  HSY.once(['huni']);
+  var h=vhead('📉 Satış hunisi','Etsy › İstatistikler’deki son 30 günle ziyaretten siparişe zincir: en zayıf halka ve yapılacak işler, her birinin kaynağıyla. Ayda bir güncelle.')+subtabsHTML();
+  if(S.role==='admin'&&own.length>1)h+='<div class="chips">'+own.map(function(s){return '<button class="'+(s===store?'on':'')+'" data-a="hnStore" data-s="'+esc(s)+'">'+esc(s)+'</button>';}).join('')+'</div>';
+  if(!store)return h+emptyBox('store',S.role==='student'?'Mağaza adın kayıtlı değil':'Mağaza bulunamadı',S.role==='student'?'Mentorun mağaza adını profiline eklediğinde huni burada açılır.':'Katalogda kendi mağazan olduğunda burada görünür.');
+  return h+hnBody(hnOf(HSY.get()),store,true);};
+
+/* ---------- eylemler ---------- */
+function hnField(k){var i=document.getElementById('hn_'+k);return i?i.value:'';}
+ACT.hnStore=function(x){var s=String((x&&x.dataset&&x.dataset.s)||'');if(!s)return;S.hnStore=s;render();};
+ACT.hnSave=function(x){var store=hsKey(x&&x.dataset&&x.dataset.store);if(!hnCanEdit(store)){toast('Yalnız kendi mağazanın rakamlarını girebilirsin');return;}
+  var t=trToday(),e={at:hnField('at')||t,sv:t},bad=[];
+  HN_F.forEach(function(f){var raw=hnField(f[0]),n=hnParse(raw,f[2]===1);if(n!=null&&(isNaN(n)||n>f[3]))bad.push(f[1]);e[f[0]]=raw;});
+  if(bad.length){toast(bad.join(', ')+': sayı anlaşılmadı');return;}
+  if(!HN_DAY.test(e.at)||e.at>t){toast('Tarih bugün ya da daha önce olmalı');return;}
+  var en=hnEntry(e),why=hnCheck(en);if(why){toast(why);return;}
+  var P=HSY.get(),H=hnOf(P),L=(H.e[store]||[]).filter(function(y){return y.at!==en.at;});L.push(en);L.sort(function(a,b){return a.at<b.at?-1:1;});H.e[store]=L.slice(-12);P.hn=hnFit(H);HSY.save(P);
+  if(S.role==='student'){try{bgMark('hn',true);}catch(err){}}
+  toast('Kaydedildi ✓');Promise.resolve(render()).then(function(){try{window.scrollTo(0,0);}catch(err){}});};
+ACT.hnEdit=function(x){var st=hsKey(x&&x.dataset&&x.dataset.store),at=String((x&&x.dataset&&x.dataset.at)||''),e=(hnOf(HSY.get()).e[st]||[]).filter(function(y){return y.at===at;})[0];if(!e)return;
+  HN_F.forEach(function(f){var i=document.getElementById('hn_'+f[0]);if(i)i.value=e[f[0]]==null?'':String(e[f[0]]).replace('.',',');});var d=document.getElementById('hn_at');if(d)d.value=e.at;
+  var c=document.getElementById('hn_formc');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});toast('Rakamlar forma kondu: düzelt, sonra Kaydet');};
+/* sil: ilk dokunuşta "Silinsin mi?" olur, 4 sn içinde ikinci dokunuş siler */
+ACT.hnDel=function(x){var st=hsKey(x&&x.dataset&&x.dataset.store),at=String((x&&x.dataset&&x.dataset.at)||'');if(!at||!hnCanEdit(st))return;
+  if(x.dataset.ok!=='1'){x.dataset.ok='1';x.textContent='Silinsin mi?';x.style.color='var(--red)';setTimeout(function(){if(x.isConnected){x.dataset.ok='';x.textContent='Sil';x.style.color='';}},4000);return;}
+  var P=HSY.get(),H=hnOf(P),L=(H.e[st]||[]).filter(function(y){return y.at!==at;});if(L.length)H.e[st]=L;else delete H.e[st];P.hn=H;HSY.save(P);toast('Silindi');render();};
+CHG.hnCk=function(x){var st=hsKey(x.dataset.store),k=String(x.dataset.k||'');if(!HN_CK.some(function(it){return it[0]===k;})||!hnCanEdit(st))return;
+  var P=HSY.get(),H=hnOf(P),c=H.ck[st]||{};if(x.checked)c[k]=trToday();else delete c[k];if(Object.keys(c).length)H.ck[st]=c;else delete H.ck[st];P.hn=H;HSY.save(P);
+  var y=window.scrollY||0;clearTimeout(S._hnR);S._hnR=setTimeout(function(){if(S.view!=='huni')return;Promise.resolve(render()).then(function(){try{window.scrollTo(0,y);}catch(e){}});},350);};
+ACT.hnKw=function(){S.lsTab='kw';goView('ilan');};
+ACT.hnCkGo=function(){var c=document.getElementById('hn_ck');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});};
+/* yönetici: yer imiyle gelen Etsy istatistiğinden ziyaret, sipariş ve kaynakları forma koyar (kaydetmez) */
+ACT.hnFill=async function(x){if(S.role!=='admin')return;var st=hsKey(x&&x.dataset&&x.dataset.store);if(!st)return;var F=null;try{F=await fxLoad(st);}catch(e){}
+  var s2=F&&F.snapshot&&F.snapshot.data&&F.snapshot.data.stats;if(!s2||!s2.series){toast('Bu mağaza için yer iminden gelen Etsy istatistiği yok');return;}
+  var n=0,tot=function(k){var v=s2.series[k]&&s2.series[k].total;return v==null?'':String(v);},set=function(k,v){var i=document.getElementById('hn_'+k);if(i&&v!==''&&v!=null){i.value=String(v);n++;}};
+  set('v',tot('visits'));set('o',tot('orders'));set('r',tot('revenue'));
+  var T={};(s2.traffic||[]).forEach(function(r){if(r&&r[0])T[r[0]]=+r[1]||0;});if((s2.traffic||[]).length){set('se',T.etsy_search||0);set('sa',T.etsy_ads||0);set('so',T.social||0);set('sd',T.direct||0);}
+  /* Etsy aralığı ABD biçiminde gelir (AA/GG/YYYY): tarih alanı aralığın son günü olur */
+  var us=function(v){var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(v||''));return m?m[3]+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2):'';},a=us(s2.start),b=us(s2.end);
+  if(n&&b&&b<=trToday()){var di=document.getElementById('hn_at');if(di)di.value=b;}
+  toast(n?'Yer iminden '+n+' alan dolduruldu'+(a&&b?' (Etsy aralığı '+hnDate(a)+' – '+hnDate(b)+')':'')+': kontrol et, eksikleri yaz, sonra Kaydet':'Yer imi verisinde ziyaret bulunamadı');};
+
+/* ---------- mentor: Haftalık kartı + salt okunur huni ---------- */
+/* mağazası olmayan (henüz açmamış) öğrenciye huni hedefi çıkmaz */
+var __hnCO=hfCtxOf;hfCtxOf=function(s){var c=__hnCO.apply(this,arguments);try{var y=S.hsPeek&&S.hsPeek[s.id];if(c&&c.e&&y&&y.P){var st=hsKey(s.store||''),H=hnOf(y.P);if(st||Object.keys(H.e).length)c.e.hn=hnInfo(H,st,trToday());}}catch(e){}return c;};
+var __hnNo=hfNotes;hfNotes=function(x,e){var N=__hnNo.apply(this,arguments);try{if(e&&e.hn)hnNoteAdd(N,e.hn,(x&&x.R)||{});}catch(err){}return N;};
+var __hnGo=hfGoals;hfGoals=function(x,e){var G=__hnGo.apply(this,arguments);try{if(e&&e.hn)G=hnGoalAdd(G,e.hn);}catch(err){}return G;};
+var __hnCH=hfCardHTML;hfCardHTML=function(o){var h=__hnCH.apply(this,arguments);try{var k='<button type="button" class="sm" data-a="hsStu"',i=h.lastIndexOf(k);
+  if(i>=0&&o&&o.s&&o.s.id)h=h.slice(0,i)+'<button type="button" class="sm" data-a="hnStu" data-sid="'+esc(o.s.id)+'">📉 Huni</button>'+h.slice(i);}catch(e){}return h;};
+ACT.hnStu=function(x){if(S.role!=='admin')return;var sid=String((x&&x.dataset&&x.dataset.sid)||''),s=((S.mentor&&S.mentor.students)||[]).filter(function(z){return z.id===sid;})[0];if(!s)return;
+  var y=S.hsPeek&&S.hsPeek[sid],st=hsKey(s.store||''),body;
+  if(!y)body='<div class="hint" style="margin-top:10px">Öğrencinin plan verisi henüz okunmadı; Yenile’ye bas, sonra tekrar aç.</div>';
+  else if(!y.P)body='<div class="hint" style="margin-top:10px">Okunamadı'+(y.err?': '+esc(y.err):'')+'</div>';
+  else{var H=hnOf(y.P);body=(st||Object.keys(H.e).length)?hnBody(H,st,false):'<div class="hint" style="margin-top:10px">Öğrencinin mağaza adı kayıtlı değil.</div>';}
+  modal('<h2>📉 Satış hunisi · '+esc(s.name||'')+'</h2><div class="hint">Öğrencinin Etsy istatistiklerinden girdiği son 30 gün rakamları; salt okunur.</div>'+body+'<div class="kv" style="justify-content:flex-end;margin-top:14px"><button type="button" class="pri" data-a="close">Tamam</button></div>');};
+
+/* ---------- öğrenci Bugün kartı ---------- */
+var __hnBC=bgCtxStu;bgCtxStu=function(s){var c=__hnBC.apply(this,arguments);try{var st=hsCtxStudent().store;if(c&&st)c.hn=hnInfo(hnOf(HSY.get()),st,c.t);}catch(e){}return c;};
+var __hnBT=bgTasks;bgTasks=function(c){var T=__hnBT.apply(this,arguments);try{T=hnTaskAdd(T,c);}catch(e){}return T;};
+var __hnML=bgMkLabel;bgMkLabel=function(k){var s=String(k||'');if(s==='hn')return 'Satış hunisi rakamları girildi';if(/^hn-[a-z]+$/.test(s))return 'Satış hunisi işi: '+({nosale:'kapak ve fiyat',adloss:'reklamdaki ilanlar'}[s.slice(3)]||'yapıldı');return __hnML.apply(this,arguments);};
+/* rakam girişi "Geri al"sız gösterilir: geri almak girişi silmez, yalnız seriyi bozardı */
+var __hnDI=bgDoneItems;bgDoneItems=function(L,lk){var r=__hnDI.apply(this,arguments);try{(r||[]).forEach(function(x){if(x&&x.mk==='hn'){x.ic='📉';x.t='Satış hunisi rakamları girildi';delete x.mk;}});}catch(e){}return r;};
+
+/* ---------- menü, arama, harita, robot, yenilikler ---------- */
+try{if(!STU_VIEWS.includes('huni'))STU_VIEWS.push('huni');}catch(e){}
+var __hnVV=validView;validView=function(v){if(v==='huni')return S.role==='admin'||S.role==='student';return __hnVV.apply(this,arguments);};
+var __hnSO=spaceOf;spaceOf=function(v){if(v==='huni'){if(S.role==='student')return 'shop';if(S.role==='admin')return 'shops';}return __hnSO.apply(this,arguments);};
+var __hnST=subTabs;subTabs=function(sp){var r=__hnST.apply(this,arguments);try{
+  if(((sp==='shop'&&S.role==='student')||(sp==='shops'&&S.role==='admin'))&&!r.some(function(x){return x[0]==='huni';})){var i=r.map(function(x){return x[0];}).indexOf('saglik');
+    r=i>=0?r.slice(0,i+1).concat([['huni','Satış hunisi']],r.slice(i+1)):r.concat([['huni','Satış hunisi']]);}}catch(e){}return r;};
+var __hnPP=palPages;palPages=function(){var r=__hnPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('chart'),label:'Satış hunisi (ziyaretten siparişe teşhis, Etsy Ads ROAS)',kw:'satis hunisi huni donusum conversion ziyaret goruntulenme favori siparis satis yok reklam roas istatistik stats arama gorunurluk',run:function(){goView('huni');}});}catch(e){}return r;};
+var __hnHR=hrItems;hrItems=function(){var L=__hnHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&L&&L[0]&&Array.isArray(L[0][1]))L[0][1].push(['📉','Satış hunisi','Etsy istatistiklerinden ayda bir: ziyaret → görüntüleme → favori → sipariş zinciri, en zayıf halka, kaynaklı yapılacaklar, Etsy Ads ROAS ve arama görünürlüğü listesi.',function(){goView('huni');},'satis hunisi donusum ziyaret goruntulenme satis yok roas']);}catch(e){}return L;};
+if(typeof rbSug==='function'){var __hnRS=rbSug;rbSug=function(){var L=__hnRS.apply(this,arguments);try{if(S.view==='huni'){var q='Görüntülenme var ama satış yok, önce neye bakmalıyım?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
+try{OH_NEWS.push([67,'📉','Satış hunisi','Etsy istatistiklerinden ayda bir girilen rakamlarla ziyaret → görüntüleme → favori → sipariş zinciri: en zayıf halka, “görüntülenme var, satış yok” teşhisi, kaynağı yazılı yapılacaklar, Etsy Ads ROAS ve arama görünürlüğü listesi. Öğrenci Mağazam’da, yönetici Mağazalar’da; mentör Haftalık kartında görür.','huni']);}catch(e){}
 </script>
 </body>
 </html>
