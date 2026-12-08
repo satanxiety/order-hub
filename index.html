@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-u9S/Re7i24dyK/bde8D8n92uIiJOtYfmENBcpW8cYkw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-vGZIQDDErcEJe67Z+WH/PZuG0chrTLlvGLwQEQbtyKw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -8389,7 +8389,7 @@ function ohErrPush(m,s){
     var gz=function(x){return String(x||'').replace(/[^\s@'"<>()]+@[^\s@'"<>()]+\.[a-z]{2,}/gi,'[e-posta]');};
     m=gz(m).slice(0,300);s=gz(s);if(!m||/ResizeObserver loop|^Script error\.?$/i.test(m))return;
     var k=m.slice(0,120);if(OH_ERRSEEN[k]){OH_ERRSEEN[k].n++;return;}if(Object.keys(OH_ERRSEEN).length>40)return;
-    var e={m:m,s:String(s||'').replace(/\?[^\s:)]*/g,'').slice(0,1200),v:'v58',p:String(S.view||'').slice(0,40),n:1};
+    var e={m:m,s:String(s||'').replace(/\?[^\s:)]*/g,'').slice(0,1200),v:ohVer(),p:String(S.view||'').slice(0,40),n:1};
     OH_ERRSEEN[k]=e;OH_ERRQ.push(e);clearTimeout(S._errT);S._errT=setTimeout(ohErrFlush,8000);
   }catch(x){}
 }
@@ -17261,6 +17261,391 @@ var __odHR=hrItems;hrItems=function(){var L=__odHR.apply(this,arguments);try{if(
   L[0][1].push(['📝','Ödevler ve toplu ödev','Mentörlük › 📝 Ödevler: tüm öğrencilerin ödevleri tek yerde; önce incelemeni bekleyenler, sonra son günü geçenler (hazır hatırlatma). ＋ Toplu ödev ver: aynı ödevi birden çok öğrenciye ver.',function(){ACT.odOpenP();},'odev odevler toplu odev ver teslim inceleme onay geciken hatirlat sablon']);}catch(e){}return L;};
 var __odPP=palPages;palPages=function(){var r=__odPP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('book'),label:'Ödevler (tüm öğrenciler)',kw:'odev odevler toplu odev ver teslim inceleme onay geciken hatirlat sablon',run:function(){ACT.odOpenP();}});}catch(e){}return r;};
 try{OH_NEWS.push([91,'📝','Ödevler panosu ve toplu ödev','Mentörlük › 📝 Ödevler: tüm öğrencilerin ödevleri tek yerde. Önce incelemeni bekleyenler, sonra son günü geçenler (hazır hatırlatma mesajı). ＋ Toplu ödev ver: aynı ödevi birden çok öğrenciye tek seferde ver; daha önce verdiğin bir ödevden ya da yol haritası dersinden başla.','act:odOpenP','a']);}catch(e){}
+/* ================= v92 (08.12.2026): 🤝 Ortaklık defteri baştan: ortak gelir-gider, borç durumu, Etsy parasının bölüşümü ================= */
+/* Kullanıcı isteği (08.12 18:40-19:05, acil): ortak giderler yalnız "her ay tekrarlayan" biçimde giriliyormuş gibi duruyordu (bir
+   mağazadaki 4 kaydın 4'ü de "her ay" kuralından otomatik yazılmıştı). Tekrar yalnız istenince olmalı. Ödeme tablosu basit ama ayrıntılı:
+   "Işılay 1.000 ödedi → Yaren 500 borçlu → elden nakit ödedi → borç kapandı". Etsy'den gelecek para açık borca göre bölünmeli
+   ("Yaren ödemediyse Etsy'den 23 bin Işılay'a, 22 bin Yaren'e"). Yazılmış kayda düzeltme. Kullanıcının isteğiyle o mağazanın eski
+   kayıtları (4 otomatik kayıt, 3 kural) silindi; ortaklar ve paylar kaldı.
+   Sunucu değişmedi: partnerSave'in partners / add / del / recur işlemleri; kayıt alanları aynı (kind: gider | aldi | transfer).
+   1) Borç durumu: ortak çiftleri arasında kim kime ne kadar borçlu ve hangi kalemlerden. "💵 Ödendi" ortaklar arası ödeme yazar
+      (elden nakit, havale / EFT, kart; tamamı ya da bir kısmı). Ödemeler en eski borçtan başlayarak kapanır; karşılıklı borçlar
+      birbirinden düşülür (mahsup). Etsy parası kimin hesabına geçtiyse diğerlerinin payı kadar ona borçlanır.
+   2) Yeni kayıt: tek seferlik varsayılan; "🔁 Her ay tekrarla" yalnız işaretlenirse (TL gider). Kaydetmeden önce cümleyle önizleme.
+   3) Etsy parası nasıl bölünür: tutar (Ödeme günleri'nin sıradaki ödeme tahmini gelir) ve kimin hesabına yattığı; açık borç düşülür:
+      "Işılay'ın elinde kalır 23.000 ₺ · Yaren'e gönderir 22.000 ₺". "Para geldi: deftere yaz" gelir kaydı yazar.
+   4) Defter: her satır bir cümle; gider ve gelirde her ortağın payı ve durumu (✓ kapandı: nasıl kapandı, ⏳ açık: kim öder).
+      ✏️ Düzelt: düzeltilmiş kayıt yazılır, eskisi silinir. "Her ay" kuralından gelen kayıt düzeltilir ya da silinirse kural o ayı
+      yeniden yazmaz (eskiden silinen otomatik kayıt bir sonraki açılışta geri geliyordu).
+   5) Her ay tekrarlayan giderler: düzelt, durdur (yazılanlar kalır). Aylık özet ve kâr payı, ortaklar ve hesap kuralları açılır bölümde.
+   Ek: tarayıcı hata kaydındaki sürüm etiketi v58'de kalmıştı; artık son sürümü yazar (yama.json, ohVer). */
+(function(){var st=document.createElement('style');st.textContent=`
+.p2 [hidden]{display:none!important}
+.p2-hero{border:1.5px solid var(--line)}
+.p2-ok{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--green-bg);color:var(--green);font-weight:700}
+.p2-debt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--amber-bg);margin-top:8px}
+.p2-dt{font-size:16px;line-height:1.4;min-width:0;flex:1 1 220px;color:var(--ink)}
+.p2-amt{font-size:20px}
+.p2-why{font-size:13px;color:var(--ink-2);margin-top:4px}
+.p2-debt button,.p2-act button,.p2-seg button,.p2-save,.p2-rbtn,.p2-rr button{min-height:44px}
+.p2-ppl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.p2-pp{border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.5;background:var(--surface);min-width:0;flex:1 1 180px}
+.p2-seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.p2-seg button{flex:1 1 150px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:600}
+.p2-seg button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-bg);color:var(--ink)}
+.p2-prev{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:14px;line-height:1.5}
+.p2-rec{margin-top:10px}
+.p2-save{margin-top:10px;width:100%}
+.p2-wide{grid-column:1/-1}
+.p2-spl{margin-top:10px;overflow-x:auto}
+.p2-spl table{width:100%;border-collapse:collapse;font-size:14px}
+.p2-spl td,.p2-spl th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.p2-spl td:first-child,.p2-spl th:first-child{text-align:left;white-space:normal}
+.p2-say{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--green-bg);font-weight:600;line-height:1.5}
+.p2-lh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.p2-lh h3{margin:0}
+.p2-lh select{width:auto}
+.p2-tot{font-size:13px;color:var(--ink-2);margin:8px 0}
+.p2-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.p2-e{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.p2-e.k-gider{border-left:4px solid var(--orange)}
+.p2-e.k-aldi{border-left:4px solid var(--green)}
+.p2-e.k-transfer{border-left:4px solid var(--blue)}
+.p2-d{font-size:12px;color:var(--mute);padding-top:2px}
+.p2-x{min-width:0}
+.p2-s{line-height:1.4;word-break:break-word}
+.p2-n{font-size:12px;color:var(--mute);margin-top:2px;word-break:break-word}
+.p2-st{font-size:13px;margin-top:4px;line-height:1.6;color:var(--ink-2)}
+.p2-v{font-weight:800;text-align:right;white-space:nowrap}
+.p2-act{grid-column:2/-1;display:flex;gap:6px;justify-content:flex-end}
+.p2-act button{min-width:44px}
+.p2-b{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700;margin-right:4px}
+.p2-b.ok{background:var(--green-bg);color:var(--green)}
+.p2-b.open{background:var(--amber-bg);color:var(--amber-ink)}
+.p2-b.rec{background:var(--violet-bg);color:var(--violet)}
+.p2-b.mute{background:var(--surface-3);color:var(--ink-2)}
+.p2-rr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.p2-rr:last-of-type{border-bottom:0}
+.p2-sec{margin-top:14px}
+.p2-sec>summary{cursor:pointer;font-weight:700;padding:12px 2px;min-height:44px}
+.p2-how{margin:0;padding-left:18px;line-height:1.6;font-size:14px}
+@media (max-width:520px){.p2-e{grid-template-columns:44px minmax(0,1fr) auto}.p2-amt{font-size:18px}}
+`;document.head.appendChild(st);})();
+
+/* ---------- v92 ortaklık (saf) ---------- */
+var P2_GELIR=['Etsy ödemesi','Kâr payı','Diğer gelir'];
+var P2_YOL=['Elden nakit','Havale / EFT','Kart','Diğer'];
+var P2_YIC={'Elden nakit':'💵','Havale / EFT':'🏦','Kart':'💳','Diğer':'↪️'};
+var P2_YOLT={'Elden nakit':'elden nakit','Havale / EFT':'havale / EFT','Kart':'kart','Diğer':'başka yolla'};
+function p2R(n){n=+n||0;return Math.round(n*100)/100;}
+function p2V(e){return p2R((+(e&&e.amount)||0)*(+(e&&e.rate)||1));}
+function p2Tl(n){n=+n||0;return (n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('tr-TR')+' ₺';}
+function p2Sh(P){P=P||[];var tot=P.reduce(function(a,p){return a+(+p.share||0);},0),o={};
+  P.forEach(function(p){o[p.id]=tot>0?(+p.share||0)/tot:1/Math.max(1,P.length);});return o;}
+function p2Sort(E){return (E||[]).slice().sort(function(a,b){return (String(a.date)+String(a.at)).localeCompare(String(b.date)+String(b.at));});}
+/* Türkçe ekler: son ünlüye göre (Işılay’a, Yaren’e, Ayşe’ye; Işılay’ın, Yaren’in, Ali’nin, Umut’un) */
+function p2Vw(s){var t=String(s||'').toLocaleLowerCase('tr'),m=t.match(/[aeıioöuü](?=[^aeıioöuü]*$)/);return m?m[0]:'e';}
+function p2EndV(s){return /[aeıioöuü]$/.test(String(s||'').trim().toLocaleLowerCase('tr'));}
+function p2Dat(n){n=String(n||'').trim();var v=p2Vw(n);return n+'’'+(p2EndV(n)?'y':'')+(/[aıou]/.test(v)?'a':'e');}
+function p2Gen(n){n=String(n||'').trim();var v=p2Vw(n);return n+'’'+(p2EndV(n)?'n':'')+(/[aı]/.test(v)?'ın':/[ei]/.test(v)?'in':/[ou]/.test(v)?'un':'ün');}
+function p2Day(n){n=Math.max(1,Math.min(31,+n||1));var u=n%10;return n+'’'+(u===0?(n===20?'si':'u'):['','i','si','ü','ü','i','sı','si','i','u'][u]);}
+function p2DayDe(n){var s=p2Day(n);return s+(/[ıu]$/.test(s)?'nda':'nde');}
+function p2Ym(s){return String(s||'').slice(0,7);}
+function p2Dm(s){s=String(s||'');return s.length>=10?s.slice(8,10)+'.'+s.slice(5,7):s;}
+function p2NextYm(ym){var y=+ym.slice(0,4),m=+ym.slice(5)+1;if(m>12){m=1;y++;}return y+'-'+('0'+m).slice(-2);}
+function p2Rid(rid){var m=/^(r[a-z0-9]{4,12}):(\d{4}-\d{2})$/.exec(String(rid||''));return m?{id:m[1],ym:m[2]}:null;}
+/* "her ay" kuralından yazılmış kayıt silinince / düzeltilince kural o ayı yeniden yazmasın: kuralın başlangıcı sonraki aya alınır
+   (önceki aylar zaten yazılmış ya da bilerek silinmiştir). stop: kural tümden kalkar. Değişiklik yoksa null. */
+function p2RulesDrop(R,rid,stop){var x=p2Rid(rid);if(!x)return null;var ch=false,L=[];
+  (R||[]).forEach(function(r){if(r.id!==x.id){L.push(r);return;}if(stop){ch=true;return;}var c=Object.assign({},r);
+    if(String(c.from||'')<=x.ym){c.from=p2NextYm(x.ym);ch=true;}L.push(c);});return ch?L:null;}
+/* yeni kural bugün kaç ay yazar (sunucudaki partnerRecurApply_ ile aynı kural) */
+function p2RecDue(from,day,today){var n=0,ym=from,cur=p2Ym(today),dd=+String(today).slice(8,10),g=0;
+  while(g++<36&&ym<=cur){if(ym<cur||dd>=day)n++;ym=p2NextYm(ym);}return n;}
+/* ortak çiftleri arasında borç: her gider ortakların payına bölünür (ödeyen diğerlerinin payı kadar alacaklı); gelir kimin hesabına
+   geçtiyse diğerlerinin payı kadar o borçlanır; ortaklar arası ödeme borcu kapatır (en eski borçtan başlayarak); karşılıklı borçlar
+   birbirinden düşülür. Fazla ödeme alan tarafı borçlandırır. Çıktı: kayıt başına paylar ve durumları, açık borçlar, kişi bakiyesi. */
+function p2Net(d){var P=(d&&d.partners)||[],E=(d&&d.entries)||[],sh=p2Sh(P),ids={},Q={},byE={};P.forEach(function(p){ids[p.id]=1;});
+  var K=function(a,b){return a+'>'+b;},reg=function(id){return byE[id]||(byE[id]={parts:[],pay:null});};
+  var owe=function(D,C,amt,e,extra){amt=p2R(amt);if(!(amt>0.004))return;
+    var o={e:e.id,from:D,to:C,amt:amt,rem:amt,by:[],date:e.date,extra:!!extra},q=Q[K(C,D)]||[];reg(e.id).parts.push(o);
+    while(o.rem>0.004&&q.length){var x=q[0],v=p2R(Math.min(x.rem,o.rem));x.rem=p2R(x.rem-v);o.rem=p2R(o.rem-v);
+      x.by.push({how:'mahsup',id:e.id,amt:v,date:e.date});o.by.push({how:'mahsup',id:x.e,amt:v,date:x.date});if(x.rem<=0.004)q.shift();}
+    Q[K(C,D)]=q;if(o.rem>0.004)(Q[K(D,C)]=Q[K(D,C)]||[]).push(o);};
+  p2Sort(E).forEach(function(e){if(!e||!ids[e.who])return;var v=p2V(e);if(!(v>0))return;
+    if(e.kind==='gider')P.forEach(function(p){if(p.id!==e.who)owe(p.id,e.who,v*sh[p.id],e);});
+    else if(e.kind==='aldi')P.forEach(function(p){if(p.id!==e.who)owe(e.who,p.id,v*sh[p.id],e);});
+    else if(e.kind==='transfer'){if(!ids[e.to]||e.to===e.who)return;
+      var pay={e:e.id,from:e.who,to:e.to,amt:v,rem:v,by:[]},q=Q[K(e.who,e.to)]||[];reg(e.id).pay=pay;
+      while(pay.rem>0.004&&q.length){var x=q[0],u=p2R(Math.min(x.rem,pay.rem));x.rem=p2R(x.rem-u);pay.rem=p2R(pay.rem-u);
+        x.by.push({how:'pay',id:e.id,amt:u,date:e.date,cat:e.cat||''});pay.by.push({id:x.e,amt:u});if(x.rem<=0.004)q.shift();}
+      Q[K(e.who,e.to)]=q;if(pay.rem>0.004)owe(e.to,e.who,pay.rem,e,true);}});
+  var debts=[],bal={};P.forEach(function(p){bal[p.id]=0;});
+  Object.keys(Q).forEach(function(k){var q=Q[k].filter(function(o){return o.rem>0.004;});if(!q.length)return;
+    var f=q[0].from,t=q[0].to,s=p2R(q.reduce(function(a,o){return a+o.rem;},0));
+    debts.push({from:f,to:t,amt:s,items:q});bal[f]=p2R(bal[f]-s);bal[t]=p2R(bal[t]+s);});
+  debts.sort(function(a,b){return b.amt-a.amt;});
+  return {sh:sh,byE:byE,debts:debts,bal:bal};}
+/* gelen para (M) ortakların payına bölünür, açık borç / alacak eklenir; borcu payını aşan ortak 0 alır, kalan borcu sürer.
+   holder: paranın yattığı hesap; o kendi payını tutar, diğerlerine gönderir. */
+function p2Split(M,P,bal,holder){M=p2R(M);P=P||[];var sh=p2Sh(P);
+  var R=P.map(function(p){var b=p2R((bal&&bal[p.id])||0),base=p2R(M*sh[p.id]);return {id:p.id,name:p.name,sh:sh[p.id],base:base,bal:b,want:p2R(base+b),get:0,left:0};});
+  if(!(M>0))return {M:0,rows:R,holder:holder,keep:0,send:[]};
+  var short=0;R.forEach(function(r){if(r.want<0){r.get=0;r.left=p2R(-r.want);short+=-r.want;}});
+  var cred=R.filter(function(r){return r.want>=0;}),cb=cred.reduce(function(a,r){return a+Math.max(0,r.bal);},0);
+  cred.forEach(function(r){var cut=short>0?(cb>0?short*Math.max(0,r.bal)/cb:short/cred.length):0;r.get=p2R(r.want-cut);});
+  var diff=p2R(M-R.reduce(function(a,r){return a+r.get;},0));
+  if(Math.abs(diff)>=0.01&&cred.length){var big=cred.slice().sort(function(a,b){return b.get-a.get;})[0];big.get=p2R(big.get+diff);}
+  var h=R.find(function(r){return r.id===holder;})||null;
+  return {M:M,rows:R,holder:holder,keep:h?h.get:0,send:h?R.filter(function(r){return r.id!==h.id&&r.get>0.004;}).map(function(r){return {id:r.id,amt:r.get};}):[]};}
+function p2Months(E){var o={};(E||[]).forEach(function(e){var k=p2Ym(e&&e.date);if(/^\d{4}-\d{2}$/.test(k))o[k]=1;});return Object.keys(o).sort().reverse();}
+function p2Tot(E,ym){var t={gider:0,aldi:0,transfer:0,n:0};(E||[]).forEach(function(e){if(!e||(ym&&p2Ym(e.date)!==ym)||t[e.kind]==null)return;t[e.kind]=p2R(t[e.kind]+p2V(e));t.n++;});return t;}
+function p2Note(e){var s=String((e&&e.note)||'');return e&&e.rid?s.replace(/\s*·?\s*her ay\s*$/,'').trim():s;}
+/* bir payın nasıl kapandığı: ödeme (yöntem, gün) ya da mahsup (Etsy ödemesi, karşılıklı gider, fazla ödeme) */
+function p2HowTxt(by,E){var M={};(E||[]).forEach(function(e){if(e)M[e.id]=e;});var seen={},out=[];
+  (by||[]).forEach(function(b){var e=M[b.id]||{},dt=p2Dm(b.date||e.date),t;
+    if(b.how==='pay')t=(P2_YIC[b.cat]||'↪️')+' '+dt+' '+(P2_YOLT[b.cat]||'ödeme');
+    else if(e.kind==='aldi')t='💰 '+dt+' '+(e.cat==='Etsy ödemesi'?'Etsy ödemesinden düşüldü':'gelir payından düşüldü');
+    else if(e.kind==='transfer')t='↔️ '+dt+' fazla ödemeyle kapandı';
+    else t='↔️ '+dt+' '+(e.cat||'gider')+' payıyla mahsup';
+    if(!seen[t]){seen[t]=1;out.push(t);}});return out.join(' · ');}
+/* kaydetmeden önce cümle: f = {kind, who, to, how, cat, inc, amt, cur, rate, date, rec, today} */
+function p2Prev(f,P){P=P||[];f=f||{};var sh=p2Sh(P),nm=function(id){var p=P.find(function(x){return x.id===id;});return p?p.name:'?';};
+  var tr=!f.cur||f.cur==='TRY',rate=tr?1:(+f.rate||0),v=p2R((parseFloat(String(f.amt==null?'':f.amt).replace(',','.'))||0)*rate);
+  if(!(v>0))return !tr&&!rate?'Kur alınamadı; tutarı TL yaz.':'Tutarı yazınca ne olacağı burada cümleyle görünür.';
+  var who=nm(f.who),oth=P.filter(function(p){return p.id!==f.who;}),s;
+  if(f.kind==='transfer'){if(!f.to||f.to===f.who)return 'Kime ödendiğini seç (kendisi olamaz).';var to=nm(f.to);
+    return who+', '+p2Dat(to)+' '+p2Tl(v)+' öder ('+(P2_YOLT[f.how]||'elden nakit')+'). '+p2Gen(who)+' borcu bu kadar azalır; borcu yoksa bu kez '+to+', '+p2Dat(who)+' borçlanır.';}
+  if(f.kind==='aldi'){s=(!f.inc||f.inc==='Etsy ödemesi'?'Etsy ödemesi '+p2Gen(who)+' hesabına geçti':who+' mağazadan '+String(f.inc).toLocaleLowerCase('tr')+' aldı')+': '+p2Tl(v)+'.';
+    oth.forEach(function(p){var x=p2R(v*sh[p.id]);if(x>0)s+=' '+p2Gen(p.name)+' payı '+p2Tl(x)+': '+who+', '+p2Dat(p.name)+' bu kadar borçlanır.';});
+    return s+(oth.length?' Açık borçlar önce bundan düşülür.':'');}
+  s=who+' mağaza için '+p2Tl(v)+' ödedi ('+(f.cat||'Diğer')+').';
+  oth.forEach(function(p){var x=p2R(v*sh[p.id]);if(x>0)s+=' '+p2Gen(p.name)+' payı '+p2Tl(x)+': '+p.name+', '+p2Dat(who)+' bu kadar borçlanır.';});
+  if(f.rec){var d0=+String(f.date||'').slice(8,10)||1,day=Math.min(28,d0),n=f.today&&f.date?p2RecDue(String(f.date).slice(0,7),day,f.today):0;
+    s+=' 🔁 Her ayın '+p2DayDe(day)+' kendiliğinden yazılır'+(d0>28?' (29-31 seçilince ayın 28’i)':'')+'.'
+      +(n>1?' Geçmiş '+n+' ay hemen yazılır.':n===1?' Bu ayınki hemen yazılır.':' İlk kayıt o gün yazılır.');}
+  else s+=' Tek seferlik.';
+  return s;}
+/* hata kaydı için sürüm: yeniliklerin en büyüğü (v58'de sabit kalmıştı) */
+function ohVer(){try{return 'v'+OH_NEWS.reduce(function(m,n){return Math.max(m,+n[0]||0);},0);}catch(e){return 'v?';}}
+
+/* ---------- v92 tarayıcı ---------- */
+S.p2K=S.p2K||'gider';S.p2M=S.p2M||'';S.p2H=S.p2H||{};
+function p2Nm(P,id){var p=(P||[]).find(function(x){return x.id===id;});return p?p.name:'?';}
+function p2Opt(P,sel){return (P||[]).map(function(p){return '<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name)+'</option>';}).join('');}
+function p2OptL(L,sel){return L.map(function(x){return '<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>';}).join('');}
+function p2Today(){return trDay(Date.now());}
+async function p2Api(act,p){var st=S.ptStore,r=await api('partnerSave',S.pass,st,act,p);S.pt[st]=r;return r;}
+async function p2Reload(){try{await ptLoad(S.ptStore,true);}catch(e){}}
+/* sıradaki Etsy ödemesi (Ödeme günleri'nin hesabı; finans verisi yoksa null) */
+async function p2Next(st){var o=await ogLoad([st]),it=o&&o.list&&o.list[0];if(!it||!it.plan||it.plan.paused)return null;
+  var p=(it.plan.pay||[]).find(function(x){return !x.past&&x.amt>0;});if(!p)return null;
+  return {amt:p2R(p.amt*(it.k||1)),when:p2Dm(new Date(p.t+3*36e5).toISOString().slice(0,10))};}
+function p2SplitHTML(M,P,bal,holder){M=parseFloat(String(M==null?'':M).replace(',','.'))||0;
+  if(!(M>0))return '<div class="hint">Tutarı yazınca her ortağın alacağı burada çıkar.</div>';
+  var s=p2Split(M,P,bal,holder),h=s.rows.find(function(r){return r.id===holder;});
+  var t='<table><thead><tr><th>Ortak</th><th>Payı</th><th>Borç / alacak</th><th>Alacağı</th></tr></thead><tbody>'+s.rows.map(function(r){
+      return '<tr><td><b>'+esc(r.name)+'</b> <span class="hint">%'+Math.round(r.sh*100)+'</span></td><td>'+tl(r.base)+'</td><td class="'+(r.bal>0.5?'dc-pos':r.bal<-0.5?'dc-neg':'')+'">'+(Math.abs(r.bal)<0.5?'—':(r.bal>0?'+':'')+tl(r.bal))+'</td><td><b>'+tl(r.get)+'</b></td></tr>';}).join('')+'</tbody></table>';
+  var say=h?esc(p2Gen(h.name))+' elinde kalır: <b>'+tl(h.get)+'</b>'+s.send.map(function(x){var r=s.rows.find(function(z){return z.id===x.id;});return ' · '+esc(p2Dat(r.name))+' gönderir: <b>'+tl(x.amt)+'</b>';}).join(''):'';
+  var left=s.rows.filter(function(r){return r.left>0.004;}).map(function(r){return esc(p2Gen(r.name))+' '+tl(r.left)+' borcu bu paradan sonra da kalır.';}).join(' ');
+  return t+(say?'<div class="p2-say">'+say+'</div>':'')+(left?'<div class="box note" style="margin-top:6px">'+left+'</div>':'');}
+function p2Say(e,P){var w=esc(p2Nm(P,e.who));
+  if(e.kind==='gider')return '<b>'+w+'</b> mağaza için ödedi · '+esc(e.cat||'Diğer');
+  if(e.kind==='aldi')return e.cat==='Etsy ödemesi'?'Etsy ödemesi <b>'+esc(p2Gen(p2Nm(P,e.who)))+'</b> hesabına geçti':'<b>'+w+'</b> mağazadan para aldı'+(P2_GELIR.indexOf(e.cat)>0?' · '+esc(e.cat):'');
+  if(e.kind==='transfer')return '<b>'+w+'</b> → <b>'+esc(p2Nm(P,e.to))+'</b>'+(P2_YOL.indexOf(e.cat)>=0?' · '+P2_YIC[e.cat]+' '+esc(P2_YOLT[e.cat]):' · ortağına ödedi');
+  return '';}
+function p2PartsHTML(e,N,P,E){var x=N.byE[e.id];if(!x)return '';var out=[];
+  if(e.kind==='gider'||e.kind==='aldi')(x.parts||[]).forEach(function(o){if(o.extra)return;
+    var whose=e.kind==='gider'?o.from:o.to,closed=p2R(o.amt-o.rem),how=p2HowTxt(o.by,E),st;
+    if(o.rem<=0.004)st='<span class="p2-b ok">✓ kapandı</span> '+esc(how);
+    else st=(closed>0.004?'<span class="p2-b ok">'+tl(closed)+' kapandı</span> '+esc(how)+' ':'')+'<span class="p2-b open">⏳ '+tl(o.rem)+' açık</span> '+esc(p2Nm(P,o.from))+' öder';
+    out.push('<div>'+esc(p2Gen(p2Nm(P,whose)))+' payı '+tl(o.amt)+': '+st+'</div>');});
+  else if(e.kind==='transfer'&&x.pay){var M={};(E||[]).forEach(function(z){M[z.id]=z;});
+    var L=x.pay.by.map(function(b){var t=M[b.id];return t?p2Dm(t.date)+' '+(t.kind==='gider'?(t.cat||'gider')+' payı':t.kind==='aldi'?(t.cat||'gelir')+' payı':'fazla ödeme')+' '+p2Tl(b.amt):'';}).filter(Boolean);
+    if(L.length)out.push('<div><span class="p2-b ok">✓ kapattığı</span> '+esc(L.join(', '))+'</div>');
+    (x.parts||[]).forEach(function(o){if(!o.extra)return;out.push('<div><span class="p2-b open">fazla ödeme</span> '+esc(p2Nm(P,o.from)+', '+p2Dat(p2Nm(P,o.to))+' '+p2Tl(o.amt)+' borçlandı')+(o.rem<=0.004?' <span class="p2-b ok">✓ kapandı</span>':'')+'</div>');});}
+  return out.join('');}
+function p2RowHTML(e,N,P,E,rx,stu){var x=p2Rid(e.rid),rec=!!(x&&rx[x.id]),fx=e.cur&&e.cur!=='TRY',note=p2Note(e);
+  return '<div class="p2-e k-'+esc(e.kind)+'"><div class="p2-d">'+esc(p2Dm(e.date))+'</div><div class="p2-x"><div class="p2-s">'+p2Say(e,P)+'</div>'
+    +(note?'<div class="p2-n">'+esc(note)+'</div>':'')
+    +'<div class="p2-st">'+(rec?'<span class="p2-b rec">🔁 her ay</span>':'')+(!stu&&e.by==='öğrenci'?'<span class="p2-b mute">öğrenci yazdı</span>':'')+p2PartsHTML(e,N,P,E)+'</div></div>'
+    +'<div class="p2-v">'+(fx?esc((+e.amount).toFixed(2)+' '+e.cur)+'<div class="hint">'+tl(p2V(e))+'</div>':tl(e.amount))+'</div>'
+    +'<div class="p2-act"><button data-a="p2Ed" data-id="'+esc(e.id)+'" aria-label="Kaydı düzelt">✏️ Düzelt</button><button data-a="p2Del" data-id="'+esc(e.id)+'" aria-label="Kaydı sil">✕</button></div></div>';}
+async function pt2View(stu){
+  if(stu)S.ptStore=S.stores[0]||'';else if(!S.ptStore||!S.stores.includes(S.ptStore))S.ptStore=S.stores[0]||'';
+  var st=S.ptStore,d=null;try{d=await ptLoad(st);}catch(e){d=null;}
+  if(!d||!(d.partners||[]).length)return ptView(stu);   /* kurulum ve hata ekranı eskisi gibi */
+  var P=d.partners,E=d.entries||[],R=d.recur||[],N=p2Net(d),C=ptCalc(d),today=p2Today(),rx={};R.forEach(function(r){rx[r.id]=1;});
+  var hold=S.p2H[st]&&P.some(function(p){return p.id===S.p2H[st];})?S.p2H[st]:P[0].id;
+  S._p2={st:st,P:P,bal:N.bal,d0:N.debts[0]||null};
+  var sel=stu?'':'<select data-c="ptstore" aria-label="Mağaza">'+S.stores.map(function(s){return '<option'+(s===st?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select>';
+  var head=vhead('Ortaklık','Ortak gelir ve giderler: kim ne ödedi, kim kime borçlu, Etsy parası nasıl bölünür.',sel)+subtabsHTML();
+  var EM={};E.forEach(function(e){EM[e.id]=e;});
+  /* 1) borç durumu */
+  var hero='<div class="card p2-hero"><h3>Borç durumu</h3>'+(N.debts.length?N.debts.map(function(x){
+      var its=x.items.slice(0,3).map(function(o){var e=EM[o.e]||{};return p2Dm(e.date)+' '+(e.kind==='gider'?(e.cat||'gider')+' '+p2Tl(p2V(e)):e.kind==='aldi'?(e.cat||'gelir')+' '+p2Tl(p2V(e)):'fazla ödeme')+' · açık '+p2Tl(o.rem);});
+      return '<div class="p2-debt"><div class="p2-dt"><b>'+esc(p2Nm(P,x.from))+'</b>, <b>'+esc(p2Dat(p2Nm(P,x.to)))+'</b> <b class="p2-amt">'+tl(x.amt)+'</b> borçlu'
+        +'<div class="p2-why">'+esc(its.join(' · '))+(x.items.length>3?' · +'+(x.items.length-3)+' kalem':'')+'</div></div>'
+        +'<button class="pri" data-a="p2Pay" data-f="'+esc(x.from)+'" data-t="'+esc(x.to)+'" data-v="'+x.amt+'">💵 Ödendi</button></div>';}).join('')
+      :'<div class="p2-ok">✓ Hesap denk: kimse kimseye borçlu değil.</div>')
+    +'<div class="p2-ppl">'+C.L.map(function(x){var b=N.bal[x.p.id]||0;return '<div class="p2-pp"><b>'+esc(x.p.name)+'</b> <span class="hint">%'+Math.round(x.share*100)+'</span><br>gider ödedi '+tl(x.paid)
+      +(x.taken?' · aldı '+tl(x.taken):'')+(x.sent>0.5?' · ortağa ödedi '+tl(x.sent):'')+(x.got>0.5?' · ortaktan aldı '+tl(x.got):'')
+      +'<br><b class="'+(b>0.5?'dc-pos':b<-0.5?'dc-neg':'')+'">'+(b>0.5?tl(b)+' alacaklı':b<-0.5?tl(-b)+' borçlu':'hesap denk')+'</b></div>';}).join('')+'</div></div>';
+  /* 2) yeni kayıt */
+  var k=S.p2K,dd=N.debts[0],w0=k==='transfer'&&dd?dd.from:P[0].id,t0=k==='transfer'&&dd?dd.to:(P[1]||P[0]).id;
+  var form='<div class="card"><h3>Yeni kayıt</h3><div class="p2-seg" role="group" aria-label="Kayıt türü">'
+    +[['gider','💸 Gider ödedi'],['aldi','💰 Etsy parası / gelir aldı'],['transfer','🤝 Ortağına ödedi']].map(function(o){return '<button type="button" data-a="p2K" data-k="'+o[0]+'" aria-pressed="'+(o[0]===k)+'">'+o[1]+'</button>';}).join('')+'</div>'
+    +'<div class="pt-form">'
+    +'<label class="f"><span id="p2_wl">'+(k==='aldi'?'Kimin hesabına geçti':'Kim ödedi')+'</span><select id="p2_who" data-c="p2pv">'+p2Opt(P,w0)+'</select></label>'
+    +'<label class="f" data-p2k="gider"'+(k!=='gider'?' hidden':'')+'>Ne için<select id="p2_cat" data-c="p2pv">'+p2OptL(PT_CATS,'Kargo')+'</select></label>'
+    +'<label class="f" data-p2k="aldi"'+(k!=='aldi'?' hidden':'')+'>Ne geldi<select id="p2_inc" data-c="p2pv">'+p2OptL(P2_GELIR,'Etsy ödemesi')+'</select></label>'
+    +'<label class="f" data-p2k="transfer"'+(k!=='transfer'?' hidden':'')+'>Kime<select id="p2_to" data-c="p2pv">'+p2Opt(P,t0)+'</select></label>'
+    +'<label class="f" data-p2k="transfer"'+(k!=='transfer'?' hidden':'')+'>Nasıl<select id="p2_how" data-c="p2pv">'+p2OptL(P2_YOL,'Elden nakit')+'</select></label>'
+    +'<label class="f">Tutar<input id="p2_amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="1000" data-i="p2pv"></label>'
+    +'<label class="f">Para birimi<select id="p2_cur" data-c="p2pv"><option value="TRY">₺ TL</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option></select></label>'
+    +'<label class="f">Tarih<input id="p2_date" type="date" value="'+today+'" data-c="p2pv"></label>'
+    +'<label class="f p2-wide">Not <span class="hint">(isteğe bağlı)</span><input id="p2_note" maxlength="150" placeholder="örn. Kasım kargo faturası"></label></div>'
+    +'<label class="chk p2-rec" data-p2k="gider"'+(k!=='gider'?' hidden':'')+'><input type="checkbox" id="p2_rec" data-c="p2pv"> 🔁 Her ay tekrarla <span class="hint">işaretlemezsen tek seferlik yazılır</span></label>'
+    +'<div class="p2-prev" id="p2_prev" aria-live="polite">Tutarı yazınca ne olacağı burada cümleyle görünür.</div>'
+    +'<button class="pri p2-save" data-a="p2Save">Kaydet</button>'
+    +'<p class="hint" style="margin-top:8px">Dolar ve euro o günün kuruyla TL’ye çevrilip saklanır; kur sonradan değişse de hesap oynamaz.</p></div>';
+  /* 3) Etsy parasının bölüşümü */
+  var nx=null;try{nx=await Promise.race([p2Next(st),new Promise(function(r){setTimeout(function(){r(null);},4500);})]);}catch(e){nx=null;}
+  var M0=nx&&nx.amt>0?Math.round(nx.amt):'';
+  var etsy='<div class="card"><h3>💰 Etsy parası nasıl bölünür?</h3><p class="hint">Etsy’nin yatırdığı para ortakların payına bölünür; açık borçlar bu paydan düşülür.</p>'
+    +'<div class="pt-form"><label class="f">Tutar (₺)<input id="p2_em" type="number" inputmode="decimal" min="0" step="1" value="'+M0+'" placeholder="45000" data-i="p2sp"></label>'
+    +'<label class="f">Kimin hesabına yatıyor<select id="p2_eh" data-c="p2sp">'+p2Opt(P,hold)+'</select></label></div>'
+    +'<div class="hint" style="margin-top:6px">'+(nx?'Sıradaki Etsy ödemesi (tahmin): <b>'+esc(nx.when)+'</b> · '+tl(nx.amt)+'. Ödeme günleri’nden geldi; gerçek tutar farklıysa düzelt.':'Etsy’nin yatırdığı ya da yatıracağı tutarı yaz.')+'</div>'
+    +'<div id="p2_spl" class="p2-spl">'+p2SplitHTML(M0,P,N.bal,hold)+'</div>'
+    +'<button class="p2-rbtn" data-a="p2EtsyW" style="margin-top:10px">✍️ Para geldi: deftere yaz</button></div>';
+  /* 4) defter */
+  var months=p2Months(E);if(S.p2M&&months.indexOf(S.p2M)<0)S.p2M='';
+  var LE=p2Sort(E).reverse().filter(function(e){return !S.p2M||p2Ym(e.date)===S.p2M;}).slice(0,300),tot=p2Tot(E,S.p2M);
+  var list='<div class="card"><div class="p2-lh"><h3>Defter <span class="hint">'+E.length+' kayıt</span></h3>'
+    +(months.length?'<select data-c="p2m" aria-label="Ay"><option value="">Tüm aylar</option>'+months.map(function(m){return '<option value="'+m+'"'+(m===S.p2M?' selected':'')+'>'+esc(TRMON[+m.slice(5)-1]+' '+m.slice(0,4))+'</option>';}).join('')+'</select>':'')+'</div>'
+    +(E.length?'<div class="p2-tot">'+(S.p2M?'Bu ay':'Toplam')+': gider '+tl(tot.gider)+' · gelir / Etsy '+tl(tot.aldi)+' · ortaklar arası ödeme '+tl(tot.transfer)+'</div>':'')
+    +(LE.length?'<div class="p2-list">'+LE.map(function(e){return p2RowHTML(e,N,P,E,rx,stu);}).join('')+'</div>'
+      :'<p class="hint" style="margin-top:8px">Henüz kayıt yok. İlk gideri yukarıdan yaz: kim ödedi, ne için, ne kadar.</p>')+'</div>';
+  /* 5) tekrar kuralları */
+  var rec='<details class="card p2-sec"'+(R.length?' open':'')+'><summary>🔁 Her ay tekrarlayan giderler <span class="hint">'+(R.length?R.length+' kural':'yok')+'</span></summary>'
+    +(R.length?R.map(function(r){var n=E.filter(function(e){var y=p2Rid(e.rid);return y&&y.id===r.id;}).length;
+        return '<div class="p2-rr"><div><b>'+esc(p2Nm(P,r.who))+'</b> · '+esc(r.cat)+' · <b>'+tl(r.amount)+'</b> · her ayın '+esc(p2Day(r.day))+(r.note?'<div class="hint">'+esc(r.note)+'</div>':'')+'<div class="hint">'+n+' kayıt yazıldı</div></div>'
+          +'<div class="kv"><button data-a="p2RecEd" data-id="'+esc(r.id)+'">✏️ Düzelt</button><button data-a="p2RecStop" data-id="'+esc(r.id)+'">⏹ Durdur</button></div></div>';}).join('')
+      :'<p class="hint">Yok. Her ay aynı gün ödenen bir gider (abonelik, kira gibi) varsa yeni kayıtta “🔁 Her ay tekrarla”yı işaretle.</p>')
+    +'<p class="hint">Durdurunca yazılmış kayıtlar defterde kalır; yeni ay yazılmaz.</p></details>';
+  /* 6) aylık özet ve kâr payı (eski kart; tekrar kartı yukarı taşındı) */
+  var ex='';try{ex=await ptExtra();var i=ex.indexOf('<div class="card dc-6"><h3>Her ay tekrarlayan giderler');if(i>0)ex=ex.slice(0,i)+'</div>';ex=ex.replace('<div class="card dc-6">','<div class="card dc-12">');}catch(e){ex='';}
+  var extra=ex?'<details class="p2-sec"><summary>📅 Aylık özet ve kâr payı <span class="hint">Etsy finans verisiyle</span></summary>'+ex+'</details>':'';
+  /* 7) ortaklar, 8) hesap kuralları */
+  var setup='<details class="p2-sec"><summary>👥 Ortaklar ve paylar</summary><div class="card"><p class="hint">Pay boş bırakılırsa eşit bölünür. Adına kayıt olan ortak silinemez.</p><div id="ptps">'
+    +P.map(function(p){return '<div class="kv" style="margin-bottom:6px" data-ptp="'+esc(p.id)+'"><input placeholder="Ortağın adı" value="'+esc(p.name)+'" style="flex:2" aria-label="Ortağın adı"><input type="number" min="0" max="100" step="1" placeholder="Pay %" value="'+esc(p.share||'')+'" style="flex:1" aria-label="Pay yüzdesi"></div>';}).join('')
+    +'</div><div class="kv"><button data-a="ptaddp">+ Ortak ekle</button><button class="pri" data-a="ptsavep">Ortakları kaydet</button></div></div></details>';
+  var how='<details class="p2-sec"><summary>❓ Nasıl hesaplanıyor?</summary><div class="card"><ul class="p2-how">'
+    +'<li>Her gider ortakların payına bölünür (pay boşsa eşit). Gideri cebinden ödeyen, diğerlerinin payı kadar alacaklı olur.</li>'
+    +'<li>Etsy parası ya da mağaza geliri kimin hesabına geçtiyse, diğer ortakların payı kadar onlara borçlanır.</li>'
+    +'<li>Ortaklar arası ödeme (elden nakit, havale, kart) borcu kapatır. Ödemeler en eski borçtan başlayarak kapanır.</li>'
+    +'<li>Karşılıklı borçlar birbirinden düşülür (mahsup): borçlu ortak da bir gider öderse, diğerinin payı onun borcundan düşer.</li>'
+    +'<li>Düzeltme yeni kaydı yazar, eskisini siler. Silinen kayıt geri gelmez.</li></ul></div></details>';
+  return head+'<div class="p2">'+hero+'<div class="dc-grid"><div class="dc-6">'+form+'</div><div class="dc-6">'+etsy+'</div></div>'+list+rec+extra+setup+how+'</div>';}
+VIEW.ortak=function(){return pt2View(false);};VIEW.sOrtak=function(){return pt2View(true);};
+
+/* ---------- eylemler ---------- */
+function p2Form(){var g=function(i){var el=$('#'+i);return el?el.value:'';},rc=$('#p2_rec');
+  return {kind:S.p2K||'gider',who:g('p2_who'),to:g('p2_to'),how:g('p2_how'),cat:g('p2_cat'),inc:g('p2_inc'),amt:g('p2_amt'),cur:g('p2_cur')||'TRY',date:g('p2_date'),note:g('p2_note'),rec:!!(rc&&rc.checked&&!rc.disabled)};}
+async function p2PvUpd(){var el=$('#p2_prev');if(!el||!S._p2)return;var f=p2Form(),rc=$('#p2_rec');
+  if(rc){var ok=f.kind==='gider'&&f.cur==='TRY';rc.disabled=!ok;if(!ok){rc.checked=false;f.rec=false;}}
+  f.rate=1;if(f.cur!=='TRY'){try{var fx=await getFx();f.rate=+(fx[f.cur]||0);}catch(e){f.rate=0;}}
+  f.today=p2Today();el.textContent=p2Prev(f,S._p2.P);}
+CHG.p2pv=function(){p2PvUpd();};INP.p2pv=function(){p2PvUpd();};
+ACT.p2K=function(x){var k=x.dataset.k;if(['gider','aldi','transfer'].indexOf(k)<0)return;S.p2K=k;
+  document.querySelectorAll('.p2-seg [data-k]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.k===k));});
+  document.querySelectorAll('[data-p2k]').forEach(function(l){l.hidden=l.dataset.p2k!==k;});
+  var wl=$('#p2_wl');if(wl)wl.textContent=k==='aldi'?'Kimin hesabına geçti':'Kim ödedi';
+  if(k==='transfer'&&S._p2&&S._p2.d0){var d0=S._p2.d0;try{$('#p2_who').value=d0.from;$('#p2_to').value=d0.to;if(!$('#p2_amt').value)$('#p2_amt').value=Math.round(d0.amt*100)/100;}catch(e){}}
+  p2PvUpd();};
+ACT.p2Save=async function(x){var f=p2Form(),v=parseFloat(String(f.amt).replace(',','.'));
+  if(!(v>0)){oops('Tutarı yaz');return;}if(!/^\d{4}-\d{2}-\d{2}$/.test(f.date)){oops('Tarihi seç');return;}
+  if(f.kind==='transfer'&&(!f.to||f.to===f.who)){oops('Kime ödendiğini seç (kendisi olamaz)');return;}
+  var rate=1;if(f.cur!=='TRY'){try{var fx=await getFx();rate=+(+(fx[f.cur]||0)).toFixed(4);}catch(e){rate=0;}if(!rate){oops('Kur alınamadı; TL yaz ya da biraz sonra dene');return;}}
+  var cat=f.kind==='gider'?f.cat:f.kind==='aldi'?f.inc:f.how,note=String(f.note||'').trim().slice(0,150);
+  x.disabled=true;
+  try{if(f.rec&&f.kind==='gider'&&f.cur==='TRY'){var d=S.pt[S.ptStore]||{},R=(d.recur||[]).slice();if(R.length>=20){x.disabled=false;oops('En çok 20 tekrar kuralı olabilir');return;}
+      R.push({who:f.who,cat:cat,amount:v,day:Math.min(28,+f.date.slice(8,10)||1),note:note.slice(0,120),from:f.date.slice(0,7)});
+      await p2Api('recur',{recur:R});await p2Reload();toast('Her ay tekrarlayan gider eklendi ✓');}
+    else{await p2Api('add',{who:f.who,kind:f.kind,cat:cat,to:f.kind==='transfer'?f.to:'',amount:v,cur:f.cur,rate:rate,date:f.date,note:note});toast('Kaydedildi ✓');}
+    render();}catch(e){x.disabled=false;oops(e.message||e);}};
+ACT.p2Pay=function(x){var P=(S._p2&&S._p2.P)||[],f=x.dataset.f,t=x.dataset.t,v=+x.dataset.v||0;
+  modal('<h2>💵 Borç ödemesi</h2><p class="hint">'+esc(p2Nm(P,f))+', '+esc(p2Dat(p2Nm(P,t)))+' ödedi. Tamamını ya da bir kısmını yazabilirsin; kalan borç açık kalır.</p><div class="grid">'
+    +'<label>Tutar (₺)<input id="p2p_v" type="number" inputmode="decimal" min="0" step="0.01" value="'+p2R(v)+'"></label>'
+    +'<label>Nasıl<select id="p2p_h">'+p2OptL(P2_YOL,'Elden nakit')+'</select></label>'
+    +'<label>Tarih<input id="p2p_d" type="date" value="'+p2Today()+'"></label>'
+    +'<label class="full">Not <span class="hint">(isteğe bağlı)</span><input id="p2p_n" maxlength="150" placeholder="örn. kargo payı"></label></div>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:14px"><button data-a="close">Vazgeç</button><button class="pri" data-a="p2PayGo" data-f="'+esc(f)+'" data-t="'+esc(t)+'">Kaydet</button></div>',{cls:'p2'});};
+ACT.p2PayGo=async function(x){var v=parseFloat(String($('#p2p_v').value).replace(',','.')),dt=$('#p2p_d').value;
+  if(!(v>0)){oops('Tutarı yaz');return;}if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){oops('Tarihi seç');return;}
+  x.disabled=true;try{await p2Api('add',{who:x.dataset.f,kind:'transfer',to:x.dataset.t,cat:$('#p2p_h').value,amount:v,cur:'TRY',rate:1,date:dt,note:String($('#p2p_n').value||'').trim().slice(0,150)});
+    closeModal(true);toast('Ödeme yazıldı ✓');render();}catch(e){x.disabled=false;oops(e.message||e);}};
+ACT.p2Ed=function(x){var d=S.pt[S.ptStore]||{},e=(d.entries||[]).find(function(z){return z.id===x.dataset.id;});if(!e){oops('Kayıt bulunamadı; sayfayı yenile');return;}
+  var P=d.partners||[],k=e.kind,rx=p2Rid(e.rid),rule=rx&&(d.recur||[]).find(function(r){return r.id===rx.id;}),cats=PT_CATS.slice();
+  if(k==='gider'&&e.cat&&cats.indexOf(e.cat)<0)cats.push(e.cat);
+  var oth=(P.find(function(p){return p.id!==e.who;})||P[0]||{}).id;
+  modal('<h2>✏️ Kaydı düzelt</h2><p class="hint">Kaydedince düzeltilmiş kayıt yazılır, eskisi silinir.'+(rule?' Bu kayıt 🔁 her ay kuralından geliyor; düzeltilen ay yeniden yazılmaz.':'')+'</p><div class="grid">'
+    +'<label>Tür<select id="p2e_k" data-c="p2ek"><option value="gider"'+(k==='gider'?' selected':'')+'>Gider ödedi</option><option value="aldi"'+(k==='aldi'?' selected':'')+'>Etsy parası / gelir aldı</option><option value="transfer"'+(k==='transfer'?' selected':'')+'>Ortağına ödedi</option></select></label>'
+    +'<label>Kim<select id="p2e_w">'+p2Opt(P,e.who)+'</select></label>'
+    +'<label data-p2e="gider"'+(k!=='gider'?' hidden':'')+'>Ne için<select id="p2e_c">'+p2OptL(cats,k==='gider'?e.cat:'Kargo')+'</select></label>'
+    +'<label data-p2e="aldi"'+(k!=='aldi'?' hidden':'')+'>Ne geldi<select id="p2e_i">'+p2OptL(P2_GELIR,k==='aldi'&&P2_GELIR.indexOf(e.cat)>=0?e.cat:'Etsy ödemesi')+'</select></label>'
+    +'<label data-p2e="transfer"'+(k!=='transfer'?' hidden':'')+'>Kime<select id="p2e_t">'+p2Opt(P,e.to||oth)+'</select></label>'
+    +'<label data-p2e="transfer"'+(k!=='transfer'?' hidden':'')+'>Nasıl<select id="p2e_h">'+p2OptL(P2_YOL,k==='transfer'&&P2_YOL.indexOf(e.cat)>=0?e.cat:'Elden nakit')+'</select></label>'
+    +'<label>Tutar<input id="p2e_v" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(e.amount)+'"></label>'
+    +'<label>Para birimi<select id="p2e_u">'+['TRY','USD','EUR'].map(function(c){return '<option value="'+c+'"'+((e.cur||'TRY')===c?' selected':'')+'>'+c+'</option>';}).join('')+'</select></label>'
+    +'<label>Tarih<input id="p2e_d" type="date" value="'+esc(e.date)+'"></label>'
+    +'<label class="full">Not<input id="p2e_n" maxlength="150" value="'+esc(p2Note(e))+'"></label>'
+    +(rule?'<label class="full chk"><input type="checkbox" id="p2e_s"> Bu tekrarı da durdur (sonraki aylar yazılmasın)</label>':'')+'</div>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:14px"><button data-a="close">Vazgeç</button><button class="pri" data-a="p2EdGo" data-id="'+esc(e.id)+'">Kaydet</button></div>',{cls:'p2'});};
+CHG.p2ek=function(x){document.querySelectorAll('[data-p2e]').forEach(function(l){l.hidden=l.dataset.p2e!==x.value;});};
+ACT.p2EdGo=async function(x){var d=S.pt[S.ptStore]||{},e=(d.entries||[]).find(function(z){return z.id===x.dataset.id;});if(!e){oops('Kayıt bulunamadı; sayfayı yenile');return;}
+  var k=$('#p2e_k').value,who=$('#p2e_w').value,to=$('#p2e_t').value,v=parseFloat(String($('#p2e_v').value).replace(',','.')),cur=$('#p2e_u').value,dt=$('#p2e_d').value,note=String($('#p2e_n').value||'').trim().slice(0,150);
+  if(!(v>0)){oops('Tutarı yaz');return;}if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){oops('Tarihi seç');return;}if(k==='transfer'&&(!to||to===who)){oops('Kime ödendiğini seç (kendisi olamaz)');return;}
+  var cat=k==='gider'?$('#p2e_c').value:k==='aldi'?$('#p2e_i').value:$('#p2e_h').value,rate=1;
+  if(cur!=='TRY'){if(cur===e.cur&&+e.rate>0)rate=+e.rate;else{try{var fx=await getFx();rate=+(+(fx[cur]||0)).toFixed(4);}catch(err){rate=0;}if(!rate){oops('Kur alınamadı');return;}}}
+  x.disabled=true;
+  try{var stop=!!($('#p2e_s')&&$('#p2e_s').checked),NR=e.rid?p2RulesDrop(d.recur,e.rid,stop):null;
+    if(NR)await p2Api('recur',{recur:NR});   /* önce kural: silinen ay yeniden yazılmasın */
+    await p2Api('add',{who:who,kind:k,cat:cat,to:k==='transfer'?to:'',amount:v,cur:cur,rate:rate,date:dt,note:note});
+    try{await p2Api('del',{id:e.id});}catch(err){closeModal(true);await p2Reload();render();oops('Düzeltilmiş kayıt yazıldı ama eskisi silinemedi; eski kaydı elle sil. ('+(err.message||err)+')');return;}
+    await p2Reload();closeModal(true);toast('Düzeltildi ✓');render();}catch(err){x.disabled=false;oops(err.message||err);}};
+ACT.p2Del=async function(x){var d=S.pt[S.ptStore]||{},e=(d.entries||[]).find(function(z){return z.id===x.dataset.id;});if(!e){oops('Kayıt bulunamadı; sayfayı yenile');return;}
+  var rx=p2Rid(e.rid),rule=rx&&(d.recur||[]).find(function(r){return r.id===rx.id;});
+  if(!await ask('Bu kayıt silinsin mi? '+p2Dm(e.date)+' · '+p2Tl(p2V(e)),{yes:'Sil',danger:true,hint:rule?'Kayıt 🔁 her ay kuralından geliyor. Yalnız bu ayın kaydı silinir; kural sonraki aylarda yazmaya devam eder. Kuralı durdurmak için “Her ay tekrarlayan giderler”de ⏹ Durdur.':'Silinen kayıt geri gelmez.'}))return;
+  try{if(rule){var NR=p2RulesDrop(d.recur,e.rid,false);if(NR)await p2Api('recur',{recur:NR});}
+    await p2Api('del',{id:e.id});await p2Reload();toast('Silindi');render();}catch(err){oops(err.message||err);}};
+ACT.p2RecEd=function(x){var d=S.pt[S.ptStore]||{},r=(d.recur||[]).find(function(z){return z.id===x.dataset.id;});if(!r)return;var P=d.partners||[],cats=PT_CATS.slice();if(r.cat&&cats.indexOf(r.cat)<0)cats.push(r.cat);
+  modal('<h2>🔁 Tekrarı düzelt</h2><p class="hint">Değişiklik bundan sonraki aylara uygulanır. Yazılmış kayıtlar olduğu gibi kalır; onları defterde ✏️ ile düzeltebilirsin.</p><div class="grid">'
+    +'<label>Kim ödüyor<select id="p2r_w">'+p2Opt(P,r.who)+'</select></label>'
+    +'<label>Ne için<select id="p2r_c">'+p2OptL(cats,r.cat)+'</select></label>'
+    +'<label>Tutar (₺)<input id="p2r_v" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(r.amount)+'"></label>'
+    +'<label>Ayın günü (1-28)<input id="p2r_d" type="number" min="1" max="28" value="'+esc(r.day)+'"></label>'
+    +'<label class="full">Not<input id="p2r_n" maxlength="120" value="'+esc(r.note||'')+'"></label></div>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:14px"><button data-a="close">Vazgeç</button><button class="pri" data-a="p2RecGo" data-id="'+esc(r.id)+'">Kaydet</button></div>',{cls:'p2'});};
+ACT.p2RecGo=async function(x){var d=S.pt[S.ptStore]||{},v=parseFloat(String($('#p2r_v').value).replace(',','.')),day=Math.max(1,Math.min(28,parseInt($('#p2r_d').value,10)||1));if(!(v>0)){oops('Tutarı yaz');return;}
+  var R=(d.recur||[]).map(function(r){return r.id===x.dataset.id?Object.assign({},r,{who:$('#p2r_w').value,cat:$('#p2r_c').value,amount:v,day:day,note:String($('#p2r_n').value||'').trim().slice(0,120)}):r;});
+  x.disabled=true;try{await p2Api('recur',{recur:R});await p2Reload();closeModal(true);toast('Tekrar güncellendi ✓');render();}catch(e){x.disabled=false;oops(e.message||e);}};
+ACT.p2RecStop=async function(x){var d=S.pt[S.ptStore]||{},r=(d.recur||[]).find(function(z){return z.id===x.dataset.id;});if(!r)return;
+  var n=(d.entries||[]).filter(function(e){var y=p2Rid(e.rid);return y&&y.id===r.id;}).length;
+  if(!await ask('Bu tekrar durdurulsun mu? '+p2Tl(r.amount)+' · '+r.cat,{yes:'Durdur',hint:'Yazılmış '+n+' kayıt defterde kalır; yeni ay yazılmaz.'}))return;
+  try{await p2Api('recur',{recur:(d.recur||[]).filter(function(z){return z.id!==r.id;})});await p2Reload();toast('Tekrar durduruldu');render();}catch(e){oops(e.message||e);}};
+INP.p2sp=CHG.p2sp=function(){var el=$('#p2_spl');if(!el||!S._p2)return;var h=($('#p2_eh')||{}).value;if(h)S.p2H[S._p2.st]=h;el.innerHTML=p2SplitHTML(($('#p2_em')||{}).value,S._p2.P,S._p2.bal,h);};
+ACT.p2EtsyW=async function(x){var P=(S._p2&&S._p2.P)||[],M=parseFloat(String(($('#p2_em')||{}).value||'').replace(',','.')),h=($('#p2_eh')||{}).value;
+  if(!(M>0)){oops('Etsy’den gelen tutarı yaz');return;}
+  var s=p2Split(M,P,(S._p2&&S._p2.bal)||{},h),hn=p2Nm(P,h);
+  if(!await ask('Etsy ödemesi '+p2Tl(M)+', '+p2Gen(hn)+' hesabına geçti diye deftere yazılsın mı?',{yes:'Deftere yaz',hint:s.send.length?'Sonra borç durumunda: '+s.send.map(function(z){return hn+' → '+p2Nm(P,z.id)+' '+p2Tl(z.amt);}).join(', ')+'. Gönderince “💵 Ödendi”ye bas.':'Para tümüyle '+p2Gen(hn)+' payı; kimseye gönderilecek bir şey yok.'}))return;
+  var nt=('Bölüşüm: '+s.rows.map(function(z){return z.name+' '+p2Tl(z.get);}).join(', ')).slice(0,150);
+  x.disabled=true;try{await p2Api('add',{who:h,kind:'aldi',cat:'Etsy ödemesi',to:'',amount:M,cur:'TRY',rate:1,date:p2Today(),note:nt});toast('Etsy ödemesi deftere yazıldı ✓');render();}catch(e){x.disabled=false;oops(e.message||e);}};
+CHG.p2m=function(x){S.p2M=x.value;render();};
+
+/* ---------- yenilikler, harita ---------- */
+try{OH_NEWS.push([92,'🤝','Ortaklık defteri yenilendi','Üstte kim kime ne kadar borçlu; “💵 Ödendi” ile elden nakit, havale ya da kart ödemesi tek dokunuşla. Kayıt artık tek seferlik, “Her ay tekrarla” yalnız istersen. Her satırda ortakların payı ve borcun kapanıp kapanmadığı; ✏️ ile düzelt. Etsy parası açık borca göre bölünür.','ortak']);}catch(e){}
+try{OH_NEWS.push([92,'🤝','Ortaklık defteri yenilendi','Üstte kim kime ne kadar borçlu; “💵 Ödendi” ile elden nakit, havale ya da kart ödemesi tek dokunuşla. Kayıt artık tek seferlik, “Her ay tekrarla” yalnız istersen. Her satırda ortakların payı ve borcun kapanıp kapanmadığı; ✏️ ile düzelt. Etsy parası açık borca göre bölünür.','sOrtak']);}catch(e){}
 </script>
 </body>
 </html>
