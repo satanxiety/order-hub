@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-ZJ6B2AeuNHGXZSbtqrldIIbFEgcD21FcNY9UInd3hnE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-EwuLc/yHSWzvm3fsqgS0SFAkIr+oeANrQ+WOV4fAvl4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -18263,6 +18263,57 @@ var __yiHR=hrItems;hrItems=function(){var L=__yiHR.apply(this,arguments);try{if(
   if(g&&Array.isArray(g[1]))g[1].push(['📒','Muhasebe dosyası','Yıl boyunca satış, Etsy kesintileri, KDV ve bankaya yatanlar; bankaya gelenin satıştan neden az olduğu ve muhasebeciye CSV.',function(){goView('muhasebe');},'muhasebe muhasebeci yil sonu vergi kdv csv banka']);}}catch(e){}return L;};
 if(typeof rbSug==='function'){var __yiRS=rbSug;rbSug=function(){var L=__yiRS.apply(this,arguments);try{if(S.view==='muhasebe'){var q='Etsy’den bankama yatan para neden satıştan az?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
 try{OH_NEWS.push([97,'📒','Muhasebe dosyası','Yıl sonu için tek sayfa: satış (vergi hariç), Etsy kesintileri, KDV, iadeler ve bankana yatanlar ay ay. “Bankana gelen neden satıştan az?” bölümü farkı kalem kalem açıklıyor. Muhasebecine verebileceğin CSV tek tuşla iner. Yöneticide Finans › Muhasebe, öğrencide Mağazam › Muhasebe.','muhasebe']);}catch(e){}
+/* ================= v98 (08.12.2026): 🧾 Finans ile Muhasebe aynı rakam: satış ücretinin KDV'si Etsy ücretlerinde ================= */
+/* Araştırma (not 38): KDV'li mağazalarda Etsy defterinin satış satırındaki vergi alanı = alıcı vergisi + satış ücretinin KDV'si.
+   Finans bu alanın tamamını vergi sayıp brüt satıştan düşüyordu; brüt satış ve Etsy ücretleri olduğundan biraz düşük görünüyordu.
+   Şimdi satış satırındaki KDV payı (mağazanın ilan ve reklam satırlarındaki oranla, yiVatRate) vergiden ücrete taşınıyor:
+   brüt satış = Muhasebe'deki "Satış (vergi hariç)", Etsy ücretleri KDV dahil. Net, Etsy net ve bakiye değişmez.
+   Dönüşüm kopyada yapılır: S.fin, Muhasebe (yiCalc) ve Ödeme günleri ham defteri kullanmaya devam eder. */
+
+/* ---------- v98 finans KDV ayrımı (saf) ---------- */
+/* satış satırı: KDV payı vergiden ücrete geçer, alıcı vergisi artıya geçmez, tutar + ücret + vergi (net) aynı kalır */
+function vtRow(x,r){if(!x||x.cat!=='sale'||!r)return x;var f=yiN(x.fee),t=yiN(x.tax),bt=t-r*f;if(bt>0)bt=0;var fv=t-bt;if(!fv)return x;
+  var y={};for(var k in x)if(Object.prototype.hasOwnProperty.call(x,k))y[k]=x[k];y.tax=bt;y.fee=f+fv;y.fvat=fv;return y;}
+/* verinin kopyası (ledger dışındaki alanlar aynı nesne); KDV yoksa verinin kendisi. Aynı veri için bir kez hesaplanır. */
+var VT_M=typeof WeakMap==='function'?new WeakMap():null;
+function vtData(data){if(!data||typeof data!=='object'||data.__vt||!Array.isArray(data.ledger))return data;
+  var L=data.ledger,m=VT_M&&VT_M.get(data);if(m&&m.L===L&&m.n===L.length)return m.T;
+  var r=yiVatRate(L),T=data;
+  if(r){var ch=false,L2=L.map(function(x){var y=vtRow(x,r);if(y!==x)ch=true;return y;});
+    if(ch){T={};for(var k in data)if(Object.prototype.hasOwnProperty.call(data,k))T[k]=data[k];T.ledger=L2;T.__vt=r;}}
+  if(VT_M)VT_M.set(data,{L:L,n:L.length,T:T});return T;}
+/* ilk bağımsız değişkeni (veri) dönüştürüp asıl işlevi çağırır */
+function vtWrap(fn){var w=function(){var a=Array.prototype.slice.call(arguments);try{a[0]=vtData(a[0]);}catch(e){}return fn.apply(this,a);};w.__vtOrig=fn;return w;}
+
+/* ---------- v98 bağlama: finans, günlük seri, öneriler, kokpit ---------- */
+if(typeof fxCalc==='function'&&!fxCalc.__vtOrig)fxCalc=vtWrap(fxCalc);
+if(typeof fxDaily==='function'&&!fxDaily.__vtOrig)fxDaily=vtWrap(fxDaily);
+if(typeof finCalc==='function'&&!finCalc.__vtOrig)finCalc=vtWrap(finCalc);
+if(typeof dailySeries==='function'&&!dailySeries.__vtOrig)dailySeries=vtWrap(dailySeries);
+if(typeof kProfit==='function'&&!kProfit.__vtOrig)kProfit=vtWrap(kProfit);
+
+/* Finans sayfası: KDV'li mağazada "Etsy ücretleri"ne "KDV dahil", şelalenin altına bir cümle */
+function vtNote(h,r){if(typeof h!=='string'||!r)return h;var p=Math.round(r*100);
+  var a=h.indexOf('<span class="l">Etsy ücretleri</span>'),b=a>=0?h.indexOf('</small>',a):-1;
+  if(a>=0&&b>a&&h.slice(a,b).indexOf('fx-k')<0)h=h.slice(0,b)+(h.slice(h.lastIndexOf('<small>',b)+7,b).trim()?' · ':'')+'KDV dahil'+h.slice(b);
+  var k='alttaki yüzdeler cirodaki paydır.',i=h.indexOf(k);
+  if(i>=0)h=h.slice(0,i+k.length)+' Etsy bu mağazada ücretlere %'+p+' KDV ekliyor; satış ücretinin KDV’si alıcı vergisinden ayrılıp Etsy ücretlerine katıldı (Muhasebe ile aynı hesap).'+h.slice(i+k.length);
+  return h;}
+var __fxP98=fxPanel;
+fxPanel=async function(stu){var h=await __fxP98.apply(this,arguments);
+  try{var st=S.finStore,F=st&&st!=='*'&&S.fin&&S.fin[st],data=F&&F.snapshot&&F.snapshot.data,r=data&&Array.isArray(data.ledger)?yiVatRate(data.ledger):0;
+    if(r)h=vtNote(h,r);}catch(e){}
+  return h;};
+/* Muhasebe sayfasındaki "Finans bu ayrımı yapmıyor" notu artık geçerli değil */
+if(VIEW.muhasebe){var __yiM98=VIEW.muhasebe;
+  VIEW.muhasebe=async function(){var h=await __yiM98.apply(this,arguments);
+    try{if(typeof h==='string')h=h.replace(' Finans sayfasındaki brüt satış bu ayrımı yapmadığı için biraz düşük görünür.',' Finans sayfası da aynı ayrımı kullanır; orada bu KDV Etsy ücretlerinin içinde görünür.');}catch(e){}
+    return h;};}
+
+/* yenilik: öğrencide Finans sayfası sFin */
+var __nw98=ACT.nwgo;
+ACT.nwgo=function(x){try{if(x&&x.dataset&&x.dataset.v==='finance'&&S.role==='student'){closeModal();goView('sFin');return;}}catch(e){}return __nw98.apply(this,arguments);};
+try{OH_NEWS.push([98,'🧾','Finans ile Muhasebe aynı rakam','KDV’li mağazalarda Finans’taki brüt satış biraz düşük görünüyordu: Etsy satış ücretinin KDV’sini alıcı vergisiyle aynı alana yazıyor, Finans hepsini vergi sayıyordu. Artık KDV Etsy ücretlerine katılıyor; brüt satış Muhasebe’deki “Satış (vergi hariç)” ile aynı. Net kâr ve Etsy net değişmedi.','finance']);}catch(e){}
 </script>
 </body>
 </html>
