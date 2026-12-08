@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-M11+0CUT776Lxujnuf/vIWdfCoSKu8gNPvMOEdeP7aw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-N8lVmzGMdrs6p6OTd9J75FIP9kN/BLIUhnYAWS9EPHM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -3119,9 +3119,9 @@ function fxWaterfall(m,cur){
 /* 30 günlük nakit projeksiyonu: Etsy’den serbest kalan para − tahmini reklam − (bugün) açık siparişlerin tedarik maliyeti */
 function fxCash(data,cal,adsDaily,openCost){
   const start=new Date();start.setHours(0,0,0,0);const rel={};cal.list.forEach(r=>{rel[dayKey(r.date)]=r;});
-  let bal=(data.balance&&data.balance.current)||0;const out=[];
+  let bal=cal.net?0:((data.balance&&data.balance.current)||0);const out=[];
   for(let i=0;i<30;i++){const d=new Date(start);d.setDate(start.getDate()+i);const r=rel[dayKey(d)]||{sale:0,reserve:0};
-    const inn=r.sale+r.reserve,outv=adsDaily+(i===0?openCost:0);bal+=inn-outv;out.push({d,sale:r.sale,reserve:r.reserve,inn,out:outv,bal});}
+    const inn=r.sale+r.reserve,outv=(cal.net?0:adsDaily)+(i===0?openCost:0);bal+=inn-outv;out.push({d,sale:r.sale,reserve:r.reserve,inn,out:outv,bal,net:!!cal.net});}
   return out;
 }
 function fxChartCash(C,cur){
@@ -3131,11 +3131,11 @@ function fxChartCash(C,cur){
   const grid=[0,.5,1].map(f=>{const v=mn+(mx-mn)*f;return `<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line-2)"/><text x="${pl-6}" y="${y(v)+3}" font-size="10" text-anchor="end" style="fill:var(--soft)">${fxK(v)}</text>`;}).join('');
   const lab=c=>c.d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
   const bars=C.map((c,i)=>{const x=pl+i*bw+bw*.15,w=Math.max(1,bw*.7),ys=y(c.sale),yr=y(c.sale+c.reserve);
-    return `<rect x="${x.toFixed(1)}" y="${ys.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,y(0)-ys).toFixed(1)}" rx="2" style="fill:var(--teal)"><title>${lab(c)}: ${fxM(c.sale,cur)} satış payı serbest kalır</title></rect>`+(c.reserve?`<rect x="${x.toFixed(1)}" y="${yr.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,ys-yr).toFixed(1)}" rx="2" style="fill:var(--violet)"><title>${lab(c)}: ${fxM(c.reserve,cur)} rezerv serbest kalır</title></rect>`:'');}).join('');
+    return `<rect x="${x.toFixed(1)}" y="${ys.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,y(0)-ys).toFixed(1)}" rx="2" style="fill:var(--teal)"><title>${lab(c)}: ${fxM(c.sale,cur)} ${c.net?'yatar (ilan ücreti ve reklam düşülmüş)':'satış payı serbest kalır'}</title></rect>`+(c.reserve?`<rect x="${x.toFixed(1)}" y="${yr.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,ys-yr).toFixed(1)}" rx="2" style="fill:var(--violet)"><title>${lab(c)}: ${fxM(c.reserve,cur)} rezerv serbest kalır</title></rect>`:'');}).join('');
   const line=C.map((c,i)=>`${(pl+i*bw+bw/2).toFixed(1)},${y(c.bal).toFixed(1)}`).join(' ');
   const xl=C.map((c,i)=>i%5===0||i===n-1?`<text x="${(pl+i*bw+bw/2).toFixed(1)}" y="${H-6}" font-size="10" text-anchor="middle" style="fill:var(--soft)">${c.d.getDate()}.${c.d.getMonth()+1}</text>`:'').join('');
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${grid}<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" style="stroke:var(--line-3)"/>${bars}<polyline points="${line}" fill="none" style="stroke:var(--ink)" stroke-width="2"/>${xl}</svg>
-   <div class="fx-leg"><span><i style="background:var(--teal)"></i>Serbest kalan satış payı</span><span><i style="background:var(--violet)"></i>Serbest kalan rezerv</span><span><i style="background:var(--ink)"></i>Kümülatif nakit (reklam ve açık sipariş maliyeti düşülmüş)</span></div>`;
+   <div class="fx-leg">${C[0]&&C[0].net?'<span><i style="background:var(--teal)"></i>Etsy’nin yatıracağı tutar (ilan ücreti ve reklam düşülmüş)</span><span><i style="background:var(--ink)"></i>Kümülatif nakit (açık sipariş maliyeti düşülmüş)</span>':'<span><i style="background:var(--teal)"></i>Serbest kalan satış payı</span><span><i style="background:var(--violet)"></i>Serbest kalan rezerv</span><span><i style="background:var(--ink)"></i>Kümülatif nakit (reklam ve açık sipariş maliyeti düşülmüş)</span>'}</div>`;
 }
 /* Reklam planlayıcı: son 30 günün reklam öncesi katkı marjından hedef kârı düşer, kalan pay reklama ayrılabilir. */
 function fxAdPlan(data,sname,fx,cur){
@@ -3166,7 +3166,7 @@ function fxTips(m,plan,cal,data,cur,openN,openCost){
   const rr=m.gross?-m.refunds/m.gross:0;if(rr>0.05)T.push(['↩️','İade oranı yüksek',`İadeler cironun ${pct(rr)}’i. En çok iade alan ürünlerin beden tablosunu ve açıklamasını gözden geçir.`]);
   if(m.nEst)T.push(['🧾','Maliyeti girilmemiş siparişler',`${m.nEst} siparişte maliyet tahmini (${m.ratioReal?'girilen siparişlerin ortalaması':'varsayılan'} ${pct(m.costRatio)}). Gerçek maliyetler girildikçe kâr kesinleşir.`]);
   const now=new Date();const in14=cal.list.filter(r=>r.date>=now&&(r.date-now)<14*864e5).reduce((a,r)=>a+r.total,0);
-  if(openN)T.push([in14+((data.balance&&data.balance.current)||0)>=openCost?'💸':'⚠️','Nakit ve tedarik',`${openN} açık siparişin tahmini tedarik maliyeti ${f(openCost)}. Çekilebilir bakiye ile 14 günde serbest kalacak tutar ${f(in14+((data.balance&&data.balance.current)||0))}.`]);
+  if(openN){const av0=cal.net?0:((data.balance&&data.balance.current)||0);T.push([in14+av0>=openCost?'💸':'⚠️','Nakit ve tedarik',`${openN} açık siparişin tahmini tedarik maliyeti ${f(openCost)}. ${cal.net?'Önümüzdeki 14 günde Etsy’nin yatıracağı (çekilebilir bakiye dahil, ilan ücreti ve reklam düşülmüş)':'Çekilebilir bakiye ile 14 günde serbest kalacak tutar'} ${f(in14+av0)}.`]);}
   upcomingEvents().slice(0,2).forEach(e=>T.push(['📅',e.name,`${e.date.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})} (${e.days} gün sonra) → ${e.act}. Reklam başlangıcı: ${e.start.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}.`]));
   return T;
 }
@@ -3179,17 +3179,17 @@ async function fxOverview(head){
   const rows=S.stores.map(st=>{const F=S.fin[st],snap=F&&F.snapshot,data=snap&&snap.data;
     const tag=stu.has(st)?'<span class="fx-tag b">öğrenci</span>':shopMeta(st).closed?'<span class="fx-tag y">kapalı</span>':'';
     if(!data)return `<tr data-a="finpick" data-s="${esc(st)}"><td><b>${esc(st)}</b> ${tag}</td><td colspan="9" style="color:var(--mute)">Finans verisi yok: ${stu.has(st)?'öğrencinin senkron yer imini bir kez çalıştırması gerekiyor':'Etsy sekmesinde senkron yer imini çalıştır'}</td></tr>`;
-    const cur=fxCurOf(data),m=fxCalc(data,st,to-30*fxDay,to,fx,cur),cal=payCalendar(data),now=new Date();
+    const cur=fxCurOf(data),m=fxCalc(data,st,to-30*fxDay,to,fx,cur),cal=payCalendar(data,st),now=new Date();
     const in14=cal.list.filter(r=>r.date>=now&&(r.date-now)<14*864e5).reduce((a,r)=>a+r.total,0),k=fx[cur]||1,age=(Date.now()-new Date(snap.savedAt))/36e5;
     tg+=m.gross*k;tp+=m.profit*k;ta+=-m.ads*k;tpend+=((data.balance&&data.balance.pending)||0)*k;t14+=in14*k;
     return `<tr data-a="finpick" data-s="${esc(st)}"><td><b>${esc(st)}</b> ${tag}</td><td class="num">${fxM(m.gross,cur)}</td><td class="num">${m.n}</td><td class="num">${fxM(m.etsyNet,cur)}</td><td class="num">${fxM(-m.ads,cur)}${m.roas?` <small style="color:var(--mute)">${m.roas.toFixed(1)}×</small>`:''}</td>
-      <td class="num" style="font-weight:700;color:var(--${m.profit>=0?'green':'red'})">${fxM(m.profit,cur)}</td><td class="num">${pct(m.margin)}</td><td class="num">${fxM((data.balance&&data.balance.pending)||0,cur)}</td><td class="num">${fxM(in14,cur)}</td><td class="num"><span class="chip ${age>36?'r':''}">${age<1?'şimdi':age<48?Math.round(age)+' sa önce':Math.round(age/24)+' gün önce'}</span></td></tr>`;}).join('');
+      <td class="num" style="font-weight:700;color:var(--${m.profit>=0?'green':'red'})">${fxM(m.profit,cur)}</td><td class="num">${pct(m.margin)}</td><td class="num">${fxM((data.balance&&data.balance.pending)||0,cur)}</td><td class="num">${cal.paused?'<span class="fx-tag y">ödeme durdu</span>':fxM(in14,cur)}</td><td class="num"><span class="chip ${age>36?'r':''}">${age<1?'şimdi':age<48?Math.round(age)+' sa önce':Math.round(age/24)+' gün önce'}</span></td></tr>`;}).join('');
   return head+`<div class="fx-kpis">
      <div class="fx-k fx-hero"><span class="l">Toplam ciro · 30 gün</span><span class="v">${tl(tg)}</span><small>${S.stores.length} mağaza, ₺ karşılığı</small></div>
      <div class="fx-k"><span class="l">Tahmini kâr</span><span class="v" style="color:var(--${tp>=0?'green':'red'})">${tl(tp)}</span><small>marj ${pct(tg?tp/tg:NaN)}</small></div>
      <div class="fx-k"><span class="l">Reklam</span><span class="v" style="color:var(--orange)">${tl(ta)}</span><small>${ta?(tg/ta).toFixed(1)+'× getiri':'reklam yok'}</small></div>
-     <div class="fx-k"><span class="l">Etsy’de bekleyen</span><span class="v">${tl(tpend)}</span><small>14 günde serbest: ${tl(t14)}</small></div></div>
-   <div class="card"><h3>Mağazalar <span class="hint">son 30 gün · satıra tıkla, ayrıntısı açılsın</span></h3><div class="tscroll"><table class="ft fxp fxo"><thead><tr><th>Mağaza</th><th>Ciro</th><th>Satış</th><th>Etsy net</th><th>Reklam</th><th>Tahmini kâr</th><th>Marj</th><th>Bekleyen</th><th>14 günde serbest</th><th>Veri</th></tr></thead><tbody>${rows}</tbody></table></div>
+     <div class="fx-k"><span class="l">Etsy’de bekleyen</span><span class="v">${tl(tpend)}</span><small>14 günde yatacak: ~${tl(t14)} (kesintiler düşülmüş)</small></div></div>
+   <div class="card"><h3>Mağazalar <span class="hint">son 30 gün · satıra tıkla, ayrıntısı açılsın</span></h3><div class="tscroll"><table class="ft fxp fxo"><thead><tr><th>Mağaza</th><th>Ciro</th><th>Satış</th><th>Etsy net</th><th>Reklam</th><th>Tahmini kâr</th><th>Marj</th><th>Bekleyen</th><th>14 günde yatacak</th><th>Veri</th></tr></thead><tbody>${rows}</tbody></table></div>
    <p class="hint" style="margin-top:8px">Öğrenci mağazalarının verisi, öğrenci kendi Etsy sekmesinde senkron yer imini çalıştırdıkça güncellenir. Her mağaza kendi para biriminde; üstteki toplamlar güncel kurla ₺’ye çevrildi.</p></div>`;
 }
 async function fxPanel(stu){
@@ -3207,7 +3207,7 @@ async function fxPanel(stu){
   const months=[...new Set(data.ledger.map(x=>ymOf(x.d)))].sort().reverse();
   if(!S.finRange||(!/^\d+$/.test(S.finRange)&&S.finRange!=='all'&&!months.includes(S.finRange)))S.finRange='30';
   const R=fxRange(),m=fxCalc(data,sname,R.from,R.to,fx,cur),pv=R.prev?fxCalc(data,sname,R.prev[0],R.prev[1],fx,cur):null;
-  const D=fxDaily(data,R.from,R.to,m.costRatio),cal=payCalendar(data),bal=data.balance||{},plan=fxAdPlan(data,sname,fx,cur);
+  const D=fxDaily(data,R.from,R.to,m.costRatio),cal=payCalendar(data,sname),bal=data.balance||{},plan=fxAdPlan(data,sname,fx,cur);
   const age=(Date.now()-new Date(snap.savedAt))/36e5;
   const open=S.orders.filter(o=>o.store===sname&&['new','ordered'].includes(o.status));
   const openCost=open.reduce((a,o)=>{const c=costTRY(o,fx);return a+(c>0?c/(fx[cur]||1):(plan.b.aov||m.aov||0)*plan.b.costRatio);},0);
@@ -3277,7 +3277,7 @@ async function fxPanel(stu){
          <div class="fx-k" style="min-height:0"><span class="l">Açık sipariş maliyeti</span><span class="v" style="color:var(--orange)">${f(openCost)}</span><small>${open.length} sipariş tedarik bekliyor</small></div>
          <div class="fx-k" style="min-height:0"><span class="l">En düşük nakit</span><span class="v" style="color:var(--${minBal<0?'red':'green'})">${f(minBal)}</span><small>${minDay?minDay.d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'}):''}${minBal<0?' · ödemeleri böl':''}</small></div></div>
        ${ogMini(data,sname,cur)}
-       <p class="hint" style="margin-top:var(--s2)">Varsayımlar: reklam son 14 günün ortalamasıyla (${f(plan.a14)}/gün) sürer, açık siparişlerin tedarik maliyeti bugün ödenir. Etsy kuralı: satışın parası ~13 gün sonra serbest kalır, bir bölümü rezervde ~45 gün bekleyebilir; ilan ücreti ve reklam önce bu paradan düşülür, kalan yatar; bankaya geçiş 2–3 gün.</p></div>
+       <p class="hint" style="margin-top:var(--s2)">Varsayımlar: ${cal.net?`çubuklar Etsy’nin yatıracağı net tutar; reklam ~${f(cal.plan.ads)}/gün ve ilan ücreti ~${f(cal.plan.lst)}/gün düşüldü (Ödeme günleri › Kesinti ayarı)`:`reklam son 14 günün ortalamasıyla (${f(plan.a14)}/gün) sürer`}, açık siparişlerin tedarik maliyeti bugün ödenir. Etsy kuralı: satışın parası ~13 gün sonra serbest kalır, bir bölümü rezervde ~45 gün bekleyebilir; ilan ücreti ve reklam önce bu paradan düşülür, kalan yatar; bankaya geçiş 2–3 gün.</p></div>
    </div>
    <div class="fx-grid">
      <div class="card fx-7"><h3>Öneriler</h3>${tips.map(([i1,t1,tx])=>`<div class="tip"><span class="tipi">${i1}</span><div><b>${esc(t1)}</b><div class="hint" style="color:var(--ink-2)">${esc(tx)}</div></div></div>`).join('')}
@@ -4876,7 +4876,7 @@ async function dscView(stu){
   const head=vhead('Dropsure','Ödeme kuyruğu, sipariş başına gerçek kâr, kargo ve teslimat takibi, uyarılar.',sel+`<button class="pri" data-a="dssync">🚚 Dropsure senkron</button>`)+subtabsHTML();
   const fx=await getFx(),F=await fxLoad(st),data=F&&F.snapshot&&F.snapshot.data,snap=await dssLoad(st),m=dscCalc(st,data,fx,snap);
   if(!m.rows.length&&!m.hasSnap)return head+emptyBox('box',esc(st)+' için henüz Dropsure verisi yok','Dropsure’da Orders sayfasını aç ve senkron yer imine bas. Takip numaraları ve gerçek maliyetler geldikçe bu sayfa dolar.',`<button class="pri" data-a="dssync">🚚 Kurulumu aç</button>`);
-  const cal=data?payCalendar(data):null,k=m.k,d2=d=>new Date(d).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
+  const cal=data?payCalendar(data,st):null,k=m.k,d2=d=>new Date(d).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
   const due=o=>{if(!o||!o.shipBy)return '';const dd=Math.ceil((Date.parse(o.shipBy)-Date.now())/864e5);return dd<0?`<span class="dc-tag r">${-dd} gün gecikti</span>`:dd<=1?'<span class="dc-tag r">bugün ödenmeli</span>':`<span class="dc-tag">${dd} gün</span>`;};
   const alerts=[];const A=(n,t,c)=>{if(n)alerts.push(`<span class="ds-chip ${c||'y'}">${n} ${t}</span>`);};
   A(m.unpaid.length,'ödenmemiş','r');A(m.loss.length,'zarar / düşük kâr','r');A(m.bridge.length,'takip Etsy’ye girilmemiş');A(m.stuck.length,'takılan sipariş');A(m.missing.length,'Dropsure’a düşmemiş','r');A(m.dup.length,'çift sipariş','r');A(m.cancel.length,'iptal ama Dropsure’da açık','r');A(m.taxDup.length,'çift vergi şüphesi','r');A(m.priceUp.length,'maliyet artışı');A(m.skuBad.length,'SKU uyuşmazlığı');
@@ -4890,9 +4890,9 @@ async function dscView(stu){
   /* kartlar */
   const queue=dcT(['Sipariş','Ürün','Son kargo','Tutar'],m.unpaid.map(x=>`<tr><td><b data-copy="${esc(x.r.etsy)}">#${esc(x.r.etsy)}</b></td><td>${dcName(x.o)}</td><td>${x.o&&x.o.shipBy?d2(x.o.shipBy)+' ':''}${due(x.o)}</td><td class="ds-num">${usdTl(x.amt,fx)}</td></tr>`),'Dropsure’da ödenmeyi bekleyen sipariş yok.');
   let cash='';if(cal&&cal.list.length){const up=cal.list.filter(r=>r.date>=new Date(Date.now()-864e5)).slice(0,6),need=m.debt*fx.USD/(fx[m.cur]||1);let cum=0,ok=null;up.forEach(r=>{cum+=r.total;if(ok===null&&cum>=need)ok=r.date;});
-    cash=`<div class="kvrow"><span>Dropsure’a gereken</span><b>${usdTl(m.debt,fx)}</b></div>${up.map(r=>`<div class="kvrow"><span>${d2(r.date)} Etsy’den serbest kalacak</span><b>${fxM(r.total,m.cur)}</b></div>`).join('')}
+    cash=`<div class="kvrow"><span>Dropsure’a gereken</span><b>${usdTl(m.debt,fx)}</b></div>${up.map(r=>`<div class="kvrow"><span>${d2(r.date)} Etsy’den ${cal.net?'yatacak':'serbest kalacak'}</span><b>${fxM(r.total,m.cur)}</b></div>`).join('')}
       <div class="box ${m.debt&&ok===null?'warn':'info'}" style="margin-top:10px">${!m.debt?'Ödenmemiş borç yok.':ok?`Bekleyen Etsy ödemeleri borcu <b>${d2(ok)}</b> itibarıyla karşılıyor.`:'Önümüzdeki Etsy ödemeleri bu borcu karşılamıyor; ödemeyi böl ya da ek nakit ayır.'}</div>`;}
-  else cash='<div class="dc-ok">Etsy finans verisi gelince burada “hangi gün ne yatıyor, Dropsure’a ne lazım” karşılaştırması görünür.</div>';
+  else cash=cal&&cal.net?`<div class="kvrow"><span>Dropsure’a gereken</span><b>${usdTl(m.debt,fx)}</b></div><div class="box ${m.debt?'warn':'info'}" style="margin-top:10px">${cal.paused?'Etsy bu mağazaya şu an ödeme göndermiyor.':'Önümüzdeki günlerde Etsy’den yatacak para görünmüyor: bekleyen sipariş parası ilan ücretini ve reklamı karşılamıyor.'}${m.debt?' Bu borç için ek nakit ayır.':''}</div>`:'<div class="dc-ok">Etsy finans verisi gelince burada “hangi gün ne yatıyor, Dropsure’a ne lazım” karşılaştırması görünür.</div>';
   const prof=dcT(['Sipariş','Ürün','Etsy net','Dropsure','Kâr','Oran'],m.rows.slice(0,60).map(x=>`<tr><td><b>#${esc(x.o.etsyOrderId)}</b><div class="hint">${esc(String(x.o.created).slice(0,10))} ${flag(x.o.country)}</div></td><td>${dcName(x.o)}</td><td class="ds-num">${usd(x.net)}${x.est?' <span class="hint">tahmini</span>':''}</td><td class="ds-num">${usd(x.cost)}<div class="hint">kargo ${usd(x.ship)}</div></td><td class="ds-num"><b class="${x.p>=0?'dc-pos':'dc-neg'}">${usd(x.p)}</b></td><td>${x.ratio>S.dsLim/100?`<span class="dc-tag r">%${Math.round(x.ratio*100)}</span>`:'%'+Math.round(x.ratio*100)}</td></tr>`),'Maliyeti Dropsure’dan gelen sipariş yok.');
   const lossB=`<div class="kv" style="margin-bottom:8px"><span class="hint">Maliyet, Etsy net gelirinin şu oranını geçerse uyar:</span><input type="number" min="20" max="150" step="5" value="${S.dsLim}" data-c="dslim" style="width:80px"> %</div>`;
   const cT=dcT(['Ülke','Sipariş','Ort. kargo maliyeti','Alıcının ödediği kargo','Ort. Etsy net','Ort. kâr','Ort. teslim'],m.countries.map(g=>`<tr><td>${flag(g.c)} ${esc(g.c)}</td><td>${g.n}</td><td class="ds-num">${usd(g.ship/g.n)}</td><td class="ds-num">${usd(g.buyer/g.n)}</td><td class="ds-num">${usd(g.net/g.n)}</td><td class="ds-num"><b class="${g.p>=0?'dc-pos':'dc-neg'}">${usd(g.p/g.n)}</b></td><td>${g.dn?(g.dd/g.dn).toFixed(1)+' gün':'—'}</td></tr>`),'Henüz veri yok.');
@@ -5005,12 +5005,12 @@ async function kokpitView(){
       <div class="kvrow" style="margin-top:8px"><span>14 günde reklam</span><b>${f(adSum)}</b></div><div class="kvrow"><span>14 günde net kâr (reklam düşülmüş)</span><b class="${prSum>=0?'dc-pos':'dc-neg'}">${f(prSum)}</b></div>
       <div class="box ${bad>=4||prSum<0?'warn':'info'}" style="margin-top:8px">${adSum<=0?'Bu dönemde reklam harcaması yok.':bad?`${bad} günde reklam harcandı ama gün zararla kapandı.${bad>=4?' Bütçeyi düşür ya da zarar eden ürünlerin reklamını kapat (Dropsure › Ürün kârlılığı).':''}`:`Reklam harcanan her günde kâr var. Her 1 ₺ reklam ${(prSum/adSum).toFixed(1)} ₺ net kâr bıraktı.`}</div></div>`;
     /* 30 günlük nakit */
-    const cal=payCalendar(data),ads14=adSum/14,debt=m.debt*fx.USD/(fx[cur]||1),bal=(data.balance&&data.balance.current)||0;let c=bal-debt,minV=c,minD=0;const pts=[c];
-    for(let i=1;i<=30;i++){const a=d0+i*864e5,k=dayKey(new Date(a));const r=cal.list.find(x=>dayKey(x.date)===k);c+=(r?r.total:0)-ads14;pts.push(c);if(c<minV){minV=c;minD=i;}}
+    const cal=payCalendar(data,st),ads14=adSum/14,debt=m.debt*fx.USD/(fx[cur]||1),bal=(data.balance&&data.balance.current)||0;let c=(cal.net?ogDayNet(cal,d0):bal)-debt,minV=c,minD=0;const pts=[c];
+    for(let i=1;i<=30;i++){const a=d0+i*864e5,k=dayKey(new Date(a));const r=cal.list.find(x=>dayKey(x.date)===k);c+=(r?r.total:0)-(cal.net?0:ads14);pts.push(c);if(c<minV){minV=c;minD=i;}}
     const lo=Math.min(0,...pts),hi=Math.max(1,...pts),X=i=>(i/30*600).toFixed(1),Yv=v=>(120-(v-lo)/(hi-lo)*110).toFixed(1),neg=pts.findIndex(v=>v<0);
     cashCard=`<div class="card dc-6"><h3>30 günlük nakit tahmini</h3>
       <svg viewBox="0 0 600 126" style="width:100%;height:auto"><line x1="0" x2="600" y1="${Yv(0)}" y2="${Yv(0)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/><polyline fill="none" stroke="var(--teal)" stroke-width="3" stroke-linejoin="round" points="${pts.map((v,i)=>X(i)+','+Yv(v)).join(' ')}"/></svg>
-      <div class="kvrow"><span>Bugün: Etsy’de çekilebilir − Dropsure borcu</span><b>${f(bal-debt)}</b></div><div class="kvrow"><span>30 günde Etsy’den serbest kalacak</span><b>${f(cal.list.filter(r=>r.date>=new Date(d0)&&r.date<new Date(d0+31*864e5)).reduce((a,r)=>a+r.total,0))}</b></div><div class="kvrow"><span>Reklam (günlük ort. ${f(ads14)})</span><b>−${f(ads14*30)}</b></div><div class="kvrow"><span>30. gün tahmini kasa</span><b class="${pts[30]>=0?'dc-pos':'dc-neg'}">${f(pts[30])}</b></div>
+      ${cal.net?`<div class="kvrow"><span>Dropsure borcu</span><b>${debt>0.005?'−':''}${f(debt)}</b></div><div class="kvrow"><span>30 günde Etsy’nin yatıracağı <small class="hint">çekilebilir bakiye dahil, ilan ücreti ve reklam düşülmüş</small></span><b>${f(cal.list.filter(r=>r.date>=new Date(d0)&&r.date<new Date(d0+31*864e5)).reduce((a,r)=>a+r.total,0))}</b></div>`:`<div class="kvrow"><span>Bugün: Etsy’de çekilebilir − Dropsure borcu</span><b>${f(bal-debt)}</b></div><div class="kvrow"><span>30 günde Etsy’den serbest kalacak</span><b>${f(cal.list.filter(r=>r.date>=new Date(d0)&&r.date<new Date(d0+31*864e5)).reduce((a,r)=>a+r.total,0))}</b></div><div class="kvrow"><span>Reklam (günlük ort. ${f(ads14)})</span><b>−${f(ads14*30)}</b></div>`}<div class="kvrow"><span>30. gün tahmini kasa</span><b class="${pts[30]>=0?'dc-pos':'dc-neg'}">${f(pts[30])}</b></div>
       <div class="box ${neg>=0?'warn':'info'}" style="margin-top:8px">${neg>=0?`Kasa ${neg===0?'bugün':neg+'. günde'} eksiye düşüyor (en düşük ${f(minV)}). Dropsure ödemesini böl ya da reklamı kıs.`:'30 gün boyunca kasa artıda kalıyor.'} <span class="hint">Yeni siparişlerin geliri ve maliyeti dahil değil; yalnız bugünden görünenler.</span></div></div>`;
     /* başa baş */
     let pd=null;try{pd=await ptLoad(st);}catch(e){}
@@ -15066,7 +15066,7 @@ function ogHowCard(L){var s=L.length===1?L[0]:null,R=s?s.plan.R:null,res=s&&s.pl
    +'<li>İlan ücreti (her yeni ilanda ve satılan ilan yenilenince), Etsy Ads, iade ve kargo etiketi gibi kesintiler o anki bakiyeden düşer. Bakiye eksiye inerse önce serbest kalan sipariş parasından kapatılır; kalan yatar.</li>'
    +'<li>Etsy ödeme gününde çekilebilir bakiyenin tamamını gönderir'+(s?' ('+esc(ogSchedText(s.plan.kind))+(min?', en az '+esc(fxM(min,cur)):'')+')':'')+'. Bankana geçmesi 2–3 gün sürebilir.</li>'
    +'<li>Liste yalnız bugüne kadar gelen siparişleri içerir. Yeni siparişlerin parası ~'+(R&&R.lag?R.lag:13)+' gün sonra serbest kalmaya başlar; o günden sonra reklam ve ilan ücretinin o paradan düşeceği varsayılır.</li>'
-   +'<li>Hesaba girmeyenler: yeni siparişler (tutarı artırır), iade, kargo etiketi, Etsy Plus gibi ek ücretler, resmî tatiller. Ay sonunda bakiye eksideyse Etsy farkı kartından çeker.</li></ul></details>';}
+   +'<li>Hesaba girmeyenler: yeni siparişler (tutarı artırır), iade, kargo etiketi, Etsy Plus gibi ek ücretler, resmî tatiller. Ay sonunda toplam bakiye (bekleyen dahil) eksiyse Etsy 1’inde “ödenecek tutar” yazar; yeni satışlar bunu düşürür, kalanı 1–15 arasında kartla ödersin (Türkiye’de otomatik ödeme ve PayPal yok).</li></ul></details>';}
 VIEW.odeme=async function(){if(S.role!=='admin'&&S.role!=='student')return '';
   var SL=ogStoresFor(),sel=S.role==='student'?(SL.own[0]||''):(S.ogStore||'*');
   if(S.role==='admin'&&sel!=='*'&&SL.own.indexOf(sel)<0&&SL.stu.indexOf(sel)<0)sel=S.ogStore='*';
@@ -15157,6 +15157,179 @@ var __ogHR=hrItems;hrItems=function(){var L=__ogHR.apply(this,arguments);try{if(
   if(g&&Array.isArray(g[1]))g[1].push(['💸','Ödeme günleri','Etsy hangi gün ne kadar yatıracak ve o paraya hangi siparişler giriyor; ilan ücreti ve günlük reklam en yakın ödemeden düşülerek hesaplanır.',function(){goView('odeme');},'odeme para yatacak takvim deposit']);}}catch(e){}return L;};
 if(typeof rbSug==='function'){var __ogRS=rbSug;rbSug=function(){var L=__ogRS.apply(this,arguments);try{if(S.view==='odeme'){var q='Etsy ödememden neden ilan ücreti ve reklam düşülüyor?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
 try{OH_NEWS.push([78,'💸','Ödeme günleri','Etsy hangi gün ne kadar yatıracak: her ödeme gününe giren siparişler ve o güne kadar düşülecek ilan ücreti ile reklam tek listede. Eski takvim kesintileri düşmediği için fazla gösteriyordu; yeni hesap geçmiş ödemelerle sağlandı. Yöneticide Finans › Ödeme günleri, öğrencide Mağazam › Ödeme günleri.','odeme']);}catch(e){}
+/* ================= v79 (08.12.2026): 🧮 Nakit doğruluğu ================= */
+/* v78 Ödeme günleri doğru hesapladı (7/7 gerçek ödeme tuttu). Ama Finans’taki nakit grafiği ve ipucu, yönetici mağaza tablosu, Dropsure nakit
+   kartı ve Kokpit’in 30 günlük nakit tahmini hâlâ eski takvimi (v35 payCalendar: yalnız serbest kalan satış parası, kesintisiz) kullanıyordu;
+   aynı gün için iki ayrı sayı çıkıyordu. Araştırma 19 (md/ilerleme/hub/arastirma/19-nakit-ve-rezerv.md):
+   1) payCalendar artık v78 hesabının net ödemelerini verir: hangi gün ne yatacak, ilan ücreti ve reklam düşülmüş. Kullanan beş yerde başlangıç
+      bakiyesi ve reklam iki kez düşülmesin diye yama.json. Hesap kurulamazsa eski takvim kullanılır.
+   2) Ay sonu (Etsy Yardım 360024112294): ay sonunda toplam bakiye (çekilebilir + bekleyen) eksiyse ertesi ayın 1’inde "ödenecek tutar" çıkar;
+      sonraki satışların neti bunu düşürür, kalanı 1–15 arasında kartla ödenir (otomatik ödeme yalnız ABD’de, PayPal Türkiye’de yok). Ödeme günleri
+      sayfası geçen ay sonunu defterden, bu ay sonunu tahminden hesaplar; ödenmesi gereken tutar varsa sayfanın üstünde ve ana sayfada uyarır.
+   3) Rezerv (Etsy Yardım 360058722214): Etsy kargonun yola çıktığını takip numarasından doğrulayabilirse rezervi hemen bırakır, doğrulayamazsa
+      süre sonuna kadar tutar; Star Seller mağazaya rezerv konmaz, çoğu satıcıda 90 gün içinde kalkar. Rezervde para varsa kısa kart.
+   4) Akademi’ye "Paran ne zaman gelir?" dersi (bekleyen, rezerv, ödenecek tutar; 3 soru).
+   5) "Nasıl hesaplanıyor?" kartındaki "ay sonunda Etsy farkı kartından çeker" cümlesi Türkiye için yanlıştı (otomatik çekim yok); düzeltildi. */
+
+/* ---------- v79 nakit hesapları (saf) ---------- */
+function ogMD(t,m,d){var x=new Date(t);return Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+m,d);}
+function ogDK(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+/* v78 ogPlan’ın birebir aynısı; ek olarak gün gün bakiye (days): pre ödeme anından hemen önce, end gün sonunda çekilebilir bakiye, tot gün
+   sonunda toplam bakiye (çekilebilir + henüz serbest kalmamış parçalar), dep o gün yatan. Dizi ay sonu uyarısı için sonraki ayın 15’ine kadar
+   uzar; uzantı (x) ödeme listesini ve kalan bakiyeyi (rest) değiştirmez. */
+ogPlan=function(data,o){o=o||{};var L=(data&&data.ledger)||[],bk=ogBack(data),at=bk.at||+o.now||Date.now(),now=+o.now||Date.now(),R=ogRates(data,at);
+  var a0=bk.bAv!=null?bk.bAv:bk.end;
+  var ads=o.ads!=null&&o.ads!==''&&isFinite(+o.ads)?Math.max(0,+o.ads):R.ads,nw=o.nw!=null&&o.nw!==''&&isFinite(+o.nw)?Math.max(0,+o.nw):R.nw;
+  var lst=ogR2((nw+R.ren)*R.fee),cost=ogR2(ads+lst),firm=at+R.lag*OG_DAY,cover=ogR2(R.npd*(1-OG_RES)),late=Math.max(0,ogR2(cost-cover)),k=cost>0?late/cost:0;
+  var src=(data&&data.pending&&data.pending.length)?data.pending:L.filter(function(x){return x&&x.pen&&x.cat==='sale';}),parts=[],seen={};
+  src.forEach(function(x){if(!x||(x.cat&&x.cat!=='sale'))return;var key=String(x.rid||'')+'|'+x.d;if(seen[key])return;seen[key]=1;
+    ogRelParts(x).forEach(function(p){if(p.st==='current')return;parts.push({t:Math.max(p.t,at),amt:p.amt,res:p.res,rid:String(x.rid||''),sd:ogT(x.d),pc:p.pc});});});
+  parts.sort(function(a,b){return a.t-b.t;});
+  var pend=ogR2(parts.reduce(function(s,p){return s+p.amt;},0)),resv=ogR2(parts.filter(function(p){return p.res;}).reduce(function(s,p){return s+p.amt;},0));
+  var d0=ogDay(at),todayDep=bk.depT.some(function(t){return ogDay(t)===d0;}),adsToday=bk.adsT.some(function(t){return ogDay(t)===d0;});
+  var lastT=parts.length?parts[parts.length-1].t:at,stop=Math.min(d0+OG_MAXD*OG_DAY,ogDay(lastT)+10*OG_DAY),i=0,av=a0,A=ogAcc(a0),pay=[],days=[],rem=pend;
+  var add=function(p){A.rel.push(p);A.relSum+=p.amt;av+=p.amt;rem-=p.amt;};
+  for(var day=d0;day<=stop;day+=OG_DAY){var dep=day+OG_DEP,f=day>=ogDay(firm)?k:1,ac=ogR2(ads*f),lc=ogR2(lst*f),pre,dp=0;
+    if(ac>0&&(day>d0||(at<day+OG_ADS&&!adsToday))){av-=ac;A.ads+=ac;A.nAds++;}
+    if(lc>0&&day>d0){av-=lc;A.lst+=lc;A.nLst+=R.fee?lc/R.fee:0;}
+    while(i<parts.length&&parts[i].t<=dep){add(parts[i]);i++;}
+    pre=av;
+    if(!bk.paused&&ogIsDep(bk.kind,day,bk.anchor)&&dep>at&&!(day===d0&&todayDep)&&av>=Math.max(bk.min,0.01)){
+      dp=ogR2(av);pay.push(ogPer(A,{t:dep,amt:ogR2(av),past:dep<now,firm:day<ogDay(firm)}));av=0;A=ogAcc(0);}
+    while(i<parts.length&&parts[i].t<day+OG_DAY){add(parts[i]);i++;}
+    if(lst>0&&day===d0){var fr=Math.max(0,Math.min(1,(day+OG_DAY-at)/OG_DAY));if(fr>0){av-=ogR2(lst*fr);A.lst+=ogR2(lst*fr);A.nLst+=R.fee?lst*fr/R.fee:0;}}
+    days.push({day:day,pre:ogR2(pre),end:ogR2(av),tot:ogR2(av+rem),dep:dp});}
+  var rest=ogR2(av),left=parts.slice(i),acc=A,hz=Math.min(d0+OG_MAXD*OG_DAY,ogMD(d0,1,15)),j=i;
+  for(day=stop+OG_DAY;day<=hz;day+=OG_DAY){var f2=day>=ogDay(firm)?k:1,pre2,dp2=0;av-=ogR2(ads*f2)+ogR2(lst*f2);
+    while(j<parts.length&&parts[j].t<=day+OG_DEP){av+=parts[j].amt;rem-=parts[j].amt;j++;}
+    pre2=av;if(!bk.paused&&ogIsDep(bk.kind,day,bk.anchor)&&av>=Math.max(bk.min,0.01)){dp2=ogR2(av);av=0;}
+    while(j<parts.length&&parts[j].t<day+OG_DAY){av+=parts[j].amt;rem-=parts[j].amt;j++;}
+    days.push({day:day,pre:ogR2(pre2),end:ogR2(av),tot:ogR2(av+rem),dep:dp2,x:1});}
+  return {at:at,now:now,a0:a0,pend:pend,resv:resv,parts:parts,pay:pay,R:R,ads:ads,nw:nw,lst:lst,cost:cost,cover:cover,late:late,firm:firm,
+    bk:bk,kind:bk.kind,min:bk.min,paused:bk.paused,rest:rest,left:left,acc:acc,stale:now-at>20*36e5,
+    bPend:data&&data.balance&&data.balance.pending!=null?ogNum(data.balance.pending):null,days:days};};
+/* geçmişte t anındaki Etsy toplam bakiyesi (çekilebilir + bekleyen): her defter satırı kendi tarihinde, satış satış anında sayılır.
+   Defter mağazanın başına kadar gitmiyorsa aradaki fark (Etsy’nin bugünkü toplamı − defter toplamı) en başa eklenir. */
+function ogTotAt(data,t){var L=(data&&data.ledger)||[],s=0,all=0,b=data&&data.balance;
+  L.forEach(function(x){if(!x)return;var v=ogNum(x.net),tt=ogT(x.d);all+=v;if(tt&&tt<=t)s+=v;});
+  var off=b&&b.total!=null&&b.total!==''&&isFinite(+b.total)?+b.total-all:0;
+  return ogR2(s+off);}
+/* Ay sonu ve ödenecek tutar. me: ayın 1’i 00:00 UTC. Etsy: ay sonunda toplam bakiye eksiyse 1’inde ödenecek tutar yazılır; sonraki satışların
+   neti ve karttan ödeme bunu düşürür; kalan 1–15 arasında ödenir. Döner {me, tot, st}: ok (eksi değil), paid (sonraki satışlar ya da kart
+   kapattı; ct o an), open (geçmiş ay sonu; kalan left, son gün dl−1), fc (gelecek ay sonu tahmini; o günden sonraki satışlar bilinmez).
+   adj: önceki ayın açık tutarı ödenmiş sayılsın diye tahmine eklenir. */
+function ogDue(data,P,me,adj){if(!P)return null;var at=P.at,dl=me+15*OG_DAY,tot;
+  if(me<=at)tot=ogTotAt(data,me);
+  else{var e=null;(P.days||[]).forEach(function(d){if(d.day===me-OG_DAY)e=d;});if(!e)return null;tot=e.tot;}
+  tot=ogR2(tot+ogNum(adj));
+  if(tot>=-0.5)return {me:me,tot:tot,st:'ok'};
+  var due=ogR2(-tot),got=0,ct=0,card=false;
+  if(me<=at){var S2=((data&&data.ledger)||[]).filter(function(x){var t=x&&ogT(x.d);return t>me&&t<=Math.min(at,dl)&&(x.cat==='sale'||x.cat==='payment')&&ogNum(x.net)>0;})
+      .sort(function(a,b){return ogT(a.d)-ogT(b.d);});
+    for(var q=0;q<S2.length&&!ct;q++){got+=ogNum(S2[q].net);if(S2[q].cat==='payment')card=true;if(got>=due-0.5)ct=ogT(S2[q].d);}}
+  got=ogR2(Math.min(got,due));
+  if(ct)return {me:me,tot:tot,due:due,got:got,left:0,st:'paid',ct:ct,card:card,dl:dl};
+  return {me:me,tot:tot,due:due,got:got,left:ogR2(due-got),st:me<=at?'open':'fc',card:card,dl:dl};}
+/* bir mağazanın kontrol edilecek ay sonları: ayın ilk yarısındaysak geçen ay sonu (defterden), her zaman bu ay sonu (tahmin) */
+function ogMe(data,P){var now=P.now||Date.now(),m1=ogMD(now,0,1),m2=ogMD(now,1,1),out=[],a=null;
+  if(now<m1+15*OG_DAY){a=ogDue(data,P,m1);if(a&&a.st!=='ok')out.push(a);}
+  var b=ogDue(data,P,m2,a&&a.st==='open'?a.left:0);if(b&&b.st!=='ok')out.push(b);
+  return out;}
+/* v35 takvim biçiminde net ödeme listesi: {list:[{date, sale (yatacak), reserve:0, total, cum, rel, cost, firm}], weeks, months, sum, net, paused} */
+function ogCalOf(P,from){var list=[],cum=0,weeks={},months={};
+  if(P&&!P.paused)P.pay.forEach(function(p){if(p.past||p.t<from)return;cum=ogR2(cum+p.amt);
+    list.push({date:new Date(p.t),sale:p.amt,reserve:0,total:p.amt,cum:cum,rel:ogR2(p.relSum),cost:ogR2(p.cost+Math.max(0,-p.carry)),firm:p.firm!==false});});
+  list.forEach(function(r){var d=new Date(r.date),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));var wk=ogDK(mon),mk=ogDK(d).slice(0,7);
+    weeks[wk]=ogR2((weeks[wk]||0)+r.total);months[mk]=ogR2((months[mk]||0)+r.total);});
+  return {list:list,weeks:weeks,months:months,sum:cum,net:true,paused:!!(P&&P.paused),plan:P};}
+
+/* ---------- v79: eski takvimi kullanan nakit görünümleri net ödemeye bağlanır (tarayıcı) ---------- */
+function ogSnapOf(data,st){try{if(st&&S.fin[st]&&S.fin[st].snapshot&&S.fin[st].snapshot.data===data)return {st:st,sn:S.fin[st].snapshot};
+  for(var k in S.fin){var F=S.fin[k];if(F&&F.snapshot&&F.snapshot.data===data)return {st:k,sn:F.snapshot};}}catch(e){}return {st:st||'',sn:null};}
+var OG_CAL=typeof WeakMap==='function'?new WeakMap():null,__ogPC=payCalendar;
+payCalendar=function(data,st){
+  try{if(!data||!Array.isArray(data.ledger)||!data.ledger.length)return __ogPC(data);
+    var so=ogSnapOf(data,st),fx=S.fx||{USD:50.5,TRY:1},cur=fxCurOf(data),t0=new Date();t0.setHours(0,0,0,0);
+    var key=so.st+'|'+JSON.stringify(ogSetGet(so.st))+'|'+Math.floor(Date.now()/6e4)+'|'+(fx.USD||'');
+    var c=OG_CAL&&OG_CAL.get(data);if(c&&c.key===key)return c.cal;
+    var d2=Object.assign({},data,{at:+data.at||(so.sn&&so.sn.savedAt?Date.parse(so.sn.savedAt):0)||Date.now()});
+    var cal=ogCalOf(ogPlan(d2,ogOpts(so.st,d2,fx,cur)),t0.getTime());cal.store=so.st;
+    if(OG_CAL)OG_CAL.set(data,{key:key,cal:cal});return cal;}
+  catch(e){return __ogPC(data);}};
+/* Kokpit: bugün yatacak tutar (yerel gün) */
+function ogDayNet(cal,t){var k=ogDK(new Date(t));return ogR2((cal&&cal.list||[]).filter(function(r){return ogDK(r.date)===k;}).reduce(function(s,r){return s+r.total;},0));}
+
+/* ---------- Ödeme günleri sayfası: ay sonu, rezerv (tarayıcı) ---------- */
+function ogFL(t){return new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'long'});}
+function ogLikely(s,r){return r.st==='fc'&&(s.plan.R.npd||0)*15<r.due;}
+function ogMeLine(s,r,multi){var f=ogF(s.cur),nm=multi?'<b>'+esc(s.store)+':</b> ':'',me=esc(ogFL(r.me-OG_DAY)),dl=esc(ogFL(r.dl-OG_DAY));
+  if(r.st==='paid')return nm+'Ay sonunda ('+me+') toplam bakiye '+esc(f(r.tot))+' idi; Etsy bunu ödenecek tutar yazdı. '+(r.card?'Satışlar ve karttan ödeme':'Sonraki satışlar')+' '+esc(ogFL(r.ct))+' itibarıyla kapattı <span class="og-ok">✓</span>';
+  if(r.st==='open')return nm+'Ay sonunda ('+me+') toplam bakiye '+esc(f(r.tot))+' idi; Etsy bunu ödenecek tutar yazdı.'+(r.got>0.5?' Sonraki satışlar '+esc(f(r.got))+' kapattı.':'')+' <b class="og-no">Kalan ~'+esc(f(r.left))+' · son ödeme günü '+dl+'</b>';
+  return nm+'Ay sonunda ('+me+') toplam bakiye (bekleyen sipariş parası dahil) ~'+esc(f(r.tot))+' olacak (tahmin). Etsy bunu '+esc(ogFL(r.me))+' günü ödenecek tutar olarak yazar; o günden sonraki satışların neti tutarı düşürür. Kapanmazsa son ödeme günü '+dl+'.'+(ogLikely(s,r)?' <span class="og-no">Son günlerde satış az; kapanmayabilir.</span>':'');}
+function ogMeWarn(L){var h='';L.forEach(function(s){if(!s.me)return;s.me.forEach(function(r){var f=ogF(s.cur),dl=esc(ogFL(r.dl-OG_DAY));
+    if(r.st==='open')h+='<div class="box warn" style="margin-bottom:12px">⚠️ <b>'+esc(s.store)+':</b> Etsy’de ~'+esc(f(r.left))+' ödenecek tutar var (ay sonu eksi bakiyesi). Son ödeme günü <b>'+dl+'</b>: Shop Manager › Finances › Payment account’tan kartla öde. Yeni satış gelirse tutar o satışın neti kadar düşer.</div>';
+    else if(ogLikely(s,r))h+='<div class="box note" style="margin-bottom:12px"><b>'+esc(s.store)+':</b> ay sonunda Etsy’de toplam bakiye ~'+esc(f(r.tot))+' olacak; son günlerde satış az olduğu için bu ödenecek tutar kapanmayabilir. Son ödeme günü '+dl+'. Ayrıntısı aşağıda “Ay sonu” kartında.</div>';});});
+  return h;}
+function ogMeCard(L){var rows=[],multi=L.length>1;
+  L.forEach(function(s){(s.me||[]).forEach(function(r){rows.push('<li>'+ogMeLine(s,r,multi)+'</li>');});});
+  if(!rows.length)return '';
+  return '<div class="card og-me"><h3>📅 Ay sonu ve ödenecek tutar</h3><ul class="og-why">'+rows.join('')+'</ul>'
+    +'<p class="hint" style="margin-top:8px">Etsy kuralı: ay sonunda toplam bakiye (çekilebilir + bekleyen) eksiyse ertesi ayın 1’inde “ödenecek tutar” (amount due) çıkar. Yeni satışların neti bu tutarı düşürür. Kalanı ayın 1’i ile 15’i arasında Shop Manager › Finances › Payment account’tan kartla ödersin; otomatik ödeme yalnız ABD’de var, PayPal Türkiye’de çalışmıyor. Ödenmeyen fatura mağazanın askıya alınmasına yol açabilir.</p></div>';}
+function ogResCard(L,F){var act=L.filter(function(s){return !s.plan.paused&&s.plan.resv>0.5;});if(!act.length)return '';
+  var sum=0;act.forEach(function(s){sum+=s.plan.resv*(s.k||1);});var rl=act.length===1?act[0].plan.R.rlag:0;
+  return '<details class="card og-res"><summary><b>🔒 Rezervdeki ~'+esc(F(sum))+' ne zaman gelir?</b></summary><ul class="og-why">'
+    +'<li>Etsy bazı mağazalarda satış parasının bir bölümünü daha uzun tutar (ödeme rezervi). Oran ve süre Shop Manager › Finances › Payment account’ta “Payment account reserve” bölümünde yazar.'+(rl?' Bu mağazada rezerv parçası satıştan ~'+rl+' gün sonra serbest kalıyor.':'')+'</li>'
+    +'<li>Etsy kargonun yola çıktığını takip numarasından doğrulayabilirse o siparişin rezervini hemen serbest bırakır. Takip numarasını girerken kargo firmasını Etsy’nin listesinden doğru seç: Etsy bazı firmaların takibini doğrulayamıyor, o zaman para sürenin sonuna kadar bekler.</li>'
+    +'<li>Star Seller rozeti olan mağazaya rezerv konmaz. Etsy’ye göre çoğu satıcıda rezerv 90 gün içinde kalkar; teslimat sorunu ya da kural ihlali olursa uzayabilir.</li></ul></details>';}
+var __ogV78=VIEW.odeme;
+VIEW.odeme=async function(){var h=await __ogV78.apply(this,arguments);
+  try{if(typeof h!=='string'||h.indexOf('<div class="og-top">')<0)return h;
+    var SL=ogStoresFor(),sel=S.role==='student'?(SL.own[0]||''):(S.ogStore||'*'),names=S.role==='student'?SL.own:(sel==='*'?SL.own:[sel]);
+    var D=await ogLoad(names),L=D.list;if(!L.length)return h;var F=ogNorm(L,D.fx);
+    L.forEach(function(s){try{s.me=ogMe(s.data,s.plan);}catch(e){s.me=[];}});
+    var w=ogMeWarn(L),cards=ogMeCard(L)+ogResCard(L,F);
+    if(w)h=h.replace('<div class="og-top">',function(m){return w+m;});
+    if(cards){var mk=['<details class="card og-set">','<div class="card"><h3>Neden eski takvim tutmadı?</h3>'].filter(function(x){return h.indexOf(x)>=0;})[0];
+      h=mk?h.replace(mk,function(m){return cards+m;}):h+cards;}}
+  catch(e){}return h;};
+/* yönetici ana sayfası: ödenecek tutar varsa "Sıradaki Etsy ödemeleri" kartının başında */
+var __ogHF=ogHomeFill;
+ogHomeFill=async function(){var c0=S._ogHome;await __ogHF.apply(this,arguments);
+  try{var c=S._ogHome;if(!c||c===c0||c.me||S.role!=='admin'||!c.html)return;c.me=1;
+    var D=await ogLoad(ogStoresFor().own),w='';
+    D.list.forEach(function(s){ogMe(s.data,s.plan).forEach(function(r){var f=ogF(s.cur);
+      if(r.st==='open')w+='<div class="box warn" style="margin:6px 0 8px">⚠️ '+esc(s.store)+': Etsy’de ~'+esc(f(r.left))+' ödenecek tutar var · son gün '+esc(ogFL(r.dl-OG_DAY))+'</div>';
+      else if(ogLikely(s,r))w+='<div class="box note" style="margin:6px 0 8px">'+esc(s.store)+': ay sonunda ~'+esc(f(-r.tot))+' ödenecek tutar çıkabilir</div>';});});
+    if(w){c.html=w+c.html;var el=document.getElementById('og_home');if(el&&S.view==='home')el.innerHTML='<h3>💸 Sıradaki Etsy ödemeleri</h3>'+c.html;}}
+  catch(e){}};
+
+/* ---------- Akademi: Paran ne zaman gelir? ---------- */
+try{if(typeof AK!=='undefined'&&Array.isArray(AK)&&!AK_BY.para){var akPara={id:'para',tr:'temel',ic:'🏦',t:'Paran ne zaman gelir? Bekleyen, rezerv, ödenecek tutar',o:'Satıştan bankaya: Etsy parayı ne zaman gönderir, neyi önce düşer, ay sonunda ne olur.',dk:4,
+  b:['Etsy satışın parasını hemen göndermez. Bu ders kuralları anlatır; kendi mağazanın tarihleri 💸 Ödeme günleri sayfasında, sipariş sipariş.',
+   '## Satıştan bankaya',
+   '• Satış olunca para önce **bekleyen** (pending) bakiyeye düşer. Ne zaman serbest kalacağı her siparişte “Pending until …” diye yazar.',
+   '• Serbest kalan para **çekilebilir** bakiyeye geçer. Etsy, seçtiğin ödeme planına göre (günlük, haftalık, iki haftada bir, aylık) çekilebilir bakiyenin tamamını bankana gönderir; en az gönderim tutarının altındaysa bekletir. Bankaya geçiş birkaç iş günü sürer.',
+   '• İlan ücreti, Etsy Ads ve iadeler o anki bakiyeden düşer. Bu yüzden yatan tutar serbest kalan sipariş parasından azdır; bakiye eksiye bile inebilir.',
+   '## Rezerv',
+   '• Etsy bazı mağazalarda satış parasının bir bölümünü daha uzun tutar (ödeme rezervi). Oranı ve süresi Shop Manager › Finances › Payment account’ta yazar.',
+   '• Etsy kargonun yola çıktığını takip numarasından doğrulayabilirse o siparişin rezervini hemen bırakır. Doğrulayamazsa para sürenin sonuna kadar bekler; takip numarasını girerken kargo firmasını listeden doğru seç.',
+   '• Star Seller mağazaya rezerv konmaz. Etsy’ye göre çoğu satıcıda rezerv 90 gün içinde kalkar.',
+   '## Ay sonu: ödenecek tutar',
+   '• Ay sonunda toplam bakiyen (çekilebilir + bekleyen) eksiyse Etsy ertesi ayın 1’inde **ödenecek tutar** (amount due) yazar. Satış gelmeden ilan ücreti ödeyen yeni mağazada bu sık olur.',
+   '• Yeni bir satış olunca tutar o satışın neti kadar düşer. Kalanı ayın 1’i ile 15’i arasında Payment account’tan kartla ödersin.',
+   '• Otomatik ödeme yalnız ABD’deki mağazalarda var; PayPal Türkiye’de çalışmıyor. Ödenmeyen fatura hesabın askıya alınmasına yol açabilir.'],
+  k:['Para önce bekler, sonra çekilebilir olur, sonra bankaya yatar.','İlan ücreti ve reklam yatacak paradan önce düşülür.','Ay sonunda toplam bakiye eksiyse 1–15 arasında kartla ödenir; yeni satış bu tutarı düşürür.'],
+  src:[['Ödeme rezervi nedir?','https://help.etsy.com/hc/en-us/articles/360058722214'],['Etsy ücretlerini nasıl öderim?','https://help.etsy.com/hc/en-us/articles/360024112294'],['Etsy ödemesi nasıl alınır?','https://help.etsy.com/hc/articles/360046998234']],
+  q:[{q:'Satışın parası Etsy’de ilk önce nereye düşer?',a:['Doğrudan banka hesabına','Bekleyen (pending) bakiyeye','Ödenecek tutara'],d:1,w:'Para önce bekler; “Pending until” tarihinde çekilebilir bakiyeye geçer, ödeme gününde bankaya gönderilir.'},
+     {q:'Ay sonunda toplam bakiyen eksi. Türkiye’deki bir mağaza ne yapmalı?',a:['Hiçbir şey; Etsy kendiliğinden karttan çeker','Yeni satış kapatmazsa 1’i ile 15’i arasında Payment account’tan kartla öder','PayPal ile öder'],d:1,w:'Otomatik ödeme yalnız ABD’de, PayPal Türkiye’de çalışmıyor. Yeni satışların neti tutarı düşürür; kalanı 1–15 arasında kartla ödenir.'},
+     {q:'Rezervdeki para nasıl erken serbest kalır?',a:['Etsy kargonun yola çıktığını takip numarasından doğrularsa','Etsy’ye mesaj atınca','Fiyatı düşürünce'],d:0,w:'Etsy siparişin yolda olduğunu takip numarasından doğrulayabilirse rezervi hemen bırakır; doğrulayamazsa süre sonuna kadar tutar.'}]};
+  var akI=AK.map(function(l){return l.id;}).indexOf('ucret');AK.splice(akI>=0?akI+1:AK.length,0,akPara);AK_BY.para=akPara;}}catch(e){}
+
+/* ---------- arama, robot, yenilikler ---------- */
+var __ogPP2=palPages;palPages=function(){var r=__ogPP2.apply(this,arguments);
+  try{r.forEach(function(x){if(x&&x.k==='page'&&/^Ödeme günleri/.test(String(x.label||''))&&String(x.kw||'').indexOf('amount due')<0)x.kw=String(x.kw||'')+' ay sonu odenecek tutar amount due fatura bill kartla ode rezerv reserve ne zaman gelir star seller takip';});}catch(e){}return r;};
+if(typeof rbSug==='function'){var __ogRS2=rbSug;rbSug=function(){var L=__ogRS2.apply(this,arguments);try{if(S.view==='odeme'&&Array.isArray(L)){var q='Etsy ay sonunda neden “ödenecek tutar” çıkarır, nasıl öderim?';if(L.indexOf(q)<0)L=L.slice(0,1).concat([q],L.slice(1)).slice(0,4);}}catch(e){}return L;};}
+try{OH_NEWS.push([79,'🧮','Nakit hesapları tek kaynakta','Finans’taki nakit grafiği, ipuçları, mağaza tablosu, Dropsure ve Kokpit artık Ödeme günleri ile aynı hesabı kullanıyor: Etsy’nin gerçekten yatıracağı tutar (ilan ücreti ve reklam düşülmüş). Ödeme günleri sayfası ay sonunda çıkabilecek “ödenecek tutarı” ve rezervdeki paranın ne zaman geleceğini de gösteriyor. Akademi’de yeni ders: Paran ne zaman gelir?','odeme']);}catch(e){}
 </script>
 </body>
 </html>
