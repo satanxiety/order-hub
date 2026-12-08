@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-OVrHwkjhPL8LP5quOnEEpapLYS+d2tJfTYpcblbXS6k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-jJI0JcdwCP2zCjHJnOmwGL2HEXX0GQ3k2TavW7zerMY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -11800,6 +11800,276 @@ var __paPP=palPages;palPages=function(){var r=__paPP.apply(this,arguments);try{i
 var __paHR=hrItems;hrItems=function(){var L=__paHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&L&&L[0]&&Array.isArray(L[0][1]))L[0][1].push(['📣','Paylaş','Share & Save (paylaştığın bağlantıdan gelen siparişte %4 geri), İngilizce açıklama ve en çok 5 Instagram etiketi hazırlayıcı, haftalık paylaşım hedefi ve günlüğü.',function(){goView('paylas');},'paylas sosyal medya instagram share save etiket']);}catch(e){}return L;};
 if(typeof rbSug==='function'){var __paRS=rbSug;rbSug=function(){var L=__paRS.apply(this,arguments);try{if(S.view==='paylas'){var q='Etsy ürünümü Instagram’da nasıl paylaşayım?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
 try{OH_NEWS.push([69,'📣','Paylaş: Share & Save ve sosyal medya','Etsy’nin Share & Save programı (paylaştığın bağlantıdan 30 gün içinde gelen siparişte %4 geri), İngilizce açıklama ve en çok 5 Instagram etiketi hazırlayıcı, haftalık paylaşım hedefi ve günlüğü. Öğrencide Mağazam › Paylaş, yöneticide Pazarlama › Paylaş; mentör haftalık özette görür.','paylas']);}catch(e){}
+/* ================= v70 (08.12.2026): 🎙️ Görüşme hazırlığı ve gündem ================= */
+/* Araştırma 10 (md/ilerleme/hub/arastirma/10-gorusme-hazirligi.md). Koçluk yazılımları görüşmeden önce kısa bir hazırlık formu,
+   görüşmenin başında geçen aksiyonların gözden geçirilmesi ve randevu yaklaşırken bitmemiş aksiyon hatırlatması kullanıyor.
+   Hub'da görüşme notu ve aksiyon vardı (v35); hazırlık, gündem ve aksiyon takibi yoktu.
+   1) Öğrenci, Koçluk › Görüşmeler: "🎙️ Görüşmeye hazırlık" kartı. Sonraki görüşme, geçen görüşmenin aksiyonları, açık aksiyonlar,
+      son görüşmeden bu yana hub'daki işler. Form: neler iyi gitti, nerede takıldı, görüşmeden beklentisi, sorular (en çok 8, önemli önce),
+      isteğe bağlı https bağlantı. Mesaj gitmez; mentör görüşme sekmesinde görür. Kayıt Bugün serisine sayılır.
+   2) Mentör, öğrencinin Görüşmeler sekmesi: "🎙️ Görüşme gündemi". Öğrencinin hazırlığı, geçen aksiyonlar, son görüşmeden bu yana işler,
+      haftalık özetin dikkat maddeleri, önerilen sıra. "Gündemi nota aktar" not formunu doldurur, kaydetmez.
+   3) Bugün kartı: görüşmeye 3 gün ya da daha az kaldıysa ve hazırlık yoksa "Görüşmene hazırlan"; son 45 günün görüşmelerinde açık aksiyon varsa ilki.
+   4) Tamamlanma günü: sunucu aksiyonun bittiği günü tutmuyor. Öğrencinin hub'ı bitmiş aksiyonu ilk gördüğü günü yazar (gs.seen).
+      İlk açılışta önceden bitmiş olanlar günsüz ('-') yazılır; seriye ve özete sayılmaz. Bugün biten aksiyon Bugün serisine sayılır.
+   5) Haftalık özet ve mesaj taslağı: tamamlanan aksiyon ve hazırlık öne çıkanlara, 7 günden eski görüşmede açık aksiyon dikkate,
+      ilk açık aksiyon hedefe (süreli işlerin ardından, denetim hedefinin önüne).
+   Veri öğrencinin 'yol' planında gs alanı: {p:{ts,at,w,b,f,q,l}, seen:{'görüşme:özet':gün|'-'}, base:gün}, en çok 8 bin karakter; sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.gs-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.gs-head h3{margin:0}
+.gs-call{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:8px}.gs-call>b{font-size:var(--f-l,17px)}
+.gs-sum{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gs-sum>span{padding:4px 10px;border-radius:var(--pill);background:var(--surface-2);border:1px solid var(--line-2);font-size:var(--f-s);overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+.gs-acts{list-style:none;margin:6px 0 0;padding:0}
+.gs-acts>li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}
+.gs-acts>li:first-child{border-top:0}.gs-acts>li>span{flex:1;min-width:0;overflow-wrap:anywhere}.gs-acts small{color:var(--mute)}
+.gs-form{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.gs-form .gs-wide{grid-column:1/-1}
+.gs-form textarea{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
+.gs-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:1000px){.gs-grid{grid-template-columns:1fr}}.gs-grid>div{min-width:0}.gs-grid h4{margin:0 0 6px}
+.gs-prep{margin:6px 0 0;padding:10px 12px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line-2)}
+.gs-prep dt{font-weight:700;font-size:var(--f-s);margin-top:8px}.gs-prep dt:first-child{margin-top:0}
+.gs-prep dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.gs-order{margin:6px 0 0;padding-left:20px;font-size:var(--f-s);line-height:1.5}
+.gs-big{margin-top:4px}.gs-big>b{font-size:var(--f-xl,22px);font-weight:800;font-variant-numeric:tabular-nums}
+.gs-ok{color:var(--green);font-weight:700}
+.gs-src{font-size:var(--f-xs);color:var(--mute);margin-top:10px}
+`;document.head.appendChild(st);})();
+
+/* ---------- görüşme hesapları (saf) ---------- */
+var GS_DAY=/^\d{4}-\d{2}-\d{2}$/,GS_KEY=/^[A-Za-z0-9_-]{1,40}:[a-z0-9]{1,8}$/,GS_MAXB=8000,GS_MAXQ=8,GS_SEEN=100,GS_PREP_D=14,GS_SOON=3,GS_OPEN_D=45,GS_WIN=120;
+function gsLine(s,n){return String(s==null?'':s).replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/ {2,}/g,' ').trim().slice(0,n||200);}
+function gsTxt(s,n){return String(s==null?'':s).replace(/\r\n?/g,'\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g,' ').replace(/ {2,}/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,n||500);}
+/* sorular: satır başına bir, liste işaretleri (-, •, *, "1.", "2)") atılır, tekrar yok, en çok 8 */
+function gsQs(raw){var out=[];(Array.isArray(raw)?raw:String(raw==null?'':raw).split(/\r?\n/)).forEach(function(q){q=gsLine(q,200).replace(/^(?:[-•*]|\d{1,2}[.)])\s+/,'').trim();if(q&&out.indexOf(q)<0)out.push(q);});return out.slice(0,GS_MAXQ);}
+function gsUrl(u){u=gsLine(u,300);return /^https:\/\/[^\s<>"'`]+$/i.test(u)?u:'';}
+function gsCut(s,n){s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s;}
+function gsDM(d){var p=String(d||'').split('-');return p.length===3?p[2]+'.'+p[1]:'';}
+function gsRel(n){return n===0?'bugün':n===1?'yarın':n>1?n+' gün sonra':n===-1?'dün':(-n)+' gün önce';}
+/* Türkiye yıl boyu UTC+3 */
+function gsDayTR(ts){var m=Date.parse(String(ts||''));return isNaN(m)?'':new Date(m+3*36e5).toISOString().slice(0,10);}
+function gsDTR(ts){var m=Date.parse(String(ts||''));if(isNaN(m))return '';var z=new Date(m+3*36e5).toISOString();return z.slice(8,10)+'.'+z.slice(5,7)+' '+z.slice(11,16);}
+/* aksiyon anahtarı: görüşme kimliği + metnin kısa özeti (djb2, 36 tabanı); mentör notu düzenleyince metin aynıysa anahtar da aynı kalır */
+function gsH(t){var h=5381,s=String(t==null?'':t);for(var i=0;i<s.length;i++)h=(Math.imul(h,33)^s.charCodeAt(i))>>>0;return h.toString(36);}
+function gsAk(id,t){return String(id||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+':'+gsH(String(t==null?'':t).trim());}
+function gsTs(v){v=String(v||'');return v.length<=30&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)&&!isNaN(Date.parse(v))?v:'';}
+function gsPrep(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;var ts=gsTs(x.ts);if(!ts)return null;
+  var o={ts:ts},w=gsTxt(x.w,500),b=gsTxt(x.b,500),f=gsLine(x.f,200),q=gsQs(x.q),l=gsUrl(x.l),at=String(x.at||'');
+  if(w)o.w=w;if(b)o.b=b;if(f)o.f=f;if(q.length)o.q=q;if(l)o.l=l;if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at))o.at=at;
+  return o.w||o.b||o.f||o.q?o:null;}
+function gsNorm(x){var d={p:null,seen:{},base:''};if(!x||typeof x!=='object'||Array.isArray(x))return d;
+  d.p=gsPrep(x.p);if(GS_DAY.test(String(x.base||'')))d.base=String(x.base);
+  var M=x.seen&&typeof x.seen==='object'&&!Array.isArray(x.seen)?x.seen:{},K=[];
+  Object.keys(M).slice(0,500).forEach(function(k){var v=String(M[k]);if(GS_KEY.test(k)&&(v==='-'||GS_DAY.test(v)))K.push([k,v]);});
+  /* en eski önce (günsüz '-' en başta); sınır ve bütçe eskiden keser */
+  K.sort(function(a,b){var p=a[1]==='-'?'':a[1],q=b[1]==='-'?'':b[1];return p<q?-1:p>q?1:0;});
+  K.slice(-GS_SEEN).forEach(function(e){d.seen[e[0]]=e[1];});
+  var n=JSON.stringify(d).length,ks=Object.keys(d.seen);while(n>GS_MAXB&&ks.length){delete d.seen[ks.shift()];n=JSON.stringify(d).length;}
+  return d;}
+function gsOf(P){return gsNorm(P&&P.gs);}
+/* görüşmeler yeni önce (tarih, sonra yazılış) */
+function gsSes(s){return ((s&&s.sessions)||[]).filter(function(x){return x&&x.id&&GS_DAY.test(String(x.date||''));})
+  .sort(function(a,b){return String(b.date).localeCompare(String(a.date))||String(b.createdAt||'').localeCompare(String(a.createdAt||''));});}
+function gsActs(x){return ((x&&x.actions)||[]).map(function(a,i){return {i:i,t:String((a&&a.t)||'').trim(),done:!!(a&&a.done)};}).filter(function(a){return a.t;});}
+/* son N günün görüşmelerindeki açık aksiyonlar: yeni görüşme önce, görüşme içinde yazılış sırası */
+function gsOpen(s,t,days){var from=szAdd(t,-(days||GS_OPEN_D)),R=[];
+  gsSes(s).forEach(function(x){if(x.date<from)return;gsActs(x).forEach(function(a){if(!a.done)R.push({id:x.id,i:a.i,t:a.t,date:x.date});});});return R;}
+/* sonraki görüşme: nextCall TR saatiyle "YYYY-MM-DDTHH:MM"; 2 saatten eskiyse geçmiş sayılır */
+function gsNext(s,now){var v=String((s&&s.nextCall)||'').slice(0,16);if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v))return null;
+  var ms=Date.parse(v+':00+03:00');if(isNaN(ms))return null;now=now==null?Date.now():now;if(ms<now-2*36e5)return null;
+  return {v:v,ms:ms,day:v.slice(0,10),hm:v.slice(11,16)};}
+/* hazırlık bu görüşme için mi: 14 günden yeni ve sonrasında görüşme notu yazılmamış */
+function gsCur(p,s,now){if(!p)return false;var ts=Date.parse(p.ts);if(isNaN(ts))return false;now=now==null?Date.now():now;if(now-ts>GS_PREP_D*864e5)return false;
+  var c=0;gsSes(s).forEach(function(x){var m=Date.parse(x.createdAt||'');if(m>c)c=m;});return !(c&&c>ts);}
+/* son görüşmeden bu yana: D bgActs çıktısı, O siparişler, dayOf siparişin TR günü */
+function gsSince(D,O,from,t,dayOf){var r={days:0,rp:0,hw:0,ak:0,ord:0};
+  Object.keys(D||{}).forEach(function(d){if(d<from||d>t)return;var L=D[d]||[];if(!L.length)return;r.days++;
+    L.forEach(function(k){var p=String(k).split(':')[0];if(p==='rp'||p==='hw'||p==='ak')r[p]++;});});
+  (O||[]).forEach(function(o){if(!o||o.status==='cancelled')return;var d='';try{d=dayOf?dayOf(o):'';}catch(e){}if(d&&d>=from&&d<=t)r.ord++;});
+  return r;}
+function gsSinceTxt(r){var L=[];if(r.days)L.push(r.days+' gün etkin');if(r.ord)L.push(r.ord+' sipariş');if(r.ak)L.push(r.ak+' akademi dersi');if(r.rp)L.push(r.rp+' yol haritası adımı');if(r.hw)L.push(r.hw+' ödev');return L.join(' · ');}
+/* öğrencinin hub'ı: bitmiş aksiyonu ilk gördüğü gün. Son 120 günün görüşmeleri, en çok 100 aksiyon (yeni önce).
+   İlk kurulumda (base yok) bitmiş olanlar '-' yazılır. Bitmişlikten çıkan ya da pencereden düşen silinir. G yerinde değişir. */
+function gsSync(G,s,t){var cur={},n=0,from=szAdd(t,-GS_WIN);
+  gsSes(s).forEach(function(x){if(x.date<from)return;gsActs(x).forEach(function(a){if(!a.done||n>=GS_SEEN)return;var k=gsAk(x.id,a.t);if(!cur[k]){cur[k]=1;n++;}});});
+  var M=G.seen,first=!G.base,add=[],rm=[],ch=first;
+  Object.keys(cur).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(M,k)){M[k]=first?'-':t;ch=true;if(!first)add.push(k);}});
+  Object.keys(M).forEach(function(k){if(!cur[k]){if(M[k]===t)rm.push(k);delete M[k];ch=true;}});
+  if(first)G.base=t;
+  return {ch:ch,add:add,rm:rm,today:Object.keys(M).filter(function(k){return M[k]===t;}).length};}
+/* Bugün kartı */
+function gsInfo(s,G,t,now){var nx=gsNext(s,now);return {nx:nx?{v:nx.v,day:nx.day,hm:nx.hm,n:szDiff(t,nx.day)}:null,cur:gsCur(G&&G.p,s,now),open:gsOpen(s,t)};}
+function gsTaskAdd(T,c){var g=c&&c.gs;if(!g)return T;T=T.slice();
+  if(g.nx&&g.nx.n>=0&&g.nx.n<=GS_SOON&&!g.cur&&!T.some(function(o){return o.k==='gs';}))
+    T.push({k:'gs',ic:'🎙️',t:'Görüşmene hazırlan ('+gsRel(g.nx.n)+' '+g.nx.hm+')',d:'3 dakika: neler iyi gitti, nerede takıldın, soruların.'+(g.open.length?' '+g.open.length+' açık aksiyonun var.':'')+' Mentörün görüşmeden önce okur.',pri:5,cls:g.nx.n===0?'org':'',v:'sSessions',b:'Hazırla'});
+  if(g.open.length&&!T.some(function(o){return o.k==='ga';})){var a=g.open[0];
+    T.push({k:'ga',ic:'✔️',t:'Görüşme aksiyonu: '+gsCut(a.t,90),d:gsDM(a.date)+' görüşmesinden'+(g.open.length>1?' · '+(g.open.length-1)+' aksiyon daha':'')+'. Bitirince Görüşmeler’de işaretle; mentörün görür.',pri:6,v:'sSessions',b:'Aksiyonlar'});}
+  T.sort(function(a,b){return a.pri-b.pri;});return T;}
+/* haftalık özet */
+function gsDig(s,G,t){var o={open:gsOpen(s,t),seen:[],prep:''};
+  if(G){Object.keys(G.seen).forEach(function(k){var v=G.seen[k];if(GS_DAY.test(v))o.seen.push(v);});if(G.p)o.prep=gsDayTR(G.p.ts);}
+  return o;}
+function gsNoteAdd(N,g,R){if(!N||!g)return N;R=R||{};var a=R.a||'',b=R.b||a;if(!a)return N;
+  var n=g.seen.filter(function(d){return d>=a&&d<=b;}).length;if(n)N.w.push(['✔️',n+' görüşme aksiyonu tamamlandı']);
+  if(g.prep&&g.prep>=a&&g.prep<=b)N.w.push(['🎙️','Görüşmeye hazırlık yaptı']);
+  var o=g.open.filter(function(x){return szDiff(x.date,b)>=7;});
+  if(o.length)N.c.push(['⏳',o.length+' görüşme aksiyonu açık (en eskisi '+gsDM(o[o.length-1].date)+' görüşmesinden)']);
+  return N;}
+/* hedef: ilk açık aksiyon. Süreli işlerin (geciken ödev, "shipped", gönderim tarihi, haftalık rapor) ardına, denetim hedefinin önüne girer */
+function gsGoalAdd(G,g){if(!g||!g.open.length)return G;var goal='Görüşme aksiyonu: '+gsCut(g.open[0].t,90);
+  if(G.indexOf(goal)>=0)return G;G=G.slice();var F=typeof DN_FIRST!=='undefined'?DN_FIRST:null,i=0;while(F&&i<G.length&&F.test(G[i]))i++;
+  G.splice(i,0,goal);return G.slice(0,3);}
+/* mentörün not alanına gündem metni. o: {day, p (hazırlık ya da null), last {d,n,open[]}, since, dik[]} */
+function gsAgenda(o){var p=o.p||{},I=[],one=function(s){return String(s||'').replace(/\s*\n+\s*/g,' / ');};
+  I.push('Geçen aksiyonlar: '+(o.last&&o.last.n?o.last.d+'/'+o.last.n+' tamam'+(o.last.open.length?' · açık: '+o.last.open.map(function(t){return gsCut(t,60);}).join('; '):''):'yok'));
+  I.push('Kazanımlar: '+(p.w?one(p.w):'—')+(o.since?' · hub: '+o.since:''));
+  I.push('Takıldığı yer: '+(p.b?one(p.b):'—'));
+  if(p.f)I.push('Beklentisi: '+p.f);
+  I.push('Soruları:'+(p.q&&p.q.length?'\n'+p.q.map(function(q){return '   - '+q;}).join('\n'):' —'));
+  if(o.dik&&o.dik.length)I.push('Dikkat: '+o.dik.join('; '));
+  I.push('Yeni aksiyonlar: en çok 3, Aksiyonlar alanına');
+  return '🎙️ Gündem'+(o.day?' · '+o.day:'')+'\n'+I.map(function(x,i){return (i+1)+'. '+x;}).join('\n');}
+
+/* ---------- ortak çizim ---------- */
+function gsPrepDL(p){var h='<dl class="gs-prep">';
+  if(p.w)h+='<dt>🏆 Neler iyi gitti</dt><dd>'+esc(p.w)+'</dd>';
+  if(p.b)h+='<dt>🧱 Takıldığı yer</dt><dd>'+esc(p.b)+'</dd>';
+  if(p.f)h+='<dt>🎯 Görüşmeden beklentisi</dt><dd>'+esc(p.f)+'</dd>';
+  if(p.q&&p.q.length)h+='<dt>❓ Sorular</dt><dd><ol style="margin:4px 0 0;padding-left:20px;white-space:normal">'+p.q.map(function(q){return '<li>'+esc(q)+'</li>';}).join('')+'</ol></dd>';
+  if(p.l)h+='<dt>🔗 Bağlantı</dt><dd><a href="'+su(p.l)+'" target="_blank" rel="noopener">'+esc(gsCut(p.l.replace(/^https:\/\//,''),60))+' ↗</a></dd>';
+  return h+'</dl>';}
+function gsKeep(){var y=window.scrollY||0;Promise.resolve(render()).then(function(){try{window.scrollTo(0,y);}catch(e){}});}
+function gsWho(){try{return akWho();}catch(e){return '';}}
+
+/* ---------- öğrenci: hazırlık kartı ---------- */
+function gsVal(id){var e=document.getElementById(id);return e?String(e.value==null?'':e.value):null;}
+function gsDraftRead(){var o={};[['w','gs_w'],['b','gs_b'],['f','gs_f'],['q','gs_q'],['l','gs_l']].forEach(function(f){var v=gsVal(f[1]);if(v!=null)o[f[0]]=v;});return o;}
+/* bitmiş aksiyonların günü; yalnız öğrencinin kendi hub'ı yazar, plan sunucudan en az bir kez okunduktan sonra */
+function gsSyncNow(s){if(S.role!=='student'||!s||!Array.isArray(s.sessions))return;try{if(!HSY.st||HSY.st.rev==null)return;}catch(e){return;}
+  var t=trToday(),P=HSY.get(),G=gsOf(P),r=gsSync(G,s,t);if(!r.ch)return;
+  P.gs=gsNorm(G);HSY.save(P);
+  if(r.add.length){try{bgMark('ga',true);}catch(e){}}
+  else if(r.rm.length&&!r.today){try{bgMark('ga',false);}catch(e){}}}
+function gsStuHTML(s){var t=trToday(),Y=HSY.get(),G=gsOf(Y),nx=gsNext(s),cur=gsCur(G.p,s),L=gsSes(s)[0]||null,op=gsOpen(s,t);
+  var D={};try{D=bgActs(s,akGet(),bgNorm(Y.bg));}catch(e){}
+  var since=gsSinceTxt(gsSince(D,S.orders||[],L?szAdd(L.date,1):szAdd(t,-13),t,typeof hfDay==='function'?hfDay:null));
+  var dr=S.gsDraft&&S.gsDraft.who===gsWho()?S.gsDraft:null,E=dr||(cur?G.p:null)||{},Q=Array.isArray(E.q)?E.q.join('\n'):String(E.q||'');
+  var h='<div class="card gs-card" id="gs_card"><div class="gs-head"><h3>🎙️ Görüşmeye hazırlık</h3>'+(cur?'<span class="gs-ok">✓ Hazırlığın kayıtlı</span>':'')+'</div>';
+  h+=nx?'<div class="gs-call">Sonraki görüşme <b>'+esc(fmtDT(nx.v))+'</b><span class="hint">'+esc(gsRel(szDiff(t,nx.day)))+'</span></div>'
+    :'<div class="hint" style="margin-top:6px">Planlı görüşmen yok. Randevu onaylanınca günü burada görünür; hazırlığı şimdiden yazabilirsin.</div>';
+  var C=[];if(L){var A=gsActs(L);if(A.length)C.push('✔️ '+gsDM(L.date)+' görüşmesinin aksiyonları: '+A.filter(function(a){return a.done;}).length+'/'+A.length);}
+  if(since)C.push('📈 '+(L?'Son görüşmeden bu yana':'Son 14 günde')+': '+since);
+  if(C.length)h+='<div class="gs-sum">'+C.map(function(c){return '<span>'+esc(c)+'</span>';}).join('')+'</div>';
+  if(op.length)h+='<h4 style="margin-top:12px">Açık aksiyonların</h4><ul class="gs-acts">'+op.slice(0,5).map(function(a){return '<li><span>☐ '+esc(a.t)+' <small>· '+esc(gsDM(a.date))+'</small></span></li>';}).join('')+'</ul>'
+    +(op.length>5?'<div class="hint">+'+(op.length-5)+' aksiyon daha</div>':'')+'<div class="hint" style="margin-top:4px">Bitirince aşağıdaki görüşme listesinde işaretle: mentörün görür, Bugün serine sayılır.</div>';
+  h+='<div class="hs-form gs-form" style="margin-top:12px">'
+    +'<label>🏆 Neler iyi gitti?<textarea id="gs_w" data-i="gsIn" rows="2" maxlength="500" placeholder="İlk siparişim geldi; 5 ilanın başlığını düzelttim">'+esc(E.w||'')+'</textarea></label>'
+    +'<label>🧱 Nerede takıldın?<textarea id="gs_b" data-i="gsIn" rows="2" maxlength="500" placeholder="Reklam bütçesine karar veremedim">'+esc(E.b||'')+'</textarea></label>'
+    +'<label class="gs-wide">🎯 Bu görüşmeden ne istiyorsun?<input type="text" id="gs_f" data-i="gsIn" maxlength="200" autocomplete="off" placeholder="Fiyatlarımı birlikte kontrol edelim" value="'+esc(E.f||'')+'"></label>'
+    +'<label class="gs-wide">❓ Soruların: her satıra bir, en önemlisi en üstte (en çok '+GS_MAXQ+')<textarea id="gs_q" data-i="gsIn" rows="4" maxlength="1700" placeholder="Hangi ürünüme reklam vereyim?">'+esc(Q)+'</textarea></label>'
+    +'<label class="gs-wide">🔗 Göstermek istediğin bağlantı (isteğe bağlı, https ile)<input type="url" id="gs_l" data-i="gsIn" maxlength="300" autocomplete="off" placeholder="https://www.etsy.com/listing/…" value="'+esc(E.l||'')+'"></label></div>'
+    +'<div class="kv" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button type="button" class="pri" data-a="gsSave">💾 '+(cur?'Hazırlığı güncelle':'Hazırlığı kaydet')+'</button></div>'
+    +'<div class="hint" style="margin-top:8px">Mesaj gitmez: mentörün hazırlığını görüşme sayfasında görür. Görüşme notu yazılınca bu hazırlık kullanılmış sayılır; sonraki görüşme için yenisini yazarsın. Hepsini silip kaydedersen hazırlık silinir.</div>';
+  if(G.p&&!cur)h+='<details class="pa-more"><summary>Önceki hazırlığın ('+esc(gsDM(gsDayTR(G.p.ts)))+')</summary>'+gsPrepDL(G.p)+'</details>';
+  return h+'<div class="gs-src">Sorular koçluk hazırlık formlarından (Kansas Üniversitesi İK, UpCoach). Mentörlük platformları en önemli soruyu önce sormayı öneriyor (GrowthMentor).</div></div>';}
+INP.gsIn=function(){var d=gsDraftRead();d.who=gsWho();S.gsDraft=d;};
+ACT.gsSave=function(){if(S.role!=='student')return;var s=null;try{s=me();}catch(e){}if(!s)return;
+  var d=gsDraftRead();if(d.l&&String(d.l).trim()&&!gsUrl(d.l)){toast('Bağlantı https:// ile başlamalı');return;}
+  var P=HSY.get(),G=gsOf(P),cur=gsCur(G.p,s),nx=gsNext(s),t=trToday();
+  var p=gsPrep({ts:new Date().toISOString(),at:nx?nx.v:'',w:d.w,b:d.b,f:d.f,q:d.q,l:d.l});
+  if(!p){if(!cur){toast('Önce bir şey yaz: neler iyi gitti, nerede takıldın ya da bir soru');return;}
+    var old=G.p;G.p=null;P.gs=gsNorm(G);HSY.save(P);S.gsDraft=null;if(gsDayTR(old.ts)===t){try{bgMark('gs',false);}catch(e){}}toast('Hazırlık silindi');gsKeep();return;}
+  G.p=p;P.gs=gsNorm(G);HSY.save(P);S.gsDraft=null;try{bgMark('gs',true);}catch(e){}
+  toast('✓ Hazırlık kaydedildi · mentörün görüşmeden önce görür');gsKeep();};
+
+/* ---------- mentör: gündem kartı ---------- */
+/* formda yazı varken (ya da düzenlenen not açıkken) arka plan okuması sayfayı yeniden çizmez */
+function gsDirty(){return ['s_title','s_notes','s_actions','s_link'].some(function(id){var e=document.getElementById(id);return !!(e&&String(e.value||'').trim());});}
+async function gsPeekOne(sid,loud){S.hsPeek=S.hsPeek||{};
+  try{var r=await api('planPeek',S.pass,'yol',sid);S.hsPeek[sid]={t:Date.now(),P:hsNormY(r&&r.data)};if(loud)toast('Hazırlık okundu');}
+  catch(e){var o=S.hsPeek[sid],m=String((e&&e.message)||e).slice(0,80);S.hsPeek[sid]=o&&o.P?{t:Date.now(),P:o.P,err:m}:{t:Date.now(),P:null,err:m};if(loud)toast('Okunamadı');}
+  if(S.view==='mentor'&&S.mSid===sid&&S.mTab==='ses'){if(!gsDirty())render();else if(loud)toast('Okundu · formdaki yazı silinmesin diye sayfa yenilenmedi');}}
+function gsPeekSoon(s){if(!s||!s.id||(+S.ek||0)<7)return;var y=S.hsPeek&&S.hsPeek[s.id];if(y&&Date.now()-y.t<300000)return;
+  S._gsPkAt=S._gsPkAt||{};var now=Date.now();if(S._gsPkAt[s.id]&&now-S._gsPkAt[s.id]<20000)return;S._gsPkAt[s.id]=now;
+  setTimeout(function(){gsPeekOne(s.id,false);},60);}
+function gsAdmCtx(s){var t=trToday(),y=S.hsPeek&&S.hsPeek[s.id],G=y&&y.P?gsOf(y.P):null,L=gsSes(s)[0]||null,a=S.akPeek&&S.akPeek[s.id],D={};
+  try{D=bgActs(s,(a&&a.P)||null,y&&y.P?bgNorm(y.P.bg):{});}catch(e){}
+  var O=(S.orders||[]).filter(function(o){return o&&o.store===s.store;});
+  var since=gsSinceTxt(gsSince(D,O,L?szAdd(L.date,1):szAdd(t,-13),t,typeof hfDay==='function'?hfDay:null));
+  var dik=[];try{var B=hfBuild(s,hfNowR());dik=((B.N&&B.N.c)||[]).slice(0,4).map(function(c){return c[0]+' '+c[1];});}catch(e){}
+  var A=L?gsActs(L):[];
+  return {t:t,y:y,G:G,L:L,A:A,cur:!!G&&gsCur(G.p,s),nx:gsNext(s),since:since,dik:dik,op:gsOpen(s,t)};}
+function gsAgendaTxt(C){var A=C.A;return gsAgenda({day:C.nx?gsDM(C.nx.day)+' '+C.nx.hm:'',p:C.cur?C.G.p:null,
+  last:C.L?{d:A.filter(function(a){return a.done;}).length,n:A.length,open:A.filter(function(a){return !a.done;}).map(function(a){return a.t;})}:null,since:C.since,dik:C.dik});}
+function gsAdmHTML(s){var ok=(+S.ek||0)>=7;if(ok)gsPeekSoon(s);var C=gsAdmCtx(s),t=C.t,y=C.y,G=C.G,L=C.L,A=C.A;
+  var h='<div class="card gs-card" id="gs_agenda"><div class="gs-head"><h3>🎙️ Görüşme gündemi</h3>'
+    +(C.nx?'<span class="chip">'+esc(fmtDT(C.nx.v))+' · '+esc(gsRel(szDiff(t,C.nx.day)))+'</span>':'<span class="hint">Planlı görüşme yok</span>')+'</div>';
+  var pr='<h4>Öğrencinin hazırlığı</h4>';
+  if(!ok)pr+='<div class="hint">Öğrencinin hazırlığını okumak için sunucu eki v7 gerekiyor.</div>';
+  else if(!y)pr+='<div class="hint">Öğrencinin hazırlığı okunuyor…</div>';
+  else if(!y.P)pr+='<div class="hint">Okunamadı'+(y.err?': '+esc(y.err):'')+'. “Yenile”ye bas.</div>';
+  else if(C.cur)pr+=gsPrepDL(G.p)+'<div class="hint" style="margin-top:4px">'+esc(gsDTR(G.p.ts))+' yazıldı.</div>';
+  else pr+='<div class="hint">Bu görüşme için hazırlık yok. Öğrenci Koçluk › Görüşmeler’de yazar; görüşmeye 3 gün kala Bugün kartında hatırlatılır.</div>'
+    +(G&&G.p?'<details class="pa-more"><summary>Önceki hazırlık ('+esc(gsDM(gsDayTR(G.p.ts)))+')</summary>'+gsPrepDL(G.p)+'</details>':'');
+  var ac='<h4>Geçen görüşmenin aksiyonları</h4>';
+  if(!L)ac+='<div class="hint">Henüz görüşme notu yok.</div>';
+  else{ac+='<div class="hint">'+esc(gsDM(L.date))+' · '+esc(L.title||'Görüşme')+'</div>';
+    if(A.length){var dn=A.filter(function(a){return a.done;}).length,age=szDiff(L.date,t);
+      ac+='<div class="gs-big"><b>'+dn+'/'+A.length+'</b> tamam</div><ul class="gs-acts">'+A.map(function(a){var sd=G&&G.seen[gsAk(L.id,a.t)];
+        return '<li><span>'+(a.done?'✅ ':'☐ ')+esc(a.t)+(a.done?(sd&&sd!=='-'?' <small>· '+esc(gsDM(sd))+'’de bitti</small>':''):' <small>· '+(age>0?age+' gündür açık':'yeni')+'</small>')+'</span></li>';}).join('')+'</ul>';}
+    else ac+='<div class="hint">Bu görüşmede aksiyon yazılmamış.</div>';}
+  var more=C.op.filter(function(x){return !L||x.id!==L.id;}).length;
+  if(more)ac+='<div class="hint" style="margin-top:6px">Önceki görüşmelerden '+more+' açık aksiyon daha (son '+GS_OPEN_D+' gün).</div>';
+  ac+='<h4 style="margin-top:12px">📈 '+(L?'Son görüşmeden bu yana':'Son 14 gün')+'</h4>'+(C.since?'<div>'+esc(C.since)+'</div>':'<div class="hint">Hub’da kayıtlı iş yok.</div>');
+  if(C.dik.length)ac+='<h4 style="margin-top:12px">⚠️ Dikkat</h4><ul class="gs-acts">'+C.dik.map(function(x){return '<li><span>'+esc(x)+'</span></li>';}).join('')+'</ul>';
+  h+='<div class="gs-grid"><div>'+pr+'</div><div>'+ac+'</div></div>'
+    +'<h4 style="margin-top:14px">Önerilen sıra</h4><ol class="gs-order"><li>Geçen aksiyonlar: bitenleri kutla, kalanların engelini sor</li><li>Kazanımlar</li><li>Takıldığı yer</li><li>Soruları, en önemlisi önce</li><li>En çok 3 yeni aksiyon: net, ölçülebilir, tarihli</li></ol>'
+    +'<div class="kv" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button type="button" class="pri" data-a="gsFill">📝 Gündemi nota aktar</button><button type="button" data-a="gsCopy">📋 Kopyala</button>'
+    +(ok?'<button type="button" class="sm" data-a="gsRe">'+ic('refresh')+' Yenile</button>':'')+'</div>'
+    +'<div class="hint" style="margin-top:6px">Nota aktarınca aşağıdaki not formu dolar; kaydetmek senin elinde. Öğrenciye bildirim yalnız yeni notu kaydedince gider.</div>'
+    +'<div class="gs-src">Sıra koçluk yazılımlarının görüşme planından (UpCoach, CoachAccountable): önce geçen aksiyonlar, sonra kazanım, engel ve yeni aksiyon.</div></div>';
+  return h;}
+function gsAdmStu(){if(S.role!=='admin')return null;var s=null;try{s=curStu();}catch(e){}return s&&s.id?s:null;}
+ACT.gsFill=function(){var s=gsAdmStu();if(!s)return;var n=document.getElementById('s_notes');if(!n){toast('Not formu bulunamadı');return;}
+  var C=gsAdmCtx(s),txt=gsAgendaTxt(C),v=String(n.value||'');
+  if(v.indexOf('🎙️ Gündem')>=0){toast('Gündem zaten notta');try{n.focus();}catch(e){}return;}
+  n.value=(v.trim()?v.replace(/\s+$/,'')+'\n\n':'')+txt+'\n\n';
+  if(!S.sesEdit){var ti=document.getElementById('s_title'),dt=document.getElementById('s_date');
+    if(ti&&!String(ti.value||'').trim())ti.value=C.cur&&C.G.p.f?gsCut(C.G.p.f,80):'Görüşme'+(C.nx?' '+gsDM(C.nx.day):'');
+    if(dt&&C.nx)dt.value=C.nx.day;}
+  toast(n.value.length>6000?'Not 6000 karakteri geçti: sunucu fazlasını keser':'Gündem nota aktarıldı · kaydetmeyi unutma');
+  try{n.scrollIntoView({behavior:'smooth',block:'center'});n.focus();}catch(e){}};
+ACT.gsCopy=function(){var s=gsAdmStu();if(!s)return;copyText(gsAgendaTxt(gsAdmCtx(s)));};
+ACT.gsRe=function(x){var s=gsAdmStu();if(!s||(+S.ek||0)<7)return;if(S._gsRe)return;S._gsRe=1;try{if(x)x.disabled=true;}catch(e){}
+  gsPeekOne(s.id,true).then(function(){S._gsRe=0;try{if(x&&x.isConnected)x.disabled=false;}catch(e){}},function(){S._gsRe=0;});};
+
+/* ---------- yerleşim: öğrencide kart randevunun üstünde, mentörde görüşme notlarının üstünde ---------- */
+var __gsBK=bookHTML;bookHTML=function(s,admin){var h=__gsBK.apply(this,arguments);if(admin||S.role!=='student'||!s)return h;var c='';
+  try{try{HSY.once(['sSessions']);}catch(e){}gsSyncNow(s);c=gsStuHTML(s);}catch(e){c='';try{console.warn('Görüşme hazırlığı',e);}catch(e2){}}return c+h;};
+var __gsSH=sesHTML;sesHTML=function(s,admin){var h=__gsSH.apply(this,arguments);if(!admin||S.role!=='admin'||!s)return h;var c='';
+  try{c=gsAdmHTML(s);}catch(e){c='';try{console.warn('Görüşme gündemi',e);}catch(e2){}}return c+h;};
+
+/* ---------- öğrenci Bugün kartı ---------- */
+var __gsBC=bgCtxStu;bgCtxStu=function(s){var c=__gsBC.apply(this,arguments);try{if(c&&s){gsSyncNow(s);c.gs=gsInfo(s,gsOf(HSY.get()),c.t);}}catch(e){}return c;};
+var __gsBT=bgTasks;bgTasks=function(c){var T=__gsBT.apply(this,arguments);try{T=gsTaskAdd(T,c);}catch(e){}return T;};
+var __gsML=bgMkLabel;bgMkLabel=function(k){var s=String(k||'');if(s==='gs')return 'Görüşme hazırlığı kaydedildi';if(s==='ga')return 'Görüşme aksiyonu tamamlandı';return __gsML.apply(this,arguments);};
+/* hazırlık ve aksiyon "Geri al"sız: geri almak kaydı ya da işareti değiştirmez, yalnız seriyi bozardı */
+var __gsDI=bgDoneItems;bgDoneItems=function(L,lk){var r=__gsDI.apply(this,arguments);try{(r||[]).forEach(function(x){if(x&&(x.mk==='gs'||x.mk==='ga')){x.ic=x.mk==='gs'?'🎙️':'✔️';delete x.mk;}});}catch(e){}return r;};
+
+/* ---------- mentörün haftalık özeti ---------- */
+var __gsCO=hfCtxOf;hfCtxOf=function(s){var c=__gsCO.apply(this,arguments);try{if(c&&c.e&&s){var y=S.hsPeek&&S.hsPeek[s.id];c.e.gs=gsDig(s,y&&y.P?gsOf(y.P):null,trToday());}}catch(e){}return c;};
+var __gsNo=hfNotes;hfNotes=function(x,e){var N=__gsNo.apply(this,arguments);try{if(e&&e.gs)gsNoteAdd(N,e.gs,(x&&x.R)||{});}catch(err){}return N;};
+var __gsGo=hfGoals;hfGoals=function(x,e){var G=__gsGo.apply(this,arguments);try{if(e&&e.gs)G=gsGoalAdd(G,e.gs);}catch(err){}return G;};
+
+/* ---------- arama, harita, robot, yenilikler ---------- */
+var __gsPP=palPages;palPages=function(){var r=__gsPP.apply(this,arguments);try{if(S.role==='student')r.push({k:'page',ic:ic('calendar'),label:'Görüşmeye hazırlık (kazanımlar, takıldığın yer, sorular, açık aksiyonlar)',kw:'gorusme hazirlik mentor koc soru aksiyon gundem randevu',run:function(){goView('sSessions');}});}catch(e){}return r;};
+var __gsHR=hrItems;hrItems=function(){var L=__gsHR.apply(this,arguments);try{if(L&&L[0]&&Array.isArray(L[0][1])){
+    if(S.role==='student')L[0][1].push(['🎙️','Görüşmeye hazırlık','Koçluk › Görüşmeler: görüşmeden önce neler iyi gitti, nerede takıldın ve soruların; mentörün görüşmeden önce okur. Açık aksiyonların Bugün kartında.',function(){goView('sSessions');},'gorusme hazirlik soru aksiyon']);
+    else if(S.role==='admin')L[0][1].push(['🎙️','Görüşme gündemi','Öğrenci › Görüşmeler sekmesi: öğrencinin hazırlığı, geçen aksiyonlar, son görüşmeden bu yana işler; “Gündemi nota aktar”.',function(){goView('mentor');},'gorusme gundem hazirlik aksiyon']);}}catch(e){}return L;};
+if(typeof rbSug==='function'){var __gsRS=rbSug;rbSug=function(){var L=__gsRS.apply(this,arguments);try{if(S.view==='sSessions'||(S.view==='mentor'&&S.mSid&&S.mTab==='ses')){
+    var q=S.role==='admin'?'Öğrencimle görüşmeyi nasıl verimli yönetirim?':'Mentörümle görüşmeye nasıl hazırlanayım?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
+try{OH_NEWS.push([70,'🎙️','Görüşme gündemi','Öğrencinin Görüşmeler sekmesinde tek kart: öğrencinin hazırlığı (kazanımlar, takıldığı yer, sorular), geçen görüşmenin aksiyonları, son görüşmeden bu yana işleri ve haftalık özetin dikkat maddeleri. “Gündemi nota aktar” not formunu doldurur, kaydetmez. Açık aksiyonlar haftalık özette ve mesaj taslağında.','mentor'],
+  [70,'🎙️','Görüşmeye hazırlık','Koçluk › Görüşmeler’de görüşmeden önce 3 dakikalık hazırlık: neler iyi gitti, nerede takıldın, soruların. Mentörün görüşmeden önce okur. Görüşmeye 3 gün kala ve açık aksiyonun varken Bugün kartında hatırlatılır; bitirdiğin aksiyon serine sayılır.','sSessions']);}catch(e){}
 </script>
 </body>
 </html>
