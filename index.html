@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-35BEVS94qUlQyDxEJ553efRiOxSvlG6x3Y3D40pxWYw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-A8dJYMMyUdHzgBoUgFFJi+o8BdyACQP3QGoEKL+ceYY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -15729,6 +15729,101 @@ ogHomeFill=async function(){await __ogHF82.apply(this,arguments);
   catch(e){}};
 
 try{OH_NEWS.push([82,'🛟','Etsy verisi gelmezse söylüyor','Sunucu yoğunken bir mağazanın Etsy verisi gelmezse Ödeme günleri, Finans ve ana sayfa o mağazayı artık sessizce atlamıyor: adını yazıyor, toplamlara katılmadığını söylüyor ve “Yeniden dene” düğmesi veriyor. Hızlı düşen istek kendiliğinden bir kez daha deneniyor.','odeme']);}catch(e){}
+/* ================= v83 (08.12.2026): 👛 Ödeme günleri sadeleşti ================= */
+/* Kullanıcının isteği: "ödeme takvimini güzelleştir kolaylaştır, basit bir yere koy, hangi gün ne kadar alacağız; detaylı ama basit;
+   ayrı bir butona koy". Ölçüm (v82, 400 px telefon): "Sıradaki ödeme" kutusu 682. pikselde başlıyordu (ilk ekranın altı), ödeme listesi
+   ikinci ekranda; ilk ekranı uzun uyarı kutuları dolduruyordu; sayfa 3.524 px (4,4 ekran). Stripe ve Shopify'ın ödeme ekranlarında
+   düzen: üstte sıradaki ödeme ve tarihi, bir önceki ödeme, altında ödeme listesi, ödemeye dokununca döküm (araştırma 23).
+   - Üst çubukta cüzdan düğmesi (yönetici ve öğrenci): her sayfadan tek dokunuşla Ödeme günleri.
+   - Uyarılar tek satırlık özet; dokununca açıklaması açılır ("Yeniden dene" kutusu olduğu gibi kalır).
+   - "Sıradaki ödeme" kutusunda son yatan ödeme; telefonda 7 gün / 30 gün / bekleyen tek sırada.
+   - Tahmin karnesi ve "Neden eski takvim tutmadı?" kapalı özet olarak en altta (özet satırında sonuç görünür).
+   Sunucu değişmez; hesap aynı, yalnız yerleşim. */
+(function(){var st=document.createElement('style');st.textContent=`
+.og-tb.on{background:var(--surface-3)}
+.og-al{border:1px solid var(--note-line);background:var(--amber-bg);border-radius:var(--r);margin-bottom:8px}
+.og-al.warn{background:var(--orange-bg);border-color:color-mix(in srgb,var(--orange) 35%,transparent)}
+.og-al>summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;gap:8px;padding:10px 12px;line-height:1.4;min-height:44px}
+.og-al>summary::-webkit-details-marker{display:none}
+.og-al>summary>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.og-al>summary>.og-c{flex:none;color:var(--mute);transition:transform .15s;margin-top:2px}
+.og-al[open]>summary>.og-c{transform:rotate(90deg)}
+.og-al>div{padding:0 12px 10px;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere}
+.og-last{margin-top:8px!important;padding-top:8px;border-top:1px dashed color-mix(in srgb,var(--green) 40%,transparent);color:var(--ink-2)!important}
+.og-fold>summary{cursor:pointer;line-height:1.45}
+.og-fold>summary .hint{margin-left:6px}
+@media(max-width:560px){
+ .og-top{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+ .og-top .og-next{grid-column:1/-1;padding:12px 14px}
+ .og-top .og-next .v{font-size:30px}
+ .og-top .og-k{padding:8px 10px}
+ .og-top .og-k .l{font-size:10.5px;letter-spacing:.02em}
+ .og-top .og-k .v{font-size:clamp(14px,4.2vw,17px);margin-top:4px}
+ .og-top .og-k small{font-size:11px;line-height:1.35}
+}
+`;document.head.appendChild(st);})();
+
+/* ---------- v83 yardımcılar (saf) ---------- */
+/* uyarı metninin ilk cümlesi (özet satırı için): ilk ";", ". " ya da ": " noktasında kesilir, 110 harfi geçmez */
+function ogAlCut(txt){var t=String(txt||'').replace(/\s+/g,' ').trim().replace(/^⚠️\s*/,''),m=t.search(/;|\.\s|:\s/),s=m>=8?t.slice(0,m):t;
+  s=s.replace(/[.;:]\s*$/,'').trim();if(s.length>110)s=s.slice(0,107).replace(/\s+\S*$/,'')+'…';return ogKUp(s);}
+/* karnenin özet satırı: kutulardaki [sayı, açıklama] çiftlerinden */
+function ogKrSum(pairs){var o=[];(pairs||[]).forEach(function(p){var b=String(p[0]||'').trim(),s=String(p[1]||'');
+    if(/henüz/.test(s))o.push('henüz karşılaştırılacak ödeme yok');
+    else if(/tuttu/.test(s))o.push(b+' tahmin tuttu');
+    else if(/ödeme yok/.test(s))o.push(b+' “ödeme yok” günü doğru');
+    else if(/göndermedi/.test(s))o.push(b+' gün Etsy göndermedi');});
+  return o.join(' · ');}
+/* en son yatan ödeme (bütün mağazalar): {t, amt, store, cur} */
+function ogLastDep(list,now){var best=null;now=now||Date.now();
+  (list||[]).forEach(function(s){var ds=(s&&s.plan&&s.plan.bk&&s.plan.bk.deps)||[];
+    ds.forEach(function(d){if(!d||!(d.t>0)||d.t>now||!(d.amt>0))return;if(!best||d.t>best.t)best={t:d.t,amt:d.amt,store:s.store,cur:s.cur};});});
+  return best;}
+
+/* ---------- v83: üst çubukta Ödeme günleri düğmesi ---------- */
+function ogTopBtn(){try{if(S.role!=='admin'&&S.role!=='student')return;var top=document.getElementById('top');if(!top)return;
+  var b=top.querySelector('.og-tb');
+  if(!b){b=document.createElement('button');b.type='button';b.className='tbtn og-tb';b.setAttribute('data-v','odeme');
+    b.title='Ödeme günleri: hangi gün ne kadar yatacak';b.setAttribute('aria-label','Ödeme günleri');b.innerHTML=ic('wallet');
+    var bell=document.getElementById('bell');if(bell&&bell.parentNode===top)top.insertBefore(b,bell);else top.appendChild(b);}
+  var on=S.view==='odeme';b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}catch(e){}}
+var __ogDS83=drawShell;drawShell=function(){var r=__ogDS83.apply(this,arguments);ogTopBtn();return r;};
+
+/* ---------- v83: sayfa yerleşimi ---------- */
+function ogFoldCard(card,title,extra){var d=document.createElement('details');d.className=card.className+' og-fold';
+  var sm=document.createElement('summary');sm.innerHTML='<b>'+esc(title)+'</b>'+(extra||'');d.appendChild(sm);
+  [].slice.call(card.childNodes).forEach(function(n){if(n.nodeType===1&&n.tagName==='H3'&&!d.__h){d.__h=1;return;}d.appendChild(n);});
+  card.parentNode.replaceChild(d,card);return d;}
+var __ogV83=VIEW.odeme;
+VIEW.odeme=async function(){var h=await __ogV83.apply(this,arguments);
+  try{if(typeof h!=='string'||h.indexOf('<div class="og-top">')<0||S.role!=='admin'&&S.role!=='student')return h;
+    h=h.replace('Hangi gün ne kadar yatacak ve o paraya hangi siparişler giriyor. Etsy önce ilan ücretini ve reklamı düşer, kalanı gönderir.','Hangi gün ne kadar yatacak, hangi siparişlerden; ilan ücreti ve reklam düşülmüş.');
+    var T=document.createElement('template');T.innerHTML=h;var R=T.content,top=R.querySelector('.og-top');if(!top||top.parentNode!==R)return h;
+    /* 1) uyarılar: tek satırlık özet, dokununca açıklama */
+    [].slice.call(R.children).forEach(function(el){
+      if(!el.classList||!el.classList.contains('box')||el.classList.contains('fin-fail')||!(el.compareDocumentPosition(top)&4))return;
+      var warn=el.classList.contains('warn'),b=el.querySelector('b'),pre='',txt=(el.textContent||'').replace(/\s+/g,' ').trim().replace(/^⚠️\s*/,'');
+      if(b&&/:\s*$/.test(b.textContent||'')&&txt.indexOf((b.textContent||'').trim())===0){pre=(b.textContent||'').trim();txt=txt.slice(pre.length);}
+      var d=document.createElement('details');d.className='og-al'+(warn?' warn':'');
+      d.innerHTML='<summary><span>'+(warn?'⚠️ ':'')+(pre?'<b>'+esc(pre)+'</b> ':'')+esc(ogAlCut(txt))+'</span><span class="og-c">'+ic('right')+'</span></summary><div></div>';
+      var body=d.querySelector('div');while(el.firstChild)body.appendChild(el.firstChild);
+      el.parentNode.replaceChild(d,el);});
+    /* 2) sıradaki ödeme kutusunda son yatan */
+    var SL=ogStoresFor(),sel=S.role==='student'?(SL.own[0]||''):(S.ogStore||'*'),names=S.role==='student'?SL.own:(sel==='*'?SL.own:[sel]);
+    var D=await ogLoad(names),L=D.list,ld=ogLastDep(L),nx=top.querySelector('.og-next');
+    if(ld&&nx){var sm=document.createElement('small');sm.className='og-last';
+      sm.textContent='Son yatan: '+ogFD(ld.t)+(L.length>1?' · '+ld.store:'')+' · '+ogF(ld.cur)(ld.amt);nx.appendChild(sm);}
+    /* 3) karne ve eski takvim açıklaması: kapalı özet */
+    var kr=R.querySelector('.og-kr');
+    if(kr&&kr.tagName==='DIV'){var pairs=[].slice.call(kr.querySelectorAll('.og-kr-s>div')).map(function(x){var bb=x.querySelector('b'),ss=x.querySelector('small');return [bb?bb.textContent:'',ss?ss.textContent:''];});
+      var ks=ogKrSum(pairs);ogFoldCard(kr,'🎯 Tahminler ne kadar tuttu?',ks?'<span class="hint">'+esc(ks)+'</span>':'');}
+    [].slice.call(R.querySelectorAll('div.card')).forEach(function(c){var h3=c.firstElementChild;
+      if(!h3||h3.tagName!=='H3'||(h3.textContent||'').trim()!=='Neden eski takvim tutmadı?')return;
+      var ok=c.querySelector('summary .og-ok');ogFoldCard(c,'Neden eski takvim tutmadı?',ok?'<span class="og-ok hint">'+esc(ok.textContent)+'</span>':'');});
+    return T.innerHTML;}
+  catch(e){return h;}};
+
+try{OH_NEWS.push([83,'👛','Ödeme günleri sadeleşti','Telefonda sıradaki ödeme artık ilk ekranda. Uyarılar tek satıra indi (dokununca açıklaması açılır), son yatan ödeme yazıyor, 7 gün / 30 gün / bekleyen tek sırada. Tahmin karnesi ve eski takvim açıklaması en altta kapalı özet. Üst çubuktaki cüzdan düğmesi her sayfadan Ödeme günleri’ne götürür.','odeme']);}catch(e){}
 </script>
 </body>
 </html>
