@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-ZgS6/0DDI6eYxQ1RWKwqbs3s15NE9MdxuOBM34C0AD0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-45vYP5ZzgiI0xlIlfdBxv3irxiAJL5LrzIgBTCHVyXE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -18533,6 +18533,186 @@ function a11yFix(root,doc){var n=0;if(!root||!root.querySelectorAll)return 0;doc
   var run=function(){if(busy)return;busy=true;try{a11yFix(document.body,document);}catch(e){}busy=false;};
   try{new MutationObserver(run).observe(document.body,{childList:true,subtree:true});}catch(e){}
   run();})();
+/* ================= v101 (08.12.2026): 📦 Muhasebe'de gider tarafı: ürün ve kargo maliyetleri, tarihindeki kurla ================= */
+/* Araştırma (not 41): muhasebe rehberleri (A2X, Link My Books, Craftybase) satılan malın maliyetinin satışla aynı dönemde,
+   sipariş bazında tutulmasını öneriyor; Etsy'nin raporlarında maliyet yok. Türkiye'de yabancı paralı belge, düzenlendiği günün
+   TCMB döviz alış kuruyla TL'ye çevrilerek kaydedilir; o yüzden bugünkü kurla toplamak yanlış olur (USD/TRY 2026'da 43 → 51).
+   Order Hub'da maliyet siparişlerde: costProduct + costShip + costCurrency (Dropsure senkronu ya da elle).
+   1) Muhasebe sayfasında 📦 kart: yıl içindeki maliyetli siparişler ay ay (satış günü, Türkiye saati), ürün ve kargo ayrı,
+      her sipariş tedarikçiye verildiği günün (yoksa satış gününün) kuruyla yaklaşık TL; "Etsy'de kalan − maliyet" kaba kâr.
+      Kur: Avrupa Merkez Bankası günlük referans kuru (Frankfurter, CSP'de zaten izinli), yıl başına tek istek, yalnız bellekte.
+   2) Etsy defteriyle karşılaştırma: defterdeki her satışın sipariş numarası (rid) Order Hub siparişiyle eşleşir (gerçek veride
+      4 mağazada 177 satışın 167'si). Kartta satışların dökümü: maliyetli, henüz tedarikçiye verilmemiş, maliyeti girilmemiş, iptal,
+      Order Hub'da olmayan; eksik ve Order Hub dışı olanlar için uyarı.
+   3) Muhasebe CSV'sine "Ürün ve kargo maliyetleri" bölümü: aylık satırlar ve sipariş bazında liste (sipariş no, günler, kur).
+   Alıcı adı ve adresi okunmaz; siparişten yalnız mağaza, tarih, durum, sipariş no, maliyet ve kayıttaki "ordered" zamanı. Sunucu değişmedi. */
+(function(){var st=document.createElement('style');st.textContent=`
+.gd-sum{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0 10px}
+.gd-sum span{white-space:nowrap}.gd-sum b{font-variant-numeric:tabular-nums}
+.gd-tb td.num,.gd-tb th{white-space:nowrap}
+.gd-tb tfoot td{font-weight:800;border-top:2px solid var(--line)}
+.gd-tb .neg{color:var(--red)}
+.gd-tb .w{color:var(--orange);font-weight:700}
+`;document.head.appendChild(st);})();
+
+/* ---------- v101 gider (saf) ---------- */
+var GD_ST=['ordered','shipped','delivered'],GD_SYM='TRY,CNY,EUR,GBP,CAD,AUD';
+function gdCost(o){return yiN(o&&o.costProduct)+yiN(o&&o.costShip);}
+/* maliyetin para birimi; tabandaki kâr hesabı gibi yoksa USD */
+function gdCur(o){var c=String((o&&o.costCurrency)||'').toUpperCase().trim();return /^[A-Z]{3}$/.test(c)?c:'USD';}
+/* Türkiye saatine göre gün: 'YYYY-MM-DD' */
+function gdDay(ms){var d=new Date(yiN(ms)+YI_TZ);return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2);}
+function gdDmy(day){day=String(day||'');return /^\d{4}-\d\d-\d\d/.test(day)?day.slice(8,10)+'.'+day.slice(5,7)+'.'+day.slice(0,4):'';}
+function gdGap(a,b){return Math.abs(Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/864e5;}
+/* siparişin tedarikçiye verildiği ilk an: kayıttaki ilk "status=ordered" satırı (UTC); yoksa 0 */
+function gdOrdAt(o){var at=0;String((o&&o.log)||'').split('\n').forEach(function(l){if(!at&&/status=ordered/.test(l)){var x=Date.parse(l.slice(0,16).replace(' ','T')+':00Z');if(x>0)at=x;}});return at;}
+/* bir mağazanın bir yıldaki maliyetli siparişleri (yıl ve ay satış gününe göre, Türkiye saati). İptaller sayılmaz;
+   tedarikçiye verilmiş (ordered, shipped, delivered) ama maliyeti girilmemiş siparişler ay ay sayılır. Alıcı bilgisi okunmaz. */
+function gdRows(O,store,year){year=+year;var rows=[],miss={},nMiss=0,canc=0,nCanc=0,nNew=0,ids={};
+  (O||[]).forEach(function(o){if(!o||o.store!==store)return;var st=String(o.status||'new'),c=gdCost(o);
+    if(o.etsyOrderId)ids[String(o.etsyOrderId)]=st==='cancelled'?'canc':c>0?'cost':GD_ST.indexOf(st)>=0?'miss':'new';
+    var t=Date.parse(o.created||'');if(!(t>0))return;
+    var day=gdDay(t);if(+day.slice(0,4)!==year)return;
+    if(st==='cancelled'){nCanc++;if(c>0)canc++;return;}
+    if(!(c>0)){if(GD_ST.indexOf(st)>=0){nMiss++;miss[day.slice(0,7)]=(miss[day.slice(0,7)]||0)+1;}else nNew++;return;}
+    var oa=gdOrdAt(o);
+    rows.push({id:String(o.etsyOrderId||o.id||''),day:day,oday:oa?gdDay(oa):'',p:yiR2(o.costProduct),s:yiR2(o.costShip),c:gdCur(o)});});
+  rows.sort(function(a,b){return a.day<b.day?-1:a.day>b.day?1:a.id<b.id?-1:a.id>b.id?1:0;});
+  return {rows:rows,miss:miss,nMiss:nMiss,canc:canc,nCanc:nCanc,nNew:nNew,ids:ids};}
+/* Etsy defterindeki satışların dökümü: yılın her satışı (sipariş no = rid, bir kez) Order Hub'daki siparişin durumuna göre
+   tek bir gruba girer: maliyetli, henüz tedarikçiye verilmemiş, maliyeti girilmemiş, iptal, Order Hub'da yok, sipariş no yok. */
+function gdRecon(L,G,year){year=+year;var seen={},X={sales:0,cost:0,'new':0,miss:0,canc:0,noHub:0,noRid:0};
+  (L||[]).forEach(function(x){if(!x||x.cat!=='sale'||!(yiN(x.d)>0)||yiYear(x.d)!==year)return;var r=String(x.rid||'');
+    if(!r){X.sales++;X.noRid++;return;}if(seen[r])return;seen[r]=1;X.sales++;var k=G&&G.ids&&G.ids[r];X[k&&X.hasOwnProperty(k)&&k!=='sales'?k:'noHub']++;});
+  return X;}
+/* Frankfurter zaman serisi ({base:'USD', rates:{gün:{TRY:…}}}) → sıralı günler */
+function gdFxPrep(j){var r=j&&j.rates;if(!r||typeof r!=='object'||String(j.base||'')!=='USD')return null;
+  var keys=Object.keys(r).filter(function(k){return /^\d{4}-\d\d-\d\d$/.test(k)&&r[k]&&typeof r[k]==='object';}).sort();
+  return keys.length?{keys:keys,rates:r}:null;}
+/* day günü (yoksa ondan önceki son iş günü) için from → to kuru: {r, day}. Aynı para 1; kur 10 günden uzaksa ya da yoksa null */
+function gdRate(FX,day,from,to){from=String(from||'USD');to=String(to||'TRY');if(from===to)return {r:1,day:''};
+  if(!FX||!FX.keys||!FX.keys.length)return null;var K=FX.keys,lo=0,hi=K.length-1,i=-1;day=String(day||'');
+  if(!/^\d{4}-\d\d-\d\d$/.test(day))return null;
+  while(lo<=hi){var mid=(lo+hi)>>1;if(K[mid]<=day){i=mid;lo=mid+1;}else hi=mid-1;}
+  if(i<0)i=0;if(gdGap(K[i],day)>10)return null;
+  var R=FX.rates[K[i]]||{},a=from==='USD'?1:+R[from],b=to==='USD'?1:+R[to];
+  if(!(a>0)||!(b>0))return null;return {r:b/a,day:K[i]};}
+/* aylık toplamlar: para birimine göre ürün ve kargo; defterin para birimine (cur) çevrilmiş tutar (yaklaşık) */
+function gdCalc(G,FX,cur){var M={},z=function(ym){return {ym:ym,n:0,by:{},conv:0,nc:0,miss:0};},tot=z('tot'),rows=(G&&G.rows)||[];
+  var mk=function(ym){return M[ym]||(M[ym]=z(ym));};
+  var add=function(o,x,ok){o.n++;var b=o.by[x.c]||(o.by[x.c]={p:0,s:0,n:0});b.p+=x.p;b.s+=x.s;b.n++;if(ok){o.conv+=x.cv;o.nc++;}};
+  rows.forEach(function(x){var R=gdRate(FX,x.oday||x.day,x.c,cur);x.r=R?R.r:0;x.rday=R?R.day:'';x.cv=R?yiR2((x.p+x.s)*R.r):0;
+    add(mk(x.day.slice(0,7)),x,!!R);add(tot,x,!!R);});
+  var ms=(G&&G.miss)||{};Object.keys(ms).forEach(function(ym){mk(ym).miss+=ms[ym];tot.miss+=ms[ym];});
+  var fin=function(o){o.conv=yiR2(o.conv);Object.keys(o.by).forEach(function(c){o.by[c].p=yiR2(o.by[c].p);o.by[c].s=yiR2(o.by[c].s);});return o;};
+  var months=Object.keys(M).sort().map(function(k){return fin(M[k]);});fin(tot);
+  var curs=Object.keys(tot.by).sort();
+  return {months:months,tot:tot,curs:curs,one:curs.length===1?curs[0]:'',all:tot.n>0&&tot.nc===tot.n,rows:rows,cur:cur};}
+/* muhasebe aylarıyla birleşim: [{ym, sn (Etsy satış sayısı), etsy (Etsy'de kalan), g (gider ayı ya da null)}] */
+function gdJoin(R,C){var map={};((R&&R.months)||[]).forEach(function(m){map[m.ym]={ym:m.ym,sn:m.n,etsy:m.etsy,g:null};});
+  ((C&&C.months)||[]).forEach(function(g){(map[g.ym]||(map[g.ym]={ym:g.ym,sn:0,etsy:0,g:null})).g=g;});
+  return Object.keys(map).sort().map(function(k){return map[k];});}
+/* Etsy satışlarının dökümü: maliyetli, bekleyen, eksik, iptal, Order Hub'da olmayan */
+function gdParts(X){X=X||{};var P=[(X.cost||0)+' maliyetli'];if(X['new'])P.push(X['new']+' henüz tedarikçiye verilmedi');if(X.miss)P.push(X.miss+' maliyeti girilmemiş');
+  if(X.canc)P.push(X.canc+' iptal');if(X.noHub)P.push(X.noHub+' Order Hub’da yok');if(X.noRid)P.push(X.noRid+' sipariş numarasız');return P;}
+function gdNum(v,d){v=+v;return isFinite(v)?v.toFixed(d).replace('.',','):'';}
+/* CSV bölümü: satır dizileri (yiCell ile yazılır) */
+function gdCsvRows(C,cur){var L=[['Ürün ve kargo maliyetleri (tedarikçi)']];
+  L.push(['Ay','Maliyetli sipariş','Ürün','Kargo','Toplam','Para birimi','≈ '+cur,'Maliyeti girilmemiş']);
+  C.months.forEach(function(m){var cs=Object.keys(m.by).sort();
+    if(!cs.length){L.push([yiMon(m.ym,true),'0','','','','','',String(m.miss)]);return;}
+    cs.forEach(function(c,k){var b=m.by[c];L.push([yiMon(m.ym,true),String(b.n),b.p,b.s,yiR2(b.p+b.s),c,k===0&&m.nc===m.n?m.conv:'',k===0?String(m.miss):'']);});});
+  C.curs.forEach(function(c,k){var b=C.tot.by[c];L.push(['Toplam',String(b.n),b.p,b.s,yiR2(b.p+b.s),c,k===0&&C.all?C.tot.conv:'',k===0?String(C.tot.miss):'']);});
+  L.push([]);L.push(['Sipariş bazında ('+C.rows.length+')']);
+  L.push(['Satış günü','Etsy sipariş no','Tedarikçiye sipariş günü','Ürün','Kargo','Para birimi','Kur','Kur günü','≈ '+cur]);
+  C.rows.forEach(function(x){var ok=x.r>0;L.push([gdDmy(x.day),x.id,gdDmy(x.oday),x.p,x.s,x.c,ok?gdNum(x.r,4):'',ok?gdDmy(x.rday):'',ok?x.cv:'']);});
+  return L;}
+function gdCsvNotes(C,cur,G,X){var N=['Ürün ve kargo maliyetleri: Order Hub’daki siparişlere girilen tedarikçi tutarları (Dropsure senkronu ya da elle). Ay, siparişin Etsy’deki satış günüdür (Türkiye saati); iptal edilen siparişler sayılmadı'+(G&&G.canc?' ('+G.canc+' iptal siparişte maliyet girilmiş)':'')+'.'];
+  if(X&&X.sales)N.push('Etsy satışlarıyla karşılaştırma: '+X.sales+' satış; '+gdParts(X).join(', ')+'.'+(X.noHub?' Order Hub’da olmayan siparişlerin maliyeti bu listede yok.':''));
+  if(C.tot.miss)N.push('Tedarikçiye verilmiş '+C.tot.miss+' siparişin maliyeti girilmemiş; maliyet toplamı eksik.');
+  var nx=C.rows.filter(function(x){return x.c!==cur;}),nok=nx.filter(function(x){return x.r>0;}).length;
+  if(nx.length)N.push(nok?'≈ '+cur+': Avrupa Merkez Bankası günlük referans kuruyla (Frankfurter) siparişin tedarikçiye verildiği güne, bilinmiyorsa satış gününe göre çevrildi; hafta sonu ve tatilde önceki iş günü. Yaklaşıktır: yasal kayıtta belgenin düzenlendiği günün TCMB döviz alış kuru kullanılır, muhasebecin yeniden hesaplar.'+(nok<nx.length?' '+(nx.length-nok)+' siparişin kuru bulunamadı; ≈ sütunu boş.':'')
+    :'≈ '+cur+' sütunu boş: kur alınamadı. Order Hub’da Muhasebe sayfasını açıp kurlar yüklendikten sonra CSV’yi yeniden indir.');
+  N.push('Bu tutarlar fatura ya da dekont yerine geçmez; tedarikçinin belgelerini muhasebecine ayrıca ver.');return N;}
+
+/* ---------- v101 kur (tarayıcı): yıl başına tek istek, yalnız bellekte ---------- */
+var GD_FX={};
+function gdFxUrl(year,today){var y=+year,end=y+'-12-31';if(today&&today<end)end=today;return 'https://api.frankfurter.dev/v1/'+y+'-01-01..'+end+'?base=USD&symbols='+GD_SYM;}
+function gdFxGet(year){var e=GD_FX[+year];return e&&e.st==='ok'?e.fx:null;}
+/* kur yüklemesini başlatır; sayfa beklemeyi bırakmışsa (late) yükleme bitince bir kez yeniden çizer */
+function gdFxEnsure(year){year=+year;var e=GD_FX[year];if(e)return e;e=GD_FX[year]={st:'wait',late:false};
+  e.p=fetch(gdFxUrl(year,gdDay(Date.now()))).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(function(j){var fx=gdFxPrep(j);if(!fx)throw new Error('kur yok');e.fx=fx;e.st='ok';})
+    .catch(function(){e.st='err';})
+    .then(function(){if(e.late){e.late=false;try{if(S.view==='muhasebe')render();}catch(x){}}});
+  return e;}
+
+/* ---------- v101 kart (tarayıcı) ---------- */
+function gdCard(R,cur,G,C,fst,X){var f=function(n){return fxM(n,cur);},one=C.one,fo=function(n){return fxM(n,one||cur);},T=C.tot,b=one?T.by[one]:null;
+  var h='<div class="card" id="yiGd"><h3>📦 Ürün ve kargo maliyetleri <span class="hint">'+esc(R.year)+' · tedarikçiye ödenen</span></h3>';
+  var conv=C.all&&one!==cur?' <small class="hint">≈ '+esc(f(T.conv))+'</small>':'';
+  h+='<div class="gd-sum">'+(b?'<span>Toplam <b>'+esc(fo(b.p+b.s))+'</b>'+conv+'</span><span>Ürün <b>'+esc(fo(b.p))+'</b></span><span>Kargo <b>'+esc(fo(b.s))+'</b></span>'
+      :'<span>Toplam '+(C.all?'<b>≈ '+esc(f(T.conv))+'</b>':'<b>—</b>')+'</span>')
+    +'<span><b>'+T.n+'</b> sipariş</span>'+(T.miss?'<span class="chip r">'+T.miss+' siparişin maliyeti yok</span>':'')+'</div>';
+  var pend=X&&X.sales?X.noHub+X.miss+X['new']:T.miss;
+  if(C.all&&R.tot.etsy)h+='<p style="margin:0 0 8px">Etsy’de kalan − ürün ve kargo ≈ <b>'+esc(f(R.tot.etsy-T.conv))+'</b> <span class="hint">kaba kâr: vergiler, iade edilen siparişin maliyeti ve diğer giderler hariç'+(pend?'; maliyeti burada olmayan '+pend+' sipariş de düşülmedi':'')+'</span></p>';
+  if(X&&X.sales){var why1=[],bad=X.noHub||X.miss;if(X.noHub)why1.push('Order Hub’da olmayan '+X.noHub+' siparişin maliyeti burada yok (Order Hub’dan önceki ya da dışarıda işlenen); muhasebecine ayrıca bildir.');
+    if(X.miss)why1.push(X.miss+' siparişin ürün ve kargo maliyetini yazınca buraya eklenir.');
+    if(!why1.length&&X['new'])why1.push('Henüz tedarikçiye verilmemiş siparişlerin maliyeti yazıldıkça eklenir.');
+    var ln='Etsy’de '+esc(R.year)+' yılında <b>'+X.sales+'</b> satış: '+esc(gdParts(X).join(' · '))+'.';
+    h+=(bad?'<div class="box note" style="margin-bottom:10px">':'<p class="hint" style="margin:0 0 8px">')+ln+(why1.length?' '+esc(why1.join(' ')):'')+(bad?'</div>':'</p>');}
+  else if(T.miss)h+='<div class="box note" style="margin-bottom:10px">Tedarikçiye verilmiş '+T.miss+' siparişin maliyeti girilmemiş; toplam eksik. Siparişin ürün ve kargo maliyetini yazınca buraya eklenir.</div>';
+  if(fst==='wait')h+='<p class="hint" style="margin:0 0 8px">Kurlar yükleniyor…</p>';
+  else if(fst==='err'&&C.rows.some(function(x){return x.c!==cur;}))h+='<div class="box note" style="margin-bottom:10px">Günlük kurlar alınamadı; tutarlar yalnız kendi para biriminde. <button type="button" class="sm" data-a="gdFxRetry">Yeniden dene</button></div>';
+  var J=gdJoin(R,C).filter(function(r){return r.g||r.sn;}),cell=function(v,fn){return v==null?'—':esc(fn(v));};
+  var row=function(r){var g=r.g,ok=g&&g.n&&g.nc===g.n,bb=g&&one?g.by[one]:null,net=ok?yiR2(r.etsy-g.conv):null;
+    return '<tr><td>'+esc(yiMon(r.ym))+'</td><td class="num">'+(g?g.n:0)+(g&&g.miss?' <span class="w" title="'+g.miss+' siparişin maliyeti girilmemiş">+'+g.miss+'?</span>':'')+'</td>'
+      +'<td class="num">'+cell(bb?bb.p:null,fo)+'</td><td class="num">'+cell(bb?bb.s:null,fo)+'</td>'
+      +'<td class="num">'+cell(ok?g.conv:null,f)+'</td><td class="num">'+esc(f(r.etsy))+'</td>'
+      +'<td class="num'+(net!=null&&net<0?' neg':'')+'">'+cell(net,f)+'</td></tr>';};
+  var tb=b||C.all?'<div class="tscroll"><table class="ft fxp gd-tb"><thead><tr><th>Ay</th><th>Sipariş</th><th>Ürün</th><th>Kargo</th><th>Toplam ≈ '+esc(FXSYM[cur]||cur)+'</th><th>Etsy’de kalan</th><th>Kalan − maliyet</th></tr></thead><tbody>'
+    +J.map(row).join('')+'</tbody><tfoot><tr><td>Toplam</td><td class="num">'+T.n+'</td><td class="num">'+cell(b?b.p:null,fo)+'</td><td class="num">'+cell(b?b.s:null,fo)+'</td>'
+    +'<td class="num">'+cell(C.all?T.conv:null,f)+'</td><td class="num">'+esc(f(R.tot.etsy))+'</td><td class="num">'+cell(C.all?yiR2(R.tot.etsy-T.conv):null,f)+'</td></tr></tfoot></table></div>':'';
+  var why='<details style="margin-top:10px"><summary><b>Nasıl hesaplanıyor?</b></summary><ul class="og-why">'
+    +'<li>Kaynak: Order Hub’daki siparişlere yazılan ürün ve kargo maliyeti (Dropsure senkronu ya da elle). Alıcı adı ve adresi okunmaz.</li>'
+    +'<li>Ay, siparişin Etsy’deki satış günüdür (Türkiye saati). İptal edilen siparişler sayılmaz'+(G.canc?' ('+G.canc+' iptal siparişte maliyet girilmiş)':'')+'. “+N?”: o ay tedarikçiye verilmiş ama maliyeti yazılmamış sipariş.</li>'
+    +(C.rows.some(function(x){return x.c!==cur;})?'<li>≈ '+esc(FXSYM[cur]||cur)+': her sipariş, tedarikçiye verildiği günün (bilinmiyorsa satış gününün) Avrupa Merkez Bankası referans kuruyla çevrilir; hafta sonu ve tatilde önceki iş günü. Yaklaşıktır: yasal kayıtta belgenin düzenlendiği günün TCMB döviz alış kuru kullanılır, muhasebecin yeniden hesaplar. Bugünkü kurla toplamak yanlış olur, çünkü kur yıl içinde değişti.</li>':'')
+    +'<li>Kalan − maliyet: Etsy’nin kesintilerinden sonra kalan paradan tedarikçiye ödenen çıkınca kalan; vergiler, iade edilen siparişin maliyeti ve diğer giderler (ambalaj, abonelik…) hariç kaba bir kâr.</li>'
+    +'<li>Bu liste fatura yerine geçmez. Muhasebe CSV’sinde sipariş numaralarıyla ayrı bölüm var; tedarikçinin fatura ya da dekontlarıyla karşılaştırılabilir.</li></ul></details>';
+  return h+tb+why+'</div>';}
+ACT.gdFxRetry=function(){var c=S._yiCur||{};if(c.year)delete GD_FX[+c.year];render();};
+var GD_LI='<li><b>Gider belgelerin:</b> ürün alışı, kargo ve diğer harcamaların faturaları ya da dekontları.</li>';
+/* Muhasebe sayfası: kart aylık tablonun altına (yatanlar listesinden, banka kartından ya da "Muhasebecine ver"den önce) */
+if(VIEW.muhasebe){var __yiM101=VIEW.muhasebe;
+  VIEW.muhasebe=async function(){var h=await __yiM101.apply(this,arguments);
+    try{var c=S._yiCur||{};if(typeof h!=='string'||!c.store)return h;
+      var F=S.fin&&S.fin[c.store],data=F&&F.snapshot&&F.snapshot.data;if(!data||!(data.ledger||[]).length)return h;
+      var G=gdRows(S.orders,c.store,c.year);if(!G.rows.length&&!G.nMiss)return h;
+      var mk=['<details class="card"><summary><b>Bankana yatanlar</b>','<div class="card" id="yiBank">','<div class="card"><h3>Muhasebecine ver</h3>'],i=-1;
+      mk.forEach(function(m){var j=h.indexOf(m);if(j>=0&&(i<0||j<i))i=j;});if(i<0)return h;
+      var cur=fxCurOf(data),need=G.rows.some(function(x){return x.c!==cur;}),e=need?gdFxEnsure(c.year):{st:'ok',fx:null};
+      if(e.st==='wait'){await Promise.race([e.p,new Promise(function(r){setTimeout(r,3000);})]);if(e.st==='wait')e.late=true;}
+      var R=yiCalc(data.ledger,c.year),C=gdCalc(G,e.st==='ok'?e.fx:null,cur);
+      h=h.slice(0,i)+gdCard(R,cur,G,C,e.st,gdRecon(data.ledger,G,c.year))+h.slice(i);
+      if(G.rows.length)h=h.replace(GD_LI,GD_LI.replace('</li>',' Order Hub’daki ürün ve kargo maliyetleri CSV’de ayrı bölümde; sipariş numaralarıyla belgelerle karşılaştırabilirsin.</li>'));}catch(e){}
+    return h;};}
+/* Muhasebe CSV'si: "Notlar"dan önce ürün ve kargo bölümü, notların sonuna açıklama */
+var __yiCsv101=yiCsv;
+yiCsv=function(store,R,cur,o){var s=__yiCsv101.apply(this,arguments);
+  try{if(!R||!R.year)return s;var G=gdRows(S.orders,store,R.year);if(!G.rows.length&&!G.nMiss)return s;
+    var C=gdCalc(G,gdFxGet(R.year),cur),L=s.split('\r\n'),i=L.indexOf(yiCell('Notlar'));if(i<0)return s;
+    var add=gdCsvRows(C,cur).map(function(r){return r.map(yiCell).join(';');});add.push('');
+    L.splice.apply(L,[i,0].concat(add));
+    var F=S.fin&&S.fin[store],LG=F&&F.snapshot&&F.snapshot.data&&F.snapshot.data.ledger,X=Array.isArray(LG)?gdRecon(LG,G,R.year):null;
+    var j=L.length&&L[L.length-1]===''?L.length-1:L.length;L.splice.apply(L,[j,0].concat(gdCsvNotes(C,cur,G,X).map(yiCell)));
+    return L.join('\r\n');}catch(e){return s;}};
+
+/* ---------- menü, arama, harita, yenilik ---------- */
+var __gdPP=palPages;palPages=function(){var r=__gdPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('chart'),label:'Ürün ve kargo maliyetleri (muhasebe gideri, ay ay, o günün kuruyla TL)',
+  kw:'gider giderler maliyet urun maliyeti kargo maliyeti tedarikci dropsure alis fatura dekont kur doviz dolar tl kar muhasebe cogs',run:function(){goView('muhasebe');}});}catch(e){}return r;};
+var __gdHR=hrItems;hrItems=function(){var L=__gdHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Para'&&Array.isArray(x[1]);})[0]||L[0];
+  if(g&&Array.isArray(g[1]))g[1].push(['📦','Ürün ve kargo gideri','Tedarikçiye ödenen ürün ve kargo maliyetleri ay ay, o günün kuruyla yaklaşık TL ve kaba kâr; muhasebe CSV’sinde sipariş numaralarıyla.',function(){goView('muhasebe');},'gider maliyet urun kargo tedarikci kur muhasebe']);}}catch(e){}return L;};
+try{OH_NEWS.push([101,'📦','Muhasebe’de ürün ve kargo gideri','Muhasebe sayfasında yeni kart: siparişlerine yazılan ürün ve kargo maliyetleri ay ay, her biri o günün kuruyla yaklaşık TL; Etsy’de kalan paradan düşünce kaba kâr. Maliyeti eksik siparişler işaretli. Muhasebe CSV’sinde sipariş numaralarıyla ayrı bölüm var.','muhasebe']);}catch(e){}
 </script>
 </body>
 </html>
