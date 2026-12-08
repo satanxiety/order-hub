@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-Lj8amMmnLcP2RiuKTcB33nWxWyjXmaQUgKxaK92FBAE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-Lz+i8c3cmK8SOmsuHzH73+S+J9MLG13Xh0f4Gmq1d1M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -12370,6 +12370,278 @@ if(typeof rbSug==='function'){var __wrRS=rbSug;rbSug=function(){var L=__wrRS.app
     var q=S.role==='admin'?'Öğrencimin değişiklik sonuçlarını nasıl yorumlarım?':'Bu hafta hangi tek değişikliği yapmalıyım?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
 try{OH_NEWS.push([71,'🔁','Haftalık rutin','Koçluk › Haftalık rapor’un üstünde 20 dakikalık rutin: rakamlar ve geçen haftayla kıyas, zayıf ilan, Etsy uyarıları, önümüzdeki 3 hafta, tek değişiklik. Değişiklik günlüğü önceki rakamı tutar, 30 gün sonra sonucu sorar.','sCheck'],
   [71,'🧪','Öğrencinin değişiklik günlüğü','Öğrencinin Haftalık rapor sekmesinde rutin durumu ve günlük: hangi ilanda ne değiştirdi, önce / sonra görüntüleme, kararı. Haftalık özette haftanın değişikliği ve sonuçları.','mentor']);}catch(e){}
+/* ================= v72 (08.12.2026): 🧭 Öz-denetim ve algı farkı ================= */
+/* Araştırma 12 (md/ilerleme/hub/arastirma/12-oz-denetim-ve-algi-farki.md). Mentörün denetimi (10 başlık, 1-5) vardı; öğrencinin kendi gözünden
+   puanı yoktu. Harvard (Bohnet ve ark.): yöneticinin puanı öz-değerlendirmeye yaslanıyor, gizlenince bu bağ zayıflıyor (Lattice: değerlendirme
+   bitene kadar gösterme). 360 raporları: kendine belirgin yüksek = kör nokta, belirgin düşük = gizli güç. Yaşam çarkı: 30-90 günde bir yeniden puanla.
+   1) Öğrenci, Koçluk › Mağaza denetimi'nin başında aynı 10 başlığı 1-5 puanlar (en az 5; bilmediğini "?" bırakır), tek genel not.
+      Form boş gelir; aynı gün yeniden kaydederse o günkü kaydı düzenler (zamanı yenilenir).
+   2) Öz-denetim, ondan sonra kaydedilen ilk mentör denetimiyle (45 gün içinde) eşleşir: başlık başına fark, genel fark yüzdesi (hub kuralı),
+      kör noktalar ve gizli güçler (2+ puan), çark grafiği (öğrenci, mentör, öğrencinin önceki öz-denetimi) ve tablo.
+   3) Mentör: denetim formunun üstünde "öz-denetim hazır"; puanlar mentör yeni denetimi kaydedince açılır (çapa etkisi); "Yine de göster".
+   4) Bugün kartı: mağazası olan öğrenciye hiç yoksa "Mağazanı kendin puanla", 30 günden eskiyse "yenile" (hub kuralı); kayıt seriye sayılır (bgMark 'oz').
+   5) Haftalık özet: o hafta öz-denetim yapıldıysa öne çıkan; son 45 günde eşleşmiş karşılaştırmada kör nokta Dikkat'e (görüşme gündemine de geçer).
+   Veri öğrencinin 'yol' planında oz alanı: {e:[{id,at,s:{başlık:1-5},n}]}, en çok 8 kayıt, 4 bin karakter; sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.oz-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.oz-head h3{margin:0}
+.oz-rows{margin-top:4px}
+.oz-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.oz-row:first-child{border-top:0}
+.oz-l{min-width:0}.oz-l b{display:block;font-size:var(--f-s);overflow-wrap:anywhere}
+.oz-l details{margin-top:2px;font-size:var(--f-xs);color:var(--mute)}
+.oz-l summary{cursor:pointer;width:max-content;max-width:100%}
+.oz-l details p{margin:4px 0 0;color:var(--ink-2);line-height:1.45}
+.oz-sc{display:flex;gap:4px}
+.oz-sc button{width:40px;min-width:40px;min-height:40px;padding:0;border-radius:10px;border:2px solid var(--line-2);background:var(--surface);color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums;cursor:pointer}
+.oz-sc button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc-text);color:var(--on-acc)}
+.oz-sc button.oz-x{font-weight:600;color:var(--mute)}
+.oz-sc button.oz-x[aria-pressed="true"]{background:var(--surface-2);border-color:var(--ink-2);color:var(--ink)}
+.oz-sc button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:560px){.oz-row{grid-template-columns:minmax(0,1fr)}.oz-sc button{flex:1 1 0;width:auto;min-width:0}}
+.oz-cnt{font-size:var(--f-s);color:var(--mute);font-variant-numeric:tabular-nums}
+.oz-nl{display:block;margin-top:10px;font-size:var(--f-s);font-weight:600}
+.oz-nl textarea{margin-top:4px;width:100%;box-sizing:border-box}
+.oz-cmp{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.oz-cmp h4{margin:12px 0 0;font-size:var(--f-m)}
+.oz-sum{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center}
+.oz-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:12px 18px;align-items:start;margin-top:10px}
+@media (max-width:760px){.oz-grid{grid-template-columns:minmax(0,1fr)}}
+.oz-rd{width:100%;max-width:340px;height:auto;display:block;margin:0 auto;overflow:visible}
+.oz-rd .ax{stroke:var(--line-2);stroke-width:1}
+.oz-rd .rg{fill:none;stroke:var(--line);stroke-width:1}
+.oz-rd .lb{fill:var(--ink-2);font-size:11px}
+.oz-rd .sv{fill:var(--acc);fill-opacity:.3;stroke:var(--acc-text);stroke-width:2.2;stroke-linejoin:round}
+.oz-rd .mv{fill:var(--orange);fill-opacity:.12;stroke:var(--orange);stroke-width:2.2;stroke-linejoin:round}
+.oz-rd .pv{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 3;stroke-linejoin:round}
+.oz-lg{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:var(--f-xs);color:var(--ink-2);justify-content:center;margin-top:4px}
+.oz-lg i{display:inline-block;width:16px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.oz-lg .s{border-color:var(--acc-text)}.oz-lg .m{border-color:var(--orange)}.oz-lg .p{border-top:2px dashed var(--mute)}
+.oz-tbw{overflow-x:auto;min-width:0}
+.oz-tb{width:100%;border-collapse:collapse;font-size:var(--f-s)}
+.oz-tb th,.oz-tb td{padding:6px 8px;border-bottom:1px solid var(--line-2);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.oz-tb th:first-child,.oz-tb td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere}
+.oz-tb td.g{color:var(--green);font-weight:700}.oz-tb td.y{color:var(--orange);font-weight:700}.oz-tb td.r{color:var(--red);font-weight:800}
+.oz-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.oz-list li{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;font-size:var(--f-s);overflow-wrap:anywhere}
+.oz-list .sm{padding:2px 10px;min-height:32px}
+.oz-note{margin-top:10px;padding:8px 10px;border-radius:var(--r);background:var(--surface-2);font-size:var(--f-s);white-space:pre-wrap;overflow-wrap:anywhere}
+.oz-wait{margin-top:10px;padding:10px 12px;border-radius:var(--r);background:var(--surface-2);font-size:var(--f-s);overflow-wrap:anywhere}
+.oz-src{margin-top:10px;font-size:var(--f-xs);color:var(--mute)}
+.oz-more>summary{cursor:pointer;margin-top:10px;font-weight:600}
+`;document.head.appendChild(st);})();
+
+/* ---------- öz-denetim hesapları (saf) ---------- */
+var OZ_MAXB=4000,OZ_KEEP=8,OZ_MIN=5,OZ_NMIN=3,OZ_PAIR=45,OZ_REDO=30,OZ_DIK=45,OZ_ID=/^o[a-z0-9]{4,14}$/;
+/* çarkta kısa adlar (başlık anahtarı → ad) */
+var OZ_SH={thumb:'Görseller',title:'Başlık',tags:'Etiketler',desc:'Açıklama',price:'Fiyat',brand:'Vitrin',policy:'Kargo',reviews:'Yorumlar',ads:'Reklam',range:'Çeşitlilik'};
+/* not: satır sonu kalır (en çok iki boş satır), diğer kontrol karakterleri boşluk olur */
+function ozLine(s,n){return String(s==null?'':s).replace(/\r\n?/g,'\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g,' ').replace(/ {2,}/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,n||300);}
+function ozT(iso){var m=Date.parse(String(iso==null?'':iso));return isNaN(m)?null:m;}
+/* zaman: yalnız tarih + saat içeren ISO kabul edilir, UTC'ye çevrilir */
+function ozIso(iso){var s=String(iso==null?'':iso),m=ozT(s);if(m==null||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s))return '';try{return new Date(m).toISOString();}catch(e){return '';}}
+/* puanlar: yalnız denetim başlıkları, 1-5 tam sayı ("3" de olur) */
+function ozScores(x){var o={},n=0;if(!x||typeof x!=='object'||Array.isArray(x))return {o:o,n:0};
+  dnCats().forEach(function(c){var k=c[0];if(!Object.prototype.hasOwnProperty.call(x,k))return;var v=x[k];
+    if(typeof v==='string'&&/^\s*[1-5]\s*$/.test(v))v=+v;if(typeof v==='number'&&v>=1&&v<=5&&Math.round(v)===v){o[k]=v;n++;}});
+  return {o:o,n:n};}
+function ozEnt(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;var id=String(x.id==null?'':x.id),at=ozIso(x.at);
+  if(!OZ_ID.test(id)||!at)return null;var sc=ozScores(x.s);if(!sc.n)return null;
+  var o={id:id,at:at,s:sc.o},n=ozLine(x.n,300);if(n)o.n=n;return o;}
+/* eski önce (zaman, sonra kimlik); aynı kimlikte sonuncusu; sınır ve bütçe eskiden keser */
+function ozNorm(x){var d={e:[]};if(!x||typeof x!=='object'||Array.isArray(x))return d;
+  var by=Object.create(null);(Array.isArray(x.e)?x.e:[]).slice(-60).forEach(function(e){var o=ozEnt(e);if(o)by[o.id]=o;});
+  d.e=Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){return a.at<b.at?-1:a.at>b.at?1:a.id<b.id?-1:a.id>b.id?1:0;}).slice(-OZ_KEEP);
+  while(d.e.length&&JSON.stringify(d).length>OZ_MAXB)d.e.shift();
+  return d;}
+function ozOf(P){return ozNorm(P&&P.oz);}
+function ozLast(Z){var E=(Z&&Z.e)||[];return E.length?E[E.length-1]:null;}
+function ozPrev(Z,e){var E=(Z&&Z.e)||[],i=e?E.indexOf(e):-1;return i>0?E[i-1]:null;}
+function ozCnt(e){return e&&e.s?Object.keys(e.s).length:0;}
+function ozAvg(e){var K=e&&e.s?Object.keys(e.s):[];if(!K.length)return null;var t=0;K.forEach(function(k){t+=e.s[k];});return t/K.length;}
+function ozDay(e){return e?dnTR(e.at):'';}
+/* mentörün puanları {başlık: 1-5} */
+function ozMScores(a){var o={};dnCats().forEach(function(c){var v=dnScore(a,c[0]);if(v)o[c[0]]=v;});return o;}
+/* eşleşme: yeniden eskiye her mentör denetimi için, denetimden önce (ya da aynı anda) yapılmış son öz-denetim; en çok 45 gün önce.
+   İlk bulunan çift döner. prev: o öz-denetimden önceki öz-denetim (çarkta kesikli); latest: çift en son denetime mi ait */
+function ozPair(audits,Z){var A=dnSort(audits),E=(Z&&Z.e)||[];
+  for(var i=0;i<A.length;i++){var a=A[i],ta=ozT(a.at);if(ta==null)continue;
+    for(var j=E.length-1;j>=0;j--){var to=ozT(E[j].at);if(to==null||to>ta)continue;
+      if((ta-to)/864e5<=OZ_PAIR)return {a:a,o:E[j],prev:j>0?E[j-1]:null,latest:i===0};
+      break;}}
+  return null;}
+/* bekleyen: son öz-denetimden sonra (ya da hiç) mentör denetimi yok; karşılaştırma sonraki denetimde */
+function ozPend(audits,Z){var e=ozLast(Z);if(!e)return null;var a=dnSort(audits)[0],te=ozT(e.at),ta=a?ozT(a.at):null;return ta!=null&&ta>=te?null:e;}
+/* fark: başlık başına öğrenci − mentör (ikisi de puanlıysa). Renk: 0 yeşil, 1 turuncu, 2+ kırmızı.
+   Genel fark yüzdesi = ortalama mutlak fark ÷ 5 × 100 (hub kuralı), 3'ten az ortak başlıkta yok; renk eşikleri Schoox varsayılanı (≤10, 11-24, 25+).
+   Kör nokta: öğrenci 2+ yüksek; gizli güç: 2+ düşük (360 raporları; Primalogik eşiği 5'lik ölçekte 1,67) */
+function ozGap(a,o){var R=[],n=0,sa=0,sd=0;
+  dnCats().forEach(function(c){var k=c[0],s=o&&o.s&&Object.prototype.hasOwnProperty.call(o.s,k)?o.s[k]:0,m=dnScore(a,k),d=s&&m?s-m:null;
+    if(d!=null){n++;sa+=Math.abs(d);sd+=d;}
+    R.push({k:k,l:c[1],s:s,m:m,d:d,lv:d==null?'':Math.abs(d)>=2?'r':d===0?'g':'y'});});
+  var pct=n>=OZ_NMIN?Math.round(sa/n/5*100):null;
+  return {R:R,n:n,avg:n?sa/n:null,bias:n?sd/n:null,pct:pct,cls:pct==null?'':pct<=10?'g':pct<=24?'y':'r',
+    blind:R.filter(function(r){return r.d!=null&&r.d>=2;}).sort(function(x,y){return y.d-x.d;}),
+    hidden:R.filter(function(r){return r.d!=null&&r.d<=-2;}).sort(function(x,y){return x.d-y.d;})};}
+function ozBiasTxt(g,admin){if(!g||g.bias==null||g.n<OZ_NMIN)return '';var b=g.bias;
+  if(b>=0.5)return admin?'Öğrenci genelde kendine senden yüksek veriyor.':'Genelde kendine mentöründen yüksek veriyorsun.';
+  if(b<=-0.5)return admin?'Öğrenci genelde kendine senden düşük veriyor.':'Genelde kendine mentöründen düşük veriyorsun.';
+  /* ortalama eğilim yok ama fark büyükse iki yönlüdür: "yakın" demek yanıltır */
+  if(g.pct!=null&&g.pct>10)return admin?'Farklar iki yönde: öğrenci bazı başlıklarda kendine yüksek, bazılarında düşük vermiş.':'Farklar iki yönde: bazı başlıklarda kendine yüksek, bazılarında düşük vermişsin.';
+  return admin?'Genelde yakın puanlıyorsunuz.':'Genelde mentörünle yakın puanlıyorsunuz.';}
+function ozName(r){var c=r&&DN_CAT[r.k];return c?c.n:String((r&&r.l)||'');}
+/* yenileme: hiç yoksa ilk; son öz-denetim 30 gün ve daha eskiyse yenile (hub kuralı; çark araçları 30-90 gün) */
+function ozDue(Z,t){var e=ozLast(Z);if(!e)return {k:'first',age:null};var age=dnDiff(ozDay(e),t);return age!=null&&age>=OZ_REDO?{k:'redo',age:age}:null;}
+/* Bugün kartı (öğrenci): yalnız mağazası olana; kayıt sayfada, seriye bgMark('oz') ile */
+function ozTaskAdd(T,c){var z=c&&c.oz;if(!z||!z.shop||!z.due||T.some(function(o){return o.k==='oz';}))return T;T=T.slice();
+  T.push(z.due.k==='first'
+    ?{k:'oz',ic:'🧭',t:'Mağazanı kendin puanla',d:'10 başlık, 5 dakika: kendi gözünle 1-5 ver. Mentörünün sonraki denetiminde ikisi yan yana çıkar; farkları görüşmede konuşursunuz.',pri:8,v:'sAudit',b:'Puanla'}
+    :{k:'oz',ic:'🧭',t:'Öz-denetimini yenile',d:'Son öz-denetimin '+z.due.age+' gün önce. Aynı 10 başlığı yeniden puanla; çarkta öncekiyle üst üste görünür.',pri:9,v:'sAudit',b:'Puanla'});
+  T.sort(function(a,b){return a.pri-b.pri;});return T;}
+/* haftalık özet: o hafta yapılan öz-denetim; son 45 gündeki denetimle eşleşmiş karşılaştırmanın kör noktaları */
+function ozDig(audits,Z,t){if(!Z)return null;var p=ozPair(audits,Z),g=p?ozGap(p.a,p.o):null,age=p?dnDiff(dnTR(p.a.at),t):null;
+  return {E:Z.e.slice(),p:p,g:g,fresh:age!=null&&age>=0&&age<=OZ_DIK};}
+function ozNoteAdd(N,z,R){if(!N||!z)return N;R=R||{};var a=R.a||'',b=R.b||a;
+  if(a){var w=z.E.filter(function(e){var d=ozDay(e);return d>=a&&d<=b;});
+    if(w.length){var e=w[w.length-1];N.w.push(['🧭','Öz-denetim yaptı ('+ozCnt(e)+' başlık, ort. '+dnN(ozAvg(e),1)+' / 5)']);}}
+  if(z.g&&z.fresh&&z.g.blind.length){var r=z.g.blind[0];
+    N.c.push(['🧭','Algı farkı: '+dnCap(ozName(r))+' (öz-denetim '+r.s+', mentör '+r.m+')'+(z.g.blind.length>1?' · +'+(z.g.blind.length-1)+' başlık':'')]);}
+  return N;}
+
+/* ---------- ortak çizim ---------- */
+function ozKeep(){var y=window.scrollY||0;return Promise.resolve(render()).then(function(){try{window.scrollTo(0,y);}catch(e){}});}
+function ozWho(){try{return akWho();}catch(e){return '';}}
+/* çark: başlık başına bir eksen, 1-5 halkalar; seriler [{c:'sv'|'mv'|'pv', v:{başlık:puan}}], puansız başlık merkezde */
+function ozRadar(L,title){var C=dnCats(),n=C.length;if(n<3)return '';var W=340,H=300,cx=170,cy=150,R=100;
+  function pt(i,v){var a=-Math.PI/2+2*Math.PI*i/n,r=R*v/5;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+  function f(x){return String(Math.round(x*10)/10);}
+  function poly(cls,fn){return '<polygon class="'+cls+'" points="'+C.map(function(c,i){var p=pt(i,fn(c[0]));return f(p[0])+','+f(p[1]);}).join(' ')+'"/>';}
+  var h='<svg class="oz-rd" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(title||'Öz-denetim çarkı')+'">';
+  [1,2,3,4,5].forEach(function(v){h+=poly('rg',function(){return v;});});
+  C.forEach(function(c,i){var p=pt(i,5),q=pt(i,5.9),cs=Math.cos(-Math.PI/2+2*Math.PI*i/n),an=cs>0.3?'start':cs<-0.3?'end':'middle';
+    h+='<line class="ax" x1="'+cx+'" y1="'+cy+'" x2="'+f(p[0])+'" y2="'+f(p[1])+'"/>'
+      +'<text class="lb" x="'+f(q[0])+'" y="'+f(q[1]+4)+'" text-anchor="'+an+'">'+esc(OZ_SH[c[0]]||c[1])+'</text>';});
+  (L||[]).forEach(function(s){var V=s.v||{};h+=poly(s.c,function(k){var v=V[k];return v>=1&&v<=5?v:0;});});
+  return h+'</svg>';}
+function ozLegend(L,admin){var N={sv:admin?'Öğrenci':'Sen',mv:admin?'Sen (denetim)':'Mentörün',pv:admin?'Öğrencinin önceki öz-denetimi':'Önceki öz-denetimin'},K={sv:'s',mv:'m',pv:'p'};
+  return '<div class="oz-lg">'+L.slice().reverse().map(function(s){return '<span><i class="'+K[s.c]+'" aria-hidden="true"></i>'+esc(N[s.c])+'</span>';}).join('')+'</div>';}
+/* öğrenciye ders ya da sayfa düğmesi (denetim başlığının yardımı, v68) */
+function ozHelpBtn(k){var c=DN_CAT[k]||{};if(c.ak)return '<button type="button" class="sm" data-a="akGo" data-id="'+esc(c.ak)+'">🎓 '+esc(c.b)+'</button>';
+  if(c.a)return '<button type="button" class="sm" data-a="'+esc(c.a)+'">'+esc(c.b)+'</button>';
+  if(c.v)return '<button type="button" class="sm" data-v="'+esc(c.v)+'">'+esc(c.b)+'</button>';return '';}
+/* karşılaştırma. p: {a (mentör denetimi ya da null), o (öz-denetim), prev}. early: öz-denetim denetimden sonra (mentör erken açtı) */
+function ozCmpHTML(p,admin,early){var a=p.a,o=p.o,g=a?ozGap(a,o):null,L=[];
+  if(p.prev)L.push({c:'pv',v:p.prev.s});if(a)L.push({c:'mv',v:ozMScores(a)});L.push({c:'sv',v:o.s});
+  var who=admin?'Öğrenci':'Sen',h='<div class="oz-cmp">';
+  if(g){h+='<div class="oz-sum">'+(g.pct!=null?'<span class="chip '+g.cls+'" style="font-size:14px">Algı farkı %'+g.pct+'</span>':'<span class="chip">Ortak başlık az</span>')
+      +'<span class="hint">Öz-denetim '+esc(dnDate(ozDay(o)))+' · '+(admin?'denetimin':'mentörün denetimi')+' '+esc(dnDate(dnTR(a.at)))+' · '+g.n+' ortak başlık</span></div>';
+    var bt=ozBiasTxt(g,admin);if(bt)h+='<div class="hint" style="margin-top:4px">'+esc(bt)+'</div>';
+    if(early)h+='<div class="hint" style="margin-top:4px;color:var(--orange)">Bu öz-denetim '+esc(dnDate(dnTR(a.at)))+' denetiminden sonra yapıldı: öğrenci o puanları görmüş olabilir.</div>';
+    else if(!p.latest)h+='<div class="hint" style="margin-top:4px">Bu karşılaştırma '+esc(dnDate(dnTR(a.at)))+' denetimine ait; daha yeni denetimlerden önce öz-denetim yapılmadı.</div>';}
+  else h+='<div class="oz-sum"><span class="chip">'+ozCnt(o)+' başlık · ort. '+dnN(ozAvg(o),1)+' / 5</span><span class="hint">'+esc(dnDate(ozDay(o)))+(p.prev?' · kesikli çizgi '+esc(dnDate(ozDay(p.prev))):'')+'</span></div>';
+  var t='<table class="oz-tb"><thead><tr><th>Başlık</th><th>'+who+'</th>'+(a?'<th>'+(admin?'Sen':'Mentör')+'</th><th>Fark</th>':(p.prev?'<th>Önceki</th>':''))+'</tr></thead><tbody>';
+  if(g)t+=g.R.map(function(r){return '<tr><td>'+esc(r.l)+'</td><td>'+(r.s||'—')+'</td><td>'+(r.m||'—')+'</td><td class="'+r.lv+'">'+(r.d==null?'—':r.d>0?'+'+r.d:String(r.d))+'</td></tr>';}).join('');
+  else t+=dnCats().map(function(c){var v=o.s[c[0]],q=p.prev?p.prev.s[c[0]]:0;return '<tr><td>'+esc(c[1])+'</td><td>'+(v||'—')+'</td>'+(p.prev?'<td>'+(q||'—')+'</td>':'')+'</tr>';}).join('');
+  t+='</tbody></table>';
+  h+='<div class="oz-grid"><div>'+ozRadar(L,(admin?'Öğrencinin':'Senin')+' öz-denetim çarkı')+ozLegend(L,admin)+'</div><div class="oz-tbw">'+t+'</div></div>';
+  if(g){
+    if(g.blind.length)h+='<h4>🙈 '+(admin?'Kör noktalar: öğrenci kendine 2+ puan yüksek vermiş':'Kendine mentöründen 2+ puan yüksek verdiğin başlıklar')+'</h4><ul class="oz-list">'
+      +g.blind.map(function(r,i){return '<li><span><b>'+esc(dnCap(ozName(r)))+'</b> · '+(admin?'öğrenci ':'sen ')+r.s+', '+(admin?'sen ':'mentör ')+r.m+'</span>'+(!admin&&i<3?ozHelpBtn(r.k):'')+'</li>';}).join('')+'</ul>';
+    if(g.hidden.length)h+='<h4>💎 '+(admin?'Gizli güçler: öğrenci kendine 2+ puan düşük vermiş':'Kendine mentöründen 2+ puan düşük verdiğin başlıklar (gizli güçlerin)')+'</h4><ul class="oz-list">'
+      +g.hidden.map(function(r){return '<li><span><b>'+esc(dnCap(ozName(r)))+'</b> · '+(admin?'öğrenci ':'sen ')+r.s+', '+(admin?'sen ':'mentör ')+r.m+'</span></li>';}).join('')+'</ul>';
+    if(!g.blind.length&&!g.hidden.length&&g.n>=OZ_NMIN)h+='<div class="hint" style="margin-top:10px">2 puan ve üstü fark yok: '+(admin?'öğrenci mağazasını senin gördüğün gibi görüyor.':'mağazanı mentörün gibi görüyorsun.')+'</div>';
+    if(g.blind.length||g.hidden.length)h+='<div class="hint" style="margin-top:6px">'+(admin?'Görüşmede önce kör noktaları konuş: öğrenci neden yüksek verdi, sen neyi gördün? Gizli güçleri söylemek de motive eder.'
+      :'Bu başlıkları görüşmede konuş: mentörün neyi gördü, sen neyi? Denetim notları aşağıda.')+'</div>';}
+  if(o.n)h+='<div class="oz-note"><b>'+(admin?'Öğrencinin notu':'Notun')+':</b> '+esc(o.n)+'</div>';
+  if(g)h+='<div class="oz-src">Fark yüzdesi hub’ın kuralı: ortalama puan farkı ÷ 5. Renkler Schoox’un varsayılanı (%10’a kadar yeşil, %11-24 turuncu, %25 ve üstü kırmızı); 2 puan ve üstü fark 360 derece raporlarındaki “kör nokta” ve “gizli güç”. Kimin haklı olduğunu göstermez, konuşulacak başlıkları gösterir.</div>';
+  return h+'</div>';}
+
+/* ---------- öğrenci: öz-denetim kartı ---------- */
+function ozDraftGet(){var w=ozWho();if(!S.ozDraft||S.ozDraft.who!==w){var Z=ozOf(HSY.get()),L=ozLast(Z),tL=L&&ozDay(L)===trToday()?L:null;
+    S.ozDraft={who:w,s:tL?JSON.parse(JSON.stringify(tL.s)):{},n:tL&&tL.n||''};var ne=document.getElementById('oz_n');if(ne)S.ozDraft.n=String(ne.value||'');}
+  return S.ozDraft;}
+function ozFormHTML(Z,t){var L=ozLast(Z),tL=L&&ozDay(L)===t?L:null,dr=S.ozDraft&&S.ozDraft.who===ozWho()?S.ozDraft:null,V=dr?dr.s:(tL?tL.s:{}),N=dr?dr.n:(tL&&tL.n||''),cnt=ozScores(V).n;
+  var h='<div class="hint" style="margin:8px 0 4px">1 = çok zayıf · 3 = idare eder · 5 = mükemmel (mentörün de aynı ölçeği kullanır). Bilmiyorsan “?” bırak; en az '+OZ_MIN+' başlık. Aşağıdaki son denetime bakmadan doldur.</div><div class="oz-rows" id="oz_form">';
+  dnCats().forEach(function(c){var k=c[0],v=+V[k]||0,tip=DN_CAT[k]&&DN_CAT[k].tip;
+    h+='<div class="oz-row"><div class="oz-l"><b id="ozl_'+esc(k)+'">'+esc(c[1])+'</b>'+(tip?'<details><summary>Neye bakmalı?</summary><p>'+esc(tip)+'</p></details>':'')+'</div>'
+      +'<div class="oz-sc" role="group" aria-labelledby="ozl_'+esc(k)+'">'+[1,2,3,4,5].map(function(x){return '<button type="button" data-a="ozPick" data-k="'+esc(k)+'" data-v="'+x+'" aria-pressed="'+(v===x?'true':'false')+'">'+x+'</button>';}).join('')
+      +'<button type="button" class="oz-x" data-a="ozPick" data-k="'+esc(k)+'" data-v="0" aria-pressed="'+(v?'false':'true')+'" aria-label="Bilmiyorum" title="Bilmiyorum">?</button></div></div>';});
+  h+='</div><label class="oz-nl">📝 En çok nerede zorlanıyorsun? (isteğe bağlı)<textarea id="oz_n" data-i="ozIn" rows="2" maxlength="300" placeholder="Fotoğraflarım telefonla çekiliyor, ışık kötü">'+esc(N)+'</textarea></label>'
+    +'<div class="kv" style="margin-top:10px;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="pri" data-a="ozSave">💾 '+(tL?'Bugünkü öz-denetimi güncelle':'Öz-denetimi kaydet')+'</button><span class="oz-cnt" id="oz_cnt">'+cnt+'/'+dnCats().length+' başlık</span></div>';
+  return h;}
+function ozStuHTML(s){var t=trToday(),Z=ozOf(HSY.get()),L=ozLast(Z),A=(s&&s.audits)||[],p=ozPair(A,Z),pend=ozPend(A,Z),tL=L&&ozDay(L)===t?L:null,due=ozDue(Z,t);
+  var h='<div class="hcard oz-card" id="oz_card"><div class="oz-head"><h3>🧭 Öz-denetim</h3>'
+    +(L?'<span class="chip">Son: '+esc(dnDM(ozDay(L)))+' · ort. '+dnN(ozAvg(L),1)+' / 5</span>':'<span class="chip y">Henüz yok</span>')+'</div>'
+    +'<p class="hint" style="margin:6px 0 0">Mağazanı kendi gözünle, mentörünün denetimdeki aynı 10 başlıkla puanla. Mentörün senin puanlarını kendi denetimini kaydettikten sonra görür; farkları görüşmede konuşursunuz. Ayda bir yenile: çarkta önceki puanların da görünür.</p>';
+  if(pend){h+='<div class="oz-wait">⏳ '+esc(dnDate(ozDay(pend)))+' öz-denetimin, mentörünün bir sonraki denetimiyle karşılaştırılacak. O zamana kadar burada kendi çarkını görürsün.</div>'
+      +ozCmpHTML({a:null,o:pend,prev:ozPrev(Z,pend)},false,false);
+    if(p)h+='<details class="oz-more"><summary>Önceki karşılaştırma ('+esc(dnDM(dnTR(p.a.at)))+' denetimi)</summary>'+ozCmpHTML(p,false,false)+'</details>';}
+  else if(p)h+=ozCmpHTML(p,false,false);
+  var open=!L||!!tL||!!due||!!(S.ozDraft&&S.ozDraft.who===ozWho());
+  var f=ozFormHTML(Z,t);
+  h+=open?'<div class="oz-cmp" style="border-top:0;padding-top:0">'+f+'</div>'
+    :'<details class="oz-more"><summary>Yeniden puanla (son öz-denetimin '+esc(dnDM(ozDay(L)))+'; ayda bir yeterli)</summary>'+f+'</details>';
+  return h+'<div class="oz-src">Neden önce sen: yöneticiler çalışanın kendine verdiği puanı görünce ona yaslanıyor (Harvard Kennedy School çalışması); bu yüzden mentörün senin puanlarını kendi denetiminden sonra görür.</div></div>';}
+INP.ozIn=function(){var d=ozDraftGet(),e=document.getElementById('oz_n');if(e)d.n=String(e.value||'');};
+ACT.ozPick=function(x){if(S.role!=='student'||!x)return;var k=String((x.dataset&&x.dataset.k)||''),v=+((x.dataset&&x.dataset.v)||0);if(!DN_CAT[k]||!(v>=0&&v<=5)||Math.round(v)!==v)return;
+  var d=ozDraftGet();if(v)d.s[k]=v;else delete d.s[k];
+  try{[].forEach.call(x.parentNode.querySelectorAll('button[data-a="ozPick"]'),function(b){b.setAttribute('aria-pressed',+b.dataset.v===v?'true':'false');});}catch(e){}
+  var c=document.getElementById('oz_cnt');if(c)c.textContent=ozScores(d.s).n+'/'+dnCats().length+' başlık';};
+ACT.ozSave=function(){if(S.role!=='student')return;var s=null;try{s=me();}catch(e){}if(!s)return;
+  var d=ozDraftGet(),ne=document.getElementById('oz_n');if(ne)d.n=String(ne.value||'');
+  var sc=ozScores(d.s);if(sc.n<OZ_MIN){toast('En az '+OZ_MIN+' başlığı puanla ('+sc.n+'/'+dnCats().length+')');return;}
+  var P=HSY.get(),Z=ozOf(P),L=ozLast(Z),t=trToday(),tL=L&&ozDay(L)===t?L:null;
+  /* bugünkü kayıt düzenlenirse zamanı yenilenir: arada mentör denetimi kaydedildiyse öz-denetim onunla değil, sonrakiyle eşleşir */
+  var e=ozEnt({id:tL?tL.id:'o'+Date.now().toString(36),at:new Date().toISOString(),s:sc.o,n:d.n});if(!e){toast('Kaydedilemedi');return;}
+  if(tL)Z.e[Z.e.length-1]=e;else Z.e.push(e);
+  P.oz=ozNorm(Z);HSY.save(P);S.ozDraft=null;try{bgMark('oz',true);}catch(err){}
+  toast(tL?'✓ Bugünkü öz-denetim güncellendi':'✓ Öz-denetim kaydedildi · mentörün kendi denetiminden sonra görür');ozKeep();};
+
+/* ---------- mentör: öğrencinin öz-denetimi (denetim formunun üstünde) ---------- */
+function ozAdmHTML(s){var ok=(+S.ek||0)>=7,y=S.hsPeek&&S.hsPeek[s.id],re='<div class="kv" style="margin-top:8px"><button type="button" class="sm" data-a="dnRe">'+ic('refresh')+' Yenile</button></div>';
+  var h='<div class="hcard oz-card" id="oz_adm"><div class="oz-head"><h3>🧭 Öğrencinin öz-denetimi</h3>';
+  if(!ok)return h+'</div><div class="hint" style="margin-top:6px">Öğrencinin öz-denetimini okumak için sunucu eki v7 gerekiyor.</div></div>';
+  if(!y)return h+'</div><div class="hint" style="margin-top:6px">Öğrencinin öz-denetimi okunuyor…</div></div>';
+  if(!y.P)return h+'</div><div class="hint" style="margin-top:6px">Okunamadı'+(y.err?': '+esc(y.err):'')+'.</div>'+re+'</div>';
+  var Z=ozOf(y.P),L=ozLast(Z),A=s.audits||[],p=ozPair(A,Z),pend=ozPend(A,Z),show=!!(S.ozShow&&S.ozShow[s.id]),la=dnSort(A)[0]||null;
+  h+=(L?'<span class="chip">'+Z.e.length+' öz-denetim · son '+esc(dnDM(ozDay(L)))+'</span>':'<span class="chip">yok</span>')+'</div>';
+  if(!L)return h+'<div class="hint" style="margin-top:6px">Öğrenci henüz öz-denetim yapmadı. Koçluk › Mağaza denetimi’nde aynı 10 başlığı kendisi puanlar; mağazası varsa Bugün kartında hatırlatılır. İlk denetimden önce yaptırmak iyi bir başlangıç noktası verir.</div>'+re+'</div>';
+  if(pend&&!show)h+='<div class="oz-wait">⏳ Öğrenci '+esc(dnDate(ozDay(pend)))+' günü '+ozCnt(pend)+' başlığı puanladı. Puanlar, yeni denetimini kaydedince burada açılır: önce görmek senin puanını etkileyebilir (çapa etkisi).'
+    +'<div class="kv" style="margin-top:8px"><button type="button" class="sm" data-a="ozShow">👁 Yine de göster</button></div></div>';
+  else if(pend)h+=la?ozCmpHTML({a:la,o:pend,prev:ozPrev(Z,pend),latest:true},true,true):ozCmpHTML({a:null,o:pend,prev:ozPrev(Z,pend)},true,false);
+  if(p)h+=pend?'<details class="oz-more"><summary>Önceki karşılaştırma ('+esc(dnDM(dnTR(p.a.at)))+' denetimi)</summary>'+ozCmpHTML(p,true,false)+'</details>':ozCmpHTML(p,true,false);
+  else if(!pend)h+='<div class="hint" style="margin-top:8px">Son öz-denetim ('+esc(dnDate(ozDay(L)))+') bir denetimle eşleşmedi: öz-denetimden sonraki 45 gün içinde denetim kaydedilmemiş. Yeni öz-denetim yapılınca sonraki denetiminle karşılaştırılır.</div>';
+  return h+re+'<div class="oz-src">Öğrencinin puanları sen yeni denetimi kaydedince açılır: yöneticiler öz-değerlendirmeyi görünce puanlarını ona yaslıyor (Harvard Kennedy School çalışması; Lattice da değerlendirme bitene kadar gizlemeyi öneriyor).</div></div>';}
+ACT.ozShow=function(){if(S.role!=='admin')return;var s=null;try{s=curStu();}catch(e){}if(!s||!s.id)return;S.ozShow=S.ozShow||{};S.ozShow[s.id]=1;
+  /* denetim formunda yazılmış ama kaydedilmemiş puan silinmesin: yalnız bu kart yenilenir */
+  var el=document.getElementById('oz_adm');if(el){try{el.outerHTML=ozAdmHTML(s);return;}catch(e){}}if(!dnDirty())render();};
+
+/* ---------- yerleşim: öğrencide denetim sayfasının başında, mentörde denetim formunun üstünde ---------- */
+var __ozAH=dnAudHTML;dnAudHTML=function(s,admin){var h=__ozAH.apply(this,arguments),c='';if(!s)return h;
+  try{if(admin&&S.role==='admin')c=ozAdmHTML(s);else if(!admin&&S.role==='student')c=ozStuHTML(s);}catch(e){c='';try{console.warn('Öz-denetim',e);}catch(e2){}}
+  if(!c)return h;if(admin){var k='<div class="hcard" id="dn_form">',i=h.indexOf(k);return i>=0?h.slice(0,i)+c+h.slice(i):h+c;}
+  return c+h;};
+
+/* ---------- öğrenci Bugün kartı ---------- */
+var __ozBC=bgCtxStu;bgCtxStu=function(s){var c=__ozBC.apply(this,arguments);try{if(c&&s)c.oz={shop:wrHasShop(s),due:ozDue(ozOf(HSY.get()),c.t)};}catch(e){}return c;};
+var __ozBT=bgTasks;bgTasks=function(c){var T=__ozBT.apply(this,arguments);try{T=ozTaskAdd(T,c);}catch(e){}return T;};
+var __ozML=bgMkLabel;bgMkLabel=function(k){if(String(k||'')==='oz')return 'Öz-denetim yapıldı';return __ozML.apply(this,arguments);};
+/* öz-denetim "Geri al"sız: geri almak kaydı silmez, yalnız seriyi bozardı */
+var __ozDI=bgDoneItems;bgDoneItems=function(L,lk){var r=__ozDI.apply(this,arguments);try{(r||[]).forEach(function(x){if(x&&x.mk==='oz'){x.ic='🧭';delete x.mk;}});}catch(e){}return r;};
+
+/* ---------- mentörün haftalık özeti ---------- */
+var __ozCO=hfCtxOf;hfCtxOf=function(s){var c=__ozCO.apply(this,arguments);try{if(c&&c.e&&s){var y=S.hsPeek&&S.hsPeek[s.id];c.e.oz=y&&y.P?ozDig(s.audits,ozOf(y.P),trToday()):null;}}catch(e){}return c;};
+var __ozNo=hfNotes;hfNotes=function(x,e){var N=__ozNo.apply(this,arguments);try{if(e&&e.oz)ozNoteAdd(N,e.oz,(x&&x.R)||{});}catch(err){}return N;};
+
+/* ---------- arama, harita, robot, yenilikler ---------- */
+var __ozPP=palPages;palPages=function(){var r=__ozPP.apply(this,arguments);try{if(S.role==='student')r.push({k:'page',ic:ic('chart'),label:'Öz-denetim (mağazanı 10 başlıkta kendin puanla, mentörünle algı farkı)',kw:'oz denetim kendin puan algi fark kor nokta gizli guc cark mentor',run:function(){goView('sAudit');}});}catch(e){}return r;};
+var __ozHR=hrItems;hrItems=function(){var L=__ozHR.apply(this,arguments);try{if(L&&L[0]&&Array.isArray(L[0][1])){
+    if(S.role==='student')L[0][1].push(['🧭','Öz-denetim','Koçluk › Mağaza denetimi: mağazanı mentörünün kullandığı 10 başlıkla kendin puanla. Mentörünün sonraki denetiminden sonra farklar ve çark grafiği; ayda bir yenile.',function(){goView('sAudit');},'oz denetim algi fark kor nokta cark']);
+    else if(S.role==='admin')L[0][1].push(['🧭','Öğrencinin öz-denetimi','Öğrenci › Denetim sekmesi: öğrencinin kendi puanları, senin denetiminle farkı (kör nokta, gizli güç) ve çark. Puanlar sen yeni denetimi kaydedince açılır.',function(){goView('mentor');},'oz denetim algi fark kor nokta cark']);}}catch(e){}return L;};
+if(typeof rbSug==='function'){var __ozRS=rbSug;rbSug=function(){var L=__ozRS.apply(this,arguments);try{if(S.view==='sAudit'||(S.view==='mentor'&&S.mSid&&S.mTab==='aud')){
+    var q=S.role==='admin'?'Öğrencimle algı farkını görüşmede nasıl konuşurum?':'Kendime yüksek puan verdiğim başlığı nasıl düzeltirim?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
+try{OH_NEWS.push([72,'🧭','Öz-denetim','Koçluk › Mağaza denetimi’nde mağazanı mentörünün kullandığı 10 başlıkla kendin puanla. Mentörünün sonraki denetiminden sonra farklar ve çark grafiği çıkar; ayda bir yenile.','sAudit'],
+  [72,'🧭','Öğrencinin öz-denetimi ve algı farkı','Denetim sekmesinde öğrencinin kendi puanları: kör noktalar, gizli güçler, fark yüzdesi ve çark. Puanlar sen yeni denetimi kaydedince açılır (çapa etkisi). Haftalık özette öz-denetim ve kör nokta.','mentor']);}catch(e){}
 </script>
 </body>
 </html>
