@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-0fECTv8h7UEP5XXot+ehet34kMSoAZUFrtXjL2zhCx8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-CA82LbOLbh0CA4aQ85GKGoDY4IgqrpUtG7x6y+jBKTQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -2388,7 +2388,7 @@ async function render(){
   drawShell();
   let done=false;const sk=setTimeout(()=>{if(!done&&seq===S._rs)box.innerHTML=skeleton();},160);
   let html;
-  try{html=await viewHTML();}catch(e){html=emptyBox('alert',esc(t('load_fail')),esc(e.message||e),`<button class="pri" data-a="reload">${esc(t('retry'))}</button>`);}
+  try{html=await viewHTML();}catch(e){html=emptyBox('alert',esc(t('load_fail')),esc(e.message||e)+ohRenderErr(e),`<button class="pri" data-a="reload">${esc(t('retry'))}</button>`);}
   done=true;clearTimeout(sk);
   if(seq!==S._rs)return;
   box.innerHTML=html;drawShell();
@@ -2408,14 +2408,14 @@ function updHealthBadge(){S._shell=null;drawShell();}
 const ACT={},CHG={},INP={};   /* data-a (tıklama), data-c (değişim), data-i (yazma) */
 document.addEventListener('click',e=>{
   const x=e.target.closest('[data-a]');
-  if(x){const f=ACT[x.dataset.a];if(f){f(x,e);return;}}
+  if(x){const f=ACT[x.dataset.a];if(f){ohRun('a:'+x.dataset.a,f,ACT,x,e);return;}}
   const g=e.target.closest('[data-go]');if(g){closeModal();goSpace(g.dataset.go);return;}
   const z=e.target.closest('[data-z]');if(z){e.stopPropagation();zoom(z.dataset.z);return;}
   const cp=e.target.closest('[data-copy]');if(cp){e.stopPropagation();copyText(cp.dataset.copy);return;}
   const v=e.target.closest('[data-v]');if(v&&!e.target.closest('[data-act]')){if(v.dataset.sort)S.sort=v.dataset.sort;goView(v.dataset.v);}
 });
-document.addEventListener('change',e=>{const x=e.target.closest('[data-c]');if(x&&CHG[x.dataset.c])CHG[x.dataset.c](x,e);});
-document.addEventListener('input',e=>{const x=e.target.closest('[data-i]');if(x&&INP[x.dataset.i])INP[x.dataset.i](x,e);});
+document.addEventListener('change',e=>{const x=e.target.closest('[data-c]');if(x&&CHG[x.dataset.c])ohRun('c:'+x.dataset.c,CHG[x.dataset.c],CHG,x,e);});
+document.addEventListener('input',e=>{const x=e.target.closest('[data-i]');if(x&&INP[x.dataset.i])ohRun('i:'+x.dataset.i,INP[x.dataset.i],INP,x,e);});
 ACT.close=()=>closeModal();
 ACT.pal=()=>openPal();
 ACT.bell=()=>bellPanel();
@@ -8431,7 +8431,7 @@ VIEW.security=async function(){
       +row('İçerik güvenlik politikası',hard?'sıkı (karmalı betik)':'gevşek',hard?'ok':'no')
       +row('Çevrimdışı açılış',esc(sw),sw==='etkin'?'ok':'md')
       +'<p class="hint" style="margin:8px 0 0">Order Hub GitHub Pages (ön yüz) ve Google Apps Script (sunucu) üstünde çalışır. Sunucu her gün kendini Drive’a yedekler.</p></div>';
-    var el='<div class="card"><h3>🧯 Tarayıcı hataları <span class="hint">son 100 · kişisel veri yok</span></h3>'+(errs===null?'<div class="hint">Sunucu eki v7 gerekiyor.</div>':errs.length?errs.slice(0,40).map(function(x){return '<div class="oh-err"><b>'+esc(x.m)+'</b>'+(x.n>1?' <span class="hint">×'+x.n+'</span>':'')+'<div class="hint">'+esc(fmtDT(x.at))+' · '+esc(x.r||'')+' · '+esc(x.p||'')+' · '+esc(x.v||'')+'</div>'+(x.s?'<code>'+esc(String(x.s).slice(0,240))+'</code>':'')+'</div>';}).join(''):'<div class="dc-ok">✓ Kayıtlı hata yok.</div>')+'</div>';
+    var el='<div class="card"><h3>🧯 Tarayıcı hataları <span class="hint">son 100 · kişisel veri yok</span></h3>'+(errs===null?'<div class="hint">Sunucu eki v7 gerekiyor.</div>':errs.length?ohErrGroupHTML(errs):'<div class="dc-ok">✓ Kayıtlı hata yok.</div><p class="hint" style="margin:8px 0 0">Sayfa açılamayınca, bir düğme hata verince ya da beklenmeyen bir hata olunca buraya düşer: sürüm, sayfa ve hatadan önceki son adımlarla; kişisel veri yok. Bağlantı ve oturum sorunları hata sayılmaz.</p>')+'</div>';
     var mk='<div class="cols"><div class="card"><h3>Kayıt</h3>',i=h.indexOf(mk);
     if(i>=0)h=h.slice(0,i)+'<div class="cols">'+st+el+'</div>'+h.slice(i);
     h=h.replace('✓ Başka sitede açılırsa ya da kopya sitede uyarı</div>','✓ Başka sitede açılırsa ya da kopya sitede uyarı<br>✓ Sayfaya sızan betik çalışmaz (karmalı içerik güvenlik politikası)<br>✓ Çıkış, oturumu sunucuda da kapatır<br>✓ Oturum düşünce otomatik istekler durur<br>✓ Tarayıcı hataları kişisel veri olmadan kaydedilir<br>✓ Öğrenci başına günlük Etsy sorgu sınırı</div>');
@@ -17866,6 +17866,91 @@ ACT.ptsavep=async function(){var args=arguments;
 
 try{OH_NEWS.push([94,'🤝','Ortaklık daha şeffaf','“📤 Ortağa özet”: borç durumu, ayın toplamları ve son kayıtlar tek metinde; kopyala ya da WhatsApp’tan gönder, ortağın hub’a girmese de görsün. ✏️ ile düzeltilen kaydın notunda eski hâli yazar. Paylar değişirse kaydetmeden önce ne olacağını gösterir. Defter ⬇️ CSV ile Excel’e iner.','ortak']);}catch(e){}
 try{OH_NEWS.push([94,'🤝','Ortaklık daha şeffaf','“📤 Ortağa özet”: borç durumu, ayın toplamları ve son kayıtlar tek metinde; kopyala ya da WhatsApp’tan gönder, ortağın hub’a girmese de görsün. ✏️ ile düzeltilen kaydın notunda eski hâli yazar. Paylar değişirse kaydetmeden önce ne olacağını gösterir. Defter ⬇️ CSV ile Excel’e iner.','sOrtak']);}catch(e){}
+/* ================= v95 (08.12.2026): 🧯 Görünmeyen hatalar da kayda düşer: sayfa çizimi, düğmeler, son adımlar ================= */
+/* Bulgu (08.12 20:00, araştırma notu 35): tarayıcı hata kaydı (v58, ek v7 logClientErr) v58'den beri 0 kayıt gösteriyordu.
+   Gönderim pencere hatalarında çalışıyor (çerçevede doğrulandı). Ama bir sayfa çizilirken hata verince render() hatayı yakalıyor,
+   kullanıcıya "Veriler yüklenemedi" kutusunu gösteriyor ve kayda hiçbir şey yazmıyordu (çerçevede doğrulandı: kutu çıktı,
+   kayıt 0). Düğmelerin içinden yakalanmadan düşen hatada kullanıcı hiçbir şey görmüyordu.
+   1) Sayfa çizilemeyince hata kaydedilir ("Sayfa çizilemedi: …") ve kutuda "Hata kaydedildi" yazar. Ağ, oturum ve zaman aşımı
+      hataları kayda girmez (bunlar hata değil, bağlantı durumu; şerit zaten gösteriyor).
+   2) Düğme (data-a), seçim (data-c) ve yazı (data-i) işleyicileri sarılır: düşen hata kaydedilir ("Eylem p2Ozet: …") ve
+      kullanıcı uyarı görür. İşleyicinin döndürdüğü değer ve this aynı kalır.
+   3) İz: hatadan önceki son 8 adım (sayfa adları ve eylem adları; veri yok) her kaydın başına "↳ v:home › a:p2Ozet" diye eklenir.
+   4) Sekme kapanırken ya da arka plana geçerken bekleyen hatalar keepalive ile gönderilir (eskiden 8 sn içinde kapanırsa
+      kayboluyordu). 10'dan çok hata birikirse sonraki 10 da gönderilir.
+   5) Ayarlar › Güvenlik: aynı ileti tek satırda (toplam sayı, son görülme, sayfalar, sürümler, rol), son 24 saat ve 7 gün sayısı, iz satırı.
+   6) Kayıttaki sürüm artık gerçek sürüm (v58 her kayda sabit "v58" yazıyordu; birim denemesinde bulundu).
+   Sunucu değişmedi (logClientErr: kişi başına 6 saatte 60, son 300 kayıt). */
+(function(){var st=document.createElement('style');st.textContent=`
+.oh-eg{border-top:1px solid var(--line);padding:8px 0;font-size:12.5px}.oh-eg:first-of-type{border-top:0}
+.oh-eg b{word-break:break-word}.oh-eg .oh-eb{display:inline-block;padding:0 7px;border-radius:99px;background:var(--red-bg);color:var(--red);font-weight:700;margin-left:4px}
+.oh-eg .oh-ez{color:var(--violet);margin-top:2px;word-break:break-word}.oh-eg code{display:block;font-size:11.5px;word-break:break-word;margin-top:3px;color:var(--ink-2)}
+.oh-es{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.oh-es span{padding:2px 9px;border-radius:99px;background:var(--surface-2);font-size:12px}
+.oh-rh{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-2)}
+`;document.head.appendChild(st);})();
+
+/* ---------- v95 hata kaydı (saf) ---------- */
+/* ağ, oturum, zaman aşımı: hata sayılmaz */
+function ohNetMsg(m,tmo){m=String(m||'').replace(/^(Promise|Sayfa çizilemedi|Eylem [\w:.-]+):\s*/,'');
+  return /^AUTH$|^LOCKED|Failed to fetch|NetworkError|Load failed|network error|The user aborted|signal is aborted/i.test(m)||(!!tmo&&m===tmo);}
+/* son adımlar: bir önceki adımla aynısı yazılmaz, en çok max */
+function ohCrumbPush(B,s,max){s=String(s||'').slice(0,40);if(!s||B[B.length-1]===s)return B;B.push(s);while(B.length>(max||8))B.shift();return B;}
+/* kaydın yığınından iz satırı ve kalan yığın */
+function ohCrumbOf(s){s=String(s||'');var m=/^↳ ([^\n]*)\n?/.exec(s);return m?{iz:m[1],yigin:s.slice(m[0].length)}:{iz:'',yigin:s};}
+/* aynı ileti tek grup: toplam sayı (n), kayıt, son görülme, roller, sayfalar, sürümler; son 24 saat ve 7 gün */
+function ohErrGroup(list,now){now=+now||Date.now();var G={},d1=0,d7=0;
+  (list||[]).forEach(function(x){if(!x||!x.m)return;var n=Math.max(1,+x.n||1),t=Date.parse(x.at)||0;
+    if(now-t<=864e5)d1+=n;if(now-t<=7*864e5)d7+=n;
+    var g=G[x.m]||(G[x.m]={m:x.m,n:0,k:0,at:'',t:0,r:{},p:{},v:{},s:''});g.n+=n;g.k++;
+    if(t>=g.t){g.t=t;g.at=x.at;g.s=x.s||g.s;}if(x.r)g.r[x.r]=1;if(x.p)g.p[x.p]=1;if(x.v)g.v[x.v]=1;});
+  var L=Object.keys(G).map(function(k){var g=G[k];return {m:g.m,n:g.n,k:g.k,at:g.at,t:g.t,r:Object.keys(g.r),p:Object.keys(g.p),v:Object.keys(g.v).sort(),s:g.s};})
+    .sort(function(a,b){return b.t-a.t||b.n-a.n;});
+  return {groups:L,d1:d1,d7:d7,distinct:L.length};}
+
+/* ---------- v95 hata kaydı (tarayıcı) ---------- */
+var OH_BC=[];
+function ohCrumb(s){ohCrumbPush(OH_BC,s,8);}
+function ohErrCan(){return !!S.pass&&(+S.ek||0)>=7&&S.role!=='agent'&&!S._authDead;}
+/* her kayda iz eklenir; zaman aşımı da kayda girmez; sürüm gerçek sürüm olur (v58 her kayda sabit 'v58' yazıyordu) */
+var __e95P=ohErrPush;
+ohErrPush=function(m,s){var tmo='';try{tmo=t('timeout');}catch(e){}if(ohNetMsg(m,tmo))return;
+  var r=__e95P.call(this,m,(OH_BC.length?'↳ '+OH_BC.join(' › ')+'\n':'')+String(s||''));
+  try{var v=ohVer();OH_ERRQ.forEach(function(e){if(e&&e.v==='v58')e.v=v;});}catch(e){}
+  return r;};
+/* 10'dan çok hata birikirse kalanlar da gider (gönderilemiyorsa yeniden denemez) */
+var __e95F=ohErrFlush;
+ohErrFlush=function(){var n0=OH_ERRQ.length;__e95F.apply(this,arguments);
+  if(OH_ERRQ.length&&OH_ERRQ.length<n0){clearTimeout(S._errT);S._errT=setTimeout(ohErrFlush,8000);}};
+/* sekme kapanırken ya da arka plana geçerken: bekleyenler keepalive ile */
+function ohErrFlushNow(){if(!OH_ERRQ.length||!ohErrCan())return false;clearTimeout(S._errT);var L=OH_ERRQ.splice(0,10);
+  try{fetch(API_URL,{method:'POST',credentials:'omit',redirect:'follow',keepalive:true,body:JSON.stringify({fn:'logClientErr',args:[S.pass,L]})}).catch(function(){});}catch(e){}
+  return true;}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')ohErrFlushNow();});
+window.addEventListener('pagehide',function(){ohErrFlushNow();});
+/* sayfa çizilemedi: kaydet, kutuya not (render yaması) */
+function ohRenderErr(e){try{var m=String((e&&e.message)||e||'');var tmo='';try{tmo=t('timeout');}catch(x){}
+    if(ohNetMsg(m,tmo)||!ohErrCan())return '';
+    ohErrPush('Sayfa çizilemedi: '+m,e&&e.stack);
+    return '<span class="oh-rh">Hata kaydedildi'+(S.role==='admin'?': Ayarlar › Güvenlik › Tarayıcı hataları.':S.role==='student'?'; mentörün görür.':'.')+'</span>';}catch(x){return '';}}
+/* düğme, seçim, yazı işleyicileri (tıklama, change, input yamaları) */
+function ohActErr(nm,err){var m=String((err&&err.message)||err||'');var tmo='';try{tmo=t('timeout');}catch(x){}
+  if(!ohNetMsg(m,tmo))ohErrPush('Eylem '+nm+': '+m,err&&err.stack);
+  if(m!=='AUTH'){try{oops(m||'Bir şey ters gitti; yeniden dene.');}catch(x){}}}
+function ohRun(nm,f,o,x,e){if(nm.charAt(0)!=='i')ohCrumb(nm);var r;
+  try{r=f.call(o,x,e);}catch(err){ohActErr(nm,err);return;}
+  if(r&&typeof r.then==='function')r.then(null,function(err){ohActErr(nm,err);});
+  return r;}
+/* sayfa değişimi ize */
+var __r95=render;render=function(){try{if(S.view)ohCrumb('v:'+S.view);}catch(e){}return __r95.apply(this,arguments);};
+/* Ayarlar › Güvenlik: gruplanmış liste (güvenlik görünümü yaması) */
+function ohErrGroupHTML(errs){var G=ohErrGroup(errs,Date.now());
+  return '<div class="oh-es"><span>Son 24 saat: <b>'+G.d1+'</b></span><span>7 gün: <b>'+G.d7+'</b></span><span>Farklı hata: <b>'+G.distinct+'</b></span></div>'
+    +G.groups.slice(0,30).map(function(g){var c=ohCrumbOf(g.s);
+      return '<div class="oh-eg"><b>'+esc(g.m)+'</b>'+(g.n>1?'<span class="oh-eb">×'+g.n+'</span>':'')
+        +'<div class="hint">'+esc(['son '+fmtDT(g.at),g.r.join(', '),g.p.join(', '),g.v.join(', '),g.k>1?g.k+' kayıt':''].filter(Boolean).join(' · '))+'</div>'
+        +(c.iz?'<div class="oh-ez">↳ '+esc(c.iz)+'</div>':'')+(c.yigin?'<code>'+esc(c.yigin.slice(0,240))+'</code>':'')+'</div>';}).join('');}
+
+try{OH_NEWS.push([95,'🧯','Görünmeyen hatalar da kaydediliyor','Bir sayfa açılamayınca ya da bir düğme hata verince artık Ayarlar › Güvenlik’teki hata listesine düşer; hatadan önceki son adımlar (sayfa ve düğme adları, veri yok) da yazılır. Aynı hata tek satırda toplanır.','security']);}catch(e){}
 </script>
 </body>
 </html>
