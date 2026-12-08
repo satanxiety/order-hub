@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-HdAQlGYvSJpDbYpKc92c62vNstBkbgnMNWCzzD9Fffk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-rfoSt4gAXNYSU/c/M5x0NiU7tJTGgH/Ij6gqAFV6bJA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -11227,6 +11227,298 @@ var __hnPP=palPages;palPages=function(){var r=__hnPP.apply(this,arguments);try{i
 var __hnHR=hrItems;hrItems=function(){var L=__hnHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&L&&L[0]&&Array.isArray(L[0][1]))L[0][1].push(['📉','Satış hunisi','Etsy istatistiklerinden ayda bir: ziyaret → görüntüleme → favori → sipariş zinciri, en zayıf halka, kaynaklı yapılacaklar, Etsy Ads ROAS ve arama görünürlüğü listesi.',function(){goView('huni');},'satis hunisi donusum ziyaret goruntulenme satis yok roas']);}catch(e){}return L;};
 if(typeof rbSug==='function'){var __hnRS=rbSug;rbSug=function(){var L=__hnRS.apply(this,arguments);try{if(S.view==='huni'){var q='Görüntülenme var ama satış yok, önce neye bakmalıyım?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
 try{OH_NEWS.push([67,'📉','Satış hunisi','Etsy istatistiklerinden ayda bir girilen rakamlarla ziyaret → görüntüleme → favori → sipariş zinciri: en zayıf halka, “görüntülenme var, satış yok” teşhisi, kaynağı yazılı yapılacaklar, Etsy Ads ROAS ve arama görünürlüğü listesi. Öğrenci Mağazam’da, yönetici Mağazalar’da; mentör Haftalık kartında görür.','huni']);}catch(e){}
+/* ================= v68 (08.12.2026): 🔍 Mağaza denetimi işe dönüşüyor ================= */
+/* Araştırma 08 (md/ilerleme/hub/arastirma/08-magaza-denetimi.md): ücretli mentörlükte en çok değer gören iş mağaza denetimi; Alura, Listybox ve eRank
+   bulguyu sıralı bir düzeltme listesine ve önce / sonra kıyasına çeviriyor. Hub'daki denetim (10 başlık, 1-5 puan) şöyle genişler:
+   - Mentör formunda her başlığın altında hub'ın bulguları (toplu tarama, mağaza sağlığı, Star Seller, satış hunisi, görünürlük listesi); ＋ ile nota eklenir, puanı mentör verir.
+   - 3 ve altı puanlı ya da puansız ama notlu başlıklar öğrencinin iş listesine düşer (düşük puan önce); öğrenci "Düzelttim" der; Bugün kartında ilki "Yaptım"lı iş.
+   - Önceki denetime göre ▲▼; denetim gününden önceki ve sonraki satış hunisi ölçümü; 90 günde bir yenileme hatırlatması (hub kuralı).
+   - Mentörün haftalık özetinde düzeltilenler, 7 günden eski açık işler, ilk açık iş hedefte; kartta 🔍 Denetim düğmesi.
+   Veri: denetim yine audit.save ile (sunucu değişmez). Öğrencinin işaretleri 'yol' planında dn alanında: {a:{denetimKimliği:{başlık:gün}}}; mentör planPeek ile okur. */
+(function(){var st=document.createElement('style');st.textContent=`
+.dn-ev{grid-column:1/-1;display:grid;gap:4px;margin:2px 0 8px}
+.dn-ev>div{display:flex;gap:8px;align-items:flex-start;font-size:var(--f-xs);color:var(--ink-2);line-height:1.45}
+.dn-ev i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:5px;background:var(--gray)}
+.dn-ev .r i{background:var(--red)}.dn-ev .y i{background:var(--amber-hi)}.dn-ev .g i{background:var(--green)}
+.dn-ev span{flex:1;min-width:0}
+.dn-ev small{color:var(--mute)}
+.dn-ev button{flex:none;padding:0 10px;min-height:28px;font-size:var(--f-xs)}
+.dn-was{grid-column:1/-1;font-size:var(--f-xs);color:var(--green);font-weight:700}
+.dn-acts{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.dn-acts>li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:12px 14px;border-radius:var(--r);background:var(--surface-2);border-left:4px solid var(--amber-hi)}
+.dn-acts>li.s1,.dn-acts>li.s2{border-left-color:var(--red)}
+.dn-acts>li.ok{border-left-color:var(--green)}
+.dn-acts h4{margin:0;font-size:var(--f-m);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dn-acts p{margin:4px 0 0;font-size:var(--f-s);white-space:pre-wrap;overflow-wrap:anywhere}
+.dn-acts .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.dn-acts .sm{padding:2px 10px;min-height:32px}
+.dn-cb{width:22px;height:22px;margin:2px 0 0;cursor:pointer}
+.dn-st{font-size:18px;line-height:1.2}
+.dn-d{font-size:var(--f-xs);font-weight:700;margin-left:6px;font-variant-numeric:tabular-nums}
+.dn-up{color:var(--green)}.dn-dn{color:var(--red)}
+.dn-tbw{overflow-x:auto;margin-top:8px}
+.dn-tb{width:100%;border-collapse:collapse;font-size:var(--f-s);min-width:300px}
+.dn-tb th,.dn-tb td{padding:6px 8px;border-bottom:1px solid var(--line-2);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dn-tb th:first-child,.dn-tb td:first-child{text-align:left;white-space:normal}
+.dn-tb th small{display:block;font-weight:400;color:var(--mute);font-size:var(--f-xs)}
+`;document.head.appendChild(st);})();
+
+/* ---------- denetim hesapları (saf) ---------- */
+var DN_REDO=90,DN_STALE=180,DN_KEEP=6,DN_OLD=45,DN_DAY=/^\d{4}-\d{2}-\d{2}$/,DN_ID=/^[a-z0-9]{1,40}$/;
+/* başlık: n cümle içi ad, tip nasıl düzeltilir; düğme (yalnız öğrenciye): ak akademi dersi, a eylem, v sayfa, b metin.
+   Kaynaklar: Etsy'nin arama görünürlüğü maddeleri ve Alura'nın aktardığı Etsy rakamları (2000 px, 13 × 20 karakter, logo 500×500), hub kuralları. */
+var DN_CAT={
+  thumb:{n:'kapak fotoğrafı ve görseller',tip:'Kapak: tek ve bitmiş ürün, kolaj yok, net ışık, en az 2000 px. Sonra detayı, ölçeği ve paketi gösteren fotoğraflar.',ak:'foto',b:'Fotoğraf dersi'},
+  title:{n:'başlıklar ve anahtar kelimeler',tip:'Başlık ürün türüyle başlasın, 15 kelimeden kısa olsun, kelime tekrarı olmasın; marka ve karakter adı yazma.',v:'ilan',b:'İlan stüdyosu'},
+  tags:{n:'13 etiket ve özellikler',tip:'13 etiketin hepsini doldur (her biri en çok 20 karakter, çok kelimeli); renk, malzeme, beden gibi özellik alanlarını da doldur.',ak:'ilan',b:'Başlık ve etiket dersi'},
+  desc:{n:'açıklama ve ölçü tablosu',tip:'İlk cümle ürünün ne olduğunu ve kimin için olduğunu söylesin; sonra malzeme, bedenler, cm ve inç ölçü tablosu, alıcının soracağı 3-4 soru.',v:'ilan',b:'İlan stüdyosu'},
+  price:{n:'fiyat ve kâr marjı',tip:'Her ürünün kârını Etsy kesintileri, kargo ve reklamla birlikte hesapla; fiyatı aynı aramadaki ilanlarla kıyasla.',v:'sCalc',b:'Kâr hesaplama'},
+  brand:{n:'vitrin: logo, kapak ve Hakkında',tip:'Logo (500×500 px), mağaza kapağı, Hakkında bölümü ve mağaza duyurusu: alıcı ne sattığını ilk bakışta anlasın.',a:'dnCk',b:'Görünürlük listesi'},
+  policy:{n:'kargo, hazırlama süresi ve politikalar',tip:'Hazırlama süresini gerçeğe göre yaz, her siparişi takipli gönder ve Etsy’de “shipped” yap; iade politikası tanımlı olsun.',ak:'kargo',b:'Kargo dersi'},
+  reviews:{n:'yorumlar ve müşteri iletişimi',tip:'Mesajlara 24 saat içinde yanıt ver; yorumlara kısa ve kibar yanıt yaz; sorunu vaka açılmadan çöz.',ak:'mesaj',b:'Mesaj dersi'},
+  ads:{n:'reklam ve ROAS',tip:'Reklamı önce sipariş almış ilanlarda dene; kapatmadan önce 30 gün çalıştır; ROAS’ı satış hunisinde izle.',ak:'reklam',b:'Reklam dersi'},
+  range:{n:'ürün çeşitliliği ve ilan sayısı',tip:'Aktif ilan sayısını artır: her yeni ilan aramada yeni bir kapı (mağaza sağlığında 40+ aktif ilan tam puan).',v:'ilan',b:'İlan stüdyosu'}};
+function dnCats(){try{return Array.isArray(AUDIT_CATS)?AUDIT_CATS:[];}catch(e){return [];}}
+/* tarih: ISO → Türkiye günü (UTC+3, yaz saati yok) */
+function dnTR(iso){var d=new Date(String(iso||''));if(isNaN(d.getTime()))return '';return new Date(d.getTime()+108e5).toISOString().slice(0,10);}
+function dnDiff(a,b){var x=Date.parse(String(a)+'T00:00:00Z'),y=Date.parse(String(b)+'T00:00:00Z');return isNaN(x)||isNaN(y)?null:Math.round((y-x)/864e5);}
+function dnAdd(a,n){var x=Date.parse(String(a)+'T00:00:00Z');return isNaN(x)?'':new Date(x+n*864e5).toISOString().slice(0,10);}
+function dnDate(d){d=String(d||'');return DN_DAY.test(d)?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'—';}
+function dnDM(d){d=String(d||'');return DN_DAY.test(d)?d.slice(8,10)+'.'+d.slice(5,7):'';}
+function dnN(n,d){if(n==null||!isFinite(n))return '—';var m=Math.pow(10,d==null?1:d);return String(Math.round(n*m)/m).replace('.',',');}
+function dnScore(a,k){var v=+(((a&&a.scores)||{})[k]);return v>=1&&v<=5?Math.round(v):0;}
+function dnNote(a,k){return String((((a&&a.notes)||{})[k])||'').replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/ {2,}/g,' ').trim().slice(0,600);}
+function dnAvg(a){var n=0,s=0;dnCats().forEach(function(c){var v=dnScore(a,c[0]);if(v){n++;s+=v;}});return n?s/n:0;}
+/* işler: 3 ve altı puanlı ya da puansız ama notlu başlıklar; düşük puan önce, puansız notlar 3'lerden sonra, eşitlikte form sırası */
+function dnActs(a){var L=[];if(!a)return L;
+  dnCats().forEach(function(c,i){var v=dnScore(a,c[0]),n=dnNote(a,c[0]);if((v&&v<=3)||(!v&&n))L.push({k:c[0],l:c[1],v:v,n:n,i:i});});
+  L.sort(function(x,y){return (x.v||3.5)-(y.v||3.5)||x.i-y.i;});return L;}
+/* plan alanı: {a:{denetimKimliği:{başlık:gün}}}; kimlik zaman damgasıyla başlar, en yeni 6 denetim kalır */
+function dnNorm(x){var d={a:{}};if(!x||typeof x!=='object'||Array.isArray(x))return d;
+  var A=x.a&&typeof x.a==='object'&&!Array.isArray(x.a)?x.a:{},K=Object.create(null);dnCats().forEach(function(c){K[c[0]]=1;});
+  Object.keys(A).filter(function(id){return DN_ID.test(id);}).sort().slice(-DN_KEEP).forEach(function(id){var m=A[id],o={},n=0;if(!m||typeof m!=='object'||Array.isArray(m))return;
+    Object.keys(m).forEach(function(k){if(K[k]===1&&DN_DAY.test(String(m[k]))){o[k]=String(m[k]);n++;}});if(n)d.a[id]=o;});
+  return d;}
+function dnOf(P){return dnNorm(P&&P.dn);}
+function dnSort(audits){return (Array.isArray(audits)?audits:[]).filter(function(x){return x&&x.at;}).slice().sort(function(x,y){return String(y.at).localeCompare(String(x.at));});}
+/* özet: son denetim, işaretler (D), bugün (t). open: açık işler; due: yenileme zamanı (90 gün); stale: 180 günden eski (Bugün ve haftalık özete girmez) */
+function dnInfo(audits,D,t){var A=dnSort(audits),a=A[0]||null;if(!a)return null;
+  var day=dnTR(a.at),acts=dnActs(a),M=(a.id&&D&&D.a&&Object.prototype.hasOwnProperty.call(D.a,a.id)&&D.a[a.id])||{},open=acts.filter(function(x){return !M[x.k];}),age=day&&t?dnDiff(day,t):null;
+  return {a:a,p:A[1]||null,n:A.length,day:day,age:age,acts:acts,open:open,done:acts.length-open.length,M:M,due:age!=null&&age>=DN_REDO,stale:age!=null&&age>DN_STALE};}
+function dnDoneIn(d,a,b){if(!d)return 0;var n=0;d.acts.forEach(function(x){var v=d.M[x.k];if(v&&v>=a&&v<=b)n++;});return n;}
+/* önceki denetimle kıyas: başlık başına fark (ikisi de puanlıysa) ve ortalama farkı */
+function dnCmp(a,p){var o={};dnCats().forEach(function(c){var v=dnScore(a,c[0]),q=p?dnScore(p,c[0]):0;o[c[0]]={v:v,p:q,d:v&&q?v-q:null};});
+  var av=dnAvg(a),pv=p?dnAvg(p):0;return {by:o,avg:av,pavg:p?pv:null,d:p&&av&&pv?av-pv:null};}
+/* önce / sonra: denetim gününe kadar biten son huni ölçümü (b) ve ondan sonra biten son ölçüm (f); after: f'nin 30 gününden kaçı denetimden sonra */
+function dnBA(L,day){if(!Array.isArray(L)||!DN_DAY.test(String(day||'')))return null;var b=null,f=null;
+  L.forEach(function(e){if(!e||!DN_DAY.test(String(e.at||'')))return;if(e.at<=day)b=e;else f=e;});
+  if(!b&&!f)return null;return {b:b,f:f,after:f?Math.min(30,dnDiff(day,f.at)):0};}
+/* satırlar: [ad, önce, sonra, biçim] (n adet, % yüzde, r oran) */
+function dnBARows(ba){if(!ba)return [];var B=ba.b,F=ba.f,g=function(e,fn){return e?fn(e):null;};
+  var conv=function(e){return e.v>0?e.o/e.v*100:null;},fav=function(e){return e.lv>0&&e.f!=null?e.f/e.lv*100:null;},se=function(e){return e.v>0&&e.se!=null?e.se/e.v*100:null;};
+  return [['Ziyaret',g(B,function(e){return e.v;}),g(F,function(e){return e.v;}),'n'],['Sipariş',g(B,function(e){return e.o;}),g(F,function(e){return e.o;}),'n'],
+    ['Dönüşüm',g(B,conv),g(F,conv),'%'],['100 görüntülemede favori',g(B,fav),g(F,fav),'r'],['Etsy aramasının payı',g(B,se),g(F,se),'%']]
+    .filter(function(r){return r[1]!=null||r[2]!=null;});}
+/* hub bulguları: başlık → [{lv:'r'|'y'|'i'|'g', t (nota eklenecek metin), d (tarih eki), src}]
+   c: {rows (toplu tarama), issues (mağaza sağlığı: {p,t,w}), act (aktif ilan; katalog yoksa null), kargoOk, ss (Star Seller girişi), ssNone,
+       hn:{c (hnCalc), F (hnDiag), ck, age}, hnNone, ckItems (HN_CK)} */
+function dnEvid(c){var E={};c=c||{};function add(k,lv,t,src,d){(E[k]=E[k]||[]).push({lv:lv,t:t,src:src,d:d||''});}
+  var ph=0,tg=0;(c.rows||[]).forEach(function(r){var all=(r.E||[]).concat(r.W||[]).join(' | ');if(/fotoğraf \(kural: 8\+\)/.test(all))ph++;if(/\d+\/13 etiket/.test(all))tg++;});
+  if(ph)add('thumb','y',ph+' ilanda 8’den az fotoğraf (hub kuralı 8+)','Toplu tarama');
+  if(tg)add('tags','r',tg+' ilanda 13’ten az etiket','Toplu tarama');
+  (c.issues||[]).forEach(function(i){var t=String(i.t||''),lv=i.w>=6?'r':i.w>0?'y':'i';
+    if(i.p==='vitrin'){if(/başlığı kurala uymuyor/.test(t))add('title',lv,t,'Mağaza sağlığı');else if(/politika riski/.test(t))add('title','r',t,'Mağaza sağlığı');
+      else if(/yetişkin ve çocuk/.test(t))add('range','r',t,'Mağaza sağlığı');else if(/Aktif ilan|ürünü yok/.test(t))add('range',lv,t,'Mağaza sağlığı');}
+    else if(i.p==='kargo')add('policy',lv,t,'Mağaza sağlığı');});
+  if(c.act!=null&&c.act>=40)add('range','g',c.act+' aktif ilan','Katalog');
+  if(c.kargoOk)add('policy','g',c.kargoOk,'Mağaza sağlığı');
+  var s=c.ss;
+  if(s){var sd=dnDM(s.at);
+    if(s.msg!=null)add('reviews',s.msg>=95?'g':s.msg>=80?'y':'r','Mesaj yanıtı %'+dnN(s.msg)+' (Star Seller %95)','Star Seller',sd);
+    if(s.rate!=null)add('reviews',s.rate>=4.8?'g':s.rate>=4.5?'y':'r','Ortalama puan '+dnN(s.rate,2)+' (Star Seller 4,8+)','Star Seller',sd);
+    if(s.ship!=null)add('policy',s.ship>=95?'g':s.ship>=80?'y':'r','Zamanında kargo %'+dnN(s.ship)+' (Star Seller %95)','Star Seller',sd);}
+  else if(c.ssNone)add('reviews','i','Star Seller rakamları girilmemiş','Star Seller');
+  var h=c.hn;
+  if(h&&h.c){var old=h.age!=null&&h.age>DN_OLD,hd=dnDM(h.c.e&&h.c.e.at)+(old?' · '+h.age+' gün önce':'');
+    (h.F||[]).forEach(function(f){var lv=old?'i':f.lv===1?'r':f.lv===2?'y':'i',t='Satış hunisi: '+f.t;
+      if(f.k==='nosale'||f.k==='conv'){add('thumb',lv,t,'Satış hunisi',hd);add('price',lv,t,'Satış hunisi',hd);}
+      else if(f.k==='az'||f.k==='src'||f.k==='visdn'){add('title',lv,t,'Satış hunisi',hd);add('tags',lv,t,'Satış hunisi',hd);}
+      else if(f.k==='convdn')add('price',lv,t,'Satış hunisi',hd);
+      else if(f.k==='favdn')add('thumb',lv,t,'Satış hunisi',hd);
+      else if(f.k==='adloss'||f.k==='adnone'||f.k==='ctrdn')add('ads',lv,t,'Satış hunisi',hd);});
+    var ad=h.c.ad;if(ad&&ad.asp>0&&ad.roas!=null&&ad.roas>=1)add('ads',old?'i':'g','Etsy Ads ROAS '+dnN(ad.roas,2),'Satış hunisi',hd);
+    if(h.c.enough&&h.c.o&&h.c.conv!=null&&h.c.conv>=1)add('price',old?'i':'g','Dönüşüm %'+dnN(h.c.conv,2),'Satış hunisi',hd);}
+  else if(c.hnNone)add('price','i','Satış hunisi rakamları girilmemiş','Satış hunisi');
+  if(h){var ck=h.ck||{},map={ph2k:'thumb',phone:'thumb',phlit:'thumb',cat:'tags',ret:'policy',logo:'brand',msg:'reviews',ship:'policy',rev:'reviews'};
+    if(!Object.keys(ck).length)add('brand','i','Arama görünürlüğü listesi hiç işaretlenmemiş','Görünürlük listesi');
+    else (c.ckItems||[]).forEach(function(it){var k=map[it[0]];if(!k)return;if(ck[it[0]])add(k,'g',it[1],'Görünürlük listesi',dnDM(ck[it[0]]));else add(k,'i','İşaretsiz: '+it[1],'Görünürlük listesi');});}
+  var ord={r:0,y:1,i:2,g:3};Object.keys(E).forEach(function(k){E[k].sort(function(a,b){return ord[a.lv]-ord[b.lv];});E[k]=E[k].slice(0,5);});
+  return E;}
+function dnName(x){var c=x&&DN_CAT[x.k];return c?c.n:String((x&&x.l)||'').replace(/^[^A-Za-zÇĞİÖŞÜçğıöşü0-9]+/,'');}
+function dnCap(s){s=String(s||'');return s.charAt(0).toLocaleUpperCase('tr-TR')+s.slice(1);}
+/* haftalık özet: aralıkta düzeltilenler öne çıkan; 7 günden eski açık işler dikkat. 180 günden eski denetim girmez */
+function dnNoteAdd(N,d,R){if(!N||!d||d.stale)return N;R=R||{};var w=R.a?dnDoneIn(d,R.a,R.b||R.a):0;
+  if(w)N.w.push(['🔍',w+' denetim maddesi düzeltildi']);
+  if(d.open.length&&d.age!=null&&d.age>=7)N.c.push(['🔍','Denetimden '+d.open.length+' madde açık (ilki: '+dnName(d.open[0])+')']);
+  return N;}
+/* hedef: ilk açık iş. Süreli işlerin (geciken ödev, "shipped", gönderim tarihi, haftalık rapor) hemen ardına girer;
+   mentörün kendi değerlendirmesi otomatik hatırlatmaların (mağaza sağlığı, huni, akademi, yol haritası) önündedir */
+var DN_FIRST=/^(Geciken ödevi bitir: |Gönderim tarihi geçen |Haftalık raporu hafta sonu gönder)|Mark as shipped/;
+function dnGoalAdd(G,d){if(!d||d.stale||!d.open.length)return G;var x=d.open[0],n=x.n?(x.n.length>90?x.n.slice(0,89)+'…':x.n):'',g='Denetim: '+dnName(x)+(n?' — '+n:'');
+  if(G.indexOf(g)>=0)return G;G=G.slice();var i=0;while(i<G.length&&DN_FIRST.test(G[i]))i++;
+  G.splice(i,0,g);return G.slice(0,3);}
+/* Bugün kartı: ilk açık iş "Yaptım"lı (işaret hem denetime hem seriye yazılır) */
+function dnTaskAdd(T,c){var d=c&&c.dn;if(!d||d.stale||!d.open.length)return T;var x=d.open[0],k='dn-'+x.k;
+  if(!/^[a-z0-9-]{1,40}$/.test(k)||T.some(function(o){return o.k===k;}))return T;T=T.slice();
+  T.push({k:k,ic:'🔍',t:'Denetim: '+dnName(x),d:String(x.n||(DN_CAT[x.k]&&DN_CAT[x.k].tip)||'').slice(0,140),pri:7,v:'sAudit',b:'Denetime git',man:1});
+  T.sort(function(a,b){return a.pri-b.pri;});return T;}
+
+/* ---------- denetim çizimi ---------- */
+function dnCol(v){return v>=4?'var(--green)':v>=3?'var(--amber)':'var(--red)';}
+function dnArrow(d,title){if(d==null||!isFinite(d)||Math.abs(d)<0.05)return '';var a=Math.abs(d);
+  return '<span class="dn-d '+(d>0?'dn-up':'dn-dn')+'"'+(title?' title="'+esc(title)+'"':'')+'>'+(d>0?'▲':'▼')+dnN(a,a%1?1:0)+'</span>';}
+/* öğrencinin işaretleri: yönetici planPeek'ten (yoksa null: henüz okunmadı), öğrenci kendi planından */
+function dnPeekD(s){var y=S.hsPeek&&s&&S.hsPeek[s.id];return y&&y.P?dnOf(y.P):null;}
+function dnMarks(s,admin){if(admin)return dnPeekD(s);try{return dnOf(HSY.get());}catch(e){return dnNorm(null);}}
+function dnHnFor(s,admin){var P=null;if(admin){var y=S.hsPeek&&S.hsPeek[s.id];P=y&&y.P||null;}else{try{P=HSY.get();}catch(e){}}
+  if(!P)return null;var H=hnOf(P),st=hnPick(H,hsKey(s.store||''));return {L:(st&&H.e[st])||[],ck:(st&&H.ck[st])||{}};}
+/* yönetici: öğrencinin mağazası için bulgu bağlamı */
+function dnEvidFor(s){var st=s.store||'',c={rows:[],issues:[],act:null,kargoOk:'',ss:null,ssNone:false,hn:null,hnNone:false,ckItems:typeof HN_CK!=='undefined'?HN_CK:[]};
+  if(S.cat){c.act=S.cat.filter(function(x){return x.store===st&&(!x.state||x.state==='active');}).length;try{if(st)c.rows=lsAudit(st)||[];}catch(e){}}
+  try{var HR=hsCalc(hsCtxAdminStu(s));c.issues=(HR.issues||[]).filter(function(i){return i.p==='kargo'||(i.p==='vitrin'&&!!S.cat);});
+    var p2=(HR.P||[]).filter(function(p){return p.k==='kargo';})[0];if(p2&&!p2.na&&p2.pts>=p2.max)c.kargoOk='Kargo: '+(p2.d||'son 90 gün')+'; gecikme, “shipped” ve takip sorunu yok';}catch(e){}
+  var y=S.hsPeek&&S.hsPeek[s.id],P=y&&y.P||null;
+  if(P){try{c.ss=hsLatest(P,st);c.ssNone=!c.ss;}catch(e){}
+    try{var h=dnHnFor(s,true),L=h?h.L:[],e=L[L.length-1]||null;
+      if(e){var cc=hnCalc(e,L.length>1?L[L.length-2]:null);c.hn={c:cc,F:hnDiag(cc,null),ck:h.ck,age:Math.max(0,dnDiff(e.sv||e.at,trToday())||0)};}
+      else{c.hnNone=true;if(Object.keys(h&&h.ck||{}).length)c.hn={c:null,F:[],ck:h.ck,age:null};}}catch(e){}}
+  return dnEvid(c);}
+function dnReportHTML(s,info,admin){var a=info.a,p=info.p,C=dnCmp(a,p),avg=C.avg,cls=avg>=4?'g':avg>=3?'y':'r';
+  var h='<div class="hcard"><div class="kv" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3 style="margin:0">🔍 Mağaza denetimi · '+esc(fmtDate(a.at))+'</h3>'
+    +'<span class="chip '+cls+'" style="font-size:14px">'+(avg?dnN(avg,1):'—')+' / 5'+(C.d!=null?dnArrow(C.d,'Önceki denetim '+dnN(C.pavg,1)):'')+'</span></div>'
+    +'<div class="hint" style="margin:4px 0 6px">'+(info.age!=null?(info.age<=0?'Bugün':info.age+' gün önce')+' · ':'')+(p?'▲▼ önceki denetime göre ('+esc(fmtDate(p.at))+')':'ilk denetim')+'</div>';
+  dnCats().forEach(function(c){var k=c[0],x=C.by[k],n=dnNote(a,k);if(!x.v&&!n)return;
+    h+='<div class="scorebar"><span>'+esc(c[1])+(x.d?dnArrow(x.d,'Önceki denetim '+x.p):'')+'</span>'+pbar(x.v*20,dnCol(x.v))+'<b>'+(x.v||'—')+'</b>'
+      +(n?'<div class="hint" style="grid-column:1/-1;margin-top:-2px">'+esc(n)+'</div>':'')+'</div>';});
+  if(a.summary)h+='<div class="fb" style="margin-top:10px"><b>Özet & öncelikler:</b>\n'+esc(a.summary)+'</div>';
+  if(admin&&info.due)h+='<div class="hint" style="margin-top:8px;color:var(--orange)">⏰ Son denetim '+info.age+' gün önce: yenileme zamanı (hub kuralı: 90 günde bir). Aşağıdaki form son denetimden dolu gelir; değişeni güncelleyip yeni denetim olarak kaydet.</div>';
+  return h+'</div>';}
+function dnActsHTML(s,info,admin){var L=info.acts,M=info.M||{},known=!admin||!!dnPeekD(s);
+  if(!L.length)return '<div class="hcard"><h3>Denetimden çıkan işler</h3><div class="hint">'+(admin?'Bu denetimde 3 ve altı puanlı ya da notlu başlık yok: öğrencinin iş listesi boş.':'Bu denetimde düzeltilecek başlık yok. Böyle devam! 💪')+'</div></div>';
+  var dn=L.filter(function(x){return M[x.k];}).length;
+  var h='<div class="hcard" id="dn_acts"><div class="kv" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Denetimden çıkan işler</h3>'
+    +(known?'<span class="chip '+(dn===L.length?'g':dn?'y':'r')+'">'+dn+'/'+L.length+' düzeltildi</span>':'<span class="hint">Öğrencinin işaretleri okunuyor…</span>')+'</div>'
+    +'<div class="hint" style="margin-top:4px">'+(admin?'3 ve altı puanlı ya da puansız ama notlu başlıklar, düşük puan önce. Öğrenci düzelttikçe işaretler; bir sonraki denetimde puanı yeniden verirsin.'
+      :'Mentörünün 3 ve altı puan verdiği başlıklar, en düşük puan en üstte. Düzelttiğinde kutuyu işaretle: mentörün görür, bir sonraki denetimde puanı yeniden verir.')+'</div><ul class="dn-acts">';
+  L.forEach(function(x){var on=!!M[x.k],c=DN_CAT[x.k]||{},bt='',sc=x.v?'<span class="chip '+(x.v<=2?'r':'y')+'">'+x.v+'/5</span>':'<span class="chip">not</span>';
+    if(!admin){if(c.ak)bt='<button type="button" class="sm" data-a="akGo" data-id="'+esc(c.ak)+'">🎓 '+esc(c.b)+'</button>';
+      else if(c.a)bt='<button type="button" class="sm" data-a="'+esc(c.a)+'">'+esc(c.b)+'</button>';
+      else if(c.v)bt='<button type="button" class="sm" data-v="'+esc(c.v)+'">'+esc(c.b)+'</button>';}
+    h+='<li class="s'+(x.v||3)+(on?' ok':'')+'">'
+      +(admin?'<span class="dn-st" aria-hidden="true">'+(known?(on?'✅':'⬜'):'…')+'</span>'
+        :'<input type="checkbox" class="dn-cb" data-c="dnTog" data-k="'+esc(x.k)+'"'+(on?' checked':'')+' aria-label="'+esc(dnCap(dnName(x)))+': düzelttim">')
+      +'<div style="min-width:0"><h4>'+esc(x.l)+' '+sc+(on?'<span class="hint">✓ '+esc(dnDate(M[x.k]))+'</span>':'')+'</h4>'
+      +(x.n?'<p>'+esc(x.n)+'</p>':'')+(c.tip?'<p class="hint">'+esc(c.tip)+'</p>':'')+(bt?'<div class="bt">'+bt+'</div>':'')+'</div></li>';});
+  h+='</ul>';
+  if(admin)h+='<div class="kv" style="margin-top:10px"><button type="button" class="sm" data-a="dnRe">'+ic('refresh')+' İşaretleri yenile</button></div>';
+  else if(dn===L.length)h+='<div class="hint" style="margin-top:10px">Hepsini işaretledin 🎉 Mentörüne Mesajlar’dan haber ver; bir sonraki denetimde ilerlemen görünür.</div><div class="kv" style="margin-top:6px"><button type="button" class="sm" data-v="sQa">💬 Mesajlar</button></div>';
+  return h+'</div>';}
+function dnBAHTML(s,info,admin){var h=dnHnFor(s,admin),head='<div class="hcard"><h3>📉 Önce / sonra <span class="hint">satış hunisi · denetim günü '+esc(dnDate(info.day))+'</span></h3>';
+  if(!h)return admin?'':head+'<div class="hint">Satış hunisi okunuyor…</div></div>';
+  var ba=dnBA(h.L,info.day),d30=dnDate(dnAdd(info.day,30));
+  if(!ba)return head+'<div class="hint">'+(admin?'Öğrenci satış hunisine henüz rakam girmedi; girince denetimden önceki ve sonraki ölçüm burada yan yana çıkar.'
+      :'Düzeltmelerin etkisini görmek için ayda bir satış hunisine Etsy’nin son 30 gün rakamlarını gir: denetimden önceki ve sonraki ölçüm burada yan yana çıkar.')+'</div>'
+    +(admin?'':'<div class="kv" style="margin-top:8px"><button type="button" class="sm" data-v="huni">📉 Satış hunisi</button></div>')+'</div>';
+  var R=dnBARows(ba),fmt=function(v,f){return v==null?'—':f==='n'?hnFmt(v):f==='%'?'%'+hnPct(v):hnPct(v);};
+  var t='<div class="dn-tbw"><table class="dn-tb"><thead><tr><th>30 gün</th><th>Önce'+(ba.b?'<small>'+esc(dnDate(ba.b.at))+'</small>':'')+'</th><th>Sonra'+(ba.f?'<small>'+esc(dnDate(ba.f.at))+'</small>':'')+'</th></tr></thead><tbody>'
+    +R.map(function(r){var d=r[1]!=null&&r[2]!=null?r[2]-r[1]:null;return '<tr><td>'+esc(r[0])+'</td><td>'+fmt(r[1],r[3])+'</td><td>'+fmt(r[2],r[3])+(d!=null?dnArrow(r[3]==='n'?d:Math.round(d*10)/10):'')+'</td></tr>';}).join('')+'</tbody></table></div>';
+  var n=!ba.f?(admin?'Denetimden sonra biten bir ölçüm yok; öğrenci '+d30+' sonrası rakam girince burada kıyaslanır.':'Denetimden sonra ölçüm yok: '+d30+' sonrası satış hunisine yeni rakam gir; tam 30 günü denetimden sonra olan ölçüm etkiyi en iyi gösterir.')
+    :!ba.b?'Denetimden önce biten bir ölçüm yok; ilk ölçüm denetimden sonra.'
+    :ba.after<30?'Sonraki ölçümün 30 gününün '+ba.after+' günü denetimden sonra; tam etki için '+d30+' sonrası ölçüme bak.':'';
+  return head+t+(n?'<div class="hint" style="margin-top:8px">'+esc(n)+'</div>':'')+'<div class="hint" style="margin-top:6px">Dönem, reklam ve fiyat da rakamları etkiler: bu kıyas düzeltmenin etkisini kesin göstermez.</div>'
+    +(admin||!ba.f||ba.after>=30?'':'<div class="kv" style="margin-top:8px"><button type="button" class="sm" data-v="huni">📉 Satış hunisi</button></div>')+'</div>';}
+function dnFormHTML(s,info){var la=info?info.a:null,M=(info&&info.M)||{},ev={};try{ev=dnEvidFor(s);}catch(e){try{console.warn('Denetim bulguları',e);}catch(e2){}}
+  var h='<div class="hcard" id="dn_form"><h3>'+(la?'Denetim formu (son denetimden dolu gelir)':'＋ İlk mağaza denetimi')+'</h3>'
+    +'<div class="hint" style="margin-bottom:6px">1 = çok zayıf · 5 = mükemmel. 3 ve altı puanlı ya da puansız ama notlu başlıklar öğrencinin iş listesine düşer. '
+    +(s.shopUrl?'<a href="'+su(s.shopUrl)+'" target="_blank" rel="noopener">Mağazayı aç ↗</a>':'')+'</div>'
+    +'<div class="hint" style="margin-bottom:8px">Her başlığın altında hub’ın bulguları var (toplu tarama, mağaza sağlığı, Star Seller, satış hunisi, görünürlük listesi). ＋ ile nota eklenir; puanı sen verirsin.'
+    +(S.cat?'':' Katalog okunuyor; toplu tarama bulguları gelince form yenilenir.')+'</div>';
+  dnCats().forEach(function(c){var k=c[0],v=la?((la.scores||{})[k]||''):'',n=la?((la.notes||{})[k]||''):'',E=ev[k]||[];
+    h+='<div class="audrow"><span>'+esc(c[1])+'</span><select id="a_'+k+'"><option value="">—</option>'+[1,2,3,4,5].map(function(x){return '<option '+(String(v)===String(x)?'selected':'')+'>'+x+'</option>';}).join('')+'</select>'
+      +'<input id="an_'+k+'" placeholder="Not / öneri" value="'+esc(n)+'">'
+      +(M[k]?'<div class="dn-was">✓ Öğrenci düzelttiğini işaretledi ('+esc(dnDate(M[k]))+'): puanı yeniden değerlendir.</div>':'')
+      +(E.length?'<div class="dn-ev">'+E.map(function(e){return '<div class="'+e.lv+'"><i aria-hidden="true"></i><span>'+esc(e.t)+' <small>· '+esc(e.src)+(e.d?' · '+esc(e.d):'')+'</small></span>'
+        +(e.lv==='g'?'':'<button type="button" class="sm" data-a="dnEv" data-k="'+esc(k)+'" data-t="'+esc(e.t)+'" title="Bu bulguyu nota ekle">＋ Not</button>')+'</div>';}).join('')+'</div>':'')+'</div>';});
+  h+='<textarea id="a_sum" rows="4" style="margin-top:8px" placeholder="Özet: en önemli 3 düzeltme…">'+esc((la&&la.summary)||'')+'</textarea>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:8px">'+(la?'<button data-act="audUpd">Son denetimi güncelle</button>':'')+'<button class="pri" data-act="audSave">💾 Yeni denetim olarak kaydet</button></div>';
+  return h+'</div>';}
+function dnHistHTML(A,D){return '<div class="hcard"><h3>Geçmiş</h3>'+A.map(function(a,i){var p=A[i+1],v=dnAvg(a),pv=p?dnAvg(p):0,acts=dnActs(a),M=D&&a.id&&Object.prototype.hasOwnProperty.call(D.a,a.id)?D.a[a.id]:null,dn=M?acts.filter(function(x){return M[x.k];}).length:null;
+    return '<div class="kv" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line-2);flex-wrap:wrap;gap:6px"><span>'+esc(fmtDate(a.at))+'</span>'
+      +'<span class="hint">'+(acts.length?(D?(dn||0)+'/'+acts.length+' düzeltildi':acts.length+' iş'):'iş yok')+'</span><b>'+(v?dnN(v,1):'—')+' / 5'+(p&&v&&pv?dnArrow(v-pv):'')+'</b></div>';}).join('')+'</div>';}
+/* yönetici: işaretler ve katalog arka planda okunur; formda yazılmamış değişiklik varken sayfa yeniden çizilmez */
+function dnDirty(){return !!S._dnDirty&&S._dnDirty===S.mSid;}
+function dnPeekSoon(s){var now=Date.now();if(S._dnPk&&now-S._dnPk<5000)return;S._dnPk=now;var sid=s.id;
+  setTimeout(async function(){var ch=false;try{ch=await hsPeekBoth(false);}catch(e){}
+    if(ch&&S.view==='mentor'&&S.mSid===sid&&S.mTab==='aud'&&!dnDirty())render();},60);}
+function dnAudHTML(s,admin){var A=dnSort(s&&s.audits),t=trToday(),D=dnMarks(s,admin),info=A.length?dnInfo(A,D||dnNorm(null),t):null;
+  if(admin){if(S._dnDirty&&S._dnDirty!==s.id)S._dnDirty=null;dnPeekSoon(s);}else{try{HSY.once(['sAudit']);}catch(e){}}
+  if(info&&admin&&!D)info.M={};
+  var h='';
+  if(info)h+=dnReportHTML(s,info,admin)+dnActsHTML(s,info,admin)+dnBAHTML(s,info,admin);
+  else if(!admin)h+='<div class="empty">Mentörün mağazanı inceleyince denetim raporun burada görünecek. Rapordaki 3 ve altı puanlı başlıklar iş listene düşer; düzelttikçe işaretlersin.</div>';
+  if(admin)h+=dnFormHTML(s,info);
+  if(A.length>1)h+=dnHistHTML(A,D);
+  return h;}
+
+/* ---------- eylemler ---------- */
+/* işaret: denetime (dn) ve istenirse günün işlerine (seri) yazılır */
+function dnSet(aid,k,on,noMk){if(!DN_ID.test(String(aid||''))||!DN_CAT[k])return;var P=HSY.get(),D=dnOf(P),M=Object.prototype.hasOwnProperty.call(D.a,aid)?D.a[aid]:{};
+  if(on)M[k]=trToday();else delete M[k];if(Object.keys(M).length)D.a[aid]=M;else delete D.a[aid];
+  P.dn=D;HSY.save(P);if(!noMk){try{bgMark('dn-'+k,!!on);}catch(e){}}}
+CHG.dnTog=function(x){if(S.role!=='student'||!x)return;var k=String((x.dataset&&x.dataset.k)||''),s=me();if(!DN_CAT[k]||!s)return;var la=lastAudit(s);if(!la||!la.id)return;
+  dnSet(la.id,k,!!x.checked,false);var y=window.scrollY;render();setTimeout(function(){try{window.scrollTo(0,y);}catch(e){}},40);
+  toast(x.checked?'✓ Düzeltildi olarak işaretlendi · mentörün görür':'İşaret kaldırıldı');};
+ACT.dnEv=function(x){if(S.role!=='admin'||!x)return;var k=String((x.dataset&&x.dataset.k)||''),t=String((x.dataset&&x.dataset.t)||'');if(!DN_CAT[k]||!t)return;
+  var i=document.getElementById('an_'+k);if(!i)return;var v=String(i.value||'').trim();
+  if(v.indexOf(t)<0)i.value=(v?v+'; ':'')+t;S._dnDirty=S.mSid||'?';try{x.disabled=true;}catch(e){}try{i.focus();}catch(e){}};
+ACT.dnRe=async function(){if(S.role!=='admin')return;toast('Öğrencinin işaretleri okunuyor…');try{await hsPeekBoth(true);}catch(e){}
+  if(S.view==='mentor'&&S.mSid&&S.mTab==='aud'&&!dnDirty())render();};
+ACT.dnOpen=function(x){if(S.role!=='admin')return;var sid=String((x&&x.dataset&&x.dataset.sid)||'');if(!/^[A-Za-z0-9_-]{1,60}$/.test(sid))return;try{closeModal(true);}catch(e){}
+  S.view='mentor';S.mPanel=null;S.mSid=sid;S.mTab='aud';S.cur=null;render();window.scrollTo(0,0);};
+ACT.dnCk=function(){goView('huni');var n=0;(function go(){var c=document.getElementById('hn_ck');if(c){c.scrollIntoView({behavior:'smooth',block:'start'});return;}if(n++<8)setTimeout(go,250);})();};
+/* formda yazı varken arka plan yenilemesi sayfayı silmesin; kaydedince bayrak kalkar */
+document.addEventListener('input',function(e){try{if(e.target&&e.target.closest&&e.target.closest('#dn_form'))S._dnDirty=S.mSid||'?';}catch(err){}},true);
+document.addEventListener('change',function(e){try{if(e.target&&e.target.closest&&e.target.closest('#dn_form'))S._dnDirty=S.mSid||'?';}catch(err){}},true);
+document.addEventListener('click',function(e){try{if(e.target&&e.target.closest&&e.target.closest('[data-act="audSave"],[data-act="audUpd"]'))S._dnDirty=null;}catch(err){}},true);
+
+/* ---------- denetim sayfası: eski çizimin yerine (hata olursa eskisi) ---------- */
+var __dnAH=audHTML;audHTML=function(s,admin){try{return dnAudHTML(s,admin);}catch(e){try{console.warn('Denetim',e);}catch(e2){}return __dnAH.apply(this,arguments);}};
+
+/* ---------- Bugün kartı ---------- */
+var __dnBC=bgCtxStu;bgCtxStu=function(s){var c=__dnBC.apply(this,arguments);try{if(c&&s)c.dn=dnInfo(s.audits,dnOf(HSY.get()),c.t);}catch(e){}return c;};
+var __dnBT=bgTasks;bgTasks=function(c){var T=__dnBT.apply(this,arguments);try{T=dnTaskAdd(T,c);}catch(e){}return T;};
+var __dnML=bgMkLabel;bgMkLabel=function(k){var m=/^dn-([a-z]+)$/.exec(String(k||''));if(m&&DN_CAT[m[1]])return 'Denetim: '+DN_CAT[m[1]].n+' düzeltildi';return __dnML.apply(this,arguments);};
+function dnBgSync(x,on){try{var m=/^dn-([a-z]+)$/.exec(String((x&&x.dataset&&x.dataset.k)||''));if(!m||!DN_CAT[m[1]]||S.role!=='student')return;var la=lastAudit(me());if(la&&la.id)dnSet(la.id,m[1],on,true);}catch(e){}}
+var __dnBD=ACT.bgDone;ACT.bgDone=function(x){dnBgSync(x,true);return __dnBD.apply(this,arguments);};
+var __dnBU=ACT.bgUndo;ACT.bgUndo=function(x){dnBgSync(x,false);return __dnBU.apply(this,arguments);};
+
+/* ---------- mentörün haftalık özeti ---------- */
+var __dnCO=hfCtxOf;hfCtxOf=function(s){var c=__dnCO.apply(this,arguments);try{var y=S.hsPeek&&S.hsPeek[s.id];if(c&&c.e){c.e.dnN=dnSort(s.audits).length;if(y&&y.P)c.e.dn=dnInfo(s.audits,dnOf(y.P),trToday());}}catch(e){}return c;};
+var __dnNo=hfNotes;hfNotes=function(x,e){var N=__dnNo.apply(this,arguments);try{if(e&&e.dn)dnNoteAdd(N,e.dn,(x&&x.R)||{});}catch(err){}return N;};
+var __dnGo=hfGoals;hfGoals=function(x,e){var G=__dnGo.apply(this,arguments);try{if(e&&e.dn)G=dnGoalAdd(G,e.dn);}catch(err){}return G;};
+var __dnCH=hfCardHTML;hfCardHTML=function(o){var h=__dnCH.apply(this,arguments);try{var k='<button type="button" class="sm" data-a="hsStu"',i=h.lastIndexOf(k);
+    if(i>=0&&o&&o.s){var e=(o.c&&o.c.e)||{},d=e.dn,lb=e.dnN===0?' · yok':d?(d.open.length&&!d.stale?' · '+d.open.length+' açık':d.due?' · yenile':''):'';
+      h=h.slice(0,i)+'<button type="button" class="sm" data-a="dnOpen" data-sid="'+esc(o.s.id)+'">🔍 Denetim'+esc(lb)+'</button>'+h.slice(i);}}catch(e){}return h;};
+
+/* ---------- telefonda etkin alt sekme görünür kalsın: sekme çubuğu yatay kayar, Bugün kartından gelince etkin sekme ekran dışında kalıyordu ---------- */
+function dnTabsOn(){try{[].forEach.call(document.querySelectorAll('#app .subtabs'),function(b){var o=b.querySelector('button.on');if(!o||b.scrollWidth<=b.clientWidth+2)return;
+  var br=b.getBoundingClientRect(),or=o.getBoundingClientRect();if(or.left<br.left||or.right>br.right)b.scrollLeft+=Math.round((or.left-br.left)-(br.width-or.width)/2);});}catch(e){}}
+var __dnRn=render;render=function(){var p=__dnRn.apply(this,arguments);try{Promise.resolve(p).then(dnTabsOn,function(){});}catch(e){}return p;};
+
+/* ---------- arama, harita, yenilikler ---------- */
+var __dnHR=hrItems;hrItems=function(){var L=__dnHR.apply(this,arguments);try{if(S.role==='admin'&&L&&L[0]&&Array.isArray(L[0][1]))L[0][1].push(['🔍','Mağaza denetimi','Mentörlük › öğrenci › Denetim: 10 başlıkta 1-5 puan. Formda hub’ın bulguları; 3 ve altı puanlı başlıklar öğrencinin iş listesine ve Bugün kartına düşer; önceki denetime göre ▲▼ ve önce / sonra satış hunisi.',function(){goView('mentor');},'denetim audit magaza inceleme puan ogrenci is listesi']);}catch(e){}return L;};
+try{OH_NEWS.push([68,'🔍','Mağaza denetimi işe dönüştü','Denetim formunda her başlığın altında hub’ın bulguları. 3 ve altı puanlı başlıklar öğrencinin iş listesine ve Bugün kartına düşer, öğrenci “Düzelttim” der; önceki denetime göre ▲▼ ve önce / sonra satış hunisi. Haftalık kartta 🔍 Denetim.','mentor'],
+  [68,'🔍','Mağaza denetimin işe dönüştü','Mentörünün 3 ve altı puan verdiği başlıklar artık iş listende ve Bugün kartında: düzelttikçe işaretle, mentörün görür. Önceki denetime göre ilerlemen ve satış hunisinde önce / sonra.','sAudit']);}catch(e){}
 </script>
 </body>
 </html>
