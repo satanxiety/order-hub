@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-jX/LJjysjf16pLClcGFFdXY5+vxEY0k93WrLs47zsz4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-VKJQu9cotl2w8Dwu3r/JUxT+nQ3j7BhFhkbNYQVl3EM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -10528,6 +10528,142 @@ var __v64PL=oyPlay;oyPlay=function(){
 };
 var __v64PP=palPages;palPages=function(){var r=__v64PP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('trophy'),label:'Canavar rehberi (Macera)',kw:'canavar rehber boss bolge anime macera kivilcim',run:function(){S.oyTab='rpg';goView('oyun');}});}catch(e){}return r;};
 try{OH_NEWS.push([64,'🎌','Anime macera','Kıvılcım, 18 canavar ve 6 boss yeniden çizildi: kılıç savuruşu, kritik vuruş, boss girişi; kuşandığın eşyalar kahramanda görünür. Oyun › Macera’da Canavar rehberi.','oyun']);}catch(e){}
+/* ================= v65 (08.12.2026): 🎌 Öğrencinin kahramanı: kendi gerçek işleriyle büyüyen anime karakter ================= */
+/* Araştırma 05 (md/ilerleme/hub/arastirma/05-ogrenci-oyunlastirma.md): Skool seviyeyi avatarın üstünde gösterir; Duolingo ligleri
+   büyük ve rastgele gruplara dayanır; eğitim çalışmalarında sıralama tablosu alt sıradakilerin motivasyonunu düşürebiliyor
+   (Hanus ve Fox 2015). Öğrenci sayısı küçük ve 08.12'de hiçbirinde hub etkinliği yok: sıralama YOK, her öğrenci yalnız
+   kendi ilerlemesini görür, mentor hepsini görür.
+   - Kahraman v64 çizim setiyle (aynı 6 evre ve yöneticinin oyunuyla aynı seviye eğrisi oyLevel).
+   - XP yalnız gerçek işten, hub'daki mevcut veriden (sunucu değişmedi): sipariş (oyXpOf kuralı), akademi XP'si,
+     yol haritası adımı +40, ödev teslimi +60, haftalık rapor +50, iş yapılan gün +15. Hub'ı açmak XP vermez.
+   - Kostüm para birimiyle değil kilometre taşıyla açılır; seçim öğrencinin 'yol' planında 'kh' alanı {c,h,a,n}.
+   - Mentor: Mentörlük'te öğrenci kartına küçük kahraman ve "Lv N · evre". */
+(function(){var st=document.createElement('style');st.textContent=`
+.kh-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.kh-av{width:132px;height:132px;border-radius:26px;display:grid;place-items:center;border:1px solid var(--line);
+  background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--kh1,#2bd6c8) 26%,transparent),transparent 68%),var(--surface-2)}
+.kh-info{min-width:0}
+.kh-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.kh-top h3{margin:0;overflow-wrap:anywhere}
+.kh-lv{font-weight:900;font-size:19px;background:linear-gradient(90deg,#ff3b6b,#ffb02b,#3bd16b,#3b8bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kh-src{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kh-src span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--surface-2);white-space:nowrap}
+.kh-how{margin-top:10px}.kh-how summary{cursor:pointer;font-size:13px;font-weight:700;min-height:28px;display:flex;align-items:center}
+.kh-how ul{margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--ink-2)}
+.kh-cos h4{margin:10px 0 6px;font-size:12.5px;color:var(--ink-2)}
+.kh-row{display:flex;flex-wrap:wrap;gap:6px}
+.kh-row button{min-height:36px;border-radius:999px;padding:4px 12px 4px 8px;display:inline-flex;gap:6px;align-items:center;font-size:12.5px}
+.kh-row button i{width:20px;height:20px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.2);flex:none}
+.kh-row button.on{outline:2px solid var(--amber-hi);outline-offset:1px;font-weight:800}
+.kh-row button:disabled{opacity:.6;cursor:not-allowed}
+.kh-row button small{font-weight:600;color:var(--ink-2)}
+.kh-chip{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;font-weight:700;min-width:0}
+.kh-chip svg{flex:none}.kh-chip span{overflow-wrap:anywhere}
+@media(max-width:560px){.kh-card{grid-template-columns:1fr;justify-items:center;text-align:center}.kh-top,.kh-src,.kh-row{justify-content:center}.kh-how ul{text-align:left}}
+@media(prefers-reduced-motion:reduce){.kh-card .oy-ch *{animation:none!important}}
+`;document.head.appendChild(st);})();
+
+/* ---------- kahraman hesapları (saf) ---------- */
+var KH_PT={rp:40,hw:60,ck:50,day:15},KH_DEF='okyanus';
+/* [tür, değer, ad, simge, koşul adı, koşul]; tür: c renk, h şapka, a aksesuar */
+var KH_COS=[
+  ['c','okyanus','Okyanus','',null,null],['c','neon','Neon','',null,null],['c','gunbatimi','Gün batımı','',null,null],['c','orman','Orman','',null,null],
+  ['c','altin','Altın','','İlk sipariş',function(m){return m.n>=1;}],
+  ['c','rgb','RGB','','Kaşif evresi (Lv 10)',function(m){return m.lv>=10;}],
+  ['h','parti','Parti şapkası','🎉','3 ders geç',function(m){return m.akDone>=3;}],
+  ['h','bere','Bere','🧢','4 haftalık rapor',function(m){return m.ck>=4;}],
+  ['h','santa','Noel şapkası','🎅','Aralık ayında açık',function(m){return m.mon===12;}],
+  ['a','gozluk','Güneş gözlüğü','🕶️','7 gün seri',function(m){return m.best>=7;}],
+  ['a','atki','Atkı','🧣','5 ödev teslimi',function(m){return m.hw>=5;}],
+  ['a','kalp','Kalp rozeti','💗','10 sipariş',function(m){return m.n>=10;}]];
+function khCos(k,v){for(var i=0;i<KH_COS.length;i++)if(KH_COS[i][0]===k&&KH_COS[i][1]===v)return KH_COS[i];return null;}
+function khNorm(x){var o={c:KH_DEF,h:'',a:'',n:''};if(!x||typeof x!=='object'||Array.isArray(x))return o;
+  if(khCos('c',x.c))o.c=x.c;if(khCos('h',x.h))o.h=x.h;if(khCos('a',x.a))o.a=x.a;
+  o.n=String(x.n==null?'':x.n).replace(/[<>&"'`\\\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim().slice(0,24);return o;}
+function khOpen(c,m){return !!c&&(!c[5]||!!c[5](m));}
+function khUnlocked(k,v,m){return khOpen(khCos(k,v),m);}
+/* takılı eşya kilitliyse (ör. Noel şapkası Aralık dışında) çizilmez */
+function khLook(m,K){return {c:khUnlocked('c',K.c,m)?K.c:KH_DEF,h:K.h&&khUnlocked('h',K.h,m)?K.h:'',a:K.a&&khUnlocked('a',K.a,m)?K.a:''};}
+/* en uzun seri; yalnız bir koşunun bittiği günlerde hesaplanır (bgStreak kuralı: her ISO haftasında bir boş gün köprülenir) */
+function khBest(D){var b=0;Object.keys(D||{}).forEach(function(d){if(D[szAdd(d,1)])return;var n=bgStreak(D,d).n;if(n>b)b=n;});return b;}
+/* c: {orders, ak:{xp,done}, rp, hw, ck, D (etkin günler), mon (1-12)} */
+function khCalc(c){c=c||{};
+  var L=(c.orders||[]).filter(function(o){return o&&o.status!=='cancelled';}).map(function(o){return {o:o,t:Date.parse(o.created)||0};}).sort(function(a,b){return a.t-b.t;});
+  var seen={},ox=0;L.forEach(function(x){ox+=oyXpOf(x,seen).xp;});
+  var D=c.D||{},days=Object.keys(D).length,ak=c.ak||{},axp=Math.max(0,+ak.xp||0),adn=Math.max(0,+ak.done||0),rp=Math.max(0,+c.rp||0),hw=Math.max(0,+c.hw||0),ck=Math.max(0,+c.ck||0);
+  var parts=[['📦','sipariş',L.length,ox],['🎓','ders',adn,axp],['🗺️','yol haritası adımı',rp,rp*KH_PT.rp],['📝','ödev',hw,hw*KH_PT.hw],['📈','haftalık rapor',ck,ck*KH_PT.ck],['🔥','etkin gün',days,days*KH_PT.day]];
+  var xp=0;parts.forEach(function(p){xp+=p[3];});var lv=oyLevel(xp),st=oyStage(lv.lv);
+  return {xp:xp,lv:lv.lv,into:lv.into,need:lv.need,stage:st,next:st+1<OY_STAGES.length?OY_STAGES[st+1]:null,parts:parts,n:L.length,cc:Object.keys(seen).length,
+    akDone:adn,rp:rp,hw:hw,ck:ck,days:days,best:khBest(D),mon:+c.mon||0};}
+
+/* ---------- öğrenci bağlamı ---------- */
+function khCtx(s,akP,Y,orders){var ak={xp:0,done:0};try{if(akP){ak.xp=akXp(akP);ak.done=akStats(akP).done;}}catch(e){}
+  var D={};try{D=bgActs(s,akP,Y&&Y.bg);}catch(e){}
+  var P=(s&&s.progress)||{},t='';try{t=trToday();}catch(e){}
+  return {orders:orders||[],ak:ak,rp:Object.keys(P).filter(function(k){return !!P[k];}).length,
+    hw:((s&&s.homework)||[]).filter(function(h){return h&&h.submittedAt;}).length,
+    ck:((s&&s.checkins)||[]).filter(function(c){return c&&c.at;}).length,D:D,mon:+String(t).slice(5,7)||0};}
+/* öğrencinin kendisi (oturumdaki veri) */
+function khMine(s){var st=hsKey((s&&s.store)||''),akP=null,Y={};try{akP=akGet();}catch(e){}try{Y=HSY.get()||{};}catch(e){}
+  return {m:khCalc(khCtx(s,akP,Y,(S.orders||[]).filter(function(o){return !st||o.store===st;}))),K:khNorm(Y.kh)};}
+/* mentor: öğrencinin akademi ve 'yol' planı planPeek ile okunur (v60, v61) */
+function khOf(s){var a=S.akPeek&&S.akPeek[s.id],y=S.hsPeek&&S.hsPeek[s.id],Y=(y&&y.P)||{};
+  return {m:khCalc(khCtx(s,(a&&a.P)||null,Y,(S.orders||[]).filter(function(o){return o.store===s.store;}))),K:khNorm(Y.kh)};}
+
+/* ---------- çizim ---------- */
+function khName(K){return (K&&K.n)||'Kıvılcım';}
+function khSvg(m,K,size){var L=khLook(m,K);
+  return anHeroInline({st:m.stage,pal:OY_PAL[L.c]||OY_PAL[KH_DEF],hat:L.h,acc:L.a,look:0,size:size,id:'kh'+(++__oyId)+'_',label:esc(khName(K)+' · '+OY_STAGES[m.stage].n),sp:Math.max(2.4,10-m.stage*1.5).toFixed(1),whole:L.c==='rgb'});}
+function khFmt(n){n=Math.round(+n||0);try{return n.toLocaleString('tr-TR');}catch(e){return String(n);}}
+function khCosHTML(m,K){var L=khLook(m,K),G=[['c','Renk'],['h','Şapka'],['a','Aksesuar']];
+  return '<div class="kh-cos">'+G.map(function(g){var row=g[0]==='c'?[]:['<button type="button" class="'+(L[g[0]]?'':'on')+'" data-a="khSet" data-k="'+g[0]+'" data-v="" aria-pressed="'+(L[g[0]]?'false':'true')+'">Yok</button>'];
+    KH_COS.forEach(function(c){if(c[0]!==g[0])return;var ok=khOpen(c,m),on=L[g[0]]===c[1];
+      var sw=c[0]==='c'?'<i style="background:linear-gradient(135deg,'+(OY_PAL[c[1]]||[]).join(',')+')"></i>':'<span aria-hidden="true">'+c[3]+'</span>';
+      row.push('<button type="button" class="'+(on?'on':'')+'" data-a="khSet" data-k="'+c[0]+'" data-v="'+c[1]+'" aria-pressed="'+(on?'true':'false')+'"'+(ok?'':' disabled')+'>'+sw+esc(c[2])+(ok?'':' <small>🔒 '+esc(c[4])+'</small>')+'</button>');});
+    return '<h4>'+g[1]+'</h4><div class="kh-row">'+row.join('')+'</div>';}).join('')+'</div>';}
+/* seviye atlayınca ve evrimde bir kez kutlama (cihaz başına; ilk açılışta sessiz) */
+function khCelebrate(m,nm){var w='';try{w=akWho();}catch(e){}var k='oh_kh_lv_'+w,old=+(store.get(k)||0);if(old===m.lv)return;store.set(k,String(m.lv));if(!old||m.lv<old)return;
+  var evo=oyStage(old)<m.stage;setTimeout(function(){try{toast(evo?'🎉 '+nm+' evrimleşti: '+OY_STAGES[m.stage].n+'!':'⬆️ '+nm+' Lv '+m.lv+' oldu!');}catch(e){}},900);}
+function khCardHTML(s){if(S.role!=='student'||!s)return '';var r=khMine(s),m=r.m,K=r.K,nm=khName(K),L=khLook(m,K);try{khCelebrate(m,nm);}catch(e){}
+  var nx=m.next?'sıradaki evrim <b>'+esc(m.next.n)+'</b> (Lv '+m.next.lv+')':'son evrimdesin 👑';
+  return '<div class="card kh-card" id="kh_card" style="--kh1:'+(OY_PAL[L.c]||OY_PAL[KH_DEF])[1]+'"><div class="kh-av">'+khSvg(m,K,120)+'</div><div class="kh-info">'
+    +'<div class="kh-top"><h3>🎌 '+esc(nm)+'</h3><span class="kh-lv">Lv '+m.lv+'</span><span class="hint">'+esc(OY_STAGES[m.stage].n)+'</span><button class="sm ghost" type="button" data-a="khName">Adını değiştir</button></div>'
+    +'<div style="margin-top:8px">'+pbar(m.need?m.into*100/m.need:0,'linear-gradient(90deg,#ff3b6b,#ffb02b,#3bd16b,#3b8bff)')+'</div>'
+    +'<div class="hint" style="margin-top:4px">'+khFmt(m.into)+' / '+khFmt(m.need)+' XP · toplam '+khFmt(m.xp)+' XP · '+nx+'</div>'
+    +'<div class="kh-src">'+m.parts.map(function(p){return '<span>'+p[0]+' '+khFmt(p[2])+' '+esc(p[1])+(p[3]?' <b>+'+khFmt(p[3])+'</b>':'')+'</span>';}).join('')+'</div>'
+    +'<details class="kh-how"'+(S.khOpen?' open':'')+'><summary>Kostümler ve XP kuralları</summary>'+khCosHTML(m,K)
+    +'<ul><li>Her sipariş +100 XP; tutarın her doları +1 (en çok 150), birden çok ürün +50, kargolanınca +30, teslimde +30, ilk kez gelen ülke +150.</li>'
+    +'<li>Geçtiğin her akademi dersi +50, sınavdaki her doğru +10.</li><li>Yol haritası adımı +40, ödev teslimi +60, haftalık rapor +50, iş yaptığın her gün +15.</li>'
+    +'<li>Hub’ı açmak tek başına XP vermez. Sıralama yok: ilerlemeni yalnız sen ve koçun görürsünüz.</li></ul></details></div></div>';}
+ACT.khSet=function(x){if(S.role!=='student')return;var k=String((x&&x.dataset&&x.dataset.k)||''),v=String((x&&x.dataset&&x.dataset.v)||'');if(!/^[cha]$/.test(k)||(k==='c'&&!v))return;
+  var s=me();if(!s)return;var r=khMine(s);if(v&&!khUnlocked(k,v,r.m)){toast('Henüz kilitli');return;}
+  var P=HSY.get(),K=khNorm(P.kh);K[k]=v;P.kh=K;HSY.save(P);S.khOpen=true;render();};
+ACT.khName=function(){if(S.role!=='student')return;var K=khNorm((HSY.get()||{}).kh);
+  modal('<h2>Kahramanının adı</h2><div class="bb-f" style="margin-top:10px"><label>Ad<input id="kh_nm" maxlength="24" value="'+esc(khName(K))+'"></label></div><div class="kv" style="justify-content:flex-end;margin-top:12px"><button id="kh_nc" type="button">Vazgeç</button><button class="pri" id="kh_ns" type="button">Kaydet</button></div>');
+  var c=$('#kh_nc'),sv=$('#kh_ns');if(c)c.onclick=function(){closeModal();};
+  if(sv)sv.onclick=function(){var v=khNorm({n:($('#kh_nm')||{}).value}).n;if(!v){toast('Bir ad yaz');return;}var P=HSY.get(),K2=khNorm(P.kh);K2.n=v;P.kh=K2;HSY.save(P);closeModal();render();toast('✓ Kahramanının adı: '+v);};};
+
+/* ---------- Panom: Bugün kartının altında ---------- */
+var __khSH=sHome;sHome=function(s){var h=__khSH.apply(this,arguments);
+  try{if(S.role==='student'&&s&&typeof h==='string'){var c=khCardHTML(s);if(c){var i=h.indexOf('<div class="kpis">');h=i>=0?h.slice(0,i)+c+h.slice(i):h+c;}}}catch(e){try{console.warn('Kahraman kartı',e);}catch(e2){}}
+  return h;};
+
+/* ---------- mentor: öğrenci kartında kahraman ve seviye ---------- */
+function khChipPaint(){if(S.role!=='admin'||S.view!=='mentor'||S.mSid||S.mPanel)return;var M=(S.mentor&&S.mentor.students)||[];
+  [].forEach.call(document.querySelectorAll('.stu[data-sid]'),function(el){var old=el.querySelector('.kh-chip'),sid=el.getAttribute('data-sid'),s=M.filter(function(x){return x.id===sid;})[0];
+    if(!s||(s.status||'active')!=='active'){if(old)old.remove();return;}
+    var r=khOf(s),L=khLook(r.m,r.K),sig=[r.m.lv,r.m.stage,L.c,L.h,L.a,r.K.n].join('|');if(old&&old.getAttribute('data-sig')===sig)return;
+    if(!old){old=document.createElement('div');old.className='kh-chip';el.appendChild(old);}old.setAttribute('data-sig',sig);
+    old.innerHTML=khSvg(r.m,r.K,38)+'<span>🎌 Lv '+r.m.lv+' · '+esc(OY_STAGES[r.m.stage].n)+(r.K.n?' · '+esc(r.K.n):'')+'</span>';});}
+var __khCP=hsChipPaint;hsChipPaint=function(){var r=__khCP.apply(this,arguments);try{khChipPaint();}catch(e){}return r;};
+
+/* ---------- arama, harita, yenilikler ---------- */
+var __khPP=palPages;palPages=function(){var r=__khPP.apply(this,arguments);try{if(S.role==='student')r.push({k:'page',ic:ic('trophy'),label:'Kahramanım',kw:'kahraman karakter seviye xp evrim kostum anime kivilcim',run:function(){S.khOpen=true;goView('sHome');}});}catch(e){}return r;};
+var __khHR=hrItems;hrItems=function(){var L=__khHR.apply(this,arguments);try{if(L&&L[0]&&Array.isArray(L[0][1])){
+  if(S.role==='student')L[0][1].push(['🎌','Kahramanın','Panom’da Bugün kartının altında: siparişlerin, dersler, yol haritası adımları, ödevler, raporlar ve iş yaptığın günlerle büyüyen anime kahramanın. Kostümler kilometre taşlarıyla açılır.',function(){S.khOpen=true;goView('sHome');},'kahraman karakter seviye xp evrim kostum']);
+  if(S.role==='admin')L[0][1].push(['🎌','Öğrenci kahramanları','Mentörlük’te her öğrenci kartında kahramanı ve seviyesi. XP öğrencinin gerçek işlerinden gelir; sıralama yok.',function(){S.mSid=null;S.mPanel=null;goView('mentor');},'ogrenci kahraman seviye xp ilerleme']);}}catch(e){}return L;};
+try{OH_NEWS.push([65,'🎌','Kahramanın','Panom’da artık kendi anime kahramanın var. Siparişlerin, geçtiğin dersler, yol haritası adımları, ödevler, haftalık raporlar ve iş yaptığın her gün XP kazandırır; Yumurta’dan Efsane’ye 6 evre. Renk, şapka ve aksesuarlar kilometre taşlarıyla açılır.','sHome']);
+  OH_NEWS.push([65,'🎌','Öğrenci kahramanları','Her öğrencinin kendi gerçek işleriyle büyüyen anime kahramanı var; seviyesi Mentörlük’te öğrenci kartında görünür. Sıralama tablosu yok: öğrenci yalnız kendi ilerlemesini görür.','mentor']);}catch(e){}
 </script>
 </body>
 </html>
