@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-YpUGObw87D8MbLEkLX42a/kAQCCgOFE+MTIMs+gyjqc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-zICuAdsqKGqgkxBZlC0Ps76pQ/sya4j442qRiBi8rUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -12996,6 +12996,358 @@ if(typeof rbSug==='function'){var __krRS=rbSug;rbSug=function(){var L=__krRS.app
     var q='Öğrenci sonuçlarını tanıtımda dürüstçe nasıl anlatırım?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
 try{OH_NEWS.push([73,'🎓','Yolculuk karnesi','Panom’da programın kaçıncı günündesin, kilometre taşların (ilk ilan, ilk satış, 10 sipariş…) hangi gün geldi ve başlangıçla bugün arasındaki fark. Hikâyeni adsız paylaşma iznini de buradan verirsin; zorunlu değil.','sHome'],
   [73,'📈','Sonuçlar ve dürüst tanıtım','Mentörlük › 📈 Sonuçlar: tüm öğrencilerden tipik sonuç (ilk satış oranı, ortanca gün, sipariş), paydalı tanıtım cümlesi, izinli adsız hikâyeler ve kurallar. Öğrenci › Genel’de yolculuk karnesi; Denetim’de formu boş başlatma.','act:krOpen']);}catch(e){}
+/* ================= v74 (08.12.2026): 🔐 Verilerim ve KVKK ================= */
+/* Araştırma 14 (md/ilerleme/hub/arastirma/14-verilerim-ve-kvkk.md). Öğrenci hub'ın kendisi hakkında ne tuttuğunu, kimin gördüğünü,
+   verdiği izinleri ve haklarını tek yerde göremiyordu; mentörün de aydınlatma metni, başvuru defteri ve KVKK yapılacakları yoktu.
+   KVKK md. 10 (aydınlatma her durumda), md. 11 (9 hak), md. 13 (30 gün, ücretsiz), md. 9 (yurt dışına aktarım, 01.06.2024 rejimi),
+   Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ md. 5 (başvuru yolları). Hukuki görüş değildir.
+   1) Öğrenci › Ayarlar › 🔐 Verilerim: hub'da onun hakkında ne var (kimlik numarası yalnız son 3 hane), kim görür ve nerede durur,
+      verdiği izinler, "Verilerimi indir" (JSON; kimlik maskeli, mentörün notları zaten gelmez), md. 11 hakları ve başvuru taslağı
+      (Mesajlar'daki kutuya konur, gönderilmez).
+   2) Yönetici › Ayarlar › 🔐 KVKK: yapılacaklar (tarihli), aydınlatma metni taslağı (hub'ın gerçekte işlediği veriden), başvuru defteri
+      (geliş + 30 gün, kalan gün, sekmede açık başvuru rozeti), öğrenci verisini dışa aktarma (planlar planPeek ile salt okunur).
+   Veri yöneticinin kendi 'yol' planında kv alanı: {c:{iş:gün}, f:{vs,ad,ep,sk}, r:[{id,sid,t,d,n,a}]}, en çok 60 başvuru, 8 bin karakter.
+   Sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.kv-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.kv-head h3{margin:0;min-width:0}
+.kv-gr{margin:14px 0 4px;font-size:var(--f-xs);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.kv-tb{width:100%;border-collapse:collapse;font-size:var(--f-s);table-layout:fixed}
+.kv-tb th,.kv-tb td{padding:7px 4px;border-top:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.45}
+.kv-tb tr:first-child th,.kv-tb tr:first-child td{border-top:0}
+.kv-tb th{width:36%;color:var(--ink-2);font-weight:600}
+.kv-tb td{overflow-wrap:anywhere}
+.kv-tb small{display:block;color:var(--mute);font-size:var(--f-xs);margin-top:2px}
+.kv-who{list-style:none;margin:8px 0 0;padding:0}
+.kv-who li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:var(--f-s);line-height:1.45}
+.kv-who li:first-child{border-top:0}
+.kv-who li>b.e{flex:0 0 auto;font-size:18px;line-height:1.2}
+.kv-who li>span{min-width:0;flex:1 1 auto}
+.kv-who li>span>small{display:block;color:var(--ink-2);margin-top:2px}
+.kv-who li>.chip{flex:0 0 auto}
+.kv-rights{margin:8px 0 0;padding-left:20px;font-size:var(--f-s);line-height:1.5}
+.kv-rights li{margin:3px 0}
+.kv-draft{display:block;width:100%;min-height:200px;font:inherit;font-size:var(--f-s);line-height:1.5;padding:10px 12px;margin-top:8px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface-2);color:var(--ink);resize:vertical;box-sizing:border-box}
+.kv-pre{white-space:pre-wrap;font-size:var(--f-s);line-height:1.5;padding:10px 12px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface-2);margin:10px 0 0;overflow-wrap:anywhere;max-height:420px;overflow-y:auto}
+.kv-todo{list-style:none;margin:8px 0 0;padding:0}
+.kv-todo li{padding:9px 0;border-top:1px solid var(--line)}
+.kv-todo li:first-child{border-top:0}
+.kv-todo label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-width:0}
+.kv-todo input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:0 0 auto}
+.kv-todo label>span{min-width:0}
+.kv-todo b{font-weight:650}
+.kv-todo .chip{margin-left:6px}
+.kv-todo small{display:block;color:var(--ink-2);font-size:var(--f-xs);line-height:1.45;margin-top:3px}
+.kv-todo li.ok b{text-decoration:line-through;text-decoration-color:var(--mute)}
+.kv-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px;align-items:end}
+.kv-form .w2{grid-column:1/-1}
+.kv-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
+.kv-req{list-style:none;margin:12px 0 0;padding:0}
+.kv-req li{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:var(--f-s)}
+.kv-req li>span{min-width:0;flex:1 1 220px}
+.kv-req li>span>small{display:block;color:var(--ink-2);font-size:var(--f-xs);margin-top:2px;overflow-wrap:anywhere}
+.kv-req li.done>span{opacity:.72}
+.kv-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.kv-stat{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kv-sec summary{cursor:pointer;font-weight:650;min-height:32px}
+.kv-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.kv-chk{display:flex;gap:8px;align-items:center;margin-top:10px;cursor:pointer;min-height:32px}
+.kv-chk input{width:20px;height:20px;min-height:0;margin:0}
+`;document.head.appendChild(st);})();
+
+/* ---------- kvkk hesapları (saf) ---------- */
+var KV_DAY=/^\d{4}-\d{2}-\d{2}$/,KV_MAXR=60,KV_MAXC=8000,KV_DUE=30;
+var KV_TYPES=[['bilgi','Bilgi ve kopya'],['duzelt','Düzeltme'],['sil','Silme'],['riza','Rızayı geri alma'],['aktar','Kimlere aktarıldı'],['itiraz','Otomatik sonuca itiraz'],['zarar','Zararın giderilmesi'],['diger','Diğer']];
+var KV_RIGHTS=['Kişisel verilerinin işlenip işlenmediğini öğrenme','İşlenmişse buna ilişkin bilgi isteme','İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme',
+  'Yurt içinde ya da yurt dışında aktarıldığı üçüncü kişileri bilme','Eksik ya da yanlış işlenmişse düzeltilmesini isteme','Kanundaki şartlar çerçevesinde silinmesini ya da yok edilmesini isteme',
+  'Düzeltme ve silme işlemlerinin, verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme','Yalnız otomatik sistemlerle analiz edilmesi sonucu aleyhine bir sonuç çıkmasına itiraz etme',
+  'Kanuna aykırı işlenmesi yüzünden zarara uğrarsan zararın giderilmesini isteme'];
+var KV_TD=[
+  {k:'ayd',t:'Aydınlatma metnini hazırla, öğrenciye kayıtta ver',h:'Md. 10: veri sorumlusu, amaç, aktarılan kişiler, toplama yöntemi ve hukuki sebep, haklar. Aşağıdaki taslaktan başla; avukatına göster, sonra Kaynaklar’a “Aydınlatma metni” başlığıyla bağlantısını ekle.'},
+  {k:'kim',t:'Kimlik numarasının hukuki sebebini netleştir',h:'Hub kimlik numarasını zorunlu tutuyor ve onay kutusuyla alıyor. Hizmetin şartı yapılan onay özgür irade sayılmayabilir: ya gerçekten gerekli olduğunu (sözleşme, fatura, yasal yükümlülük) belgele ya da isteğe bağlı yap.'},
+  {k:'sif',t:'Şifre defterini gözden geçir',h:'Öğrenci şifreleri, öğrencinin kendi seçtikleri de dahil, Ayarlar › Kullanıcılar’da açık metin olarak duruyor. Md. 12 veri güvenliği açısından risk: kaldırmayı düşün. Öğrenciler bunu Verilerim sayfasında görüyor.'},
+  {k:'yd',t:'Yurt dışına aktarımın dayanağını seç',h:'Veritabanı Google’da, robot açıksa mesajlar Anthropic’te (ABD), bildirimler ntfy.sh’te; tedarik ajanı da yurt dışında olabilir. Kurul henüz yeterlilik kararı vermedi: standart sözleşme gibi uygun bir güvence ya da yalnız arızi aktarımlar için sayılan istisnalar gerekir (md. 9).'},
+  {k:'ss',t:'Standart sözleşme imzaladıysan 5 iş günü içinde Kurum’a bildir',h:'KVKK’nın standart sözleşme bildirim modülü Ekim 2024’ten beri açık.'},
+  {k:'al',t:'Öğrencinin alıcı verisi için sözleşmeye madde ekle',h:'Öğrencinin siparişlerindeki alıcı adı ve adresi hub’dan geçiyor ve tedarik ajanına gidiyor. Bu veride öğrenci veri sorumlusu, sen veri işleyen konumunda olabilirsin: mentörlük sözleşmesine bunu düzenleyen bir madde ekle.'},
+  {k:'vb',t:'VERBİS kaydı gerekiyor mu kontrol et',h:'Veri Sorumluları Siciline kayıt yükümlülüğü ve istisnaları Kurul kararlarıyla belirleniyor; kendi durumunu güncel kararlara göre kontrol et.'},
+  {k:'sk',t:'Saklama ve silme süresini belirle',h:'Program bitince öğrenci verisini ne kadar tutacağını aydınlatma metnine yaz; arşivdeki öğrencinin verisi süresiz kalmasın.'},
+  {k:'bs',t:'Başvuruları 30 gün içinde yanıtla, deftere yaz',h:'Öğrenciler Verilerim’den taslak hazırlayıp Mesajlar’dan sana yazabilir. Gelen başvuruyu aşağıdaki deftere gir; en geç 30 gün içinde ücretsiz yanıtla (md. 13).'}];
+var KV_PARTS=[['ss','🩺','Mağaza sağlığı ölçümlerin'],['bg','☀️','Bugün kartı ve günlük serin'],['kh','🎌','Kahramanın (oyun)'],['hn','📉','Satış hunisi ölçümlerin'],['dn','🔍','Denetim işlerin'],
+  ['pa','📣','Paylaşım günlüğün'],['gs','🎙️','Görüşme hazırlığın'],['wr','🔁','Haftalık rutinin ve değişiklik günlüğün'],['oz','🧭','Öz-denetimlerin'],['kr','🎓','Adsız hikâye iznin ve geçmişi']];
+var KV_ST={active:'Aktif',paused:'Durduruldu',archived:'Arşiv'};
+function kvOkDay(d){d=String(d==null?'':d);if(!KV_DAY.test(d))return false;var t=Date.parse(d+'T00:00:00Z');return !isNaN(t)&&new Date(t).toISOString().slice(0,10)===d;}
+function kvAdd(d,n){return kvOkDay(d)?new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10):'';}
+function kvDiff(a,b){return kvOkDay(a)&&kvOkDay(b)?Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5):null;}
+function kvDM(d){return kvOkDay(d)?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'—';}
+/* zaman damgası → Türkiye günü (UTC+3) */
+function kvTR(x){if(x==null||x==='')return '';var d=new Date(String(x));return isNaN(d.getTime())?'':new Date(d.getTime()+108e5).toISOString().slice(0,10);}
+function kvStr(v,n){return String(v==null?'':v).replace(/[\u0000-\u001f\u007f<>]+/g,' ').replace(/\s+/g,' ').trim().slice(0,n);}
+function kvN(a){return Array.isArray(a)?a.length:0;}
+function kvTypeOk(t){return KV_TYPES.some(function(x){return x[0]===t;});}
+function kvTypeName(t){var x=KV_TYPES.filter(function(y){return y[0]===t;})[0];return x?x[1]:'Diğer';}
+/* kimlik numarası: yalnız son 3 hane; tanınmayan değer ("kayıtlı" gibi) aynen değil, "kayıtlı" diye */
+function kvMask(v){v=String(v==null?'':v).replace(/\s+/g,'');if(!v)return '';return /^[A-Za-z0-9-]{4,30}$/.test(v)?'•••••'+v.slice(-3):'kayıtlı';}
+function kvHas(v){if(v==null)return false;if(Array.isArray(v))return v.some(kvHas);if(typeof v==='object')return Object.keys(v).some(function(k){return kvHas(v[k]);});
+  if(typeof v==='string')return v!=='';if(typeof v==='boolean')return v;return typeof v==='number';}
+function kvReq(r){if(!r||typeof r!=='object'||Array.isArray(r))return null;
+  var id=String(r.id==null?'':r.id),d=String(r.d==null?'':r.d),a=String(r.a==null?'':r.a),sid=String(r.sid==null?'':r.sid);
+  if(!/^[a-z0-9]{1,24}$/.test(id)||!kvOkDay(d))return null;
+  if(a&&!kvOkDay(a))a='';if(a&&a<d)a=d;if(!/^[A-Za-z0-9_-]{0,60}$/.test(sid))sid='';
+  return {id:id,sid:sid,t:kvTypeOk(r.t)?r.t:'diger',d:d,n:kvStr(r.n,200),a:a};}
+/* sınır: en çok 60 başvuru ve bütçe; önce en eski yanıtlanmış başvuru düşer */
+function kvTrim(L){L=L.slice();while(L.length&&(L.length>KV_MAXR||JSON.stringify(L).length>KV_MAXC-1200)){var i=-1;for(var j=0;j<L.length;j++)if(L[j].a){i=j;break;}L.splice(i<0?0:i,1);}return L;}
+function kvNorm(x){var d={c:{},f:{vs:'',ad:'',ep:'',sk:''},r:[]};if(!x||typeof x!=='object'||Array.isArray(x))return d;
+  var c=x.c&&typeof x.c==='object'&&!Array.isArray(x.c)?x.c:{};
+  KV_TD.forEach(function(t){if(Object.prototype.hasOwnProperty.call(c,t.k)&&kvOkDay(c[t.k]))d.c[t.k]=c[t.k];});
+  var f=x.f&&typeof x.f==='object'&&!Array.isArray(x.f)?x.f:{};
+  d.f.vs=kvStr(f.vs,120);d.f.ad=kvStr(f.ad,200);d.f.ep=kvStr(f.ep,120);d.f.sk=kvStr(f.sk,300);
+  var seen={};(Array.isArray(x.r)?x.r.slice(-200):[]).forEach(function(r0){var r=kvReq(r0);if(r&&!Object.prototype.hasOwnProperty.call(seen,r.id)){seen[r.id]=1;d.r.push(r);}});
+  d.r=kvTrim(d.r);return d;}
+function kvDue(r){return r?kvAdd(r.d,KV_DUE):'';}
+/* son güne kalan gün (bugün son günse 0, geçtiyse eksi); yanıtlanmışsa null */
+function kvLeft(r,t){return !r||r.a?null:kvDiff(t,kvDue(r));}
+function kvOpen(K){return ((K&&K.r)||[]).filter(function(r){return !r.a;}).length;}
+/* açıklar önce (son günü yakın olan üstte), sonra yanıtlananlar (yeni yanıt üstte) */
+function kvSorted(L){return (L||[]).slice().sort(function(a,b){if(!!a.a!==!!b.a)return a.a?1:-1;
+  if(!a.a){var x=kvDue(a),y=kvDue(b);return x<y?-1:x>y?1:0;}return a.a<b.a?1:a.a>b.a?-1:0;});}
+/* indirilecek kayıt: kopya; kimlik maskeli, notlar isteğe bağlı */
+function kvRec(s,notes){var o={};try{o=JSON.parse(JSON.stringify(s&&typeof s==='object'?s:{}));}catch(e){o={};}if(!o||typeof o!=='object'||Array.isArray(o))o={};
+  if(!notes)delete o.notes;if(Object.prototype.hasOwnProperty.call(o,'idNo'))o.idNo=kvMask(o.idNo);['pass','pw','token','hash'].forEach(function(k){delete o[k];});return o;}
+function kvExport(s,o){o=o||{};var A=['Kimlik numarası maskelendi (yalnız son 3 hane).',o.notes?'Mentörün bu öğrenci hakkındaki notları dahil.':'Mentörün özel notları bu dosyada yok.',
+    'Siparişlerin ve Etsy hesabının kopyası için Etsy’de Ayarlar › Gizlilik ayarları’ndan verilerini isteyebilirsin (CSV ve JSON içeren bir ZIP gelir).'];
+  if(o.admin)A.unshift('Öğrencinin erişim başvurusu için hazırlandı. Göndermeden önce içeriğini kontrol et.');
+  return {belge:'Order Hub kişisel veri kopyası',olusturma:String(o.at||''),surum:String(o.ver||''),aciklama:A,hesap:kvRec(s,!!o.notes),
+    planlar:{yol:o.yol==null?null:o.yol,akademi:o.ak==null?null:o.ak},magaza:{siparis:+o.orders||0,urun:+o.cat||0}};}
+function kvDayOr(x){x=String(x==null?'':x);return kvOkDay(x)?kvDM(x):(kvStr(x,40)||'—');}
+function kvStuRows(s,o){s=s&&typeof s==='object'?s:{};o=o||{};var P=o.P&&typeof o.P==='object'?o.P:{},idt=s.idType==='foreign'?'Yabancı kimlik / pasaport':'T.C. kimlik no';
+  var st=s.study&&typeof s.study==='object'&&!Array.isArray(s.study)?s.study:{},sd=Object.keys(st).filter(kvOkDay),mins=sd.reduce(function(a,k){var v=+st[k];return a+(isFinite(v)&&v>0?v:0);},0);
+  var q=Array.isArray(s.questions)?s.questions:[],nm=q.length+q.filter(function(x){return x&&x.answer;}).length+kvN(s.msgs),w=+o.wins||0;
+  var G=[{g:'Hesap ve iletişim',r:[['Ad soyad',kvStr(s.name,120)||'—'],['Mağaza',(kvStr(s.store,120)||'—')+(s.shopUrl?' · bağlantısı kayıtlı':'')],['Kullanıcı adı',kvStr(o.user,60)||'—'],
+      ['Telefon',kvStr(s.contactPhone,40)||'—'],['E-posta',kvStr(s.contactEmail,120)||'—'],
+      ['Kimlik',s.idNo?idt+' · '+kvMask(s.idNo)+(s.idType==='foreign'&&s.idCountry?' · '+kvStr(s.idCountry,40):''):'—',s.idNo?'Ekranda ve indirilen dosyada yalnız son 3 hane görünür.':''],
+      ['Kimlik onayı',s.consentAt?kvDM(kvTR(s.consentAt)):'—'],
+      ['Şifre','Girişte özeti kontrol edilir; mentörün hesap yönetimi için şifreni de görebilir.','Başka bir yerde kullandığın şifreyi burada kullanma.'],
+      ['Son görülme',s.seenStudent?kvDM(kvTR(s.seenStudent)):'—','Mentörün, uygulamayı en son ne zaman açtığını görür.']]},
+    {g:'Program',r:[['Program',kvStr(s.program,120)||'—'],['Başlangıç → bitiş',kvDayOr(s.startDate)+' → '+kvDayOr(s.endDate)],['Durum',KV_ST[s.status]||kvStr(s.status,20)||'—'],
+      ['Hedef ve odak',[s.goalMonthly?'aylık hedef '+kvStr(s.goalMonthly,60):'',s.weeklyHours?'haftada '+kvStr(s.weeklyHours,20)+' saat':'',s.focus?'odak: '+kvStr(s.focus,120):''].filter(Boolean).join(' · ')||'—'],
+      ['Sonraki görüşme',s.nextCall?kvStr(String(s.nextCall).replace('T',' '),40):'—']]},
+    {g:'Koçluk kayıtları',r:[['Haftalık rapor',kvN(s.checkins)+' rapor'],['Ödev',kvN(s.homework)+' ödev'],['Görüşme',kvN(s.sessions)+' kayıt · '+kvN(s.bookings)+' randevu isteği'],
+      ['Mağaza denetimi',kvN(s.audits)+' denetim'],['Mesaj ve soru',nm+' mesaj'],
+      ['Ders ilerlemesi',(s.progress&&typeof s.progress==='object'?Object.keys(s.progress).length:0)+' işaret'+(o.akN?' · akademide '+o.akN+' ders':'')],
+      ['Çalışma süresi',sd.length?sd.length+' gün · '+String(Math.round(mins/6)/10).replace('.',',')+' saat':'—'],
+      ['Başarı duvarı',w+' paylaşım',w?'İlk adınla diğer öğrencilere görünür; istediğinde silebilirsin.':'']]},
+    {g:'Mağaza',r:[['Siparişler',(+o.orders||0)+' sipariş','Alıcının adı ve adresi Etsy’den gelir; bu veri senin mağazanın verisi.'],['Ürünler',(+o.cat||0)+' ürün']]}];
+  var pr=KV_PARTS.filter(function(x){return Object.prototype.hasOwnProperty.call(P,x[0])&&kvHas(P[x[0]]);}).map(function(x){return [x[1]+' '+x[2],'kayıtlı'];});
+  G.push({g:'Senin girdiğin plan verileri',r:pr.length?pr:[['Plan verileri','henüz yok']]});
+  G.push({g:'Bu cihaz',r:[['Tarayıcı önbelleği',(+o.ls||0)+' kayıt','Hızlı açılış için bu cihazda tutulur; oturum anahtarın da burada ve çıkış yapınca silinir.']]});
+  return G;}
+/* kim görür, nerede durur: [simge, başlık, açıklama, durum] */
+function kvWhoRows(o){o=o||{};return [
+  ['👩‍🏫','Mentörün','Hesabındaki her şeyi görür: iletişim ve kimlik bilgilerin, program, raporlar, ödevler, mesajlar, siparişlerin ve plan verilerin. Senin göremediğin özel notlar tutabilir; hesap yönetimi için şifreni görebilir.',''],
+  ['👥','Diğer öğrenciler','Yalnız Başarı duvarına paylaştıklarını, ilk adınla görür. Başka hiçbir verini göremez.',''],
+  ['📦','Tedarik ajanı','Kendisine atanan siparişleri (ürün, varyant, alıcının adı ve teslimat adresi) tedarik ve kargo için görür. Senin iletişim ve kimlik bilgilerini görmez.',''],
+  ['🗄️','Google','Veritabanı mentörünün Google hesabında (Apps Script ve E-Tablolar) durur, her gün Google Drive’a yedeklenir. Sunucular yurt dışında olabilir.',''],
+  ['🌐','GitHub Pages','Sayfanın kendisi buradan gelir; verin buraya gitmez.',''],
+  ['🔔','ntfy.sh (telefon bildirimi)',o.topic?'Bildirimlerinin başlığı ve kısa metni ntfy.sh üzerinden telefonuna gider. Ayarlar › Genel’den kapatabilirsin.':'Telefon bildirimini açmadın; ntfy.sh’e bir şey gitmiyor.',o.topic?'açık':'kapalı'],
+  ['🤖','Anthropic (Claude robotu)','Robota yazdıkların ve sayfa özeti (sayfa adı, menü ve sayılar; alıcı bilgisi yok) yanıt için Anthropic’e (ABD) gider; yazdığın metindeki e-posta ve telefon numaraları önce çıkarılır. Sohbet sunucuda saklanmaz, yalnız günlük soru sayısı tutulur. Robotu kullanmazsan bir şey gitmez.',''],
+  ['🛒','Etsy ve Dropsure','Mentörün mağazanı bağladıysa siparişlerin Etsy’den, takip ve maliyet bilgileri Dropsure’dan gelir.',''],
+  ['🛡️','Güvenlik ve hata kayıtları','Hatalı giriş kilidi, şifre değişikliği gibi güvenlik olayları kullanıcı adınla; sayfa hataları sürüm ve sayfa adıyla mentörünün sunucusuna kaydedilir.','']];}
+/* yönetici: kayıtlı verinin dökümü (sayılar) */
+function kvStats(L){L=Array.isArray(L)?L:[];var o={n:L.length,id:0,cons:0,topic:0,arch:0};
+  L.forEach(function(s){if(!s||typeof s!=='object')return;if(s.idNo)o.id++;if(s.consentAt)o.cons++;if(s.topic)o.topic++;if(s.status==='archived')o.arch++;});return o;}
+function kvAydText(f){f=f||{};var vs=kvStr(f.vs,120)||'[Ad soyad ya da unvan]',ad=kvStr(f.ad,200)||'[Adres]',ep=kvStr(f.ep,120)||'[Başvuru e-postası]',
+    sk=kvStr(f.sk,300)||'[Örnek: program bitiminden sonra 2 yıl; fatura ve muhasebe kayıtları yasal süre boyunca. Süreyi avukatınla belirle.]';
+  return ['KİŞİSEL VERİLERİN İŞLENMESİNE İLİŞKİN AYDINLATMA METNİ','Order Hub mentörlük programı · TASLAK: hukuki görüş değildir, kullanmadan önce bir avukata göster.','',
+    '1. Veri sorumlusu',vs+' · '+ad+' · '+ep,'',
+    '2. İşlenen kişisel veriler',
+    '• Kimlik: ad soyad; T.C. kimlik numarası ya da yabancı kimlik / pasaport numarası ve belgeyi veren ülke.',
+    '• İletişim: telefon numarası, e-posta adresi.',
+    '• Program ve eğitim: mağaza adı ve bağlantısı, program, başlangıç ve bitiş tarihi, hedefler, haftalık raporlar, ödevler, görüşme ve randevu kayıtları, mağaza denetimleri, mesajlar, çalışma süresi ve uygulamada girdiğin plan verileri.',
+    '• Mağaza ve sipariş: Order Hub’daki ürünlerin ve siparişlerin.',
+    '• İşlem güvenliği: kullanıcı adı, şifre, güvenlik olayları ve uygulama hata kayıtları.','',
+    '3. İşleme amaçları','Mentörlük hizmetinin verilmesi ve takibi; hesabın açılması, korunması ve kurtarılması; topluluğun güvenliği; sipariş, tedarik ve kargo süreçlerinin yürütülmesi; yasal yükümlülüklerin yerine getirilmesi.','',
+    '4. Hukuki sebepler (KVKK md. 5; taslak)',
+    '• Sözleşmenin kurulması ve ifası (md. 5/2-c): program, iletişim, koçluk kayıtları, sipariş ve tedarik.',
+    '• Hukuki yükümlülük (md. 5/2-ç): fatura ve muhasebe kayıtları.',
+    '• Meşru menfaat (md. 5/2-f): hesap ve hizmet güvenliği, hata kayıtları.',
+    '• Açık rıza (md. 5/1): yalnız başka bir şarta dayanmayan işlemler; örneğin adsız başarı hikâyesinin tanıtımda kullanılması. Rıza istendiği an geri alınabilir.',
+    '• Kimlik numarası: hangi şarta dayandığını avukatınla netleştir.','',
+    '5. Aktarılan kişiler ve amaçları',
+    '• Google: veritabanı (Apps Script ve E-Tablolar) ve günlük Drive yedeği.',
+    '• Tedarik ajanı: kendisine atanan siparişlerin ürün ve teslimat bilgileri, tedarik ve kargo için.',
+    '• Anthropic (Claude robotu): robot kullanılırsa yazılan mesaj ve sayfa özeti; e-posta ve telefon numaraları çıkarılır.',
+    '• ntfy.sh: telefon bildirimini açanların bildirim başlığı ve kısa metni.',
+    '• Etsy ve Dropsure: mağaza bağlıysa sipariş, takip ve maliyet bilgileri.',
+    '• Yetkili kamu kurum ve kuruluşları: kanunen zorunlu olduğunda.',
+    'Bu hizmet sağlayıcıların bir kısmının sunucuları yurt dışındadır; yurt dışına aktarım KVKK md. 9’daki yollardan biriyle yapılır: [standart sözleşme ya da dayanılan diğer yol].','',
+    '6. Toplama yöntemi','Kayıt formu ve uygulama içinde senin girdiklerin, mentörün girdiği kayıtlar, Etsy ve Dropsure bağlantıları; elektronik ortamda, otomatik ya da kısmen otomatik yollarla.','',
+    '7. Saklama süresi',sk,'',
+    '8. Hakların (KVKK md. 11)',KV_RIGHTS.map(function(r,i){return (i+1)+') '+r;}).join('\n'),'',
+    '9. Başvuru','Haklarını kullanmak için '+ep+' adresine ya da Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ’de sayılan yollarla (yazılı, KEP, güvenli elektronik imza, mobil imza ya da daha önce bildirdiğin ve sistemimizde kayıtlı e-posta adresin) başvurabilirsin. Başvurun en geç 30 gün içinde ücretsiz sonuçlandırılır; işlem ayrıca bir maliyet gerektirirse Kurul’un belirlediği tarifedeki ücret alınabilir. Önce veri sorumlusuna başvurman gerekir; yanıt verilmezse ya da yanıtı yetersiz bulursan Kişisel Verileri Koruma Kurulu’na şikâyet edebilirsin.'].join('\n');}
+/* öğrencinin başvuru taslağı */
+function kvReqText(t,o){o=o||{};var nm=kvStr(o.name,80)||'[Ad soyad]',dt=kvOkDay(o.today)?kvDM(o.today):'[Tarih]',em=kvStr(o.email,120);
+  var B={bilgi:'KVKK md. 11 kapsamında; hakkımda hangi kişisel verilerin işlendiğini, hangi amaçlarla işlendiğini, kimlere (yurt içi ve yurt dışı) aktarıldığını ve ne kadar süre saklanacağını öğrenmek istiyorum. Verilerimin bir kopyasını da rica ederim.',
+    duzelt:'KVKK md. 11 kapsamında, hakkımdaki şu bilgilerin eksik ya da yanlış olduğunu düşünüyorum ve düzeltilmesini istiyorum:\n- [Hangi bilgi, doğrusu ne]\nDüzeltmenin, verilerimin aktarıldığı üçüncü kişilere de bildirilmesini rica ederim.',
+    sil:'KVKK md. 11 kapsamında, işlenme sebebi ortadan kalkan kişisel verilerimin silinmesini ya da yok edilmesini istiyorum:\n- [Hangi veriler, ya da “tümü”]\nYasal olarak saklanması gereken kayıtlar varsa hangileri olduğunu ve ne kadar saklanacağını bildirmenizi, silmenin verilerimin aktarıldığı üçüncü kişilere de bildirilmesini rica ederim.',
+    riza:'Şu konuda verdiğim açık rızayı geri alıyorum:\n- [Örnek: kimlik numaramın saklanması, adsız hikâye izni]\nBu rızaya dayanan işlemlerin durdurulmasını ve sonucun bana bildirilmesini rica ederim.',
+    aktar:'KVKK md. 11 kapsamında, kişisel verilerimin yurt içinde ve yurt dışında hangi üçüncü kişilere, hangi amaçla ve hangi güvenceyle aktarıldığını öğrenmek istiyorum.',
+    itiraz:'KVKK md. 11 kapsamında, yalnız otomatik sistemlerle yapılan bir analiz sonucunda aleyhime çıkan şu sonuca itiraz ediyorum:\n- [Hangi sonuç, neden aleyhime]',
+    zarar:'KVKK md. 11 kapsamında, kişisel verilerimin kanuna aykırı işlenmesi yüzünden uğradığımı düşündüğüm zararın giderilmesini istiyorum:\n- [Ne oldu, zarar ne]',
+    diger:'[Talebini yaz]'};
+  var k=Object.prototype.hasOwnProperty.call(B,t)?t:'diger';
+  return 'Konu: Kişisel verilerime ilişkin başvuru ('+kvTypeName(k)+')\n\nMerhaba,\n'+B[k]+'\n\nAd soyad: '+nm+(em?'\nHub’a kayıtlı e-postam: '+em:'')+'\nTarih: '+dt+'\n\nYanıtın en geç 30 gün içinde yazılı olarak verilmesini rica ederim.';}
+
+/* ---------- kvkk çizimi ---------- */
+function kvKeep(){var y=window.scrollY||0;return Promise.resolve(render()).then(function(){try{window.scrollTo(0,y);}catch(e){}});}
+function kvGet(){var P=null;try{P=HSY.get();}catch(e){}return kvNorm(P&&P.kv);}
+function kvPut(K){try{var P=HSY.get();P.kv=kvNorm(K);HSY.save(P);return true;}catch(e){toast('Kaydedilemedi','err');return false;}}
+function kvLsCount(){var n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('oh_')===0)n++;}}catch(e){}return n;}
+function kvFile(name,obj){try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}));a.download=name;
+    document.body.appendChild(a);a.click();setTimeout(function(){try{URL.revokeObjectURL(a.href);}catch(e){}a.remove();},1500);return true;}catch(e){oops('İndirilemedi: '+(e.message||e));return false;}}
+function kvStudents(){return ((S.mentor&&S.mentor.students)||[]).filter(function(s){return s&&s.id;});}
+function kvStuName(sid){if(!sid)return 'Öğrenci dışı kişi';var s=kvStudents().filter(function(x){return x.id===sid;})[0];return s?String(s.name||s.store||'Öğrenci'):'Silinmiş öğrenci';}
+function kvStuOpts(){return kvStudents().slice().sort(function(a,b){var x=a.status==='archived'?1:0,y=b.status==='archived'?1:0;return x-y||String(a.name||'').localeCompare(String(b.name||''),'tr');})
+  .map(function(s){return '<option value="'+esc(s.id)+'">'+esc(String(s.name||'—')+(s.store?' · '+s.store:''))+(s.status&&s.status!=='active'?' ('+esc(KV_ST[s.status]||s.status)+')':'')+'</option>';}).join('');}
+function kvAydLinks(){var L=[];try{L=resList().filter(function(r){return /^https:\/\//i.test(String(r.url||''))&&/ayd[ıi]nlatma|kvkk|gizlilik|ki[sş]isel veri/i.test(String(r.title||'')+' '+String(r.cat||''));});}catch(e){}return L.slice(0,3);}
+
+/* ---------- öğrenci: Verilerim ---------- */
+function kvStuHTML(){var s=me()||{},P={},A=null;try{P=HSY.get()||{};}catch(e){}try{A=typeof akGet==='function'?akGet():null;}catch(e){}
+  var o={user:S.user||'',orders:(S.orders||[]).length,cat:(S.cat||[]).length,wins:((S.mentor&&S.mentor.wins)||[]).filter(function(w){return w&&w.mine;}).length,P:P,
+    akN:A&&A.d?Object.keys(A.d).length:0,ls:kvLsCount()},G=kvStuRows(s,o),W=kvWhoRows({topic:!!s.topic});
+  var kon=false;try{if(typeof krCons==='function'&&typeof krConsOk==='function')kon=krConsOk(krCons(P.kr));}catch(e){}
+  var ty=kvTypeOk(S.kvType)?S.kvType:'bilgi',AL=kvAydLinks();
+  var h=vhead('🔐 Verilerim','Order Hub’da senin hakkında ne var, kim görür, nerede durur; verdiğin izinler, verilerinin kopyası ve hakların.')+subtabsHTML()+'<div class="cols"><div>';
+  h+='<div class="card" id="kv_mine"><h3>📋 Hub’da senin hakkında neler var</h3>'+G.map(function(g){return '<div class="kv-gr">'+esc(g.g)+'</div><table class="kv-tb"><tbody>'
+      +g.r.map(function(r){return '<tr><th scope="row">'+esc(r[0])+'</th><td>'+esc(r[1])+(r[2]?'<small>'+esc(r[2])+'</small>':'')+'</td></tr>';}).join('')+'</tbody></table>';}).join('')
+    +'<div class="hint" style="margin-top:10px">Telefonun, e-postan ve kimliğin yanlışsa kendin düzeltebilirsin. Diğerleri için aşağıdan mentörüne “Düzeltme” başvurusu hazırla.</div>'
+    +'<div class="kv-act"><button type="button" data-a="myprofile">🪪 İletişim ve kimliği düzelt</button></div></div>';
+  h+='<div class="card" id="kv_copy"><h3>📦 Verilerinin kopyası</h3><p class="hint">Hesap kaydın, koçluk kayıtların ve plan verilerin tek bir JSON dosyasında. Kimlik numaran maskeli (son 3 hane); mentörünün özel notları sana zaten gelmez. Siparişlerinin ve Etsy hesabının tam kopyası için Etsy’de Ayarlar › Gizlilik ayarları’ndan verilerini iste.</p>'
+    +'<div class="kv-act"><button type="button" class="pri" data-a="kvDl">'+ic('download')+' Verilerimi indir</button></div></div>';
+  h+='</div><div>';
+  h+='<div class="card" id="kv_who"><h3>👀 Kim görür, nerede durur</h3><ul class="kv-who">'+W.map(function(w){return '<li><b class="e" aria-hidden="true">'+w[0]+'</b><span><b>'+esc(w[1])+'</b><small>'+esc(w[2])+'</small></span>'
+      +(w[3]?'<span class="chip'+(w[3]==='açık'?' g':'')+'">'+esc(w[3])+'</span>':'')+'</li>';}).join('')+'</ul></div>';
+  h+='<div class="card" id="kv_ok"><h3>✅ Verdiğin izinler</h3><ul class="kv-who">'
+    +'<li><b class="e" aria-hidden="true">🪪</b><span><b>Kimlik numaranın saklanması</b><small>'+(s.consentAt?'Onay tarihi '+esc(kvDM(kvTR(s.consentAt)))+'. Hesap formundaki “topluluk güvenliği amacıyla saklanmasına onay” kutusuyla verildi. '
+      :s.idNo?'Kimlik numaran kayıtlı ama onay tarihi kaydı yok. ':'Kimlik numaran kayıtlı değil. ')+(s.idNo?'Geri almak istersen aşağıdan “Rızayı geri alma” taslağını hazırla; mentörün nasıl ilerleyeceğini sana yazar.':'')+'</small></span><span class="chip'+(s.consentAt?' g':'')+'">'+(s.consentAt?'verildi':'kayıt yok')+'</span></li>'
+    +'<li><b class="e" aria-hidden="true">📣</b><span><b>Adsız hikâye izni</b><small>Karnendeki sayıların adın ve mağaza adın olmadan tanıtımda kullanılması. Panom › 🎓 Yolculuk karnesi’nden verir ya da geri alırsın.</small></span><span class="chip'+(kon?' g':'')+'">'+(kon?'verdin':'kapalı')+'</span></li>'
+    +'<li><b class="e" aria-hidden="true">🔔</b><span><b>Telefon bildirimi</b><small>'+(s.topic?'Bildirimlerin ntfy.sh üzerinden telefonuna gidiyor. ':'')+'Ayarlar › Genel’den açar ya da kapatırsın.</small></span><span class="chip'+(s.topic?' g':'')+'">'+(s.topic?'açık':'kapalı')+'</span></li></ul></div>';
+  h+='<div class="card" id="kv_hak"><h3>⚖️ Hakların (KVKK md. 11)</h3><ol class="kv-rights">'+KV_RIGHTS.map(function(r){return '<li>'+esc(r)+'</li>';}).join('')+'</ol>'
+    +'<p class="hint">Önce veri sorumlusuna, yani mentörüne başvurursun; başvurun en geç 30 gün içinde ücretsiz yanıtlanır. Yanıt gelmez ya da yetersiz bulursan Kişisel Verileri Koruma Kurulu’na şikâyet edebilirsin.</p>'
+    +(AL.length?'<div class="kv-gr">Mentörünün aydınlatma metni</div><div class="kv-links">'+AL.map(function(r){return '<a class="linkbtn" href="'+su(r.url)+'" target="_blank" rel="noopener">'+esc(r.title)+' '+ic('ext','sm')+'</a>';}).join('')+'</div>'
+      :'<p class="hint">Mentörün aydınlatma metnini henüz Kaynaklar’a eklemedi; istersen sorabilirsin.</p>')
+    +'<div class="kv-gr">Başvuru taslağı</div><label class="f">Konu<select id="kv_ty" data-c="kvType">'+KV_TYPES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===ty?' selected':'')+'>'+esc(x[1])+'</option>';}).join('')+'</select></label>'
+    +'<textarea id="kv_txt" class="kv-draft" rows="11" maxlength="2000" aria-label="Başvuru taslağı">'+esc(kvReqText(ty,{name:s.name,email:s.contactEmail,today:trToday()}))+'</textarea>'
+    +'<div class="kv-act"><button type="button" class="pri" data-a="kvToMsg">💬 Mesajlar’a taşı</button><button type="button" data-a="kvCopy">'+ic('copy')+' Kopyala</button></div>'
+    +'<p class="hint">Taslak kendiliğinden gönderilmez: Mesajlar’da kontrol edip Gönder’e sen basarsın. Resmî başvuru yolları (Tebliğ md. 5): yazılı, KEP, güvenli elektronik imza, mobil imza ya da hub’a kayıtlı e-posta adresinden e-posta.</p></div>';
+  h+='</div></div>';
+  try{HSY.once(['gizlilik']);}catch(e){}
+  return h;}
+CHG.kvType=function(x){if(S.role!=='student'||!x)return;S.kvType=kvTypeOk(x.value)?x.value:'bilgi';var s=me()||{},el=document.getElementById('kv_txt');
+  if(el)el.value=kvReqText(S.kvType,{name:s.name,email:s.contactEmail,today:trToday()});};
+ACT.kvCopy=function(){var el=document.getElementById('kv_txt');if(el)copyText(el.value||'');};
+ACT.kvToMsg=function(){if(S.role!=='student')return;var el=document.getElementById('kv_txt'),v=String((el&&el.value)||'').trim();if(!v){oops('Taslak boş');return;}
+  S.kvDraft=v.slice(0,2000);S.view='sQa';S.cur=null;Promise.resolve(render()).then(kvFill);try{window.scrollTo(0,0);}catch(e){}};
+/* taslağı Mesajlar'daki kutuya koyar; göndermez */
+function kvFill(){var d=S.kvDraft,el=document.getElementById('ch_t');if(!d||!el||S.view!=='sQa')return;S.kvDraft=null;
+  el.value=d;el.rows=Math.min(14,Math.max(4,d.split('\n').length));try{el.focus();el.scrollIntoView({block:'center'});}catch(e){}toast('Taslak kutuda: kontrol et, sonra Gönder’e bas');}
+ACT.kvDl=function(){if(S.role!=='student')return;var s=me()||{},P=null,A=null;try{P=HSY.get();}catch(e){}try{A=typeof akGet==='function'?akGet():null;}catch(e){}
+  var J=kvExport(s,{yol:P,ak:A,orders:(S.orders||[]).length,cat:(S.cat||[]).length,at:new Date().toISOString(),ver:VER});
+  if(kvFile('orderhub-verilerim-'+trToday()+'.json',J))toast('İndirildi · kimlik numaran maskeli');};
+
+/* ---------- yönetici: KVKK ---------- */
+function kvAdmHTML(){var K=kvGet(),t=trToday(),done=KV_TD.filter(function(x){return K.c[x.k];}).length,op=kvOpen(K),R=kvSorted(K.r),X=kvStats(kvStudents()),opts=kvStuOpts();
+  var h=vhead('🔐 KVKK','Öğrenci verisi için yükümlülükler tek yerde: yapılacaklar, aydınlatma metni taslağı, başvuru defteri ve dışa aktarma. Hukuki görüş değildir.')+subtabsHTML();
+  if(!akOk())h+='<div class="box note" style="margin-bottom:12px">İşaretler ve başvuru defteri sunucu eki v7 ile cihazlar arasında eşitlenir; şu an yalnız bu cihazda tutuluyor.</div>';
+  h+='<div class="cols"><div>';
+  h+='<div class="card" id="kv_todo"><div class="kv-head"><h3>✅ Yapılacaklar</h3><span class="chip'+(done===KV_TD.length?' g':'')+'">'+done+'/'+KV_TD.length+'</span></div>'
+    +'<div class="kv-stat"><span class="chip">'+X.n+' öğrenci kaydı</span><span class="chip">'+X.id+' kimlik numarası</span><span class="chip">'+X.cons+' onay tarihi</span><span class="chip">'+X.topic+' telefon bildirimi</span>'+(X.arch?'<span class="chip">'+X.arch+' arşivde</span>':'')+'</div>'
+    +'<ul class="kv-todo">'+KV_TD.map(function(x){var d=K.c[x.k];return '<li class="'+(d?'ok':'')+'"><label><input type="checkbox" data-c="kvTick" data-k="'+x.k+'"'+(d?' checked':'')+'><span><b>'+esc(x.t)+'</b>'
+      +(d?'<span class="chip g">✓ '+esc(kvDM(d))+'</span>':'')+'<small>'+esc(x.h)+'</small></span></label></li>';}).join('')+'</ul></div>';
+  h+='<div class="card" id="kv_book"><div class="kv-head"><h3>📨 Başvuru defteri</h3>'+(op?'<span class="chip y">'+op+' açık</span>':'<span class="chip g">açık başvuru yok</span>')+'</div>'
+    +'<p class="hint">Gelen her başvuruyu buraya yaz; son gün kendiliğinden hesaplanır (geliş + 30 gün, md. 13). Yanıtı Mesajlar’dan ya da başvurunun geldiği yoldan ver.</p>'
+    +'<div class="kv-form"><label class="f">Kimden<select id="kv_sid"><option value="">— seç —</option><option value="_">Öğrenci dışı kişi</option>'+opts+'</select></label>'
+    +'<label class="f">Konu<select id="kv_t">'+KV_TYPES.map(function(x){return '<option value="'+x[0]+'">'+esc(x[1])+'</option>';}).join('')+'</select></label>'
+    +'<label class="f">Geliş günü<input id="kv_d" type="date" value="'+esc(t)+'" max="'+esc(t)+'"></label>'
+    +'<label class="f w2">Kısa not<input id="kv_n" maxlength="200" autocomplete="off" placeholder="Ne istedi, nereden geldi (Mesajlar, e-posta…)"></label></div>'
+    +'<div class="kv-act"><button type="button" class="pri" data-a="kvAdd">'+ic('plus')+' Deftere yaz</button></div>';
+  h+=R.length?'<ul class="kv-req">'+R.map(function(r){var left=kvLeft(r,t),chip=r.a?'<span class="chip g">✓ Yanıtlandı '+esc(kvDM(r.a))+'</span>'
+        :left<0?'<span class="chip r">⚠ '+(-left)+' gün gecikti</span>':left===0?'<span class="chip r">Son gün bugün</span>':'<span class="chip '+(left<=7?'y':'b')+'">'+left+' gün kaldı</span>';
+      return '<li class="'+(r.a?'done':'')+'" data-kv="'+esc(r.id)+'"><span><b>'+esc(kvStuName(r.sid))+' · '+esc(kvTypeName(r.t))+'</b><small>Geldi '+esc(kvDM(r.d))+' · son gün '+esc(kvDM(kvDue(r)))+(r.n?' · '+esc(r.n):'')+'</small></span>'+chip
+        +(r.a?'<button type="button" class="sm" data-a="kvUndo" data-id="'+esc(r.id)+'">Geri al</button>':'<button type="button" class="sm" data-a="kvDone" data-id="'+esc(r.id)+'">'+ic('check')+' Yanıtlandı</button>')
+        +'<button type="button" class="sm" data-a="kvDel" data-id="'+esc(r.id)+'" aria-label="Sil">'+ic('trash')+'</button></li>';}).join('')+'</ul>'
+    :'<div class="hint" style="margin-top:10px">Henüz başvuru yok.</div>';
+  h+='</div></div><div>';
+  h+='<div class="card" id="kv_ayd_c"><h3>📝 Aydınlatma metni taslağı</h3><p class="hint">Hub’ın gerçekte işlediği veriden üretildi. Köşeli parantezli yerleri doldur, metni avukatına göster; sonra Kaynaklar’a “Aydınlatma metni” başlığıyla bağlantısını ekle: öğrenciler Ayarlar › 🔐 Verilerim’de görür.</p>'
+    +'<div class="kv-fields"><label class="f">Veri sorumlusu (ad soyad ya da unvan)<input data-i="kvF" data-k="vs" maxlength="120" autocomplete="off" value="'+esc(K.f.vs)+'"></label>'
+    +'<label class="f">Adres<input data-i="kvF" data-k="ad" maxlength="200" autocomplete="off" value="'+esc(K.f.ad)+'"></label>'
+    +'<label class="f">Başvuru e-postası<input data-i="kvF" data-k="ep" type="email" maxlength="120" autocomplete="off" value="'+esc(K.f.ep)+'"></label>'
+    +'<label class="f">Saklama süresi<input data-i="kvF" data-k="sk" maxlength="300" autocomplete="off" placeholder="örn. program bitiminden sonra 2 yıl" value="'+esc(K.f.sk)+'"></label></div>'
+    +'<div class="kv-pre" id="kv_ayd">'+esc(kvAydText(K.f))+'</div><div class="kv-act"><button type="button" data-a="kvAydCopy">'+ic('copy')+' Kopyala</button></div></div>';
+  h+='<div class="card" id="kv_exp"><h3>📦 Öğrenci verisini dışa aktar</h3><p class="hint">Erişim başvurusu için: öğrencinin kaydı, yol haritası ve akademi planı tek JSON dosyasında. Kimlik numarası maskeli (son 3 hane). Hakkında tuttuğun notlar da kişisel veridir; başvuru istiyorsa ekle, göndermeden önce oku.</p>'
+    +'<div class="kv-form"><label class="f w2">Öğrenci<select id="kv_xs"><option value="">— seç —</option>'+opts+'</select></label></div>'
+    +'<label class="kv-chk"><input type="checkbox" id="kv_xn"> <span>Mentör notlarını da ekle</span></label>'
+    +'<div class="kv-act"><button type="button" data-a="kvExp">'+ic('download')+' JSON indir</button></div></div>';
+  h+='<details class="card kv-sec"><summary>⚖️ Kısa bilgi ve kaynaklar</summary><ul class="kv-rights">'
+    +'<li>Aydınlatma (md. 10) her durumda gerekir: işleme açık rızaya dayansa da başka bir şarta dayansa da.</li>'
+    +'<li>Açık rıza belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle verilir; “her türlü işleme” gibi genel rıza geçersizdir. Rıza her zaman geri alınabilir.</li>'
+    +'<li>Başvuru en geç 30 gün içinde ücretsiz sonuçlandırılır (md. 13); işlem ayrıca maliyet gerektirirse Kurul tarifesindeki ücret alınabilir.</li>'
+    +'<li>Yurt dışına aktarım (md. 9, 01.06.2024’ten beri): yeterlilik kararı, uygun güvenceler (standart sözleşme, bağlayıcı şirket kuralları, taahhütname) ya da yalnız arızi aktarımlarda istisnalar. Standart sözleşme imzadan sonra 5 iş günü içinde Kurum’a bildirilir.</li>'
+    +'<li>Başvuru yolları: Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ md. 5 (yazılı, KEP, güvenli elektronik imza, mobil imza, kayıtlı e-posta ya da başvuru için geliştirilmiş uygulama).</li>'
+    +'<li>Bu özet hukuki görüş değildir.</li></ul><div class="kv-links">'
+    +[['https://www.kvkk.gov.tr/Icerik/2036/Ilgili-Kisinin-Haklari','İlgili kişinin hakları'],['https://www.kvkk.gov.tr/Icerik/2062/Basvuru-Hakki','Başvuru hakkı'],['https://www.kvkk.gov.tr/Icerik/2033/Aydinlatma-Yukumlulugu-','Aydınlatma yükümlülüğü'],
+      ['https://www.kvkk.gov.tr/Icerik/2037/Acik-Riza-Alirken-Dikkat-Edilecek-Hususlar','Açık rıza'],['https://www.kvkk.gov.tr/Icerik/2053/Yurtdisina-Aktarim','Yurt dışına aktarım']]
+      .map(function(x){return '<a class="linkbtn" href="'+su(x[0])+'" target="_blank" rel="noopener">'+esc(x[1])+' '+ic('ext','sm')+'</a>';}).join('')+'</div></details>';
+  h+='</div></div>';
+  try{HSY.once(['gizlilik']);}catch(e){}
+  return h;}
+CHG.kvTick=function(x){if(S.role!=='admin'||!x)return;var k=x.dataset.k;if(!KV_TD.some(function(t){return t.k===k;}))return;var K=kvGet();
+  if(x.checked)K.c[k]=trToday();else delete K.c[k];if(kvPut(K))toast(x.checked?'İşaretlendi · '+kvDM(trToday()):'İşaret kaldırıldı');kvKeep();};
+ACT.kvAdd=function(){if(S.role!=='admin')return;var g=function(id){var e=document.getElementById(id);return e?String(e.value||''):'';};
+  var sid=g('kv_sid'),ty=g('kv_t'),d=g('kv_d'),n=g('kv_n'),t=trToday();
+  if(!sid){oops('Başvurunun kimden geldiğini seç');return;}if(!kvOkDay(d)||d>t){oops('Geliş günü geçerli bir gün olmalı (bugün ya da önce)');return;}
+  var K=kvGet(),id=Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
+  K.r.push({id:id,sid:sid==='_'?'':sid,t:kvTypeOk(ty)?ty:'diger',d:d,n:n,a:''});K=kvNorm(K);
+  if(!K.r.some(function(r){return r.id===id;})){oops('Defter dolu: eski yanıtlanmış başvuruları sil');return;}
+  if(kvPut(K))toast('Deftere yazıldı · son gün '+kvDM(kvAdd(d,KV_DUE)));kvKeep();};
+function kvSet(id,fn){if(S.role!=='admin'||!id)return false;var K=kvGet(),r=K.r.filter(function(x){return x.id===id;})[0];if(!r)return false;fn(K,r);return kvPut(K);}
+ACT.kvDone=function(x){var id=x&&x.dataset?x.dataset.id:'';if(kvSet(id,function(K,r){var t=trToday();r.a=t<r.d?r.d:t;}))toast('Yanıtlandı olarak işaretlendi');kvKeep();};
+ACT.kvUndo=function(x){var id=x&&x.dataset?x.dataset.id:'';if(kvSet(id,function(K,r){r.a='';}))toast('Yeniden açık');kvKeep();};
+ACT.kvDel=async function(x){var id=x&&x.dataset?x.dataset.id:'';if(S.role!=='admin'||!id)return;
+  if(!await ask('Bu başvuru defterden silinsin mi?',{yes:'Sil',danger:true,hint:'Başvuru kayıtları ispat için önemlidir; yanıtlanmış başvuruyu defterde bırakmak daha güvenli.'}))return;
+  if(kvSet(id,function(K){K.r=K.r.filter(function(r){return r.id!==id;});}))toast('Silindi');kvKeep();};
+INP.kvF=function(x){if(S.role!=='admin'||!x)return;var k=x.dataset.k;if(['vs','ad','ep','sk'].indexOf(k)<0)return;S._kvF=S._kvF||{};S._kvF[k]=x.value;
+  var K=kvGet();Object.keys(S._kvF).forEach(function(z){K.f[z]=S._kvF[z];});var pre=document.getElementById('kv_ayd');if(pre)pre.textContent=kvAydText(K.f);
+  clearTimeout(S._kvT);S._kvT=setTimeout(function(){var K2=kvGet(),F=S._kvF||{};S._kvF=null;Object.keys(F).forEach(function(z){K2.f[z]=F[z];});kvPut(K2);},600);};
+ACT.kvAydCopy=function(){var K=kvGet(),F=S._kvF||{};Object.keys(F).forEach(function(z){K.f[z]=F[z];});copyText(kvAydText(K.f));};
+ACT.kvExp=async function(x){if(S.role!=='admin')return;var sid=String((document.getElementById('kv_xs')||{}).value||''),s=kvStudents().filter(function(y){return y.id===sid;})[0];
+  if(!s){oops('Öğrenciyi seç');return;}var notes=!!(document.getElementById('kv_xn')||{}).checked,yol=null,ak=null,miss=[];if(x)x.disabled=true;
+  try{var r=await api('planPeek',S.pass,'yol',sid);yol=r&&r.data!=null?r.data:null;}catch(e){miss.push('yol haritası');}
+  try{var r2=await api('planPeek',S.pass,'akademi',sid);ak=r2&&r2.data!=null?r2.data:null;}catch(e){miss.push('akademi');}
+  var st=String(s.store||''),no=(S.orders||[]).filter(function(o){return o&&o.store===st;}).length,nc=(S.cat||[]).filter(function(c){return c&&c.store===st;}).length;
+  var J=kvExport(s,{notes:notes,yol:yol,ak:ak,orders:no,cat:nc,at:new Date().toISOString(),ver:VER,admin:true});if(miss.length)J.aciklama.push('Okunamayan plan: '+miss.join(', ')+'.');
+  if(x)x.disabled=false;if(kvFile('orderhub-ogrenci-'+sid.replace(/[^A-Za-z0-9_-]/g,'')+'-'+trToday()+'.json',J))toast('İndirildi · kimlik numarası maskeli'+(notes?' · notlar dahil':''));};
+ACT.kvOpen=function(){goView('gizlilik');};
+VIEW.gizlilik=function(){return S.role==='admin'?kvAdmHTML():S.role==='student'?kvStuHTML():'';};
+
+/* ---------- menü, arama, harita, robot, yenilikler ---------- */
+try{if(!STU_VIEWS.includes('gizlilik'))STU_VIEWS.push('gizlilik');}catch(e){}
+var __kvVV=validView;validView=function(v){if(v==='gizlilik')return S.role==='admin'||S.role==='student';return __kvVV.apply(this,arguments);};
+var __kvSO=spaceOf;spaceOf=function(v){if(v==='gizlilik'&&(S.role==='admin'||S.role==='student'))return 'settings';return __kvSO.apply(this,arguments);};
+var __kvST=subTabs;subTabs=function(sp){var r=__kvST.apply(this,arguments);try{if(sp==='settings'&&!r.some(function(x){return x[0]==='gizlilik';})){
+    if(S.role==='student')r=(r.length?r:[['settings','Genel']]).concat([['gizlilik','🔐 Verilerim']]);
+    else if(S.role==='admin'){var n=0;try{n=kvOpen(kvGet());}catch(e){}var e2=['gizlilik','🔐 KVKK',n||''],i=r.map(function(x){return x[0];}).indexOf('security');r=i>=0?r.slice(0,i+1).concat([e2],r.slice(i+1)):r.concat([e2]);}}}catch(e){}return r;};
+var __kvPP=palPages;palPages=function(){var r=__kvPP.apply(this,arguments);try{
+  if(S.role==='admin')r.push({k:'page',ic:ic('shield'),label:'KVKK (yapılacaklar, aydınlatma metni, başvuru defteri, dışa aktarma)',kw:'kvkk gizlilik kisisel veri aydinlatma basvuru defter riza yurt disi aktarim verbis silme saklama',run:function(){goView('gizlilik');}});
+  else if(S.role==='student')r.push({k:'page',ic:ic('shield'),label:'Verilerim (hub’da hakkımda ne var, indir, KVKK haklarım)',kw:'verilerim gizlilik kvkk kisisel veri indir kopya haklarim basvuru silme duzeltme riza izin',run:function(){goView('gizlilik');}});}catch(e){}return r;};
+var __kvHR=hrItems;hrItems=function(){var L=__kvHR.apply(this,arguments);try{if(L&&L[0]&&Array.isArray(L[0][1])){
+    if(S.role==='student')L[0][1].push(['🔐','Verilerim','Ayarlar › 🔐 Verilerim: hub’da senin hakkında ne var, kim görür, nerede durur; verdiğin izinler, verilerini indirme ve KVKK başvuru taslağı.',function(){goView('gizlilik');},'verilerim gizlilik kvkk indir haklar basvuru']);
+    else if(S.role==='admin')L[0][1].push(['🔐','KVKK','Ayarlar › 🔐 KVKK: yapılacaklar, aydınlatma metni taslağı, başvuru defteri (30 gün) ve öğrenci verisini dışa aktarma.',function(){goView('gizlilik');},'kvkk gizlilik aydinlatma basvuru defter']);}}catch(e){}return L;};
+if(typeof rbSug==='function'){var __kvRS=rbSug;rbSug=function(){var L=__kvRS.apply(this,arguments);try{if(S.view==='gizlilik'){
+    var q=S.role==='admin'?'Öğrenci verisi için KVKK’da neye dikkat etmeliyim?':'KVKK’ya göre hangi haklarım var?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
+/* yenilikler: 6. alan 's' olan yalnız öğrenciye */
+if(typeof bgNewsOk==='function'){var __kvNO=bgNewsOk;bgNewsOk=function(n){if(n&&n[5]==='s')return S.role==='student';return __kvNO.apply(this,arguments);};}
+try{OH_NEWS.push([74,'🔐','Verilerim','Ayarlar › 🔐 Verilerim: Order Hub’da senin hakkında ne var, kim görür, nerede durur. Verdiğin izinleri görürsün, verilerini tek dosyada indirirsin; KVKK haklarını ve hazır başvuru taslağını bulursun.','gizlilik','s'],
+  [74,'🔐','KVKK sayfası','Ayarlar › 🔐 KVKK: yapılacaklar listesi, hub’ın gerçekte işlediği veriden üretilen aydınlatma metni taslağı, 30 günlük başvuru defteri ve öğrenci verisini dışa aktarma. Öğrenciler de Ayarlar › Verilerim’de kendi verilerini görür.','act:kvOpen']);}catch(e){}
 </script>
 </body>
 </html>
