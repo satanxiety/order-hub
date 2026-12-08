@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-Lz+i8c3cmK8SOmsuHzH73+S+J9MLG13Xh0f4Gmq1d1M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-YpUGObw87D8MbLEkLX42a/kAQCCgOFE+MTIMs+gyjqc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -12642,6 +12642,360 @@ if(typeof rbSug==='function'){var __ozRS=rbSug;rbSug=function(){var L=__ozRS.app
     var q=S.role==='admin'?'Öğrencimle algı farkını görüşmede nasıl konuşurum?':'Kendime yüksek puan verdiğim başlığı nasıl düzeltirim?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
 try{OH_NEWS.push([72,'🧭','Öz-denetim','Koçluk › Mağaza denetimi’nde mağazanı mentörünün kullandığı 10 başlıkla kendin puanla. Mentörünün sonraki denetiminden sonra farklar ve çark grafiği çıkar; ayda bir yenile.','sAudit'],
   [72,'🧭','Öğrencinin öz-denetimi ve algı farkı','Denetim sekmesinde öğrencinin kendi puanları: kör noktalar, gizli güçler, fark yüzdesi ve çark. Puanlar sen yeni denetimi kaydedince açılır (çapa etkisi). Haftalık özette öz-denetim ve kör nokta.','mentor']);}catch(e){}
+/* ================= v73 (08.12.2026): 🎓 Yolculuk karnesi ve dürüst sonuçlar ================= */
+/* Araştırma 13 (md/ilerleme/hub/arastirma/13-yolculuk-karnesi-ve-durust-sonuclar.md). Rozetler, başarı duvarı ve haftalık raporlar vardı;
+   başlangıçtan bugüne yolculuk ve mentörün tanıtımda kullanabileceği tipik sonuç yoktu. Pazaryeri karneleri (Etsy Star Seller, eBay, Trendyol):
+   kayan dönem, en az örnek, açık eşik. FTC para kazandırma bildirimi: bir katılımcıya bağlanan rakam tipik sanılır; yanına emek, o rakama
+   ulaşanların oranı ve genelde ulaşılan tutar yazılmalı. Türkiye 2026 reklam yönetmeliği: satın alımı doğrulanamayan yorum yayımlanamaz.
+   KVKK: açık rıza belirli, bilgilendirilmiş, özgür; sessizlik rıza değil.
+   1) Yolculuk karnesi (öğrencinin Panom'u ve mentörün öğrenci › Genel sekmesi, rozetlerin altında): programın kaçıncı günü, kilometre taşları
+      tarih ve "N. gün" ile (kaynak: Order Hub, haftalık rapor, sağlık ölçümü), başlangıç → bugün tablosu, program ayına göre sipariş.
+   2) Mentörlük › 📈 Sonuçlar: tüm öğrencilerden (durdurulan ve arşiv dahil) 60/90/180 günü dolanlarla ilk satış oranı, ortanca gün,
+      sipariş (ortanca, en az, en çok), emek bağlamı, paydalı tanıtım cümlesi (5'ten azsa yüzde yok, 3'ten azsa cümle yok), kurallar.
+   3) Adsız hikâye izni: varsayılan kapalı, öğrenci açık düğmeyle verir ve geri alır; paylaşılacak metnin aynısını önce görür. Kartta ad,
+      mağaza, tarih ve ciro yok; altına tipik sonuç satırı eklenir. İzin ve geri alma tarihleri saklanır (en çok 6).
+   4) Haftalık özet: o hafta gelen kilometre taşı öne çıkanlarda.
+   5) Denetim formunu boş başlat (araştırma 12, çapa etkisi): önceki puanlar gelmez, "Son denetimi güncelle" gizlenir; tercih tarayıcıda.
+   Veri öğrencinin 'yol' planında kr alanı: {on,at,v,h:[{on,at,v}]}; sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.kr-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.kr-head h3{margin:0;min-width:0}
+.kr-ms{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:10px 0 0;padding:0}
+.kr-ms li{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface-2);font-size:var(--f-xs);min-width:0;max-width:100%;line-height:1.3}
+.kr-ms li>span:last-child{min-width:0;overflow-wrap:anywhere}
+.kr-ms li b{font-size:var(--f-s);font-weight:700}
+.kr-ms li small{color:var(--mute)}
+.kr-ms li.pre{opacity:.72}
+.kr-ms li.nx{background:transparent;border-style:dashed}
+.kr-tb{width:100%;border-collapse:collapse;margin-top:10px;font-size:var(--f-s)}
+.kr-tb th,.kr-tb td{padding:6px 4px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}
+.kr-tb th:first-child,.kr-tb td:first-child{text-align:left}
+.kr-tb thead th{border-top:0;color:var(--mute);font-weight:600;font-size:var(--f-xs)}
+.kr-tb small{color:var(--mute);font-size:var(--f-xs)}
+.kr-up{color:var(--green)}.kr-dn{color:var(--red)}
+.kr-bars{margin-top:10px}
+.kr-bars svg{display:block;max-width:100%;height:auto;margin-top:4px}
+.kr-bars .b{fill:var(--acc);stroke:var(--acc-text);stroke-width:1}
+.kr-bars .r{fill:var(--surface-2);stroke:var(--mute);stroke-dasharray:3 2}
+.kr-bars text{fill:var(--mute);font-size:10px}
+.kr-bars text.v{fill:var(--ink);font-weight:700}
+.kr-eff{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:var(--f-s);color:var(--ink-2)}
+.kr-ok{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.kr-ok summary{cursor:pointer;font-weight:650;min-height:32px}
+.kr-ok p{margin:6px 0;color:var(--ink-2);line-height:1.5;font-size:var(--f-s)}
+.kr-story{white-space:pre-wrap;font-size:var(--f-s);line-height:1.5;padding:10px 12px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface-2);margin:8px 0;overflow-wrap:anywhere}
+.kr-blank{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px dashed var(--line-2);border-radius:var(--r)}
+.kr-blank label{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:650;min-height:32px}
+.kr-blank input{width:20px;height:20px;min-height:0;margin:0}
+.kr-blank .hint{flex:1 1 260px;min-width:0}
+.kr-cohort h3{margin:0}
+.kr-tbw{overflow-x:auto;margin-top:10px}
+.kr-tbw table{min-width:680px}
+.kr-tb tr.y td{color:var(--mute)}
+.kr-sent{font-size:var(--f-m);line-height:1.55;padding:12px 14px;border-left:4px solid var(--acc-text);background:var(--surface-2);border-radius:0 var(--r) var(--r) 0;margin:12px 0 8px;overflow-wrap:anywhere}
+.kr-warn{margin:8px 0 0;padding-left:18px;font-size:var(--f-s);color:var(--ink-2)}
+.kr-warn li{margin:3px 0}
+.kr-rules summary{cursor:pointer;min-height:32px}
+.kr-rules ul{margin:8px 0 0;padding-left:18px}
+.kr-rules li{margin:6px 0;line-height:1.45;font-size:var(--f-s)}
+`;document.head.appendChild(st);})();
+
+/* ---------- karne hesapları (saf) ---------- */
+var KR_DAY=/^\d{4}-\d{2}-\d{2}$/,KR_WS=[60,90,180],KR_KEEP=6,KR_NMIN=3,KR_NPCT=5,KR_V=1;
+var KR_MS=[['rap1','📝','İlk haftalık rapor'],['il1','🛍️','İlk aktif ilan'],['il10','🗂️','10 aktif ilan'],['zi100','👀','Haftada 100 ziyaret'],
+  ['sa1','🥇','İlk satış'],['sa10','🛒','10 sipariş'],['sa50','🚀','50 sipariş'],['sa100','💯','100 sipariş'],['star','⭐','Star Seller ölçütleri'],['seri4','🔥','4 hafta üst üste rapor']];
+var KR_NX=[['il1','l',1],['il10','l',10],['sa1','o',1],['sa10','o',10],['zi100','v',100],['sa50','o',50],['sa100','o',100]];
+var KR_SRC={hub:'Order Hub',rap:'haftalık rapor',ss:'sağlık ölçümü',men:'mentör denetimi'};
+function krOkDay(d){var t=Date.parse(d+'T00:00:00Z');return !isNaN(t)&&new Date(t).toISOString().slice(0,10)===d;}
+function krTR(x){var d=new Date(String(x==null?'':x));if(isNaN(d.getTime()))return '';return new Date(d.getTime()+108e5).toISOString().slice(0,10);}
+/* tarih: "2026-12-01", saat dilimli ISO (Türkiye gününe çevrilir) ya da dilimsiz "2026-12-01 21:30" (gün aynen alınır) */
+function krDay(x){x=String(x==null?'':x).trim();var m=/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?)(Z|[+-]\d{2}:?\d{2})?)?$/.exec(x);
+  if(!m||!krOkDay(m[1]))return '';if(!m[3])return m[1];
+  var z=m[3]==='Z'?'Z':m[3].indexOf(':')>0?m[3]:m[3].slice(0,3)+':'+m[3].slice(3);return krTR(m[1]+'T'+m[2]+z);}
+function krDiff(a,b){var x=Date.parse(a+'T00:00:00Z'),y=Date.parse(b+'T00:00:00Z');return isNaN(x)||isNaN(y)?null:Math.round((y-x)/864e5);}
+function krAdd(d,n){var x=Date.parse(d+'T00:00:00Z');return isNaN(x)?'':new Date(x+n*864e5).toISOString().slice(0,10);}
+/* program günü: başlangıç günü 1 */
+function krPd(st,d){var n=st&&d?krDiff(st,d):null;return n==null?null:n+1;}
+/* ISO hafta "2026-W49" → pazartesi; haftalık raporun tarihi haftanın pazarı (geç tarafı: hızı abartmaz) */
+function krWk(w){var m=/^(\d{4})-W(\d{2})$/.exec(String(w==null?'':w));if(!m)return '';var y=+m[1],n=+m[2];if(n<1||n>53)return '';
+  var j4=Date.UTC(y,0,4),dw=new Date(j4).getUTCDay()||7;return new Date(j4-(dw-1)*864e5+(n-1)*7*864e5).toISOString().slice(0,10);}
+function krWkEnd(w){var m=krWk(w);return m?krAdd(m,6):'';}
+function krNum(v){if(v===''||v==null||typeof v==='boolean'||typeof v==='object')return null;var n=+v;return isFinite(n)&&n>=0?n:null;}
+function krNums(L){return (L||[]).filter(function(x){return typeof x==='number'&&isFinite(x);});}
+function krMed(L){var a=krNums(L).sort(function(x,y){return x-y;}),n=a.length;if(!n)return null;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;}
+function krMin(L){var a=krNums(L);return a.length?Math.min.apply(null,a):null;}
+function krMax(L){var a=krNums(L);return a.length?Math.max.apply(null,a):null;}
+function krF(n){if(n==null||!isFinite(n))return '—';return String(Math.round(n*10)/10).replace('.',',');}
+function krIso(x){x=String(x==null?'':x);if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x))return '';var t=Date.parse(x);return isNaN(t)?'':new Date(t).toISOString();}
+function krChk(C,t){var by={};(Array.isArray(C)?C:[]).forEach(function(c){if(!c||typeof c!=='object')return;var w=String(c.week==null?'':c.week),e=krWkEnd(w);if(!e)return;if(t&&e>t)e=t;
+    by[w]={w:w,e:e,o:krNum(c.orders),l:krNum(c.listings),v:krNum(c.visits)};});
+  return Object.keys(by).sort().map(function(k){return by[k];});}
+function krOrd(O){return (Array.isArray(O)?O:[]).filter(function(o){return o&&typeof o==='object'&&o.status!=='cancelled';}).map(function(o){return krDay(o.created);}).filter(Boolean).sort();}
+function krSs(L){return (Array.isArray(L)?L:[]).filter(function(e){return e&&typeof e==='object'&&KR_DAY.test(String(e.at||''));}).slice().sort(function(a,b){return a.at<b.at?-1:a.at>b.at?1:0;});}
+function krStar(e){function n(k){var v=e?krNum(e[k]):null;return v==null?-1:v;}return !!e&&n('msg')>=95&&n('ship')>=95&&n('rate')>=4.8&&n('n3')>=5&&n('usd3')>=300;}
+function krAud(A){return (Array.isArray(A)?A:[]).map(function(a){if(!a||typeof a!=='object')return null;var d=krDay(a.at),sc=a.scores&&typeof a.scores==='object'?a.scores:{};if(!d)return null;
+    var v=Object.keys(sc).map(function(k){return +sc[k];}).filter(function(x){return x>=1&&x<=5;});
+    return v.length?{d:d,avg:v.reduce(function(x,y){return x+y;},0)/v.length}:null;}).filter(Boolean).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});}
+/* tek öğrencinin karne girdisi */
+function krX(o){o=o||{};var t=krDay(o.today);
+  return {start:krDay(o.start)||krDay(o.created),cr:krDay(o.created),end:krDay(o.end),today:t,O:krOrd(o.orders),C:krChk(o.checkins,t),ss:krSs(o.ss),A:krAud(o.audits),
+    study:o.study&&typeof o.study==='object'&&!Array.isArray(o.study)?o.study:{}};}
+/* şüpheli başlangıç: 5 yıldan eski, 1 yıldan ileri ya da kayıttan 2 yıldan fazla önce (yazım hatası: 2004 gibi) */
+function krOdd(x){if(!x||!x.start)return false;var t=x.today;return (!!t&&krDiff(x.start,t)>1825)||(!!t&&krDiff(t,x.start)>365)||(!!x.cr&&krDiff(x.start,x.cr)>730);}
+function krPre(x){var st=x.start;if(!st)return false;return (x.O||[]).some(function(d){return d<st;})||(x.C||[]).some(function(c){return c.o>0&&c.e<st;});}
+/* başlangıçtan sonraki ilk satış: Order Hub ya da haftalık rapor, hangisi erkense (eşitse Order Hub) */
+function krFirst(x){var st=x.start,O=x.O||[],C=x.C||[],fh=O.filter(function(d){return !st||d>=st;})[0]||'',fr='';
+  for(var i=0;i<C.length;i++){if(C[i].o>0&&(!st||C[i].e>=st)){fr=C[i].e;break;}}
+  var f=fh&&fr?(fh<=fr?fh:fr):(fh||fr);return f?{d:f,src:f===fh?'hub':'rap'}:null;}
+function krRun(C){var run=0,best=0,pm='';(C||[]).forEach(function(c){var m=krWk(c.w);run=pm&&krDiff(pm,m)===7?run+1:1;pm=m;if(run>best)best=run;});return best;}
+function krMiles(x){var st=x.start,t=x.today,M={},C=x.C||[],O=x.O||[];
+  function put(k,d,src){if(!d)return;if(t&&d>t)d=t;var o=M[k];if(!o||d<o.d)M[k]={d:d,src:src};}
+  if(C.length)put('rap1',C[0].e,'rap');
+  C.forEach(function(c){if(c.l!=null&&c.l>=1)put('il1',c.e,'rap');if(c.l!=null&&c.l>=10)put('il10',c.e,'rap');if(c.v!=null&&c.v>=100)put('zi100',c.e,'rap');});
+  /* sipariş eşikleri: her kaynak kendi başına (aynı sipariş iki kez sayılmasın) */
+  [[1,'sa1'],[10,'sa10'],[50,'sa50'],[100,'sa100']].forEach(function(q){if(O.length>=q[0])put(q[1],O[q[0]-1],'hub');
+    var cum=0;for(var i=0;i<C.length;i++){if(C[i].o){cum+=C[i].o;if(cum>=q[0]){put(q[1],C[i].e,'rap');break;}}}});
+  (x.ss||[]).forEach(function(e){if(krStar(e))put('star',e.at,'ss');});
+  var run=0,pm='';C.forEach(function(c){var m=krWk(c.w);run=pm&&krDiff(pm,m)===7?run+1:1;pm=m;if(run>=4)put('seri4',c.e,'rap');});
+  var ord=KR_MS.map(function(z){return z[0];}),pre=krPre(x);
+  /* tot: başlarken satışı olan öğrencide sipariş eşiği başlangıç öncesi siparişleri de sayar (tanıtım hikâyesine girmez) */
+  return KR_MS.filter(function(m){return M[m[0]];}).map(function(m){var o=M[m[0]],n=st?krPd(st,o.d):null,p=n!=null&&n<1;return {k:m[0],ic:m[1],t:m[2],d:o.d,n:n,src:o.src,pre:p,tot:!p&&pre&&/^sa(10|50|100)$/.test(m[0])};})
+    .sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:ord.indexOf(a.k)-ord.indexOf(b.k);});}
+function krCur(x){var C=x.C||[];function last(f){for(var i=C.length-1;i>=0;i--)if(C[i][f]!=null)return C[i][f];return null;}
+  var rs=C.reduce(function(a,c){return a+(c.o||0);},0);return {l:last('l'),v:last('v'),o:Math.max((x.O||[]).length,rs)};}
+function krNext(L,cur){var h={};(L||[]).forEach(function(m){h[m.k]=1;});cur=cur||{};
+  for(var i=0;i<KR_NX.length;i++){var q=KR_NX[i];if(h[q[0]])continue;var m=KR_MS.filter(function(z){return z[0]===q[0];})[0],now=cur[q[1]];
+    return {k:m[0],ic:m[1],t:m[2],now:now==null?null:now,need:q[2]};}
+  return null;}
+function krFL(C,f){var A=(C||[]).filter(function(c){return c[f]!=null;});return A.length>=2?{a:A[0][f],b:A[A.length-1][f]}:null;}
+function krCmp(x){var R=[],C=x.C||[],O=x.O||[],SS=x.ss||[],A=x.A||[],st=x.start,t=x.today,pd=krPd(st,t),r;
+  r=krFL(C,'l');if(r)R.push({k:'l',t:'Aktif ilan',a:r.a,b:r.b,src:'rap'});
+  r=krFL(C,'v');if(r)R.push({k:'v',t:'Haftalık ziyaret',a:r.a,b:r.b,src:'rap'});
+  if(pd!=null&&pd>=60&&O.length){var e1=krAdd(st,29),b0=krAdd(t,-29);
+    R.push({k:'o',t:'Sipariş (30 gün)',a:O.filter(function(d){return d>=st&&d<=e1;}).length,b:O.filter(function(d){return d>=b0&&d<=t;}).length,src:'hub'});}
+  if(A.length>=2)R.push({k:'au',t:'Denetim ortalaması',a:A[0].avg,b:A[A.length-1].avg,src:'men'});
+  if(SS.length>=2){var s0=SS[0],s1=SS[SS.length-1];[['msg','Mesaj yanıtı (%)'],['ship','Zamanında kargo (%)'],['rate','Ortalama puan']].forEach(function(f){
+    var a=krNum(s0[f[0]]),b=krNum(s1[f[0]]);if(a!=null&&b!=null)R.push({k:f[0],t:f[1],a:a,b:b,src:'ss'});});}
+  return R;}
+/* program ayları (30 gün), en çok son 12 */
+function krMonths(x){var st=x.start,t=x.today,pd=krPd(st,t);if(pd==null||pd<1)return null;var tot=Math.ceil(pd/30),n=Math.min(12,tot),off=tot-n,H=[],R=[],i;
+  for(i=0;i<n;i++){H.push(0);R.push(0);}
+  function bi(d){var p=krPd(st,d);if(p==null||p<1||p>pd)return -1;var b=Math.floor((p-1)/30)-off;return b>=0&&b<n?b:-1;}
+  (x.O||[]).forEach(function(d){var b=bi(d);if(b>=0)H[b]++;});
+  (x.C||[]).forEach(function(c){if(!c.o)return;var b=bi(c.e);if(b>=0)R[b]+=c.o;});
+  var hub=H.some(function(v){return v>0;}),rap=R.some(function(v){return v>0;});
+  return {first:off+1,n:n,hub:H,rap:R,src:hub?'hub':rap?'rap':''};}
+function krMins(study,a,b){var m=0;Object.keys(study||{}).forEach(function(d){if(!KR_DAY.test(d)||(a&&d<a)||(b&&d>b))return;var v=+study[d];if(isFinite(v)&&v>0)m+=Math.min(v,1440);});return m;}
+function krEff(x){var st=x.start,t=x.today,pd=krPd(st,t),m=krMins(x.study,st,t);
+  return {h:Math.round(m/6)/10,wh:pd!=null&&pd>=7?Math.round(m/60/(pd/7)*10)/10:null,best:krRun(x.C),n:(x.C||[]).length};}
+/* bir öğrencinin ilk W günü */
+function krWin(x,W){var st=x.start,end=krAdd(st,W-1),O=x.O||[],C=x.C||[],f=krFirst(x);
+  var oh=O.filter(function(d){return d>=st&&d<=end;}).length,orp=0;C.forEach(function(c){if(c.o&&c.e>=st&&c.e<=end)orp+=c.o;});
+  var nr=C.filter(function(c){return c.e>=st&&c.e<=end;}).length,wn=Math.max(1,Math.floor(W/7));
+  return {pre:krPre(x),fd:f?krPd(st,f.d):null,fsrc:f?f.src:'',oh:oh,orp:orp,wh:Math.round(krMins(x.study,st,end)/60/(W/7)*10)/10,rr:Math.min(1,nr/wn)};}
+/* tüm öğrenciler: W günü dolmayan sayılmaz, başlarken satışı olan ilk satış oranına katılmaz */
+function krCohort(L,W,t){var all=(L||[]).filter(function(x){return x&&x.start&&!krOdd(x);}),odd=(L||[]).filter(function(x){return x&&x.start&&krOdd(x);}).length,R=[],Y=[];
+  all.forEach(function(x){var p=krPd(x.start,t);if(p!=null&&p>W)R.push({x:x,w:krWin(x,W)});else Y.push(x);});
+  var B=R.filter(function(r){return !r.w.pre;}),H=B.filter(function(r){return r.w.fd!=null&&r.w.fd<=W;});
+  function st3(f){var v=R.map(function(r){return r.w[f];});return {med:krMed(v),min:krMin(v),max:krMax(v)};}
+  return {W:W,n:all.length,nodd:odd,ne:R.length,ny:Y.length,npre:R.length-B.length,nb:B.length,k:H.length,fd:krMed(H.map(function(r){return r.w.fd;})),
+    oh:st3('oh'),orp:st3('orp'),wh:krMed(R.map(function(r){return r.w.wh;})),rr:krMed(R.map(function(r){return r.w.rr;})),hub:R.some(function(r){return r.w.oh>0;})};}
+/* tanıtım cümlesi: payda hep yazılı; 5'ten az kişide yüzde yok, 3'ten azda cümle yok */
+function krSentence(K){var w=[];if(!K)return {t:'',why:'Veri yok.',warn:w};var W=K.W;
+  if(K.nodd)w.push(K.nodd+' öğrencinin başlangıç tarihi şüpheli (5 yıldan eski, ileri tarih ya da kayıttan çok önce): hesaba katılmadı; öğrenciyi Düzenle’den düzelt.');
+  if(K.ne<KR_NMIN){if(K.ny)w.push(K.ny+' öğrencinin '+W+' günü dolmadı; dolunca kendiliğinden eklenir.');return {t:'',why:'Tanıtım cümlesi için en az '+KR_NMIN+' öğrencinin '+W+' günü dolmalı; şu an '+K.ne+'.',warn:w};}
+  var p=[];
+  if(K.nb)p.push('Mentörlüğe satışı olmadan başlayan ve en az '+W+' gündür programda olan '+K.nb+' öğrenciden '+K.k+' kişi ilk '+W+' günde ilk satışını yaptı'
+    +(K.nb>=KR_NPCT?' (%'+Math.round(K.k*100/K.nb)+')':'')+(K.k&&K.fd!=null?'; ilk satış ortanca '+krF(K.fd)+'. günde geldi':'')+'.');
+  var o=K.hub?K.oh:K.orp;
+  if(o.med!=null)p.push('En az '+W+' gündür programda olan '+K.ne+' öğrencinin ilk '+W+' gününde '+(K.hub?'Order Hub’dan geçen sipariş':'haftalık raporlarına göre sipariş')
+    +': ortanca '+krF(o.med)+' (en az '+krF(o.min)+', en çok '+krF(o.max)+').');
+  if(K.wh)p.push('Bu öğrenciler haftada ortanca '+krF(K.wh)+' saat çalıştı (hub’daki çalışma sayacı).');
+  if(K.rr)p.push('Haftalık rapor oranı ortanca %'+Math.round(K.rr*100)+'.');
+  p.push('Sonuçlar kişiden kişiye değişir; sipariş ve ciro kâr anlamına gelmez.');
+  if(K.ne<KR_NPCT)w.push('Az öğrenci var ('+K.ne+'): yüzde yerine sayıyı yaz ve “şimdiye kadar” de.');
+  if(K.ny)w.push(K.ny+' öğrencinin '+W+' günü dolmadı; dolunca kendiliğinden eklenir.');
+  if(K.npre)w.push('Başlarken satışı olan '+K.npre+' öğrenci ilk satış oranına katılmadı, sipariş sayılarına katıldı.');
+  if(!K.hub)w.push('Bu öğrencilerin Order Hub’da siparişi yok: sayılar öğrencilerin kendi raporu, tanıtımda bunu belirt.');
+  if(!K.wh)w.push('Çalışma sayacı kullanılmamış: emek bağlamını (haftada kaç saat) kendin ekle.');
+  return {t:p.join(' '),why:'',warn:w};}
+/* adsız hikâye: ad, mağaza, tarih ve ciro yok; mentörde altına tipik sonuç (K: 90 günlük toplu) */
+function krStory(x,K){var L=['🎓 Bir öğrencimizin yolculuğu (adsız, öğrencinin izniyle)'],st=x.start;
+  if(!st)return L.concat(['Başlangıç tarihi yok; program günleri hesaplanamıyor.']).join('\n');
+  if(krOdd(x))return L.concat(['Başlangıç tarihi şüpheli görünüyor; düzeltilene kadar program günleri hesaplanmıyor.']).join('\n');
+  var pe=x.end&&x.today&&x.end<x.today?x.end:x.today,pd=krPd(st,pe),pre=krPre(x),f=krFirst(x);
+  L.push(pre?'Mentörlükten önce de satışı vardı.':'Mentörlüğe satışı olmadan başladı.');
+  if(f&&!pre)L.push('İlk satışı programın '+krPd(st,f.d)+'. gününde geldi ('+(f.src==='hub'?'Order Hub kaydı':'kendi haftalık raporu')+').');
+  else if(!f)L.push('Henüz satış yok.');
+  var M=krMiles(x).filter(function(m){return !m.pre&&!m.tot&&m.k!=='rap1'&&m.k!=='sa1'&&m.n!=null;});
+  if(M.length)L.push('Kilometre taşları: '+M.slice(-5).map(function(m){return m.t+' ('+m.n+'. gün)';}).join(', ')+'.');
+  if(krPd(st,x.today)>90){var w=krWin(x,90);L.push(w.oh>0?'İlk 90 gününde Order Hub’dan '+w.oh+' sipariş geçti.':w.orp>0?'İlk 90 gününde haftalık raporlarına göre '+w.orp+' sipariş.':'İlk 90 gününde sipariş yok.');}
+  var E=krEff(x);if(E.wh)L.push('Haftada ortalama '+krF(E.wh)+' saat çalıştı (hub’daki sayaç).');if(E.best>=2)L.push('En uzun haftalık rapor serisi: '+E.best+' hafta.');
+  if(pd!=null&&pd>=1)L.push('Programda geçen süre: '+pd+' gün.');
+  if(K){var sn=krSentence(K);L.push('');L.push(sn.t?'Tüm öğrenciler, aynı ölçüt: '+sn.t:'Tipik sonuç için henüz yeterli öğrenci yok: bu hikâyeyi tek başına tipik sonuç gibi kullanma.');}
+  else L.push('Sonuçlar kişiden kişiye değişir.');
+  return L.join('\n');}
+/* izin: varsayılan kapalı; metin sürümü (v) değişirse yeniden izin gerekir */
+function krCons(x){var d={on:false,at:'',v:0,h:[]};if(!x||typeof x!=='object'||Array.isArray(x))return d;
+  d.h=(Array.isArray(x.h)?x.h:[]).map(function(e){var at=krIso(e&&e.at);return at?{on:e.on===true,at:at,v:e.on===true?(+e.v||0):0}:null;}).filter(Boolean)
+    .sort(function(a,b){return a.at<b.at?-1:a.at>b.at?1:0;}).slice(-KR_KEEP);
+  var at=krIso(x.at);d.on=x.on===true&&!!at;d.at=at;d.v=d.on?(+x.v||0):0;return d;}
+function krConsSet(c,on,now){c=krCons(c);var at=krIso(now);if(!at)return c;var e={on:!!on,at:at,v:on?KR_V:0};c.h.push(e);c.h=c.h.slice(-KR_KEEP);c.on=e.on;c.at=at;c.v=e.v;return c;}
+function krConsOk(c){c=krCons(c);return c.on&&c.v===KR_V;}
+
+/* ---------- ortak çizim ---------- */
+function krKeep(){var y=window.scrollY||0;return Promise.resolve(render()).then(function(){try{window.scrollTo(0,y);}catch(e){}});}
+function krStoreOf(s){var st='';if(S.role==='student'){try{st=hsCtxStudent().store||'';}catch(e){}}return st||String((s&&s.store)||'');}
+function krCtxOf(s,admin){var st=krStoreOf(s),O,ss=[];
+  if(admin){O=(S.orders||[]).filter(function(o){return o&&o.store===st;});var y=S.hsPeek&&S.hsPeek[s.id];if(y&&y.P&&y.P.ss&&Object.prototype.hasOwnProperty.call(y.P.ss,st))ss=y.P.ss[st];}
+  else{O=S.orders||[];try{var P=HSY.get();if(P&&P.ss&&Object.prototype.hasOwnProperty.call(P.ss,st))ss=P.ss[st];}catch(e){}}
+  return krX({start:s&&s.startDate,created:s&&s.createdAt,end:s&&s.endDate,today:trToday(),orders:O,checkins:s&&s.checkins,ss:ss,audits:s&&s.audits,study:s&&s.study});}
+function krBars(Mo){if(!Mo||!Mo.src)return '';var V=Mo.src==='hub'?Mo.hub:Mo.rap,n=V.length,mx=Math.max.apply(null,V.concat([1])),bw=n>6?22:30,gap=10,w=n*(bw+gap)+gap,hh=96;
+  var s='<svg width="'+w+'" height="'+hh+'" viewBox="0 0 '+w+' '+hh+'" role="img" aria-label="Program ayına göre sipariş: '+esc(V.join(', '))+'">';
+  V.forEach(function(v,i){var bh=Math.round(v/mx*54),x0=gap+i*(bw+gap),y0=70-bh;
+    s+='<rect class="'+(Mo.src==='hub'?'b':'r')+'" x="'+x0+'" y="'+y0+'" width="'+bw+'" height="'+Math.max(bh,1)+'" rx="3"></rect>'
+      +'<text class="v" x="'+(x0+bw/2)+'" y="'+(y0-4)+'" text-anchor="middle">'+v+'</text><text x="'+(x0+bw/2)+'" y="88" text-anchor="middle">Ay '+(Mo.first+i)+'</text>';});
+  return '<div class="kr-bars"><div class="hint">Program ayına göre sipariş (30 günlük dilimler) · '+(Mo.src==='hub'?'Order Hub':'haftalık rapor')+'</div>'+s+'</svg></div>';}
+function krCardHTML(s,admin){var x=krCtxOf(s,admin),t=x.today,pd=krPd(x.start,t),done=x.end&&x.end<t,L=krMiles(x),nx=krNext(L,krCur(x)),R=krCmp(x),E=krEff(x),odd=krOdd(x);
+  var h='<div class="hcard kr-card" id="kr_card"><div class="kr-head"><h3>🎓 Yolculuk karnesi</h3>'
+    +(odd?'<span class="chip">⚠ Tarih şüpheli</span>':pd!=null&&pd>=1?'<span class="chip">'+(done?'Program bitti · '+krPd(x.start,x.end)+' gün':'Programın '+pd+'. günü')+'</span>':'')+'</div>';
+  h+='<div class="hint" style="margin-top:4px">'+(x.start?'Başlangıç '+esc(dnDate(x.start))+(pd!=null&&pd<1?' (henüz başlamadı)':'')+' · kaynaklar: Order Hub siparişi (doğrulanmış), haftalık rapor ve sağlık ölçümü ('+(admin?'öğrencinin girdiği':'senin girdiğin')+')'
+    :admin?'Başlangıç tarihi yok: öğrenciyi Düzenle’de Başlangıç’ı girince program günleri hesaplanır.':'Başlangıç tarihin yok: mentörün girince program günlerin görünür.')+'</div>';
+  if(odd)h+='<div class="hint" style="margin-top:4px;color:var(--orange)">⚠ Başlangıç tarihi şüpheli görünüyor ('+esc(dnDate(x.start))+'): '+(admin?'yazım hatası olabilir, öğrenciyi Düzenle’den düzelt. Bu öğrenci Sonuçlar’da hesaba katılmaz.':'yanlışsa mentörüne söyle.')+'</div>';
+  if(L.length||nx)h+='<ol class="kr-ms">'+L.map(function(m){return '<li class="'+(m.pre?'pre':'ok')+'"><span aria-hidden="true">'+m.ic+'</span><span><b>'+esc(m.t)+'</b> <small>'
+      +(m.pre?'başlangıç öncesi':!odd&&m.n!=null?m.n+'. gün':esc(dnDM(m.d)))+(m.tot?' · toplam, öncesi dahil':'')+' · '+esc(KR_SRC[m.src]||'')+'</small></span></li>';}).join('')
+    +(nx?'<li class="nx"><span aria-hidden="true">'+nx.ic+'</span><span><b>Sıradaki: '+esc(nx.t)+'</b> <small>'+(nx.now!=null?'şu an '+krF(nx.now):'haftalık rapora yaz')+'</small></span></li>':'')+'</ol>';
+  if(!L.length)h+='<div class="hint" style="margin-top:8px">'+(admin?'Henüz kilometre taşı yok: haftalık rapor, ilan sayısı ve ilk satış geldikçe burada tarihleriyle görünür.'
+    :'Henüz kilometre taşın yok: haftalık raporunu gönder, ilan sayını yaz; ilk ilan, ilk satış ve sonrası burada tarihleriyle görünür.')+'</div>';
+  if(L.some(function(m){return m.pre||m.tot;}))h+='<div class="hint" style="margin-top:6px">“Başlangıç öncesi” işaretli olanlar mentörlükten önce: '+(admin?'öğrenci başlarken satışı vardı.':'mağazanın başlarken de satışı vardı.')+' “Toplam” yazan sipariş taşlarında öncesindeki siparişler de sayıldı; bunlar tanıtım hikâyesine girmez.</div>';
+  if(R.length)h+='<table class="kr-tb"><thead><tr><th>Başlangıç → bugün</th><th>İlk</th><th>Son</th></tr></thead><tbody>'+R.map(function(r){var d=Math.round((r.b-r.a)*10)/10,cl=d>0?'kr-up':d<0?'kr-dn':'';
+      return '<tr><td>'+esc(r.t)+' <small>· '+esc(KR_SRC[r.src]||'')+'</small></td><td>'+krF(r.a)+'</td><td class="'+cl+'">'+krF(r.b)+(d?' '+(d>0?'▲':'▼'):'')+'</td></tr>';}).join('')+'</tbody></table>';
+  if(!odd)h+=krBars(krMonths(x));
+  var ef=[];if(E.h>0)ef.push('⏱ '+krF(E.h)+' saat çalışma'+(E.wh?' · haftada '+krF(E.wh):''));if(E.best>0)ef.push('🔥 en uzun rapor serisi '+E.best+' hafta');
+  var gs=((s&&s.sessions)||[]).length;if(gs)ef.push('🎥 '+gs+' görüşme');
+  if(ef.length)h+='<div class="kr-eff">'+ef.map(function(z){return '<span>'+esc(z)+'</span>';}).join('')+'</div>';
+  h+=admin?krAdmOk(s,x):krStuOk(s,x);
+  if(admin)krPeekSoon(s);else{try{HSY.once(['sHome']);}catch(e){}}
+  return h+'</div>';}
+
+/* ---------- izin: öğrenci ---------- */
+function krStuOk(s,x){var c=krCons((HSY.get()||{}).kr),on=krConsOk(c);
+  return '<details class="kr-ok"'+(S.krOpen?' open':'')+'><summary>📣 Hikâyeni adsız paylaşma izni: '+(on?'verdin':'kapalı')+'</summary>'
+    +'<p>Mentörün, karnendeki sayıları <b>adını ve mağaza adını göstermeden</b> mentörlüğün tanıtımında kullanabilir. Paylaşılacak metnin tamamı aşağıda; tarih ve ciro yok. Mentörün altına tüm öğrencilerin toplu ve adsız tipik sonucunu ekler.</p>'
+    +'<div class="kr-story">'+esc(krStory(x,null))+'</div>'
+    +'<p>İzin vermek zorunlu değil ve mentörlüğünde hiçbir şeyi değiştirmez. İstediğin an geri alırsın; geri alınca yeni tanıtımlarda kullanılmaz. İzin ve geri alma tarihleri kaydedilir.</p>'
+    +(on?'<div class="kv" style="flex-wrap:wrap;gap:8px"><span class="chip g">✓ İzin verdin · '+esc(dnDate(krTR(c.at)))+'</span><button type="button" class="sm" data-a="krOff">İzni geri al</button></div>'
+      :'<div class="kv"><button type="button" class="sm pri" data-a="krOn">İzin veriyorum</button></div>')+'</details>';}
+function krConsDo(on){if(S.role!=='student')return;try{var P=HSY.get();P.kr=krConsSet(P.kr,on,new Date().toISOString());HSY.save(P);}catch(e){toast('Kaydedilemedi');return;}
+  S.krOpen=1;toast(on?'✓ İzin kaydedildi · istediğin an geri alabilirsin':'İzin geri alındı · yeni tanıtımlarda kullanılmaz');krKeep();}
+ACT.krOn=function(){krConsDo(true);};
+ACT.krOff=function(){krConsDo(false);};
+
+/* ---------- izin ve hikâye: mentör ---------- */
+function krPeekSoon(s){var now=Date.now();if(S._krPk&&now-S._krPk<5000)return;S._krPk=now;var sid=s.id;
+  setTimeout(async function(){var ch=false;try{ch=await hsPeekBoth(false);}catch(e){}
+    if(ch&&S.view==='mentor'&&S.mSid===sid&&(S.mTab||'gen')==='gen')render();},60);}
+function krStuList(){return ((S.mentor&&S.mentor.students)||[]).filter(function(s){return s&&s.id;});}
+/* başlangıç tarihi sırasıyla adsız etiket: Öğrenci A, B… */
+function krRows(){var t=trToday();return krStuList().map(function(s){var x=krCtxOf(s,true);x.s=s;return x;}).filter(function(x){return x.start;})
+    .sort(function(a,b){return a.start<b.start?-1:a.start>b.start?1:String(a.s.id).localeCompare(String(b.s.id));})
+    .map(function(x,i){x.lab='Öğrenci '+String.fromCharCode(65+i%26)+(i>=26?String(Math.floor(i/26)+1):'');x.today=t;return x;});}
+function krAdmOk(s,x){var h='<div class="kr-ok"><b>📣 Adsız hikâye izni: </b>',y=S.hsPeek&&S.hsPeek[s.id];
+  if((+S.ek||0)<7)return h+'<span class="hint">okumak için sunucu eki v7 gerekiyor</span></div>';
+  if(!y)return h+'<span class="hint">okunuyor…</span></div>';
+  if(!y.P)return h+'<span class="hint">okunamadı</span> <button type="button" class="sm" data-a="krRe">'+ic('refresh')+' Yenile</button></div>';
+  var c=krCons(y.P.kr);
+  if(!krConsOk(c))return h+(c.h.length&&!c.on?'geri alındı ('+esc(dnDate(krTR(c.at)))+')':'yok')
+    +'<div class="hint" style="margin-top:4px">Bu öğrencinin hikâyesini tanıtımda kullanma. İzni öğrenci Panom › 🎓 Yolculuk karnesi’nde kendisi verir: paylaşılacak metnin aynısını görür, istediği an geri alır. İstemek serbest, ısrar etmek değil.</div></div>';
+  var L=krRows(),me2=L.filter(function(z){return z.s.id===s.id;})[0]||x,K=krCohort(L,90,trToday());
+  return h+'<span class="chip g">var · '+esc(dnDate(krTR(c.at)))+'</span><div class="kr-story">'+esc(krStory(me2,K))+'</div>'
+    +'<div class="kv" style="flex-wrap:wrap;gap:8px">'+(krOdd(me2)?'<span class="hint">Başlangıç tarihi şüpheli: önce Düzenle’den düzelt, sonra kopyala.</span>':'<button type="button" class="sm" data-a="krCopy" data-sid="'+esc(s.id)+'">'+ic('copy')+' Kopyala</button>')+'<button type="button" class="sm" data-a="krOpen">📈 Sonuçlar</button></div></div>';}
+ACT.krRe=function(){toast('Okunuyor…');Promise.resolve(hsPeekBoth(true)).then(function(){render();});};
+ACT.krCopy=function(x){if(S.role!=='admin')return;var sid=String((x&&x.dataset&&x.dataset.sid)||''),y=S.hsPeek&&S.hsPeek[sid];
+  if(!(y&&y.P&&krConsOk(y.P.kr))){toast('Bu öğrencinin izni yok');return;}
+  var L=krRows(),z=L.filter(function(r){return r.s.id===sid;})[0];if(!z){toast('Başlangıç tarihi yok');return;}if(krOdd(z)){toast('Başlangıç tarihi şüpheli: önce Düzenle’den düzelt');return;}copyText(krStory(z,krCohort(L,90,trToday())));};
+ACT.krOpen=function(){if(S.role!=='admin')return;S.mSid=null;S.mPanel='sonuc';goView('mentor');try{window.scrollTo(0,0);}catch(e){}};
+
+/* ---------- Mentörlük › 📈 Sonuçlar ---------- */
+function krCohortHTML(){var W=KR_WS.indexOf(+S.krW)>=0?+S.krW:90,t=trToday(),L=krRows(),K=krCohort(L,W,t),K90=W===90?K:krCohort(L,90,t),sn=krSentence(K),names=!!S.krNames,ok=(+S.ek||0)>=7;
+  setTimeout(async function(){var ch=false;try{ch=await hsPeekBoth(false);}catch(e){}if(ch&&S.view==='mentor'&&!S.mSid&&S.mPanel==='sonuc')render();},40);
+  var o=K.hub?K.oh:K.orp;
+  var h='<div class="card kr-cohort"><div class="kr-head"><h3>📈 Tanıtımda kullanacağın dürüst rakamlar</h3>'
+    +'<div class="seg" role="group" aria-label="Dönem">'+KR_WS.map(function(w){return '<button type="button" class="'+(w===W?'on':'')+'" data-a="krW" data-w="'+w+'" aria-pressed="'+(w===W?'true':'false')+'">İlk '+w+' gün</button>';}).join('')+'</div></div>'
+    +'<div class="hint" style="margin-top:6px">Tüm öğrencilerden, durdurulan ve arşivdekiler dahil: yalnız iyi gidenleri saymak tipik sonucu şişirir. Sipariş Order Hub kaydından; ilk satışta öğrencinin haftalık raporu da sayılır. Başlangıç, öğrenci profilindeki tarih (yoksa kayıt günü).</div>'
+    +'<div class="kpis" style="margin-top:12px">'
+    +'<div class="kpi"><span class="v">'+K.ne+'/'+K.n+'</span><span class="l">'+W+' günü dolan öğrenci</span></div>'
+    +'<div class="kpi '+(K.nb?'blue':'')+'"><span class="v">'+(K.nb?K.k+'/'+K.nb:'—')+'</span><span class="l">İlk '+W+' günde ilk satış (satışsız başlayanlar)</span></div>'
+    +'<div class="kpi"><span class="v">'+(K.fd!=null?krF(K.fd)+'. gün':'—')+'</span><span class="l">Ortanca ilk satış günü</span></div>'
+    +'<div class="kpi"><span class="v">'+krF(o.med)+'</span><span class="l">İlk '+W+' günde sipariş, ortanca ('+(K.hub?'Order Hub':'rapor')+')</span></div></div>'
+    +(sn.t?'<div class="kr-sent" id="kr_sent">'+esc(sn.t)+'</div><div class="kv"><button type="button" class="sm pri" data-a="krSent">'+ic('copy')+' Cümleyi kopyala</button></div>'
+      :'<div class="hint" style="margin-top:12px">'+esc(sn.why)+'</div>')
+    +(sn.warn.length?'<ul class="kr-warn">'+sn.warn.map(function(w){return '<li>'+esc(w)+'</li>';}).join('')+'</ul>':'')+'</div>';
+  var rows=L.map(function(x){var odd=krOdd(x),p=krPd(x.start,t),inw=!odd&&p!=null&&p>W,w=krWin(x,W),y=S.hsPeek&&S.hsPeek[x.s.id],c=y&&y.P?krConsOk(y.P.kr):null;
+    return '<tr class="'+(inw?'':'y')+'"><td>'+esc(names?(x.s.name||x.lab):x.lab)+'</td><td>'+(odd?'<span title="Şüpheli tarih: hesaba katılmadı">⚠ </span>':'')+esc(dnDate(x.start))+'<br><small>'+(odd?'tarih şüpheli':p!=null&&p>=1?p+'. gün':'başlamadı')+'</small></td>'
+      +'<td>'+esc(STATUS_TR[x.s.status||'active']||'')+'</td><td>'+(odd?'—':w.pre?'başlamadan önce':w.fd!=null?w.fd+'. gün':'—')+'</td>'
+      +'<td>'+(inw?w.oh:'—')+'</td><td>'+(inw?w.orp:'—')+'</td><td>'+(inw?krF(w.wh):'—')+'</td><td>'+(inw?'%'+Math.round(w.rr*100):'—')+'</td>'
+      +'<td>'+(c==null?(ok?'…':'—'):c?'✓':'—')+'</td></tr>';}).join('');
+  h+='<div class="card kr-cohort"><div class="kr-head"><h3>Öğrenciler</h3><button type="button" class="sm" data-a="krNames" aria-pressed="'+(names?'true':'false')+'">'+(names?'Adları gizle':'Adları göster')+'</button></div>'
+    +'<div class="hint" style="margin-top:4px">Adlar varsayılan gizli: ekran görüntüsünde ad ve mağaza görünmesin. Soluk satırların '+W+' günü dolmadı, hesaba katılmadı. Sipariş ve saat sütunları ilk '+W+' gün.</div>'
+    +(L.length?'<div class="kr-tbw"><table class="kr-tb"><thead><tr><th>Öğrenci</th><th>Başlangıç</th><th>Durum</th><th>İlk satış</th><th>Sipariş · Order Hub</th><th>Sipariş · rapor</th><th>Saat / hafta</th><th>Rapor oranı</th><th>İzin</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+      :'<div class="hint" style="margin-top:8px">Başlangıç tarihi olan öğrenci yok.</div>')+'</div>';
+  var St=L.filter(function(x){var y=S.hsPeek&&S.hsPeek[x.s.id];return y&&y.P&&krConsOk(y.P.kr);});
+  h+='<div class="card kr-cohort"><h3>📣 İzinli hikâyeler</h3>'+(St.length?St.map(function(x){return '<div class="kr-story">'+esc(krStory(x,K90))+'</div>'
+      +(krOdd(x)?'<div class="hint">Başlangıç tarihi şüpheli: önce Düzenle’den düzelt.</div>':'<div class="kv"><button type="button" class="sm" data-a="krCopy" data-sid="'+esc(x.s.id)+'">'+ic('copy')+' Kopyala</button></div>');}).join('')
+    :'<div class="hint" style="margin-top:6px">'+(ok?'Henüz izin veren öğrenci yok. Öğrenci izni Panom › 🎓 Yolculuk karnesi’nde kendisi verir; kartın tam metnini görür, istediği an geri alır.':'İzinleri okumak için sunucu eki v7 gerekiyor.')+'</div>')+'</div>';
+  h+='<details class="card kr-rules"><summary><b>⚖️ Tanıtımda dikkat</b></summary><ul>'
+    +'<li>Tek bir öğrencinin sonucunu tipikmiş gibi gösterme; hemen yanına bu sayfadaki tipik sonucu yaz. “Sonuçlar tipik değildir” notu tek başına yetmez (FTC tanıklık rehberi ve para kazandırma fırsatları bildirimi).</li>'
+    +'<li>Gideri söyle: Etsy kesintileri, ürün, kargo ve reklam satıştan düşer. Ciro kâr değildir.</li>'
+    +'<li>“Deneyim gerekmez”, “risksiz”, “hemen al, yer kalmadı” deme; vereceğin eğitimi olduğundan büyük anlatma.</li>'
+    +'<li>Türkiye: reklamdaki iddianın ispatı reklam verende. Satın alımı doğrulanamayan yorum yayımlanamaz; gerçek bir kişinin yapay zekâ kopyasıyla “denedi, tavsiye ediyor” izlenimi vermek yasak (Ticari Reklam Yönetmeliği değişikliği, 01.07.2026).</li>'
+    +'<li>KVKK: öğrencinin açık rızası belirli, bilgilendirilmiş ve özgür olmalı; sessizlik rıza sayılmaz. İzin ve geri alma tarihleri öğrencinin kaydında durur.</li>'
+    +'<li>Bu özet hukuki görüş değildir; tanıtım metnini yayımlamadan önce bir avukata göster.</li></ul></details>';
+  return h;}
+ACT.krW=function(x){var w=+((x&&x.dataset&&x.dataset.w)||90);S.krW=KR_WS.indexOf(w)>=0?w:90;krKeep();};
+ACT.krNames=function(){S.krNames=!S.krNames;krKeep();};
+ACT.krSent=function(){var e=document.getElementById('kr_sent');if(e)copyText(e.textContent||'');};
+function krTabBtn(on){return '<button class="'+(on?'on':'')+'" data-act="mPanel" data-p="sonuc">📈 Sonuçlar</button>';}
+var __krVM=VIEW.mentor;VIEW.mentor=async function(){
+  var mine=S.role==='admin'&&S.mPanel==='sonuc'&&!S.mSid,h=await __krVM.apply(this,arguments);
+  try{if(S.role!=='admin'||S.mSid||typeof h!=='string')return h;var i=h.indexOf('<div class="subtabs">'),j=i>=0?h.indexOf('</div>',i):-1;if(j<0)return h;
+    if(mine)return h.slice(0,j)+krTabBtn(true)+'</div>'+krCohortHTML();
+    return h.slice(0,j)+krTabBtn(false)+h.slice(j);}catch(e){try{console.warn('Sonuçlar',e);}catch(e2){}return h;}};
+
+/* ---------- yerleşim: rozetlerin altında (öğrencinin Panom'u, mentörün öğrenci › Genel sekmesi) ---------- */
+var __krBH=badgesHTML;badgesHTML=function(s,canShare){var h=__krBH.apply(this,arguments);
+  try{if(s&&(S.role==='admin'||S.role==='student'))h+=krCardHTML(s,S.role==='admin');}catch(e){try{console.warn('Yolculuk karnesi',e);}catch(e2){}}return h;};
+
+/* ---------- denetim formunu boş başlat (çapa etkisi) ---------- */
+function krBlankOn(){try{return store.get('oh_dn_blank')==='1';}catch(e){return false;}}
+function krBlankHTML(){var on=krBlankOn();return '<div class="kr-blank" id="kr_blank"><label><input type="checkbox" data-c="krBlank"'+(on?' checked':'')+'> Formu boş başlat</label>'
+  +'<span class="hint">Önceki puanları görmek yeni puanı onlara yaklaştırır (çapa etkisi). Boş başlarsan puanlamadığın başlık yeni denetimde boş kalır; “Son denetimi güncelle” gizlenir.</span></div>';}
+var __krDF=dnFormHTML;dnFormHTML=function(s,info){
+  if(!(S.role==='admin'&&info&&info.a&&krBlankOn()))return __krDF.apply(this,arguments);
+  var a={},i2={};Object.keys(info.a).forEach(function(k){a[k]=info.a[k];});a.scores={};a.notes={};a.summary='';Object.keys(info).forEach(function(k){i2[k]=info[k];});i2.a=a;
+  return String(__krDF.call(this,s,i2)).replace('Denetim formu (son denetimden dolu gelir)','Denetim formu (boş başladı)').replace('<button data-act="audUpd">Son denetimi güncelle</button>','');};
+var __krAH=dnAudHTML;dnAudHTML=function(s,admin){var h=__krAH.apply(this,arguments);
+  try{if(admin&&S.role==='admin'&&s&&(s.audits||[]).length&&typeof h==='string'){var k='<div class="hcard" id="dn_form">',i=h.indexOf(k);if(i>=0)return h.slice(0,i)+krBlankHTML()+h.slice(i);}}catch(e){}return h;};
+CHG.krBlank=function(x){if(S.role!=='admin'||!x)return;
+  if(typeof dnDirty==='function'&&dnDirty()){x.checked=!x.checked;toast('Formda kaydedilmemiş değişiklik var: önce kaydet');return;}
+  try{store.set('oh_dn_blank',x.checked?'1':'0');}catch(e){}toast(x.checked?'Form boş başlıyor':'Form son denetimden dolu geliyor');krKeep();};
+
+/* ---------- mentörün haftalık özeti: o hafta gelen kilometre taşı ---------- */
+var __krCO=hfCtxOf;hfCtxOf=function(s){var c=__krCO.apply(this,arguments);try{if(c&&c.e&&s){var x=krCtxOf(s,true),od=krOdd(x);c.e.kr=krMiles(x).filter(function(m){return !m.pre;}).map(function(m){if(od)m.n=null;return m;});}}catch(e){}return c;};
+var __krNo=hfNotes;hfNotes=function(x,e){var N=__krNo.apply(this,arguments);
+  try{var R=(x&&x.R)||{};if(e&&e.kr&&N&&N.w&&R.a&&R.b)e.kr.forEach(function(m){if(m.d>=R.a&&m.d<=R.b)N.w.push(['🎓','Kilometre taşı: '+m.t+(m.n!=null?' (programın '+m.n+'. günü'+(m.tot?'; başlangıç öncesi siparişler dahil':'')+')':'')]);});}catch(err){}return N;};
+
+/* ---------- arama, harita, robot, yenilikler ---------- */
+var __krPP=palPages;palPages=function(){var r=__krPP.apply(this,arguments);try{
+  if(S.role==='admin')r.push({k:'page',ic:ic('chart'),label:'Sonuçlar (tanıtım için dürüst tipik sonuç, izinli hikâyeler)',kw:'sonuc tanitim tipik basari karne hikaye izin kvkk ftc reklam ilk satis',run:function(){ACT.krOpen();}});
+  else if(S.role==='student')r.push({k:'page',ic:ic('chart'),label:'Yolculuk karnesi (kilometre taşları, başlangıç → bugün)',kw:'karne yolculuk kilometre tasi ilk satis basari izin hikaye',run:function(){goView('sHome');}});}catch(e){}return r;};
+var __krHR=hrItems;hrItems=function(){var L=__krHR.apply(this,arguments);try{if(L&&L[0]&&Array.isArray(L[0][1])){
+    if(S.role==='student')L[0][1].push(['🎓','Yolculuk karnesi','Panom: programın kaçıncı günündesin, kilometre taşların hangi gün geldi, başlangıçla bugün arasındaki fark. Hikâyeni adsız paylaşma iznini de buradan verirsin.',function(){goView('sHome');},'karne yolculuk kilometre tasi izin']);
+    else if(S.role==='admin')L[0][1].push(['📈','Sonuçlar','Mentörlük › 📈 Sonuçlar: tüm öğrencilerden tipik sonuç, paydalı tanıtım cümlesi, izinli adsız hikâyeler ve tanıtım kuralları.',function(){ACT.krOpen();},'sonuc tanitim tipik karne hikaye izin']);}}catch(e){}return L;};
+if(typeof rbSug==='function'){var __krRS=rbSug;rbSug=function(){var L=__krRS.apply(this,arguments);try{if(S.role==='admin'&&S.view==='mentor'&&!S.mSid&&S.mPanel==='sonuc'){
+    var q='Öğrenci sonuçlarını tanıtımda dürüstçe nasıl anlatırım?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
+try{OH_NEWS.push([73,'🎓','Yolculuk karnesi','Panom’da programın kaçıncı günündesin, kilometre taşların (ilk ilan, ilk satış, 10 sipariş…) hangi gün geldi ve başlangıçla bugün arasındaki fark. Hikâyeni adsız paylaşma iznini de buradan verirsin; zorunlu değil.','sHome'],
+  [73,'📈','Sonuçlar ve dürüst tanıtım','Mentörlük › 📈 Sonuçlar: tüm öğrencilerden tipik sonuç (ilk satış oranı, ortanca gün, sipariş), paydalı tanıtım cümlesi, izinli adsız hikâyeler ve kurallar. Öğrenci › Genel’de yolculuk karnesi; Denetim’de formu boş başlatma.','act:krOpen']);}catch(e){}
 </script>
 </body>
 </html>
