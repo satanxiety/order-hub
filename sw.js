@@ -1,7 +1,9 @@
-/* Order Hub service worker · v58 (08.12.2026)
+/* Order Hub service worker · v71 (08.12.2026)
    Ağ öncelikli: her istek önce ağdan; ağ yoksa son başarılı kopya döner.
    Yalnız bu sitenin GET istekleri (sayfa, görseller, json) önbelleğe girer.
    Sunucu (script.google.com), Etsy görselleri ve başka siteler hiç önbelleğe alınmaz.
+   v71: sayfanın kendisi her açılışta sunucuyla doğrulanır (cache: 'no-cache'). GitHub Pages sayfayı 10 dakika
+   önbellekte tutturuyordu; yayından sonra eski sürüm 10 dakika görünüyordu. Değişmediyse sunucu 304 der, hızlıdır.
    Kaldırmak için adrese ?nosw ekle (sayfa kaydı siler) ya da KABUK sürümünü artır. */
 var KABUK = 'oh-kabuk-v1';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
@@ -10,6 +12,13 @@ self.addEventListener('activate', function (e) {
     return Promise.all(ks.filter(function (k) { return k.indexOf('oh-kabuk-') === 0 && k !== KABUK; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
+/* sayfa isteği (mode 'navigate') yeni ayarla kopyalanamaz; adresle ve 'no-cache' ile istenir. Yönlendirme olursa
+   tarayıcının kendi isteğine dönülür (yönlendirilmiş yanıt sayfa isteğine verilemez). */
+function sayfaGetir(r, u) {
+  return fetch(u.href, { cache: 'no-cache', credentials: 'same-origin', redirect: 'follow' }).then(function (y) {
+    return y && y.redirected ? fetch(r) : y;
+  }, function () { return fetch(r); });
+}
 self.addEventListener('fetch', function (e) {
   var r = e.request;
   if (r.method !== 'GET') return;
@@ -19,7 +28,7 @@ self.addEventListener('fetch', function (e) {
   if (/\/sw\.js$/.test(u.pathname)) return;
   var sayfa = r.mode === 'navigate';
   if (!sayfa && !/\.(png|jpe?g|webp|gif|svg|ico|json|webmanifest|txt)$/i.test(u.pathname)) return;
-  e.respondWith(fetch(r).then(function (y) {
+  e.respondWith((sayfa ? sayfaGetir(r, u) : fetch(r)).then(function (y) {
     if (y && y.ok && y.type === 'basic') {
       var kopya = y.clone();
       caches.open(KABUK).then(function (c) { return c.put(sayfa ? u.origin + u.pathname : r, kopya); }).catch(function () {});

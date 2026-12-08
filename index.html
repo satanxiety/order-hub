@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-jJI0JcdwCP2zCjHJnOmwGL2HEXX0GQ3k2TavW7zerMY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-Lj8amMmnLcP2RiuKTcB33nWxWyjXmaQUgKxaK92FBAE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -12070,6 +12070,306 @@ if(typeof rbSug==='function'){var __gsRS=rbSug;rbSug=function(){var L=__gsRS.app
     var q=S.role==='admin'?'Öğrencimle görüşmeyi nasıl verimli yönetirim?':'Mentörümle görüşmeye nasıl hazırlanayım?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
 try{OH_NEWS.push([70,'🎙️','Görüşme gündemi','Öğrencinin Görüşmeler sekmesinde tek kart: öğrencinin hazırlığı (kazanımlar, takıldığı yer, sorular), geçen görüşmenin aksiyonları, son görüşmeden bu yana işleri ve haftalık özetin dikkat maddeleri. “Gündemi nota aktar” not formunu doldurur, kaydetmez. Açık aksiyonlar haftalık özette ve mesaj taslağında.','mentor'],
   [70,'🎙️','Görüşmeye hazırlık','Koçluk › Görüşmeler’de görüşmeden önce 3 dakikalık hazırlık: neler iyi gitti, nerede takıldın, soruların. Mentörün görüşmeden önce okur. Görüşmeye 3 gün kala ve açık aksiyonun varken Bugün kartında hatırlatılır; bitirdiğin aksiyon serine sayılır.','sSessions']);}catch(e){}
+/* ================= v71 (08.12.2026): 🔁 Haftalık rutin ve 🧪 değişiklik günlüğü ================= */
+/* Araştırma 11 (md/ilerleme/hub/arastirma/11-haftalik-rutin-ve-degisiklik-gunlugu.md). Satıcı rehberleri haftada bir, 20 dakikalık
+   sabit bir rutin öneriyor: rakamlar ve geçen haftayla kıyas, tek zayıf ilan, Etsy uyarıları, yaklaşan tarihler, tek değişiklik.
+   eRank: tek seferde tek değişiklik, etkisi için en az 30 gün. Hub'da haftalık rapor vardı ama rutin ve değişiklik kaydı yoktu.
+   1) Öğrenci, Koçluk › Haftalık rapor: "🔁 Haftalık rutin · 20 dakika" kartı, 6 adım, son 7 günü sayar (hafta sınırı yok).
+      Rakamlar (rapor), zayıf ilan / uyarılar / önümüzdeki 3 hafta (işaretlenir), tek değişiklik (form), eski değişikliklerin sonucu.
+   2) "🧪 Değişiklik günlüğü": ne değişti, hangi ilan, ilanın son 30 gün görüntüleme ve siparişi; 30 gün sonra yeni rakam ve karar.
+      Hub'ın yorum kuralı (Etsy'nin değil): toplam 40 görüntülemenin altı "veri az"; %20 ve üstü artış / düşüş; arası "fark yok".
+      Aynı ilanda 30 gün dolmadan ikinci değişiklik uyarır; ikinci basışta kaydeder.
+   3) Bugün kartı: Cuma–Pazartesi ya da rapordan sonra, 7 günde değişiklik yoksa "tek değişikliğini seç"; 30 günü dolan değişiklik
+      varsa "sonucunu yaz". İkisi de seriye sayılır (bgMark 'tc', 'tr').
+   4) Mentör: öğrencinin Haftalık rapor sekmesinde rutin durumu ve günlük (salt okunur); haftalık özette değişiklik ve sonuçlar.
+   Veri öğrencinin 'yol' planında wr alanı: {t:{zi,uy,sz: gün}, c:[{id,d,k,l,t,vb,ob,va,oa,r,rd}]}, en çok 6 bin karakter; sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.wr-steps{list-style:none;margin:10px 0 0;padding:0}
+.wr-step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.wr-step:first-child{border-top:0}
+.wr-st{display:flex;justify-content:center;padding-top:1px}
+.wr-tk{width:30px;height:30px;min-height:30px;min-width:30px;padding:0;border-radius:8px;border:2px solid var(--line-2);background:var(--surface);color:var(--ink);font-weight:800;line-height:1;cursor:pointer}
+.wr-tk[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.wr-tk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wr-auto{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--surface-2);color:var(--mute);font-weight:800}
+.wr-step.ok .wr-auto{background:var(--green-bg);color:var(--green)}
+.wr-body{min-width:0}.wr-ti{font-weight:700}.wr-body>.hint{margin-top:2px}
+.wr-body>.sm,.wr-body>button{margin-top:6px}
+.wr-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wr-chips>span{padding:4px 10px;border-radius:var(--pill);background:var(--surface-2);border:1px solid var(--line-2);font-size:var(--f-s);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+.wr-chips>span.on{background:var(--green-bg);border-color:transparent;color:var(--green)}
+.wr-chips small{color:var(--mute)}
+.wr-up{color:var(--green);font-weight:700}.wr-dn{color:var(--red);font-weight:700}
+.wr-note{margin-top:6px;font-size:var(--f-s);display:flex;gap:8px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere}
+.wr-mini{margin:6px 0 4px;padding-left:18px;font-size:var(--f-s)}.wr-mini small{color:var(--mute)}
+.wr-warn{margin-top:8px;padding:8px 10px;border-radius:var(--r);background:var(--warn-bg,var(--amber-bg));color:var(--warn-ink,var(--ink));font-size:var(--f-s)}
+.wr-log{list-style:none;margin:8px 0 0;padding:0}
+.wr-log>li{padding:10px 0;border-top:1px solid var(--line)}.wr-log>li:first-child{border-top:0}
+.wr-lh{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;align-items:baseline}.wr-lh>b{overflow-wrap:anywhere;min-width:0}
+.wr-what{margin-top:4px;overflow-wrap:anywhere;color:var(--ink-2)}
+.wr-nums{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:var(--f-s);align-items:center;font-variant-numeric:tabular-nums}
+.wr-due{color:var(--orange)}
+.wr-acts{margin-top:8px;gap:8px;flex-wrap:wrap}
+.wr-adv{font-size:var(--f-s);color:var(--mute);margin-top:4px}
+`;document.head.appendChild(st);})();
+
+/* ---------- rutin ve günlük hesapları (saf) ---------- */
+var WR_DAY=/^\d{4}-\d{2}-\d{2}$/,WR_ID=/^c[a-z0-9]{4,14}$/,WR_MAXB=6000,WR_KEEP=40,WR_WAIT=30,WR_WIN=6,WR_MIN=40,WR_TICK=['zi','uy','sz'];
+var WR_K=[['baslik','✏️','Başlık'],['etiket','🏷️','Etiketler'],['kapak','🖼️','Kapak fotoğrafı'],['foto','📷','Diğer fotoğraflar'],['aciklama','📝','Açıklama'],
+  ['ozellik','🧩','Özellikler'],['fiyat','💲','Fiyat'],['kargo','🚚','Kargo / teslim'],['reklam','📣','Etsy Ads'],['diger','✨','Diğer']];
+var WR_SN=['Rakamlar','Zayıf ilan','Uyarılar','Önümüzdeki 3 hafta','Tek değişiklik','Sonuçlar'];
+function wrKind(k){for(var i=0;i<WR_K.length;i++)if(WR_K[i][0]===k)return WR_K[i];return WR_K[WR_K.length-1];}
+function wrLine(s,n){return String(s==null?'':s).replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/ {2,}/g,' ').trim().slice(0,n||200);}
+function wrCut(s,n){s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s;}
+function wrDM(d){var p=String(d||'').split('-');return p.length===3?p[2]+'.'+p[1]:'';}
+/* tam sayı: "1.234" ve "1,234" binlik ayraçlı yazılabilir; kesir, eksi ve yazı kabul edilmez */
+function wrInt(v){if(v==null)return null;if(typeof v==='number')return isFinite(v)&&v>=0&&v<=1e8&&Math.round(v)===v?v:null;
+  var s=String(v).replace(/\s+/g,'');if(!s)return null;if(/^\d{1,3}([.,]\d{3})+$/.test(s))s=s.replace(/[.,]/g,'');
+  if(!/^\d{1,9}$/.test(s))return null;var n=+s;return n<=1e8?n:null;}
+function wrN(v){if(v==null||v==='')return null;var n=+String(v).replace(',','.');return isFinite(n)?n:null;}
+function wrChg(c){if(!c||typeof c!=='object'||Array.isArray(c))return null;
+  var id=String(c.id==null?'':c.id),d=String(c.d==null?'':c.d);if(!WR_ID.test(id)||!WR_DAY.test(d))return null;
+  var o={id:id,d:d,k:wrKind(String(c.k==null?'':c.k))[0]},l=wrLine(c.l,80),t=wrLine(c.t,200);if(!l&&!t)return null;if(l)o.l=l;if(t)o.t=t;
+  ['vb','ob','va','oa'].forEach(function(f){var n=wrInt(c[f]);if(n!=null)o[f]=n;});
+  var r=String(c.r==null?'':c.r);if(r==='tut'||r==='geri'||r==='bekle')o.r=r;
+  var rd=String(c.rd==null?'':c.rd);if(WR_DAY.test(rd)&&(o.r||o.va!=null))o.rd=rd;
+  return o;}
+/* eski önce (gün, sonra kimlik); sınır ve bütçe eskiden keser */
+function wrNorm(x){var d={t:{},c:[]};if(!x||typeof x!=='object'||Array.isArray(x))return d;
+  var T=x.t&&typeof x.t==='object'&&!Array.isArray(x.t)?x.t:{};
+  WR_TICK.forEach(function(k){var v=Object.prototype.hasOwnProperty.call(T,k)?String(T[k]==null?'':T[k]):'';if(WR_DAY.test(v))d.t[k]=v;});
+  var by=Object.create(null);(Array.isArray(x.c)?x.c:[]).slice(-200).forEach(function(c){var e=wrChg(c);if(e)by[e.id]=e;});
+  d.c=Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.id<b.id?-1:a.id>b.id?1:0;}).slice(-WR_KEEP);
+  while(d.c.length&&JSON.stringify(d).length>WR_MAXB)d.c.shift();
+  return d;}
+function wrOf(P){return wrNorm(P&&P.wr);}
+/* takvim: gün 'YYYY-MM-DD' (TR), ISO hafta 'YYYY-Www' (raporla aynı hesap) */
+function wrDow(t){var m=Date.parse(String(t)+'T00:00:00Z');return isNaN(m)?-1:new Date(m).getUTCDay();}
+function wrWk(t){var p=String(t||'').split('-');if(p.length!==3)return '';var d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));if(isNaN(d.getTime()))return '';
+  var w=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-w);var y=new Date(Date.UTC(d.getUTCFullYear(),0,1));
+  return d.getUTCFullYear()+'-W'+String(Math.ceil(((d-y)/864e5+1)/7)).padStart(2,'0');}
+function wrWkMon(wk){var m=/^(\d{4})-W(\d{2})$/.exec(String(wk||''));if(!m)return '';var j=new Date(Date.UTC(+m[1],0,4)),dw=j.getUTCDay()||7;
+  j.setUTCDate(j.getUTCDate()-(dw-1)+(+m[2]-1)*7);return j.toISOString().slice(0,10);}
+function wrPrevWk(wk){var mo=wrWkMon(wk);return mo?wrWk(szAdd(mo,-7)):'';}
+function wrTR(ts){var m=Date.parse(String(ts||''));return isNaN(m)?'':new Date(m+3*36e5).toISOString().slice(0,10);}
+/* son 7 günde kaydedilen raporların en yeni haftası (r1) ve onun bir önceki haftası (r0) */
+function wrReps(C,t){var L=(Array.isArray(C)?C:[]).filter(function(c){return c&&/^\d{4}-W\d{2}$/.test(String(c.week||''));}).slice()
+    .sort(function(a,b){return String(a.week).localeCompare(String(b.week));}),from=szAdd(t,-WR_WIN),r1=null;
+  L.forEach(function(c){var d=wrTR(c.at);if(d&&d>=from&&d<=t)r1=c;});
+  if(!r1)return {r1:null,r0:null};var pw=wrPrevWk(r1.week);
+  return {r1:r1,r0:L.filter(function(c){return c.week===pw;})[0]||null};}
+function wrCmp(a,b){var R=[];[['visits','👀','Ziyaret'],['orders','🛒','Sipariş'],['revenue','💵','Ciro']].forEach(function(f){var x=wrN(a&&a[f[0]]),y=wrN(b&&b[f[0]]);if(x==null)return;
+    R.push({k:f[0],ic:f[1],n:f[2],a:x,b:y,p:y!=null&&y>0?(x-y)/y*100:null});});
+  function cv(r){var v=wrN(r&&r.visits),o=wrN(r&&r.orders);return v!=null&&v>0&&o!=null?o/v*100:null;}
+  var ca=cv(a);if(ca!=null){var cb=cv(b);R.push({k:'conv',ic:'📈',n:'Dönüşüm',a:ca,b:cb,p:null,d:cb!=null?ca-cb:null});}
+  return R;}
+/* hub'ın yorum kuralı: önce + sonra < 40 görüntüleme "veri az"; ≥ %20 artış "up", ≥ %20 düşüş "down", arası "flat" */
+function wrVerdict(c){if(!c||c.va==null)return null;if(c.vb==null)return {k:'na',p:null};
+  var p=c.vb>0?(c.va-c.vb)/c.vb*100:(c.va>0?100:0);if(c.vb+c.va<WR_MIN)return {k:'az',p:p};
+  return {k:p>=20?'up':p<=-20?'down':'flat',p:p};}
+function wrPct(p){var r=Math.round(Math.abs(p));return (p>0&&r?'▲ %':p<0&&r?'▼ %':'%')+r;}
+function wrVText(v,c){var o=c&&c.ob!=null&&c.oa!=null?' · sipariş '+c.ob+' → '+c.oa:'';if(!v)return 'bekliyor';
+  if(v.k==='na')return 'sonra '+c.va+' görüntüleme'+o;if(v.k==='az')return 'veri az'+o;
+  if(v.k==='flat')return '≈ belirgin fark yok'+(Math.round(Math.abs(v.p))?' ('+wrPct(v.p)+')':'')+o;
+  return wrPct(v.p)+' görüntüleme'+o;}
+function wrRText(r){return r==='tut'?'Karar: tut':r==='geri'?'Karar: geri alındı':r==='bekle'?'Karar: biraz daha bekle':'';}
+function wrDue(c,t){return !!c&&c.va==null&&!c.r&&szDiff(c.d,t)>=WR_WAIT;}
+function wrDueOn(c){return szAdd(c.d,WR_WAIT);}
+function wrLbl(c){var K=wrKind(c&&c.k);return K[2]+(c&&c.l?' · '+c.l:'');}
+function wrSame(a,b){var x=wrLine(a,80).toLocaleLowerCase('tr'),y=wrLine(b,80).toLocaleLowerCase('tr');return !!x&&x===y;}
+/* aynı ilanda sonucu yazılmamış, 30 günden yeni değişiklik */
+function wrClash(W,l,t){var r=null;if(!wrLine(l,80))return r;W.c.forEach(function(c){if(c.l&&wrSame(c.l,l)&&!c.r&&c.va==null&&szDiff(c.d,t)<WR_WAIT)r=c;});return r;}
+/* 6 adım, son 7 gün (bugün dahil) */
+function wrSteps(W,C,t){var from=szAdd(t,-WR_WIN),R=wrReps(C,t);function tk(k){var d=W.t[k];return !!d&&d>=from&&d<=t;}
+  var ch=W.c.filter(function(c){return c.d>=from&&c.d<=t;}),due=W.c.filter(function(c){return wrDue(c,t);});
+  var st=[{k:'ck',ok:!!R.r1},{k:'zi',ok:tk('zi')},{k:'uy',ok:tk('uy')},{k:'sz',ok:tk('sz')},{k:'tc',ok:ch.length>0},{k:'tr',ok:!due.length}];
+  return {st:st,n:st.filter(function(x){return x.ok;}).length,R:R,ch:ch,due:due};}
+/* Bugün kartı */
+function wrInfo(W,C,t,shop){var X=wrSteps(W,C,t),dw=wrDow(t);
+  return {shop:!!shop,tc:!X.st[4].ok,win:dw===5||dw===6||dw===0||dw===1,ck:X.st[0].ok,due:X.due.map(function(c){return {id:c.id,d:c.d,k:c.k,l:c.l||''};})};}
+function wrTaskAdd(T,c){var w=c&&c.wr;if(!w)return T;T=T.slice();
+  if(w.shop&&w.tc&&(w.win||w.ck)&&!T.some(function(o){return o.k==='tc';}))
+    T.push({k:'tc',ic:'🧪',t:'Bu haftanın tek değişikliğini seç',d:'Haftalık rutin: zayıf bir ilanda tek şeyi değiştir, önceki rakamını yaz; 30 gün sonra sonucuna bakarsın.',pri:7,v:'sCheck',b:'Seç'});
+  if(w.due.length&&!T.some(function(o){return o.k==='tr';})){var a=w.due[0];
+    T.push({k:'tr',ic:'🔁',t:'Değişikliğin sonucunu yaz: '+wrCut(wrLbl(a),80),d:wrDM(a.d)+' tarihinde yaptın, 30 gün doldu. Etsy › İstatistikler › Son 30 gün’den ilanın görüntülemesini yaz.'+(w.due.length>1?' · '+(w.due.length-1)+' sonuç daha':''),pri:7,v:'sCheck',b:'Yaz'});}
+  T.sort(function(a,b){return a.pri-b.pri;});return T;}
+/* haftalık özet: haftanın değişiklikleri ve o hafta yazılan sonuçlar */
+function wrDig(W){return W?{c:W.c.slice()}:null;}
+function wrNoteAdd(N,g,R){if(!N||!g)return N;R=R||{};var a=R.a||'',b=R.b||a;if(!a)return N;
+  var ch=g.c.filter(function(c){return c.d>=a&&c.d<=b;});
+  if(ch.length)N.w.push(['🧪',(ch.length>1?ch.length+' değişiklik, sonuncusu: ':'Değişiklik: ')+wrCut(wrLbl(ch[ch.length-1]),70)]);
+  g.c.filter(function(c){return c.rd&&c.rd>=a&&c.rd<=b;}).slice(-2).forEach(function(c){N.w.push(['🔁','Sonuç: '+wrCut(wrLbl(c),50)+' · '+(c.va!=null?wrVText(wrVerdict(c),c):wrRText(c.r).replace('Karar: ',''))]);});
+  return N;}
+
+/* ---------- ortak çizim ---------- */
+function wrFmt(n){return n==null?'—':(+n).toLocaleString('tr-TR',{maximumFractionDigits:1});}
+function wrArrow(p){if(p==null)return '';var r=Math.round(Math.abs(p));if(p>=5)return ' <span class="wr-up">▲ %'+r+'</span>';if(p<=-5)return ' <span class="wr-dn">▼ %'+r+'</span>';return ' <span class="hint">≈</span>';}
+function wrCmpHTML(L){return '<div class="wr-chips">'+L.map(function(x){var v=x.k==='conv'?'%'+wrFmt(Math.round(x.a*10)/10):x.k==='revenue'?'$'+wrFmt(Math.round(x.a*100)/100):wrFmt(x.a);
+    var pv=x.b==null?'':(x.k==='conv'?'%'+wrFmt(Math.round(x.b*10)/10):x.k==='revenue'?'$'+wrFmt(Math.round(x.b*100)/100):wrFmt(x.b));
+    var ar=x.k==='conv'?(x.d==null?'':x.d>=0.2?' <span class="wr-up">▲</span>':x.d<=-0.2?' <span class="wr-dn">▼</span>':' <span class="hint">≈</span>'):wrArrow(x.p);
+    return '<span>'+x.ic+' '+esc(x.n)+' <b>'+esc(v)+'</b>'+(pv?' <small>(önceki '+esc(pv)+')</small>':'')+ar+'</span>';}).join('')+'</div>';}
+function wrVCls(v){return !v?'':v.k==='up'?'g':v.k==='down'?'r':v.k==='az'?'y':'';}
+function wrAdv(v){if(!v)return '';var m={up:'İşe yaramış görünüyor: tut; aynı fikri başka bir zayıf ilanda dene.',down:'Düşmüş: eski hâline dönmeyi düşün; çıkardığın kelimelere bak (eRank).',
+    flat:'Belirgin fark yok: başka bir şey dene ya da 30 gün daha bekle.',az:'Önce ve sonra toplamı 40 görüntülemenin altında; oran yanıltır (hub kuralı).',na:'Önceki rakam yazılmadığı için kıyas yok.'}[v.k];
+  return m?'<div class="wr-adv">'+esc(m)+'</div>':'';}
+function wrNumTxt(v,o){return (v!=null?esc(wrFmt(v))+' görüntüleme':'—')+(o!=null?' · '+esc(wrFmt(o))+' sipariş':'');}
+function wrLogHTML(W,t,admin){var L=W.c.slice().reverse(),max=admin?12:40;
+  if(!L.length)return '<div class="hint">'+(admin?'Henüz değişiklik kaydı yok.':'Henüz değişiklik yok. Rutinin 5. adımında ilk değişikliğini yaz.')+'</div>';
+  var h='<ul class="wr-log">';L.slice(0,max).forEach(function(c){var K=wrKind(c.k),v=wrVerdict(c),due=wrDue(c,t),age=szDiff(c.d,t);
+    h+='<li id="wr_'+esc(c.id)+'"><div class="wr-lh"><b>'+K[1]+' '+esc(K[2])+(c.l?' · '+esc(c.l):'')+'</b><span class="hint">'+esc(wrDM(c.d))+' · '+(age<=0?'bugün':age+' gün önce')+'</span></div>'
+      +(c.t?'<div class="wr-what">'+esc(c.t)+'</div>':'')
+      +'<div class="wr-nums"><span>Önce: '+wrNumTxt(c.vb,c.ob)+'</span><span>Sonra: '+(c.va!=null?wrNumTxt(c.va,c.oa):due?'<b class="wr-due">yazma zamanı</b>':esc(wrDM(wrDueOn(c)))+'’de')+'</span>'
+      +(v?'<span class="chip '+wrVCls(v)+'">'+esc(wrVText(v,c))+'</span>':'')+(c.r?'<span class="chip b">'+esc(wrRText(c.r))+'</span>':'')+'</div>'+wrAdv(v);
+    if(!admin){if(S.wrEdit===c.id)h+=wrResForm(c,t);
+      else h+='<div class="kv wr-acts"><button type="button" class="sm" data-a="wrRes" data-id="'+esc(c.id)+'">'+(c.va!=null||c.r?'Sonucu düzenle':'Sonucu yaz')+'</button>'
+        +'<button type="button" class="sm ghost" data-a="wrDel" data-id="'+esc(c.id)+'">'+(S.wrDelAsk===c.id?'Emin misin? Sil':'Sil')+'</button></div>';}
+    h+='</li>';});
+  if(L.length>max)h+='<li class="hint">+'+(L.length-max)+' eski kayıt</li>';
+  return h+'</ul>';}
+function wrWho(){try{return akWho();}catch(e){return '';}}
+function wrKeep(){var y=window.scrollY||0;return Promise.resolve(render()).then(function(){try{window.scrollTo(0,y);}catch(e){}});}
+
+/* ---------- öğrenci: rutin kartı ve günlük ---------- */
+function wrVal(id){var e=document.getElementById(id);return e?String(e.value==null?'':e.value):null;}
+function wrDraftRead(){var o={};[['k','wr_k'],['l','wr_l'],['t','wr_t'],['vb','wr_vb'],['ob','wr_ob']].forEach(function(f){var v=wrVal(f[1]);if(v!=null)o[f[0]]=v;});return o;}
+function wrResRead(){var o={};[['va','wr_va'],['oa','wr_oa'],['r','wr_r']].forEach(function(f){var v=wrVal(f[1]);if(v!=null)o[f[0]]=v;});return o;}
+function wrSoon(t){var out=[];try{szList(t,400,szShip()).forEach(function(o){o.st.forEach(function(s){var n=szDiff(t,s.d);if(n<0||n>21)return;
+    out.push({d:s.d,n:n,ic:s.k==='day'?o.ic:s.ic,t:o.n+': '+(s.k==='prep'?'hazırlık başlıyor':s.k==='ads'?'reklam dönemi başlıyor':s.k==='last'?(o.k==='lny'?'son tedarik siparişi':'son Çin siparişi'):'özel gün')});});});}catch(e){}
+  return out.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;}).slice(0,4);}
+function wrFunnel(t){try{var st=hsCtxStudent().store;if(!st)return null;var h=hnInfo(hnOf(HSY.get()),st,t);return h&&h.top?h.top:null;}catch(e){return null;}}
+function wrHasShop(s){try{var st=hsCtxStudent().store;if(!st)return false;
+    if((S.cat||[]).some(function(x){return x&&x.store===st;})||(S.orders||[]).some(function(o){return o&&o.store===st;}))return true;
+    if(((s&&s.checkins)||[]).some(function(c){return wrN(c&&c.listings)>0||wrN(c&&c.visits)>0;}))return true;
+    var H=hnOf(HSY.get()),k=hnPick(H,st),L=(k&&H.e[k])||[];return L.some(function(e){return e&&(e.n>0||e.v>0);});}catch(e){return false;}}
+function wrStep(ok,ic0,ti,body,tk){
+  return '<li class="wr-step'+(ok?' ok':'')+'"><div class="wr-st">'+(tk
+      ?'<button type="button" class="wr-tk" data-a="wrTick" data-k="'+tk+'" aria-pressed="'+(ok?'true':'false')+'" title="'+(ok?'Yapıldı · geri almak için bas':'Yaptım')+'" aria-label="'+esc(ti)+'">'+(ok?'✓':'')+'</button>'
+      :'<span class="wr-auto" title="'+(ok?'Tamam':'Bekliyor')+'">'+(ok?'✓':'·')+'</span>')
+    +'</div><div class="wr-body"><div class="wr-ti">'+ic0+' '+esc(ti)+'</div>'+body+'</div></li>';}
+function wrFormHTML(W,t){var dr=S.wrDraft&&S.wrDraft.who===wrWho()?S.wrDraft:{},cl=S.wrForce?wrClash(W,dr.l,t):null;
+  return '<div class="hs-form gs-form" id="wr_form">'
+    +'<label class="gs-wide">Hangi ilan<input id="wr_l" data-i="wrIn" maxlength="80" autocomplete="off" placeholder="Wool Beret Hat" value="'+esc(dr.l||'')+'"></label>'
+    +'<label>Ne değişti<select id="wr_k" data-i="wrIn">'+WR_K.map(function(k){return '<option value="'+k[0]+'"'+(dr.k===k[0]?' selected':'')+'>'+k[1]+' '+esc(k[2])+'</option>';}).join('')+'</select></label>'
+    +'<label>Görüntüleme (son 30 gün)<input id="wr_vb" data-i="wrIn" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="120" value="'+esc(dr.vb||'')+'"></label>'
+    +'<label>Sipariş (son 30 gün)<input id="wr_ob" data-i="wrIn" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="0" value="'+esc(dr.ob||'')+'"></label>'
+    +'<label class="gs-wide">Ne yaptın<input id="wr_t" data-i="wrIn" maxlength="200" autocomplete="off" placeholder="Başlığın başına “wool beret” yazdım, “gift” sözünü çıkardım" value="'+esc(dr.t||'')+'"></label></div>'
+    +(cl?'<div class="wr-warn">⚠️ Bu ilanı '+esc(wrDM(cl.d))+'’de değiştirdin. 30 gün dolmadan yeni bir değişiklik iki sonucu karıştırır; yine de kaydetmek için bir daha bas.</div>':'')
+    +'<div class="kv" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button type="button" class="pri" data-a="wrSave">🧪 Değişikliği kaydet</button></div>'
+    +'<div class="hint" style="margin-top:6px">Rakamlar: Etsy › İstatistikler › Son 30 gün, ilanlar listesi. 30 gün sonra aynı yerden yeni rakamı yazarsın; hub önce / sonra farkını gösterir.</div>';}
+function wrResForm(c,t){var d=S.wrRes&&S.wrRes.id===c.id&&S.wrRes.who===wrWho()?S.wrRes:{va:c.va!=null?String(c.va):'',oa:c.oa!=null?String(c.oa):'',r:c.r||''},age=szDiff(c.d,t);
+  var opt=function(v,l){return '<option value="'+v+'"'+(d.r===v?' selected':'')+'>'+l+'</option>';};
+  return '<div class="hs-form gs-form wr-res">'
+    +'<label>Görüntüleme (son 30 gün)<input id="wr_va" data-i="wrRi" inputmode="numeric" maxlength="11" autocomplete="off" value="'+esc(d.va||'')+'"></label>'
+    +'<label>Sipariş (son 30 gün)<input id="wr_oa" data-i="wrRi" inputmode="numeric" maxlength="11" autocomplete="off" value="'+esc(d.oa||'')+'"></label>'
+    +'<label>Karar<select id="wr_r" data-i="wrRi">'+opt('','Seç')+opt('tut','Tut')+opt('geri','Geri aldım')+opt('bekle','Biraz daha bekle')+'</select></label></div>'
+    +(age<WR_WAIT?'<div class="wr-warn">30 gün dolmadı ('+(age<=0?'bugün':age+' gün')+'). Erken sonuç yanıltabilir; eRank en az 30 gün öneriyor.</div>':'')
+    +'<div class="kv wr-acts"><button type="button" class="pri sm" data-a="wrResSave" data-id="'+esc(c.id)+'">💾 Sonucu kaydet</button><button type="button" class="sm" data-a="wrResX">Vazgeç</button></div>';}
+function wrStuHTML(s){var t=trToday(),W=wrOf(HSY.get()),X=wrSteps(W,s.checkins,t),st=X.st,R=X.R;
+  var h='<div class="card wr-card" id="wr_card"><div class="gs-head"><h3>🔁 Haftalık rutin · 20 dakika</h3><span class="chip '+(X.n>=6?'g':X.n>=3?'y':'')+'">Son 7 gün '+X.n+'/6</span></div>'
+    +'<div class="hint" style="margin-top:4px">Haftada bir, aynı gün: önce rakamlar, sonra tek bir değişiklik. Etsy değişikliği günler içinde yansıtır; her gün bakmak yalnız gürültü.</div><ol class="wr-steps">';
+  var b1;if(R.r1){var cm=wrCmp(R.r1,R.r0);b1=(cm.length?wrCmpHTML(cm):'<div class="hint">Raporda rakam yok.</div>')+'<div class="hint" style="margin-top:4px">Rapor: '+esc(R.r1.week)+(R.r0?' · önceki: '+esc(R.r0.week):' · kıyas için bir önceki haftanın raporu yok')+'</div>';}
+  else b1='<div class="hint">Etsy › İstatistikler › Son 7 gün: ziyaret, sipariş ve ciroyu aşağıdaki rapora yaz; hub geçen haftayla kıyaslar.</div><button type="button" class="sm" data-a="wrRep">📈 Rapor formuna in</button>';
+  h+=wrStep(st[0].ok,'📊','Rakamlar ve geçen haftayla kıyas',b1);
+  var fn=wrFunnel(t);
+  h+=wrStep(st[1].ok,'🔎','Zayıf bir ilan bul','<div class="hint">Etsy › İstatistikler › Son 30 gün › ilanlar: görüntülemesi yüksek, siparişi olmayan bir ilan seç. İyi satan ilana dokunma.</div>'
+    +(fn?'<div class="wr-note"><span>📉 Satış hunin: '+esc(fn.t)+'</span><button type="button" class="sm" data-v="huni">Huniye git</button></div>':''),'zi');
+  h+=wrStep(st[2].ok,'🛡️','Etsy’den uyarı var mı?','<div class="hint">Shop Manager bildirimleri ve e-postan: ilan kaldırma, politika ya da ödeme uyarısı. Varsa bu hafta önce onu çöz; emin olamazsan mentörüne yaz.</div>','uy');
+  var so=wrSoon(t);
+  h+=wrStep(st[3].ok,'📅','Önümüzdeki 3 hafta',(so.length?'<ul class="wr-mini">'+so.map(function(x){return '<li>'+x.ic+' '+esc(x.t)+' · <b>'+esc(szFmt(x.d))+'</b> <small>'+esc(szRel(x.n))+'</small></li>';}).join('')+'</ul>'
+    :'<div class="hint">Önümüzdeki 3 haftada sezon tarihi yok.</div>')+'<button type="button" class="sm" data-v="sezon">📅 Sezon takvimi</button>','sz');
+  var b5;if(st[4].ok){var lc=X.ch[X.ch.length-1];b5='<div class="hint">Bu hafta: <b>'+esc(wrLbl(lc))+'</b> ('+esc(wrDM(lc.d))+'). Sonucuna '+esc(wrDM(wrDueOn(lc)))+'’de bakarsın; o ilana o güne kadar dokunma.</div>';}
+  else b5='<div class="hint">Zayıf ilanda tek bir şeyi değiştir (başlık, etiket ya da kapak fotoğrafı). Önce ilanın son 30 günlük rakamını yaz.</div>'+wrFormHTML(W,t);
+  h+=wrStep(st[4].ok,'🧪','Tek değişiklik',b5);
+  var b6;if(X.due.length)b6='<ul class="wr-mini">'+X.due.slice(0,3).map(function(c){return '<li>'+esc(wrLbl(c))+' <small>· '+esc(wrDM(c.d))+'</small> <button type="button" class="sm" data-a="wrGo" data-id="'+esc(c.id)+'">Sonucu yaz</button></li>';}).join('')+'</ul>'
+    +(X.due.length>3?'<div class="hint">+'+(X.due.length-3)+' değişiklik daha</div>':'');
+  else b6='<div class="hint">Sonucu beklenen değişiklik yok. Değişiklikten 30 gün sonra burada ve Bugün kartında hatırlatılır.</div>';
+  h+=wrStep(st[5].ok,'🔁','Eski değişikliklerin sonucu',b6);
+  h+='</ol><div class="gs-src">Adımlar satıcı rehberlerinin haftalık kontrol listelerinden (ListifyAI, Insight Agent, GYC Etsy Academy); “tek değişiklik, en az 30 gün bekle” eRank’ten. Rutin son 7 günü sayar (hub kuralı).</div></div>';
+  if(W.c.length)h+='<div class="card wr-card" id="wr_log"><div class="gs-head"><h3>🧪 Değişiklik günlüğü</h3><span class="hint">'+W.c.length+' kayıt</span></div>'+wrLogHTML(W,t,false)
+    +'<div class="gs-src">Görüntüleme sezona ve Etsy’nin genel trafiğine göre de değişir: mağazanın toplam ziyareti de aynı oranda arttıysa fark değişiklikten olmayabilir. Yorum eşikleri (40 görüntüleme, %20) hub’ın kuralıdır.</div></div>';
+  return h;}
+INP.wrIn=function(){var d=wrDraftRead();d.who=wrWho();S.wrDraft=d;};
+INP.wrRi=function(){var d=wrResRead();d.who=wrWho();d.id=S.wrEdit;S.wrRes=d;};
+ACT.wrTick=function(x){if(S.role!=='student')return;var k=x&&x.dataset?x.dataset.k:'';if(WR_TICK.indexOf(k)<0)return;
+  var t=trToday(),P=HSY.get(),W=wrOf(P),from=szAdd(t,-WR_WIN),on=!!W.t[k]&&W.t[k]>=from&&W.t[k]<=t;
+  if(on)delete W.t[k];else W.t[k]=t;P.wr=wrNorm(W);HSY.save(P);wrKeep();};
+ACT.wrRep=function(){var e=document.getElementById('c_week')||document.getElementById('c_revenue');if(!e)return;try{e.scrollIntoView({behavior:'smooth',block:'center'});e.focus({preventScroll:true});}catch(err){}};
+ACT.wrSave=function(){if(S.role!=='student')return;var d=wrDraftRead(),t=trToday(),P=HSY.get(),W=wrOf(P);
+  var l=wrLine(d.l,80),tx=wrLine(d.t,200);if(!l&&!tx){toast('Hangi ilanı ve ne yaptığını yaz');return;}
+  if(String(d.vb||'').trim()&&wrInt(d.vb)==null){toast('Görüntüleme bir tam sayı olmalı');return;}
+  if(String(d.ob||'').trim()&&wrInt(d.ob)==null){toast('Sipariş bir tam sayı olmalı');return;}
+  var cl=wrClash(W,l,t);if(cl&&S.wrForce!==cl.id){S.wrForce=cl.id;d.who=wrWho();S.wrDraft=d;toast('Bu ilanı '+wrDM(cl.d)+'’de değiştirdin; yine de kaydetmek için bir daha bas');wrKeep();return;}
+  var e=wrChg({id:'c'+Date.now().toString(36),d:t,k:d.k,l:l,t:tx,vb:d.vb,ob:d.ob});if(!e){toast('Kaydedilemedi');return;}
+  W.c.push(e);P.wr=wrNorm(W);HSY.save(P);S.wrDraft=null;S.wrForce=null;try{bgMark('tc',true);}catch(err){}
+  toast('✓ Değişiklik kaydedildi · sonucuna '+wrDM(wrDueOn(e))+'’de bakarsın');wrKeep();};
+ACT.wrRes=function(x){if(S.role!=='student')return;var id=x&&x.dataset?x.dataset.id:'';if(!id)return;S.wrEdit=id;S.wrRes=null;S.wrDelAsk=null;
+  Promise.resolve(wrKeep()).then(function(){setTimeout(function(){var e=document.getElementById('wr_va');if(e)try{e.focus({preventScroll:true});}catch(err){}},60);});};
+ACT.wrGo=function(x){if(S.role!=='student')return;var id=x&&x.dataset?x.dataset.id:'';if(!id)return;S.wrEdit=id;S.wrRes=null;S.wrDelAsk=null;
+  Promise.resolve(render()).then(function(){setTimeout(function(){var li=document.getElementById('wr_'+id),e=document.getElementById('wr_va');try{if(li)li.scrollIntoView({behavior:'smooth',block:'center'});if(e)e.focus({preventScroll:true});}catch(err){}},60);});};
+ACT.wrResX=function(){S.wrEdit=null;S.wrRes=null;wrKeep();};
+ACT.wrResSave=function(x){if(S.role!=='student')return;var id=x&&x.dataset?x.dataset.id:'',d=wrResRead(),P=HSY.get(),W=wrOf(P),c=W.c.filter(function(y){return y.id===id;})[0];
+  if(!c){toast('Kayıt bulunamadı');return;}var va=String(d.va||'').trim(),oa=String(d.oa||'').trim(),r=String(d.r||'');
+  if(va&&wrInt(va)==null){toast('Görüntüleme bir tam sayı olmalı');return;}if(oa&&wrInt(oa)==null){toast('Sipariş bir tam sayı olmalı');return;}
+  if(!va&&!r){toast('Görüntülemeyi yaz ya da bir karar seç');return;}
+  var had=c.va!=null||!!c.r;if(va)c.va=wrInt(va);else delete c.va;if(oa)c.oa=wrInt(oa);else delete c.oa;if(r==='tut'||r==='geri'||r==='bekle')c.r=r;else delete c.r;c.rd=trToday();
+  P.wr=wrNorm(W);HSY.save(P);S.wrEdit=null;S.wrRes=null;if(!had){try{bgMark('tr',true);}catch(err){}}
+  var n=wrChg(c);toast('✓ Sonuç kaydedildi'+(n&&n.va!=null?' · '+wrVText(wrVerdict(n),n):''));wrKeep();};
+ACT.wrDel=function(x){if(S.role!=='student')return;var id=x&&x.dataset?x.dataset.id:'';if(!id)return;if(S.wrDelAsk!==id){S.wrDelAsk=id;wrKeep();return;}
+  var P=HSY.get(),W=wrOf(P),t=trToday(),c=W.c.filter(function(y){return y.id===id;})[0];W.c=W.c.filter(function(y){return y.id!==id;});
+  P.wr=wrNorm(W);HSY.save(P);S.wrDelAsk=null;if(S.wrEdit===id){S.wrEdit=null;S.wrRes=null;}
+  if(c&&c.d===t&&!W.c.some(function(y){return y.d===t;})){try{bgMark('tc',false);}catch(err){}}
+  if(c&&c.rd===t&&!W.c.some(function(y){return y.rd===t;})){try{bgMark('tr',false);}catch(err){}}toast('Silindi');wrKeep();};
+
+/* ---------- mentör: öğrencinin Haftalık rapor sekmesi ---------- */
+async function wrPeekOne(sid,loud){S.hsPeek=S.hsPeek||{};
+  try{var r=await api('planPeek',S.pass,'yol',sid);S.hsPeek[sid]={t:Date.now(),P:hsNormY(r&&r.data)};if(loud)toast('Okundu');}
+  catch(e){var o=S.hsPeek[sid],m=String((e&&e.message)||e).slice(0,80);S.hsPeek[sid]=o&&o.P?{t:Date.now(),P:o.P,err:m}:{t:Date.now(),P:null,err:m};if(loud)toast('Okunamadı');}
+  if(S.view==='mentor'&&S.mSid===sid&&S.mTab==='chk'){var ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&String(ae.value||'').trim();
+    if(!typing)render();else if(loud)toast('Okundu · yazdığın yorum silinmesin diye sayfa yenilenmedi');}}
+function wrPeekSoon(s){if(!s||!s.id||(+S.ek||0)<7)return;var y=S.hsPeek&&S.hsPeek[s.id];if(y&&Date.now()-y.t<300000)return;
+  S._wrPkAt=S._wrPkAt||{};var now=Date.now();if(S._wrPkAt[s.id]&&now-S._wrPkAt[s.id]<20000)return;S._wrPkAt[s.id]=now;
+  setTimeout(function(){wrPeekOne(s.id,false);},60);}
+function wrAdmHTML(s){var ok=(+S.ek||0)>=7;if(ok)wrPeekSoon(s);var y=S.hsPeek&&S.hsPeek[s.id],t=trToday();
+  var h='<div class="card wr-card" id="wr_adm"><div class="gs-head"><h3>🔁 Haftalık rutin ve 🧪 değişiklik günlüğü</h3>';
+  if(!ok)return h+'</div><div class="hint" style="margin-top:6px">Öğrencinin rutinini okumak için sunucu eki v7 gerekiyor.</div></div>';
+  if(!y)return h+'</div><div class="hint" style="margin-top:6px">Öğrencinin rutini okunuyor…</div></div>';
+  if(!y.P)return h+'</div><div class="hint" style="margin-top:6px">Okunamadı'+(y.err?': '+esc(y.err):'')+'. <button type="button" class="sm" data-a="wrRe">Yenile</button></div></div>';
+  var W=wrOf(y.P),X=wrSteps(W,s.checkins,t);
+  h+='<span class="chip '+(X.n>=6?'g':X.n>=3?'y':'')+'">Son 7 gün '+X.n+'/6</span></div>'
+    +'<div class="wr-chips" style="margin-top:8px">'+X.st.map(function(z,i){return '<span class="'+(z.ok?'on':'')+'">'+(z.ok?'✓ ':'☐ ')+esc(WR_SN[i])+'</span>';}).join('')+'</div>';
+  if(X.due.length)h+='<div class="hint" style="margin-top:6px">⏳ '+X.due.length+' değişikliğin sonucu yazılmadı (30 gün doldu).</div>';
+  h+='<h4 style="margin-top:12px">Değişiklik günlüğü</h4>'+wrLogHTML(W,t,true)
+    +'<div class="kv" style="margin-top:8px"><button type="button" class="sm" data-a="wrRe">'+ic('refresh')+' Yenile</button></div>'
+    +'<div class="hint" style="margin-top:6px">Öğrenci Haftalık rapor sayfasında yazar, sen burada okursun; görüşmede “neyi değiştirdin, ne oldu?” sorusunun cevabı. Haftalık özette haftanın değişikliği görünür.</div></div>';
+  return h;}
+ACT.wrRe=function(x){if(S.role!=='admin'||(+S.ek||0)<7||S._wrRe)return;var s=null;try{s=curStu();}catch(e){}if(!s||!s.id)return;S._wrRe=1;try{if(x)x.disabled=true;}catch(e){}
+  wrPeekOne(s.id,true).then(function(){S._wrRe=0;try{if(x&&x.isConnected)x.disabled=false;}catch(e){}},function(){S._wrRe=0;});};
+
+/* ---------- yerleşim: öğrencide raporun üstünde, mentörde raporların üstünde ---------- */
+var __wrCK=chkHTML;chkHTML=function(s,admin){var h=__wrCK.apply(this,arguments),c='';if(!s)return h;
+  try{if(!admin&&S.role==='student'){try{HSY.once(['sCheck']);}catch(e){}c=wrStuHTML(s);}else if(admin&&S.role==='admin')c=wrAdmHTML(s);}
+  catch(e){c='';try{console.warn('Haftalık rutin',e);}catch(e2){}}return c+h;};
+
+/* ---------- öğrenci Bugün kartı ---------- */
+var __wrBC=bgCtxStu;bgCtxStu=function(s){var c=__wrBC.apply(this,arguments);try{if(c&&s)c.wr=wrInfo(wrOf(HSY.get()),s.checkins,c.t,wrHasShop(s));}catch(e){}return c;};
+var __wrBT=bgTasks;bgTasks=function(c){var T=__wrBT.apply(this,arguments);try{T=wrTaskAdd(T,c);}catch(e){}return T;};
+var __wrML=bgMkLabel;bgMkLabel=function(k){var s=String(k||'');if(s==='tc')return 'Haftanın değişikliği kaydedildi';if(s==='tr')return 'Değişikliğin sonucu yazıldı';return __wrML.apply(this,arguments);};
+/* değişiklik ve sonuç "Geri al"sız: geri almak kaydı silmez, yalnız seriyi bozardı (silmek günlükten) */
+var __wrDI=bgDoneItems;bgDoneItems=function(L,lk){var r=__wrDI.apply(this,arguments);try{(r||[]).forEach(function(x){if(x&&(x.mk==='tc'||x.mk==='tr')){x.ic=x.mk==='tc'?'🧪':'🔁';delete x.mk;}});}catch(e){}return r;};
+
+/* ---------- mentörün haftalık özeti ---------- */
+var __wrCO=hfCtxOf;hfCtxOf=function(s){var c=__wrCO.apply(this,arguments);try{if(c&&c.e&&s){var y=S.hsPeek&&S.hsPeek[s.id];c.e.wr=y&&y.P?wrDig(wrOf(y.P)):null;}}catch(e){}return c;};
+var __wrNo=hfNotes;hfNotes=function(x,e){var N=__wrNo.apply(this,arguments);try{if(e&&e.wr)wrNoteAdd(N,e.wr,(x&&x.R)||{});}catch(err){}return N;};
+
+/* ---------- arama, harita, robot, yenilikler ---------- */
+var __wrPP=palPages;palPages=function(){var r=__wrPP.apply(this,arguments);try{if(S.role==='student')r.push({k:'page',ic:ic('chart'),label:'Haftalık rutin ve değişiklik günlüğü (rakamlar, zayıf ilan, tek değişiklik, 30 gün sonra sonuç)',kw:'haftalik rutin degisiklik gunluk ilan baslik etiket kapak sonuc 30 gun',run:function(){goView('sCheck');}});}catch(e){}return r;};
+var __wrHR=hrItems;hrItems=function(){var L=__wrHR.apply(this,arguments);try{if(L&&L[0]&&Array.isArray(L[0][1])){
+    if(S.role==='student')L[0][1].push(['🔁','Haftalık rutin','Koçluk › Haftalık rapor: 20 dakikalık rutin; rakamlar, zayıf ilan, Etsy uyarıları, önümüzdeki 3 hafta, tek değişiklik. Değişiklik günlüğü 30 gün sonra sonucu sorar.',function(){goView('sCheck');},'rutin degisiklik gunluk sonuc']);
+    else if(S.role==='admin')L[0][1].push(['🧪','Öğrencinin değişiklik günlüğü','Öğrenci › Haftalık rapor sekmesi: rutin durumu, hangi ilanda ne değiştirdiği, önce / sonra görüntüleme ve kararı.',function(){goView('mentor');},'degisiklik gunluk rutin']);}}catch(e){}return L;};
+if(typeof rbSug==='function'){var __wrRS=rbSug;rbSug=function(){var L=__wrRS.apply(this,arguments);try{if(S.view==='sCheck'||(S.view==='mentor'&&S.mSid&&S.mTab==='chk')){
+    var q=S.role==='admin'?'Öğrencimin değişiklik sonuçlarını nasıl yorumlarım?':'Bu hafta hangi tek değişikliği yapmalıyım?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
+try{OH_NEWS.push([71,'🔁','Haftalık rutin','Koçluk › Haftalık rapor’un üstünde 20 dakikalık rutin: rakamlar ve geçen haftayla kıyas, zayıf ilan, Etsy uyarıları, önümüzdeki 3 hafta, tek değişiklik. Değişiklik günlüğü önceki rakamı tutar, 30 gün sonra sonucu sorar.','sCheck'],
+  [71,'🧪','Öğrencinin değişiklik günlüğü','Öğrencinin Haftalık rapor sekmesinde rutin durumu ve günlük: hangi ilanda ne değiştirdi, önce / sonra görüntüleme, kararı. Haftalık özette haftanın değişikliği ve sonuçları.','mentor']);}catch(e){}
 </script>
 </body>
 </html>
