@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-5030Kyzy2+2IexsY3a0FSa30XIF3GcwGFE9DyDcOcbE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-pGB8R9hkCwni03IJMR8LXCP/uKdyaILetAHWPhnXGnI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -16463,6 +16463,119 @@ try{if(typeof KV_PARTS!=='undefined')KV_PARTS.forEach(function(x){if(x&&x[0]==='
 if(typeof bgNewsOk==='function'){var __rbNO87=bgNewsOk;bgNewsOk=function(n){if(n&&n[5]==='a')return S.role==='admin';return __rbNO87.apply(this,arguments);};}
 try{OH_NEWS.push([87,'🤖','Robot artık hep cevap veriyor','Sağ alttaki 🤖’a sorunu yaz: mentörünün hazır cevaplarından, Akademi derslerinden ve Order Hub sayfalarından cevap bulur. Bulamazsa sorunu tek dokunuşla Mesajlar’a koyar; göndermek senin elinde.','act:aiOpen','s'],
   [87,'🤖','Robot anahtarsız da cevap veriyor','Claude anahtarı yokken, internet kopukken ya da günlük sınır dolunca 🤖 soru bankasından, Akademi’den ve sayfalardan hazır cevap verir ve bunu açıkça yazar. Claude kurulunca bankadaki en yakın cevabın Claude’un bağlamına da girer. Öğrencinin robotta bulamadığı sorular Mentörlük › 📚 Soru bankası › Eksik cevaplar’a adsız düşer.','act:aiOpen','a']);}catch(e){}
+
+/* ================= v88 (08.12.2026): 🗓️ Haftam: öğrencinin kendi haftalık karnesi ================= */
+/* Araştırma 28 (md/ilerleme/hub/arastirma/28-haftam.md). Mentör v66'dan beri Mentörlük › 🗓️ Haftalık'ta her öğrencinin haftasını
+   tek kartta görüyor (etkin gün, sipariş, ders, yol haritası, ödev, rapor, XP, öne çıkanlar, dikkat, hedefler); öğrenci kendi
+   haftasını göremiyordu. Koçluk uygulamaları (HubFit) haftalık özetin öğrencinin kendi kazanımlarını öne çıkarmasını öneriyor
+   (öğrenci kendi ilerlemesini kaçırır); Strava haftalık seriyi "hedefi tutan ardışık haftalar" diye sayar, geçmiş haftalarla
+   kıyaslatır, seriyi 2–5. haftalarda ve büyük eşiklerde kutlar.
+   1) Panom'da Bugün kartının altında 🗓️ Haftam: v66 hesabı öğrencinin kendi verisiyle (hfStu, hfNotes, hfGoals). Pazartesi ve
+      salı geçen hafta açık gelir (gözden geçirme günleri), öteki günler tek satırlık özet; "Bu hafta / Geçen hafta" seçimi.
+   2) Haftalık seri: haftada en az 3 gün iş yapılan ardışık haftalar; içinde bulunulan hafta henüz tutmadıysa seri bozulmaz.
+      Son 8 haftanın şeridi; ilk etkin günden önceki haftalar gösterilmez (hub o zaman kayıt tutmuyordu).
+      Mentörün Haftalık özetine ve mesaj taslağına da "🏅 N hafta üst üste" satırı girer (2 ve üstü).
+   3) Yeni veri yazılmaz, sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.hm-card{padding-block:12px}
+.hm-sum{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;cursor:pointer;list-style:none;min-height:40px}
+.hm-sum::-webkit-details-marker{display:none}
+.hm-sum::after{content:'▾';margin-left:auto;color:var(--ink-2);font-size:14px;transition:transform .2s}
+details[open]>.hm-sum::after{transform:rotate(180deg)}
+.hm-t{min-width:0}
+.hm-d{font-size:13px;color:var(--ink-2);min-width:0;overflow-wrap:anywhere}
+.hm-badge{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--amber-bg);color:var(--amber-ink);white-space:nowrap}
+.hm-body{margin-top:10px}
+.hm-strip{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:2px}
+.hm-strip span{flex:0 0 auto;min-width:50px;text-align:center;border-radius:10px;padding:5px 6px;background:var(--surface-2);border:1px solid var(--line);font-size:11px;color:var(--ink-2);line-height:1.3}
+.hm-strip span b{display:block;font-size:14px;color:var(--ink)}
+.hm-strip span.ok{background:var(--green-bg);border-color:var(--green)}
+.hm-strip span.ok b{color:var(--green)}
+.hm-strip span.cur{box-shadow:inset 0 0 0 2px var(--amber-hi)}
+.hm-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hm-new{display:flex;gap:10px;align-items:flex-start}
+.hm-new>b{white-space:nowrap}
+`;document.head.appendChild(st);})();
+
+/* ---------- v88 haftalık seri (saf) ---------- */
+var HM_SHOW=8,HM_MAX=104;
+/* D: bgActs günleri; t: dayanak gün (canlı görünümde bugün, geçen hafta görünümünde o haftanın pazarı).
+   Pazartesi başlayan haftalar, eskiden yeniye: {a: pazartesi, b: sayılan son gün, e: pazar, n: etkin gün, span, ok: n ≥ HF_ACT, cur}.
+   cur: t'nin haftası ve canlı (live) görünüm; ilk etkin günden önce biten haftalar listeye girmez. */
+function hmWeeks(D,t,n,live){D=D||{};t=String(t||'');if(!BG_DAY.test(t))return [];
+  var days=Object.keys(D).filter(function(d){var v=D[d];return BG_DAY.test(d)&&d<=t&&!!v&&(!Array.isArray(v)||v.length>0);}).sort();if(!days.length)return [];
+  var first=days[0],a0=hfRange(t,0).a,L=[],max=Math.max(1,Math.min(Math.floor(+n)||HM_SHOW,520));
+  for(var i=0;i<max;i++){var a=szAdd(a0,-7*i),e=szAdd(a,6),b=i?e:t;if(b<first)break;
+    var c=0;for(var k=0;k<7;k++){var d=szAdd(a,k);if(d>b)break;var v=D[d];if(v&&(!Array.isArray(v)||v.length))c++;}
+    L.unshift({a:a,b:b,e:e,n:c,span:szDiff(a,b)+1,ok:c>=HF_ACT,cur:!i&&live!==false});}
+  return L;}
+/* hedefi tutan ardışık haftalar (en yeniden geriye); içinde bulunulan hafta henüz tutmadıysa atlanır, seri bozulmaz */
+function hmStreak(W){W=W||[];var n=0;for(var i=W.length-1;i>=0;i--){var w=W[i];if(w&&w.ok){n++;continue;}if(w&&w.cur&&i===W.length-1)continue;break;}return n;}
+/* kapalı kartın tek satırı */
+function hmDigest(x){x=x||{};var L=[(+x.days||0)+'/'+(+x.span||7)+' gün etkin'];
+  if(x.ord)L.push(x.ord+' sipariş');if(x.akP)L.push(x.akP+' ders');if(x.rp)L.push(x.rp+' yol adımı');if(x.hw)L.push(x.hw+' ödev');
+  L.push(x.rep?'rapor ✓':'rapor yok');return L.join(' · ');}
+/* v66 karnesine haftalık seri: x.wks (seri), x.wkW (haftalar). Mentör kartı, mesaj taslağı ve Haftam aynı sayıyı görür. */
+var __hmHS=hfStu;hfStu=function(c){var x=__hmHS.apply(this,arguments);
+  try{var R=c.R,live=!R.w,D=bgActs(c.s||{},c.akP||null,c.mk||{}),W=hmWeeks(D,live?R.t:R.b,HM_MAX,live);x.wkW=W;x.wks=hmStreak(W);}catch(e){x.wkW=[];x.wks=0;}
+  return x;};
+var __hmHN=hfNotes;hfNotes=function(x,e){var N=__hmHN.apply(this,arguments);
+  try{if(x&&x.wks>=2)N.w.push(['🏅',x.wks+' hafta üst üste haftada en az '+HF_ACT+' gün']);}catch(err){}
+  return N;};
+
+/* ---------- v88 Haftam (tarayıcı) ---------- */
+/* öğrencinin kendi bağlamı: v63 Bugün kartının okumaları (sipariş işleri, sıradaki ders ve adım, mağaza sağlığı) */
+function hmCtx(s){if(!s)try{s=me();}catch(e){}if(!s)return null;var c={};try{c=bgCtxStu(s)||{};}catch(e){}
+  var akP=null,mk={};try{akP=akGet();}catch(e){}try{mk=bgNorm((HSY.get()||{}).bg);}catch(e){}
+  return {s:s,akP:akP,mk:mk,orders:S.orders||[],
+    e:{late:c.late||0,ne:c.ne||0,hs:c.hs&&c.hs.t?hfHsGoal(c.hs.t):'',ak:c.ak&&c.ak.t?c.ak.t:'',rp:c.rp&&c.rp.t?c.rp.t:''}};}
+function hmStripHTML(W,k){var L=(W||[]).slice(-HM_SHOW);if(!L.length)return '';
+  return '<div class="hint" style="margin:12px 0 6px">Son haftalar · hedef haftada '+HF_ACT+' gün'+(k>=2?' · 🏅 '+k+' hafta üst üste':'')+'</div>'
+    +'<div class="hm-strip" role="list">'+L.map(function(z){var p=z.a.split('-'),lb=(+p[2])+' '+(SZ_MON[+p[1]-1]||'');
+      return '<span role="listitem" class="'+(z.ok?'ok':'')+(z.cur?' cur':'')+'" title="'+esc(lb+' haftası: '+z.n+' gün etkin'+(z.ok?' · hedef tuttu':z.cur?' · hafta sürüyor':''))+'">'
+        +'<b>'+z.n+(z.ok?' ✓':'')+'</b>'+esc(lb)+'</span>';}).join('')+'</div>';}
+function hmCardHTML(s){if(S.role!=='student')return '';var c=hmCtx(s);if(!c)return '';
+  var t=trToday(),w=S.hmW==null?hfDefW(t):(S.hmW?1:0),R=hfRange(t,w),x=hfStu({s:c.s,akP:c.akP,mk:c.mk,orders:c.orders,R:R});
+  var W=x.wkW||[],D0=bgActs(c.s,c.akP,c.mk);
+  if(!Object.keys(D0).length)return '<div class="card hm-card" id="hm_card"><div class="hm-new"><b>🗓️ Haftam</b><span class="hint">İlk işini yaptığın hafta burada görünür: kaç gün çalıştın, kaç sipariş, ders ve rapor. Hedef haftada '+HF_ACT+' gün bir iş: yol haritası adımı, ders, ödev, haftalık rapor ya da Bugün kartında “Yaptım”.</span></div></div>';
+  var N=hfNotes(x,c.e),G=hfGoals(x,c.e),st=hfState(x),open=S.hmOpen==null?(R.dow===1||R.dow===2):!!S.hmOpen;
+  var lab=(w?'Geçen hafta':'Bu hafta')+' · '+hfLabel(R)+(w?'':' · bugüne kadar');
+  var nums=[['Etkin gün',x.days+'/'+x.span],['Sipariş',x.ord+hfDelta(x.ord,x.ordP,hfPrevL(R))],['Ders',String(x.akP)],['Yol adımı',String(x.rp)],['Ödev',String(x.hw)],['Rapor',x.rep?'✓':'—'],['XP','+'+khFmt(x.xp)]];
+  var btn=[];if(!x.rep)btn.push('<button type="button" class="sm pri" data-v="sCheck">📈 Haftalık rapor</button>');
+  if(c.e.ak)btn.push('<button type="button" class="sm" data-v="akademi">🎓 Akademi</button>');
+  var h='<details class="card hm-card" id="hm_card"'+(open?' open':'')+'><summary class="hm-sum"><span class="hm-t"><b>🗓️ Haftam</b> <span class="hint">'+esc(lab)+'</span></span>'
+    +'<span class="hm-d">'+esc(hmDigest(x))+'</span><span class="chip '+st.c+'">'+st.ic+' '+esc(st.n)+'</span>'
+    +(x.wks>=2?'<span class="hm-badge" title="Haftada en az '+HF_ACT+' gün iş yaptığın ardışık haftalar">🏅 '+x.wks+' hafta üst üste</span>':'')+'</summary>'
+    +'<div class="hm-body"><div class="seg" role="group" aria-label="Hafta seçimi">'+[[0,'Bu hafta'],[1,'Geçen hafta']].map(function(o){
+      return '<button type="button" class="'+(o[0]===w?'on':'')+'" data-a="hmW" data-w="'+o[0]+'" aria-pressed="'+(o[0]===w?'true':'false')+'">'+o[1]+'</button>';}).join('')+'</div>'
+    +'<div class="hf-nums">'+nums.map(function(n){return '<div><span>'+esc(n[0])+'</span><b>'+n[1]+'</b></div>';}).join('')+'</div>'
+    +hmStripHTML(W,x.wks)+hfList('Öne çıkanların','',N.w)+hfList('Dikkat','c',N.c)
+    +(G.length?'<div class="hf-l"><h4>'+(w?'Bu hafta için hedeflerin':'Önümüzdeki günler için hedeflerin')+'</h4><ol>'+G.map(function(g){return '<li>'+esc(g)+'</li>';}).join('')+'</ol></div>':'')
+    +(btn.length?'<div class="hm-btns">'+btn.join('')+'</div>':'')
+    +'<p class="hint" style="margin:10px 0 0">Etkin gün: yol haritası adımı, ödev, haftalık rapor, Akademi dersi, çalışma süresi ya da Bugün kartında “Yaptım”. Hedef haftada '+HF_ACT+' gün. Mentörün de haftanı Haftalık özet’te görür.</p>'
+    +'</div></details>';
+  return h;}
+ACT.hmW=function(x){S.hmW=+((x&&x.dataset&&x.dataset.w)||0)?1:0;S.hmOpen=true;render();};
+ACT.hmOpen=function(){S.hmOpen=true;goView('sHome');setTimeout(function(){var e=document.getElementById('hm_card');if(e)try{e.scrollIntoView({behavior:'smooth',block:'start'});}catch(z){}},350);};
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.id==='hm_card')S.hmOpen=!!d.open;},true);
+/* Panom: Bugün kartının hemen altında (kahraman kartından önce) */
+var __hmSH=sHome;sHome=function(s){var h=__hmSH.apply(this,arguments);
+  try{if(S.role==='student'&&typeof h==='string'){var c=hmCardHTML(s);if(c){var i=h.indexOf('<div class="card kh-card"');if(i<0)i=h.indexOf('<div class="kpis">');h=i>=0?h.slice(0,i)+c+h.slice(i):h+c;}}}
+  catch(e){try{console.warn('Haftam',e);}catch(e2){}}
+  return h;};
+
+/* ---------- mentör: Haftalık özet açıklaması ---------- */
+var __hmMH=hfMentorHTML;hfMentorHTML=function(){var h=__hmMH.apply(this,arguments);
+  try{h=h.replace('Mesaj taslağını sen gözden geçirip gönderirsin.','Mesaj taslağını sen gözden geçirip gönderirsin. Öğrenci de kendi haftasını Panom’daki 🗓️ Haftam kartında görür (taslağın görünmez); 🏅 haftada en az '+HF_ACT+' gün iş yapılan ardışık haftalar.');}catch(e){}
+  return h;};
+
+/* ---------- arama, harita, yenilikler ---------- */
+var __hmPP=palPages;palPages=function(){var r=__hmPP.apply(this,arguments);try{if(S.role==='student')r.push({k:'page',ic:ic('calendar'),label:'Haftam (haftalık karnen ve haftalık seri)',kw:'haftam haftalik karne seri hedef rapor hafta gecen hafta nasil gidiyorum',run:function(){ACT.hmOpen();}});}catch(e){}return r;};
+var __hmHR=hrItems;hrItems=function(){var L=__hmHR.apply(this,arguments);try{if(S.role==='student'&&L&&L[0]&&Array.isArray(L[0][1]))
+  L[0][1].push(['🗓️','Haftam','Panom › 🗓️ Haftam: bu haftan ya da geçen haftan tek kartta (etkin gün, sipariş, ders, yol haritası, ödev, rapor, XP), öne çıkanların, dikkat etmen gerekenler, hedeflerin ve haftalık serin.',function(){ACT.hmOpen();},'haftam haftalik karne seri hedef rapor hafta nasil gidiyorum']);}catch(e){}return L;};
+if(typeof bgNewsOk==='function'){var __hmNO=bgNewsOk;bgNewsOk=function(n){if(n&&n[4]==='act:hmOpen')return S.role==='student';return __hmNO.apply(this,arguments);};}
+try{OH_NEWS.push([88,'🗓️','Haftam: kendi haftalık karnen','Panom’da Bugün kartının altında: bu haftan ya da geçen haftan (kaç gün çalıştın, sipariş, ders, yol haritası, rapor, XP), öne çıkanların, dikkat etmen gerekenler ve hedeflerin. Haftada en az 3 gün iş yaptığın haftalar üst üste sayılır: 🏅 haftalık seri.','act:hmOpen','s'],
+  [88,'🗓️','Öğrenciler kendi haftasını görüyor','Haftalık özet’teki karne artık öğrencinin Panom’unda da var (mesaj taslağın görünmez). Karnelere 🏅 haftalık seri eklendi: haftada en az 3 gün iş yapılan ardışık haftalar; mesaj taslağına da girer.','act:hfOpen','a']);}catch(e){}
 </script>
 </body>
 </html>
