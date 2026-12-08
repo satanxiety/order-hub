@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-A8dJYMMyUdHzgBoUgFFJi+o8BdyACQP3QGoEKL+ceYY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-gTR1MkVwNZwW5uHMIpF/sh2xOIUFw1m3YayUwQePRr4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -15824,6 +15824,78 @@ VIEW.odeme=async function(){var h=await __ogV83.apply(this,arguments);
   catch(e){return h;}};
 
 try{OH_NEWS.push([83,'👛','Ödeme günleri sadeleşti','Telefonda sıradaki ödeme artık ilk ekranda. Uyarılar tek satıra indi (dokununca açıklaması açılır), son yatan ödeme yazıyor, 7 gün / 30 gün / bekleyen tek sırada. Tahmin karnesi ve eski takvim açıklaması en altta kapalı özet. Üst çubuktaki cüzdan düğmesi her sayfadan Ödeme günleri’ne götürür.','odeme']);}catch(e){}
+/* ================= v84 (08.12.2026): 🧭 Ödeme durduysa ne yapmalı? ================= */
+/* Novelle'ye Etsy 20 Kasım'dan beri ödeme göndermiyor (çekilebilir ~127.450 ₺). v78 uyarısı yalnız "hesap askıda olabilir" diyordu.
+   Araştırma 24 (Etsy Payments Policy madde 11; Etsy Yardım 360002080688 ve 115015672628):
+   - Ödeme durmuş mağazanın uyarısında (v83 tek satırlık özet) başlık satırına bekleyen tutar eklenir.
+   - Açılınca "Ne yapmalı?" listesi: Shop Manager panosundaki şerit, banka bilgisi (değişince 5 gün bekletme), kart, rezerv ya da bekletme, Etsy Destek.
+   - Durma 14 günü geçtiyse Etsy'nin 180 gün kuralı ve son ödemeden sayılan tarih (kesin tarih Etsy'nin e-postasında).
+   - Akademi "Paran ne zaman gelir?" dersine "Ödeme durursa" bölümü ve kaynaklar; aramada "ödeme durdu, para gelmiyor, askı".
+   Hesap değişmez; sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.og-stop{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line-3)}
+.og-stop-h{font-weight:700;margin-bottom:6px;color:var(--ink)}
+.og-stop ol{margin:0 0 8px;padding-left:22px}
+.og-stop li{margin:5px 0}
+.og-stop p{margin:8px 0 0}
+`;document.head.appendChild(st);})();
+
+/* ---------- v84 yardımcılar (saf) ---------- */
+var OG_HOLD_D=180,OG_STOP_LONG=14;
+/* son ödemeden bu yana geçen tam gün (son ödeme yoksa null) */
+function ogStDays(anchor,now){return anchor>0?Math.max(0,Math.floor((now-anchor)/864e5)):null;}
+/* Etsy Payments Policy madde 11: sonlandırmadan sonra 180 gün; burada son ödeme gününden sayılır */
+function ogStEnd(anchor){return anchor>0?anchor+OG_HOLD_D*864e5:0;}
+function ogStDate(t,y){return new Date(t).toLocaleDateString('tr-TR',y?{day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'long'});}
+/* "Ne yapmalı?" kutusunun içeriği. o: {anchor (son ödeme zamanı, ms), now} */
+function ogStopHelp(o){o=o||{};var a=+o.anchor||0,d=ogStDays(a,o.now||Date.now()),long=d==null||d>=OG_STOP_LONG;
+  var li=['<b>Shop Manager panosuna bak.</b> Üstte bir şerit varsa (hesap askıya alındı, satıcı bilgisi onayı, kimlik ya da banka doğrulaması) sebep ve yapılacak adım orada yazar.',
+    '<b>Banka bilgisi:</b> Finances › Payment settings › Bank details. Banka hesabını yeni değiştirdiysen Etsy parayı doğrulamadan sonra 5 gün bekletir.',
+    '<b>Kart:</b> Finances › Payment settings › Billing. Kayıtlı geçerli bir kart olmalı.',
+    '<b>Rezerv ya da bekletme:</b> Finances › Payment account, toplam bakiyenin altında yazar. Etsy bunu e-postayla da bildirir.',
+    '<b>Hiçbiri değilse:</b> Etsy Destek’e yaz (Help › Contact support).'];
+  var h='<div class="og-stop-h">🧭 Ne yapmalı? Sırayla bak:</div><ol>'+li.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>';
+  if(long){var e=ogStEnd(a);
+    h+='<p><b>Etsy’nin kuralı</b> (Etsy Payments Policy, madde 11): Etsy Payments kapanırsa (kalıcı askı ya da mağaza kapanışı) itiraz olmayan çekilebilir para bankana gönderilir. Etsy yalnız olası iade ve itirazlara yetecek bir tutarı 180 güne kadar tutabilir, süre bitince kalanını gönderir. Bütün bakiye haftalardır duruyorsa Etsy Destek’e yazarken bu maddeyi anabilirsin.</p>'
+      +(e?'<p>Kapanış son ödeme günü ('+esc(ogStDate(a))+') olduysa 180 gün şu tarihte dolar: <b>'+esc(ogStDate(e,1))+'</b>. Kesin tarih Etsy’nin e-postasında yazar.</p>':'');}
+  return h;}
+
+/* ---------- v84: Ödeme günleri sayfasında durmuş mağaza ---------- */
+var __ogV84=VIEW.odeme;
+VIEW.odeme=async function(){var h=await __ogV84.apply(this,arguments);
+  try{if(typeof h!=='string'||h.indexOf('ödeme göndermiyor')<0||S.role!=='admin'&&S.role!=='student')return h;
+    var SL=ogStoresFor(),sel=S.role==='student'?(SL.own[0]||''):(S.ogStore||'*'),names=S.role==='student'?SL.own:(sel==='*'?SL.own:[sel]);
+    var D=await ogLoad(names),P=((D&&D.list)||[]).filter(function(s){return s&&s.plan&&s.plan.paused;});if(!P.length)return h;
+    var T=document.createElement('template');T.innerHTML=h;var R=T.content,now=Date.now(),n=0;
+    P.forEach(function(s){var key=String(s.store)+':',hit=null;
+      [].slice.call(R.querySelectorAll('details.og-al,.box')).some(function(el){var b=el.querySelector('b');
+        if(b&&(b.textContent||'').trim()===key&&(el.textContent||'').indexOf('ödeme göndermiyor')>=0){hit=el;return true;}return false;});
+      if(!hit||hit.querySelector('.og-stop'))return;
+      var a0=Math.max(0,+s.plan.a0||0),box=document.createElement('div');box.className='og-stop';
+      box.innerHTML=ogStopHelp({anchor:+(s.plan.bk&&s.plan.bk.anchor)||0,now:now});
+      if(hit.tagName==='DETAILS'){var body=null;[].slice.call(hit.children).forEach(function(c){if(c.tagName==='DIV')body=c;});(body||hit).appendChild(box);
+        var sp=hit.querySelector('summary>span');if(sp&&a0>0&&(sp.textContent||'').indexOf('bekliyor')<0)sp.insertAdjacentHTML('beforeend',' · '+esc(fxM(a0,s.cur))+' bekliyor');}
+      else hit.appendChild(box);
+      n++;});
+    return n?T.innerHTML:h;}
+  catch(e){return h;}};
+
+/* ---------- Akademi: Ödeme durursa ---------- */
+try{if(typeof AK_BY!=='undefined'&&AK_BY.para&&Array.isArray(AK_BY.para.b)){var akP84=AK_BY.para,ix84=-1;
+  akP84.b.forEach(function(x,i){if(ix84<0&&String(x)==='## Ay sonu: ödenecek tutar')ix84=i;});
+  var akS84=['## Ödeme durursa',
+    '• Önce Shop Manager panosundaki şeride bak: hesap askıya alındıysa ya da Etsy satıcı bilgisi, kimlik ya da banka doğrulaması istiyorsa sebep ve adım orada yazar.',
+    '• Banka hesabını yeni değiştirdiysen Etsy parayı doğrulamadan sonra 5 gün bekletir. Kayıtlı kartın geçerli olmalı (Finances › Payment settings › Billing).',
+    '• Askıdaki hesapta siparişleri tamamlayabilir, takip girebilir, iade yapabilir ve faturayı ödeyebilirsin; yeni sipariş gelmez. Etsy Payments kapanırsa itirazsız para gönderilir; Etsy olası iade ve itirazlar için bir tutarı 180 güne kadar tutabilir, sonra kalanını gönderir. 💸 Ödeme günleri sayfası durmuş ödemeyi uyarı olarak gösterir.'];
+  if(akP84.b.indexOf(akS84[0])<0)akP84.b.splice.apply(akP84.b,[ix84>=0?ix84:akP84.b.length,0].concat(akS84));
+  if(Array.isArray(akP84.k)){var k84='Ödeme durursa önce Shop Manager panosundaki şeride, banka bilgisine ve karta bak; çözülmezse Etsy Destek’e yaz.';if(akP84.k.indexOf(k84)<0)akP84.k.push(k84);}
+  if(Array.isArray(akP84.src))[['Param neden yatmadı?','https://help.etsy.com/hc/articles/360002080688'],['Hesabım askıya alındıysa ne yapabilirim?','https://help.etsy.com/hc/en-us/articles/115015672628'],['Etsy Payments Policy','https://www.etsy.com/legal/etsy-payments/']]
+    .forEach(function(x){if(!akP84.src.some(function(y){return y&&y[1]===x[1];}))akP84.src.push(x);});}}catch(e){}
+
+/* ---------- arama, yenilikler ---------- */
+var __ogPP84=palPages;palPages=function(){var r=__ogPP84.apply(this,arguments);
+  try{r.forEach(function(x){if(x&&x.k==='page'&&/^Ödeme günleri/.test(String(x.label||''))&&String(x.kw||'').indexOf('para gelmiyor')<0)x.kw=String(x.kw||'')+' ödeme durdu odeme durdu para gelmiyor para yatmadı yatmadi askı askiya alindi hesap askıda bekletme hold';});}catch(e){}return r;};
+try{OH_NEWS.push([84,'🧭','Ödeme durduysa ne yapmalı?','Etsy bir mağazaya ödeme göndermeyi keserse Ödeme günleri uyarısının başlığında bekleyen tutar görünüyor; dokununca sırayla bakılacak yerler açılıyor: Shop Manager panosu, banka bilgisi (değişince 5 gün bekletme), kart, rezerv, Etsy Destek. Durma 14 günü geçtiyse Etsy’nin 180 gün kuralı ve tarihi de yazıyor. Akademi’deki “Paran ne zaman gelir?” dersine “Ödeme durursa” bölümü geldi.','odeme']);}catch(e){}
 </script>
 </body>
 </html>
