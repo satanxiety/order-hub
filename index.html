@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-0nqiT6JEUiQ1Cdi+5A9UxgzouQryXwZ3uf/gnayl/0E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-d3EZ4G9q9136UuxZDr7BEb4b+hl/z0YJ0LdOJTb8bPY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -16036,6 +16036,210 @@ try{if(typeof AK_BY!=='undefined'&&AK_BY.para&&Array.isArray(AK_BY.para.b)){var 
 var __ogPP85=palPages;palPages=function(){var r=__ogPP85.apply(this,arguments);
   try{r.forEach(function(x){if(x&&x.k==='page'&&/^Ödeme günleri/.test(String(x.label||''))&&String(x.kw||'').indexOf('kaba tahmin')<0)x.kw=String(x.kw||'')+' kaba tahmin uzak gun ne kadar onceden kesin mi odeme ucreti 50,40 kdv deposit fee gunluk plan kucuk odeme';});}catch(e){}return r;};
 try{OH_NEWS.push([85,'📏','Ödeme ücreti günlük planda da; uzak günler kaba','Etsy, 600 ₺’nin altındaki bakiyeyi günlük planda da gönderiyor ve 42 ₺ + KDV (50,40 ₺) ödeme ücreti kesiyor; hesap artık böyle yapıyor (önceden “o gün ödeme yok” diyordu). Ayrıca '+OG_RGH+' gün ve sonrasındaki ödeme günleri “kaba tahmin”: tutar soluk, listede kısa açıklama var. Tahmin karnesinde “Ne kadar önceden?” satırı.','odeme']);}catch(e){}
+/* ================= v86 (08.12.2026): 🧪 Etsy verisi yokken tahmini ödeme günleri ================= */
+/* Araştırma 26 (md/ilerleme/hub/arastirma/26-tahmini-odeme.md). 6 öğrenci mağazasının 3'ünün Etsy finans kaydı hub'da yok; Ödeme günleri
+   onlara yalnız "Finans verisi yok" kutusu gösteriyordu. Yeni satıcının en sık sorusu ise "param ne zaman gelir?".
+   Etsy Yardım: yeni satıcıda para genelde satıştan 14 gün sonra çekilebilir (115015747228); yeni satıcıya varsayılan ödeme her pazartesi,
+   plan günlük/haftalık/iki haftalık/aylık, banka 1–5 iş günü (360046998234); rezerv, takip numarası "yolda" görününce ya da süre dolunca
+   serbest kalır (360058722214). Kendi kaydımız (4 mağaza, 3 yönetici + 1 öğrenci): para satıştan 12,7–14 gün sonra serbest kalıyor
+   (ortanca 13,4); bankaya kalan, sipariş tutarının (dolar × bugünkü kur) %78–81'i, Offsite Ads siparişinde ~%60–67; 4 mağazanın 4'ünde
+   satışların çoğunun %30'u rezervde, ortanca 44 gün (takip doğrulanınca 16 gün). Öğrencinin gerçek kaydıyla sınandı: varsayılan rezerv %0
+   iken 30 günlük tahmin %45 yüksekti; %30 rezerv, kendi planı (günlük) ve reklam bütçesiyle %8 (tüm liste %2), ödeme günleri aynı.
+   1) Etsy verisi olmayan tek mağaza görünümünde (öğrencinin kendi sayfası, yöneticinin seçtiği mağaza) boş kutu yerine "🧪 Tahmini ödeme
+      günleri": hub siparişlerinden para parçaları (iptal ve iade hariç); Etsy'nin ödeme günü (v80 ogIsDep), 600 ₺ altı ücret ve alt sınır
+      (v85 ile aynı kural), satılan ilanın yenileme ücreti, günlük reklam ve yeni ilan (ayar); 3 gün ve sonrası kaba tahmin (v85). Son ödeme
+      gününden önce serbest kalan paranın yattığı varsayılır. Gün dökümü v78 ogStoreBlock ile (ücret ve tatil satırları dahil). Sahte Etsy
+      kaydı üretilmez: geçmiş ödemesi olmayan kayıt v78–v84'ün tarih, karne ve "ödeme durdu" kartlarını yanıltırdı.
+   2) Ayar bu cihazda (oh_og, mağaza başına; v78 kesinti ayarıyla aynı kayıt): sk plan, lg bekleme günü, kp bankaya kalan %, rs rezerv %
+      (varsayılan 30), ads + au günlük reklam (KDV hariç, $ ya da ₺; v78 ogAds/ogAu), nw günde yeni ilan (v78 ogNw), ex örnek satış ($),
+      ba iki haftalık planın ödeme pazartesisi ("Bir hafta kaydır").
+   3) Siparişi yoksa örnek hesap: "bugün X dolarlık satış yapsan" → çekilebilir gün, ödeme günü ve tutarı, ücret, bankada olacağı aralık,
+      rezervdeki payın ödemesi.
+   4) "Etsy'nin kuralları" kartı (kaynaklı), Akademi "Paran ne zaman gelir?" dersine yeni satıcı maddesi, arama ve yenilik kartı. */
+(function(){var st=document.createElement('style');st.textContent=`
+.os-ban{border-left:4px solid var(--amber)}
+.os-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--amber);background:var(--amber-bg);border-radius:999px;padding:3px 10px}
+.os-ban h3{margin:8px 0 4px}
+.os-ban p{margin:6px 0 0}
+.os-ex .og-l li{grid-template-columns:minmax(118px,auto) minmax(0,1fr)}
+.os-ex .og-l li b{text-align:left}
+.os-ex .og-f{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:4px 0 12px}
+.os-ex .og-f input{width:104px}
+.os-set .og-f select{min-width:190px;max-width:100%}
+.os-rules a{white-space:nowrap}
+`;document.head.appendChild(st);})();
+
+/* ---------- v86 tahmini ödeme (saf) ---------- */
+var OS_LAG=14,OS_KEEP=80,OS_RES=30,OS_RESD=45,OS_LSTF=0.2,OS_VAT={TRY:0.2},OS_KINDS=['daily','weekly','biweekly','monthly'];
+/* hub siparişinin tutarı (eklentinin etsy-sync.js biçimi): "$61.87 items + $5.00 shipping (list …, discount …) · buyer paid … · REFUND $10.00".
+   Ürün + kargo, kısmi iade düşülür. Yalnız dolar: "CA$", "€" gibi başka para birimi okunmaz (usd 0).
+   Dönüş: {usd: hesaba girecek tutar, gross: ürün + kargo, ref: iade var mı, full: tamamı iade} */
+function osVal(s){s=String(s==null?'':s);var num=function(re){var m=s.match(re),v=m?+String(m[1]).replace(/,/g,''):0;return isFinite(v)&&v>0?v:0;};
+  var it=num(/(?:^|[^A-Za-z])\$\s?([\d,]+(?:\.\d+)?)\s*items/i),sh=it?num(/\+\s*\$\s?([\d,]+(?:\.\d+)?)\s*shipping/i):0,g=it+sh,
+      ref=/\bREFUND\b/i.test(s),rf=ref?num(/REFUND\s*-?\s*\$\s?([\d,]+(?:\.\d+)?)/i):0,v=ref?(rf>0&&rf<g-0.005?g-rf:0):g;
+  return {usd:Math.round(v*100)/100,gross:Math.round(g*100)/100,ref:ref,full:ref&&!(v>0)};}
+/* mağaza ayarı (oh_og kaydı) → hesap seçenekleri; geçersiz değer varsayılana döner. ba: iki haftalık planın bir ödeme pazartesisi */
+function osCfg(s){s=s&&typeof s==='object'?s:{};var n=function(v,d,lo,hi){v=(v===''||v==null)?NaN:+v;return isFinite(v)&&v>=lo&&v<=hi?v:d;};
+  return {kind:OS_KINDS.indexOf(s.sk)>=0?s.sk:'weekly',lag:Math.round(n(s.lg,OS_LAG,0,90)),keep:n(s.kp,OS_KEEP,10,100),res:n(s.rs,OS_RES,0,100),
+    ads:n(s.ads,0,0,1e6),au:s.au==='LOC'?'LOC':'USD',nw:n(s.nw,0,0,1e4),ex:n(s.ex,25,1,1e5),ba:n(s.ba,0,1,1e14)};}
+/* siparişler → para parçaları {t serbest kalma, amt, res, rid, sd satış anı, pc, q adet (yenileme ücreti için)}.
+   k: siparişin bir dolarının hesap para birimindeki karşılığı. Satış gününden lag gün sonra 05:00 UTC serbest kalır (Etsy'nin "Pending until"
+   saati); rezerv payı OS_RESD gün sonra. Dönüş: {parts, skip: tutarı okunamayan, n: hesaba giren sipariş} */
+function osParts(orders,c,k){var out=[],skip=0,n=0;c=c||osCfg();
+  (orders||[]).forEach(function(x){if(!x||/cancel|iptal/i.test(String(x.status||'')))return;var v=osVal(x.orderValue);if(v.full)return;
+    var t=Date.parse(String(x.created||''))||0;if(!(t>0))return;if(!(v.usd>0)||!(k>0)){skip++;return;}n++;
+    var net=ogR2(v.usd*k*c.keep/100),r=c.res>0?ogR2(net*c.res/100):0,rid=String(x.etsyOrderId||x.id||''),
+        q=Math.max(1,Math.min(99,Math.round(+x.qty||1))),d=ogDay(t),a=ogR2(net-r);
+    if(a>0)out.push({t:d+c.lag*OG_DAY+OG_REL,amt:a,res:false,rid:rid,sd:t,pc:Math.round(100-c.res),q:q});
+    if(r>0)out.push({t:d+Math.max(c.lag,OS_RESD)*OG_DAY+OG_REL,amt:r,res:true,rid:rid,sd:t,pc:Math.round(c.res),q:a>0?0:q});});
+  out.sort(function(a,b){return a.t-b.t;});return {parts:out,skip:skip,n:n};}
+/* tahmini ödemeler, ogPlan'ın pay biçiminde (ogStoreBlock ile çizilir). o: {now, kind, cur, vat, ads (günlük, KDV dahil), lstF (bir ilan
+   ücreti, KDV dahil), nw (günde yeni ilan), anc (iki haftalık planın bir ödeme pazartesisi; yoksa bu haftanın ya da sıradaki pazartesi)}.
+   Son ödeme anından (prev) önce serbest kalan paranın yattığı varsayılır; sonrasında serbest kalan para, satılan ilanın yenileme ücreti
+   (satış anında), reklam ve yeni ilan ücreti bakiyeye işlenir. Ödeme günü v80 ogIsDep (hafta sonu, 1 Ocak). Liste son parçadan sonraki
+   ödeme gününe kadar uzar (aylık planda 38 gün), en çok OG_MAXD gün. Ücret ve alt sınır v85 ile aynı. */
+function osPlan(parts,o){o=o||{};var now=+o.now||Date.now(),kind=OS_KINDS.indexOf(o.kind)>=0?o.kind:'weekly',cur=o.cur||'TRY',d0=ogDay(now),anc=0,prev=0,d,m,
+    ext={daily:10,weekly:10,biweekly:17,monthly:38}[kind];
+  if(kind==='biweekly'){if(+o.anc>0)anc=ogDay(+o.anc);else for(d=d0,m=0;m<8;m++,d+=OG_DAY)if(new Date(d).getUTCDay()===1){anc=d;break;}}
+  for(d=d0,m=0;m<70;m++,d-=OG_DAY)if(d+OG_DEP<=now&&ogIsDep(kind,d,anc)){prev=d+OG_DEP;break;}
+  var P=(parts||[]).filter(function(p){return p&&p.t>prev&&p.amt>0;}).sort(function(a,b){return a.t-b.t;}),
+      R=P.filter(function(p){return p.q>0&&p.sd>prev;}).map(function(p){return {t:p.sd,n:p.q};}).sort(function(a,b){return a.t-b.t;});
+  var fe=OG_DFEE[cur]||null,feeOn=!!fe&&(kind!=='daily'||!!OG_DFEE_D[cur]),vat=Math.max(0,+o.vat||0),feeV=fe?ogR2(fe[2]*(1+vat)):0,
+      thrMin=fe?ogR2(fe[0]+feeV):0,mn=kind==='daily'?Math.max(0.01,+OG_DMIN[cur]||0):0.01,
+      ads=Math.max(0,+o.ads||0),lstF=Math.max(0,+o.lstF||0),nw=Math.max(0,+o.nw||0);
+  var start=prev?ogDay(prev):d0,stop=d0+Math.max(14,ext)*OG_DAY;if(P.length)stop=Math.max(stop,ogDay(P[P.length-1].t)+ext*OG_DAY);stop=Math.min(stop,d0+OG_MAXD*OG_DAY);
+  var av=0,A=ogAcc(0),pay=[],i=0,j=0,day;
+  for(day=start;day<=stop;day+=OG_DAY){var dep=day+OG_DEP;
+    while(i<P.length&&P[i].t<=dep){var p=P[i++];A.rel.push({t:p.t,amt:p.amt,res:p.res,rid:p.rid,sd:p.sd,pc:p.pc});A.relSum+=p.amt;av+=p.amt;}
+    while(j<R.length&&R[j].t<=dep){var r=R[j++],rv=ogR2(r.n*lstF);if(rv>0){av-=rv;A.lst+=rv;A.nLst+=r.n;}}
+    if(day>start||!prev){if(ads>0){av-=ads;A.ads+=ads;A.nAds++;}if(nw>0&&lstF>0){var lv=ogR2(nw*lstF);av-=lv;A.lst+=lv;A.nLst+=nw;}}
+    if(dep>now&&ogIsDep(kind,day,anc)){var g=ogR2(av),x=null;
+      if(feeOn){if(g>=fe[1])x={amt:g,fee:0};else if(g>=thrMin)x={amt:ogR2(g-feeV),fee:feeV};}else if(g>=mn)x={amt:g,fee:0};
+      if(x){var e={t:dep,amt:x.amt,past:false,firm:true};if(x.fee){e.gross=g;e.fee=x.fee;e.feeNet=fe[2];e.feeVat=vat;}
+        var h=ogHolOf(day,cur);if(h&&!h.firm)e.hol=h.n;pay.push(ogPer(A,e));av=0;A=ogAcc(0);}}}
+  var pend=ogR2(P.filter(function(q){return q.t>now;}).reduce(function(s,q){return s+q.amt;},0));
+  return {now:now,kind:kind,prev:prev,anc:anc,pay:pay,pend:pend,left:P.slice(i),rest:ogR2(av),
+    fee:feeOn?{thr:fe[1],min:thrMin,fee:feeV,net:fe[2],vat:vat}:null,min:feeOn?thrMin:mn};}
+/* t'den sonraki n'inci iş günü (hafta sonu atlanır) */
+function osBiz(t,n){var d=ogDay(t),k=0;while(k<n){d+=OG_DAY;var w=new Date(d).getUTCDay();if(w!==0&&w!==6)k++;}return d;}
+
+/* ---------- v86 tahmini ödeme sayfası (tarayıcı) ---------- */
+/* hesap seçenekleri: hesap para birimi Türk lirası sayılır (öğrencilerin hepsi Türkiye'de); reklam KDV hariç girilir */
+function osOpts(st,fx,now){var c=osCfg(ogSetGet(st)),cur='TRY',u=+(fx&&fx.USD)||0,vat=OS_VAT[cur]||0,adsL=c.au==='USD'?c.ads*u:c.ads;
+  return {c:c,cur:cur,k:u,o:{now:now,kind:c.kind,cur:cur,vat:vat,ads:ogR2(adsL*(1+vat)),lstF:ogR2(OS_LSTF*u*(1+vat)),nw:c.nw,anc:c.ba}};}
+/* ödeme için en az kalması gereken (ücret düşüldükten sonra) */
+function osMinTxt(P,f){return f(P.fee?P.fee.min-P.fee.fee:P.min);}
+function osDs(t){return new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});}
+/* küçük ücretler kuruşuyla (50,40 ₺, 12,24 ₺) */
+function osF2(n,cur){return cur==='TRY'?(Math.round((+n||0)*100)/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺':fxM(n,cur);}
+/* siparişi olmayan mağaza için örnek: bugün ex dolarlık tek satış. Her para parçası (rezerv dahil) için çekilebilir gün, onu taşıyan ödeme
+   günü ve tutarı; ilk ödemede bankaya geçiş aralığı. Parça ödemeye yetmiyorsa birikir. */
+function osExample(st,Q,now){var c=Q.c,f=ogF(Q.cur),X=osParts([{created:new Date(now).toISOString(),orderValue:'$'+c.ex+' items',status:'new',etsyOrderId:'ornek',qty:1}],c,Q.k),
+    P=osPlan(X.parts,Q.o),p0=P.pay[0],net=ogR2(X.parts.reduce(function(s,x){return s+x.amt;},0)),L=[],tip='',ex=String(c.ex).replace('.',','),seen={},low=false,
+    f2=function(n){return osF2(n,Q.cur);};
+  var li=function(a,b){L.push('<li><b>'+esc(a)+'</b><span>'+esc(b)+'</span></li>');};
+  li('Bugün',ex+' dolarlık satış · Etsy kesintisinden sonra ~'+f(net)+' kalır (sipariş tutarının '+ogPc(c.keep)+')'+(c.res?'; bunun '+ogPc(c.res)+' rezervde bekler':''));
+  if(p0&&(p0.lst>0.005||p0.ads>0.005)){var dd=[];if(p0.lst>0.005)dd.push('ilan ücreti −'+f2(p0.lst)+' (satılan ilan yenilenir'+(c.nw?', yeni ilanlar':'')+')');if(p0.ads>0.005)dd.push('reklam −'+f(p0.ads)+' ('+p0.nAds+' gün)');li('Arada',dd.join(' · '));}
+  X.parts.forEach(function(x){
+    li(ogFD(x.t,{rel:false})+' 08:00',(x.res?'rezervdeki ':'')+'~'+f(x.amt)+' çekilebilir olur (satıştan '+(x.res?Math.max(c.lag,OS_RESD)+' gün sonra; takip numarası doğrulanırsa daha erken':c.lag+' gün sonra')+')');
+    var p=P.pay.filter(function(q){return q.t>=x.t;})[0];
+    if(!p){if(!low){low=true;li('—','Bu tutar tek başına ödeme için az: ücret düşülünce en az '+osMinTxt(P,f)+' kalmalı. Sonraki satışlarla birikir.');}return;}
+    if(seen[p.t])return;seen[p.t]=1;
+    li(ogFD(p.t,{rel:false})+' ~15:00','Etsy gönderir: ~'+f(p.amt)+(p.fee?' ('+f2(p.fee)+' ödeme ücreti düşüldü: ödeme 600 ₺’nin altında)':''));
+    if(p===p0)li(osDs(osBiz(p.t,1))+' – '+osDs(osBiz(p.t,5)),'bankanda (1–5 iş günü)');
+    if(p.fee&&!tip)tip='600 ₺’nin altındaki ödemeden '+f2(p.fee)+' ücret kesiliyor: bu örnekte '+ogFD(p.t,{rel:false})+' ödemesinin '+ogPc(p.fee/p.gross*100)+'. Satışlar birikip 600 ₺’yi geçince ücret kesilmez; Etsy de küçük tutarlar için daha seyrek ödeme planı öneriyor.';});
+  return '<div class="card os-ex"><h3>Henüz Order Hub’da siparişin yok: örnek hesap</h3>'
+    +'<div class="og-f"><label for="os_ex">Bugün şu tutarda satış yapsan ($)</label><input id="os_ex" type="number" min="1" step="1" inputmode="decimal" data-c="osNum" data-k="ex" data-s="'+esc(st)+'" value="'+esc(String(c.ex))+'"></div>'
+    +'<ul class="og-l">'+L.join('')+'</ul>'+(tip?'<p class="hint" style="margin-top:10px">'+esc(tip)+'</p>':'')+'</div>';}
+function osSetCard(st,Q){var c=Q.c,s=ogSetGet(st),f=ogF(Q.cur),sv=function(k){return s[k]!=null&&s[k]!==''?String(s[k]):'';},sch=ogSchedText(c.kind)||'her pazartesi';
+  var opt=function(v,l){return '<option value="'+v+'"'+(c.kind===v?' selected':'')+'>'+l+'</option>';};
+  var num=function(k,lab,ph,hint,step){return '<div class="og-f"><label for="os_'+k+'">'+lab+'</label><input id="os_'+k+'" type="number" min="0" step="'+(step||'1')+'" inputmode="decimal" data-c="osNum" data-k="'+k+'" data-s="'+esc(st)+'" value="'+esc(sv(k))+'" placeholder="'+esc(ph)+'"><span class="hint">'+hint+'</span></div>';};
+  var sum=[sch,c.lag+' gün bekleme','%'+c.keep+' kalır'];if(c.res)sum.push('%'+c.res+' rezerv');if(Q.o.ads>0)sum.push('reklam ~'+f(Q.o.ads)+'/gün');if(c.nw)sum.push('günde '+String(c.nw).replace('.',',')+' ilan');
+  return '<details class="card og-set os-set"><summary><b>⚙️ Hesap ayarı</b> <span class="hint">'+esc(sum.join(' · '))+'</span></summary>'
+   +'<div class="og-f"><label for="os_sk">Ödeme planı</label><select id="os_sk" data-c="osK" data-s="'+esc(st)+'">'+opt('weekly','Haftalık (pazartesi)')+opt('daily','Günlük (hafta içi)')+opt('biweekly','İki haftada bir (pazartesi)')+opt('monthly','Aylık (ayın ilk pazartesi)')+'</select>'
+   +'<span class="hint">Etsy’de Shop Manager › Finances › Payment settings › Deposit schedule’da seçili olan. Yeni satıcıda haftalık.'+(c.kind==='biweekly'?' Sıradaki ödeme tarihini Payment account’ta gör; buradaki bir hafta kaymışsa: <button type="button" class="sm ghost" data-a="osFlip" data-s="'+esc(st)+'">Bir hafta kaydır</button>':'')+'</span></div>'
+   +num('lg','Bekleme (gün)',String(OS_LAG),'Satıştan kaç gün sonra çekilebilir olduğu. Etsy’ye göre yeni satıcıda genelde 14 gün; yerleşik mağazada ertesi iş günü bile olabilir. Payment account’ta siparişin “Pending until” tarihine bak.')
+   +num('kp','Bankaya kalan (%)',String(OS_KEEP),'Sipariş tutarından (indirimli ürün fiyatı, dolar) Etsy’nin işlem ve ödeme ücreti, KDV ve kur farkı düşünce kalan pay. Gerçek Etsy kayıtlarında %78–81; Offsite Ads’ten gelen siparişte ~%60.')
+   +num('rs','Rezerv (%)',String(OS_RES),'Order Hub’daki Etsy kayıtlarında 4 mağazanın 4’ünde satışların çoğunun %30’u rezervde bekledi (ortanca 44 gün). Etsy kargonun yolda olduğunu takip numarasından doğrulayınca daha erken çıkar; burada '+OS_RESD+' gün sayıldı. Payment account’ta “In reserve” yazmıyorsa 0 yaz.')
+   +'<div class="og-f"><label for="og_ads">Günlük reklam bütçesi</label><span class="og-u"><input id="og_ads" type="number" min="0" step="0.01" inputmode="decimal" data-c="ogAds" data-s="'+esc(st)+'" value="'+esc(sv('ads'))+'" placeholder="0">'
+   +'<select data-c="ogAu" data-s="'+esc(st)+'" aria-label="Para birimi"><option value="USD"'+(c.au==='USD'?' selected':'')+'>$</option><option value="LOC"'+(c.au!=='USD'?' selected':'')+'>₺</option></select></span>'
+   +'<span class="hint">KDV hariç, Etsy Ads’te yazan bütçe. KDV (%'+Math.round((OS_VAT[Q.cur]||0)*100)+') ile günde ~'+esc(f(Q.o.ads))+' bakiyeden düşer.</span></div>'
+   +'<div class="og-f"><label for="og_nw">Günde yeni ilan</label><input id="og_nw" type="number" min="0" step="1" inputmode="numeric" data-c="ogNw" data-s="'+esc(st)+'" value="'+esc(sv('nw'))+'" placeholder="0">'
+   +'<span class="hint">Her ilan 0,20 $ + KDV (~'+esc(f(Q.o.lstF))+'). Satılan ilan yenilenince de 1 ilan ücreti kesilir; hesapta var.</span></div>'
+   +'<div class="kv"><button type="button" class="sm ghost" data-a="osReset" data-s="'+esc(st)+'">Varsayılanlara dön</button><span class="hint">Ayar yalnız bu cihazda tutulur.</span></div></details>';}
+var OS_RULES=[['Yeni satıcıda satışın parası genelde satıştan 14 gün sonra çekilebilir olur; yerleşik mağazalarda ertesi iş günü bile olabilir.','115015747228'],
+  ['Yeni satıcının ödeme planı baştan haftalık, her pazartesi. Günlük, haftalık, iki haftalık ya da aylık seçilebilir: Shop Manager › Finances › Payment settings.','360046998234'],
+  ['Türk lirası hesabında 600 ₺’nin altındaki her ödemeden 42 ₺ + KDV (50,40 ₺) ödeme ücreti kesilir; ücret düşülünce 50 ₺’den az kalıyorsa o gün ödeme yapılmaz, para birikir.','360046998234'],
+  ['Rezerv varsa satışın bir kısmı daha uzun bekletilir (Order Hub’daki mağazalarda %30, ~45 gün); takip numarası ekleyip Etsy kargonun yolda olduğunu doğrulayınca ya da süre dolunca serbest kalır.','360058722214'],
+  ['İlan ücreti (0,20 $ + KDV; satılan ilan yenilenince de) ve Etsy Ads bakiyeden düşer, kalan yatar. Ay sonunda toplam bakiye eksiyse ayın 1’i ile 15’i arasında kartla ödenir.','360024112294'],
+  ['Etsy gönderdikten sonra paranın bankana geçmesi 1–5 iş günü sürebilir. Banka bilgisini ekleyince ya da değiştirince Etsy 5 gün bekletebilir.','115015747228']];
+function osRules(){return '<details class="card os-rules"><summary><b>📘 Etsy’nin kuralları</b> <span class="hint">hesap bunlara göre</span></summary><ul class="og-why">'
+  +OS_RULES.map(function(x){return '<li>'+esc(x[0])+' <a href="https://help.etsy.com/hc/en-us/articles/'+x[1]+'" target="_blank" rel="noopener">Etsy Yardım</a></li>';}).join('')+'</ul></details>';}
+function osView(st,fx,now){var Q=osOpts(st,fx,now),c=Q.c,cur=Q.cur,f=ogF(cur),adm=S.role==='admin',sch=ogSchedText(c.kind)||'her pazartesi';
+  var O=(S.orders||[]).filter(function(o){return o&&o.store===st;}),X=osParts(O,c,Q.k),P=osPlan(X.parts,Q.o),OM=ogOrd(st);
+  O.forEach(function(o){var k=String(o.etsyOrderId||o.id||'');if(k&&!OM[k])OM[k]=o;});
+  var ban='<div class="card os-ban"><span class="os-tag">🧪 Tahmini</span><h3>'+(adm?'Bu mağazanın Etsy finans verisi bağlı değil':'Etsy finans verin bağlı değil')+'</h3>'
+    +'<p class="hint">Liste '+(adm?'mağazanın':'senin')+' Order Hub siparişlerinden ve Etsy’nin kurallarından hesaplandı: para satıştan '+c.lag+' gün sonra çekilebilir olur, Etsy '+esc(sch)+' gönderir'+(c.kind==='weekly'&&!ogSetGet(st).sk?' (yeni satıcının varsayılan planı)':'')+'. Kesin tutar ve tarih Etsy › Shop Manager › Finances › Payment account’ta.</p>'
+    +(c.ads>0?'':'<p class="hint">Etsy Ads açıksa günlük bütçeyi aşağıdaki ⚙️ Hesap ayarı’na yaz; yazılmazsa tahmin yüksek çıkar.</p>')
+    +(adm?'':'<p class="hint">Gerçek kayıtla hesaplansın istersen Etsy’de Shop Manager’ı aç ve senkron yer imine bas; ödeme bilgin de buraya gelir.</p>')
+    +(X.skip?'<p class="hint">'+X.skip+' siparişin tutarı okunamadı (dolar dışı para birimi ya da eksik kayıt), hesaba girmedi.</p>':'')+'</div>';
+  var body;
+  if(X.n){var G=P.pay.map(function(p){return {t:p.t,day:ogDay(p.t),tot:p.amt,items:[{store:st,cur:cur,k:1,p:p}]};}),t0=new Date(now);t0.setHours(0,0,0,0);
+    var nx=G[0],s7=ogSum(G,t0.getTime(),7),s30=ogSum(G,t0.getTime(),30),rows='',gap=false;
+    var top='<div class="og-top"><div class="og-next'+(nx?'':' off')+'"><span class="l">Sıradaki ödeme · tahmini</span>'
+      +(nx?'<div class="v">~'+esc(f(nx.tot))+'</div><div class="d">'+esc(ogFD(nx.t,{long:true}))+'</div><small>Etsy ~15:00’te gönderir; bankaya geçişi 1–5 iş günü sürebilir'+(ogRough(nx.t,now)?' · kaba tahmin':'')+'</small>'
+         :'<div class="v">—</div><small>'+(P.rest>0.5?'Serbest kalan ~'+esc(f(P.rest))+' ödeme için az; birikir.':P.rest<-0.5?'Kesintiler sipariş parasından büyük; bakiye eksi.':'Önümüzdeki günlerde serbest kalacak sipariş parası yok.')+'</small>')+'</div>'
+      +'<div class="og-k"><span class="l">7 gün içinde</span><div class="v">~'+esc(f(s7))+'</div><small>kesintiler düşülmüş</small></div>'
+      +'<div class="og-k"><span class="l">30 gün içinde</span><div class="v">~'+esc(f(s30))+'</div><small>bugüne kadarki siparişlerden</small></div>'
+      +'<div class="og-k"><span class="l">Etsy’de bekleyen</span><div class="v">~'+esc(f(P.pend))+'</div><small>serbest kalmamış sipariş parası</small></div></div>';
+    var lim=S.ogMore?G.length:Math.min(G.length,12);
+    G.slice(0,lim).forEach(function(g,ix){var rg=ogRough(g.t,now);if(rg&&!gap){rows+='<div class="og-gap og-rgh">'+esc(OG_RGH_TXT)+'</div>';gap=true;}
+      rows+='<details class="og-row'+(ix===0?' now':'')+(rg?' rgh':'')+'"><summary><span class="og-d"><b>'+esc(ogFD(g.t))+'</b><small>'+esc(ogRowSub(g))+'</small></span><span class="og-a">~'+esc(ogTot(g))+'</span><span class="og-c">'+ic('right')+'</span></summary>'
+        +'<div class="og-b">'+ogStoreBlock(g.items[0],OM,true)+'</div></details>';});
+    if(G.length>lim)rows+='<div class="kv"><button type="button" class="sm" data-a="ogMore">'+(G.length-lim)+' ödeme günü daha</button></div>';
+    if(!G.length)rows='<div class="hint">Önümüzde tahmini ödeme günü yok.</div>';
+    var lf=ogR2(P.left.reduce(function(s,q){return s+q.amt;},0));
+    body=top+'<div class="card" style="margin-bottom:var(--s4)"><h3>Ödeme günleri <span class="hint">tahmini · dokun, o güne giren siparişler ve kesintiler açılsın</span></h3><div class="og-list">'+rows+'</div>'
+      +(lf>0.5?'<div class="og-gap">~'+esc(f(lf))+' sipariş parası listenin son gününden sonra serbest kalacak.</div>':'')
+      +(P.rest>0.5?'<div class="og-gap">Listedeki son ödemeden sonra ~'+esc(f(P.rest))+' serbest kalıyor ama ödeme için az: ücret düşülünce en az '+esc(osMinTxt(P,f))+' kalmalı. Sonraki satışlarla birikir.</div>':'')
+      +(P.rest<-0.5?'<div class="og-gap">Listedeki son ödemeden sonra '+esc(f(-P.rest))+' kesinti kalıyor; yeni siparişlerin parasından düşülür. Ay sonunda toplam bakiye eksiyse Etsy ödenecek tutar yazar.</div>':'')+'</div>';}
+  else body=osExample(st,Q,now);
+  return ban+body+osSetCard(st,Q)+osRules();}
+/* Ödeme günleri: Etsy verisi olmayan tek mağaza görünümünde boş kutunun yerine tahmini liste */
+var __osV86=VIEW.odeme;
+VIEW.odeme=async function(){var h=await __osV86.apply(this,arguments);
+  try{if(typeof h!=='string'||h.indexOf('Finans verisi yok')<0||(S.role!=='admin'&&S.role!=='student'))return h;
+    var SL=ogStoresFor(),st=S.role==='student'?(SL.own[0]||''):(S.ogStore||'*');if(!st||st==='*')return h;
+    var F=S.fin&&S.fin[st];if(F&&F.error)return h;
+    var T=document.createElement('template');T.innerHTML=h;
+    var em=[].slice.call(T.content.querySelectorAll('.empty')).filter(function(e){return (e.textContent||'').indexOf('Finans verisi yok')>=0;})[0];if(!em)return h;
+    var fx=await getFx(),box=document.createElement('div');box.className='os-wrap';box.innerHTML=osView(st,fx,Date.now());em.parentNode.replaceChild(box,em);
+    return T.innerHTML;}
+  catch(e){return h;}};
+/* bugünün ya da sıradaki pazartesinin UTC günü */
+function osMon(t){var d=ogDay(t);while(new Date(d).getUTCDay()!==1)d+=OG_DAY;return d;}
+CHG.osK=function(x){if(!x||!x.dataset)return;var st=x.dataset.s,s=ogSetGet(st),v=x.value;if(!st)return;if(OS_KINDS.indexOf(v)>=0&&v!=='weekly')s.sk=v;else delete s.sk;
+  if(v==='biweekly'){if(!(+s.ba>0))s.ba=osMon(Date.now());}else delete s.ba;ogSetPut(st,s);render();};
+ACT.osFlip=function(x){var st=x&&x.dataset&&x.dataset.s;if(!st)return;var s=ogSetGet(st);s.ba=(+s.ba>0?ogDay(+s.ba):osMon(Date.now()))+7*OG_DAY;ogSetPut(st,s);render();toast('İki haftalık ödeme günü bir hafta kaydırıldı');};
+CHG.osNum=function(x){if(!x||!x.dataset)return;var st=x.dataset.s,k=x.dataset.k,L={lg:[0,90,1],kp:[10,100,0],rs:[0,100,0],ex:[1,1e5,0]}[k];if(!st||!L)return;
+  var s=ogSetGet(st),v=String(x.value||'').replace(',','.').trim();
+  if(v==='')delete s[k];else{var n=+v;if(!isFinite(n)||n<L[0]||n>L[1]){toast('Geçerli bir sayı yaz ('+L[0]+'–'+L[1]+')');return;}s[k]=L[2]?Math.round(n):Math.round(n*100)/100;}
+  ogSetPut(st,s);render();};
+ACT.osReset=function(x){var st=x&&x.dataset&&x.dataset.s;if(!st)return;ogSetPut(st,null);render();toast('Varsayılan değerlere dönüldü');};
+
+/* ---------- Akademi: yeni satıcının ilk ödemesi ---------- */
+try{if(typeof AK_BY!=='undefined'&&AK_BY.para&&Array.isArray(AK_BY.para.b)){var akP86=AK_BY.para,
+    akN86a='• Yeni satıcıda satışın parası genelde satıştan 14 gün sonra serbest kalır; yerleşik mağazalarda ertesi iş günü bile olabilir. Yeni mağazalarda rezerv de sık: Order Hub’daki 4 mağazanın 4’ünde satışın %30’u ~45 gün daha bekledi. Yeni mağazanın ödeme planı baştan haftalık, her pazartesi; Shop Manager › Finances › Payment settings’ten değiştirebilirsin.',
+    akN86b='• Etsy verin Order Hub’a bağlı değilse 💸 Ödeme günleri siparişlerinden tahmini bir liste çıkarır; siparişin yoksa “bugün satsam param ne zaman gelir?” örneğini gösterir.';
+  if(akP86.b.indexOf(akN86a)<0){var akJ86=-1;akP86.b.forEach(function(x,i){if(akJ86<0&&String(x).indexOf('“Pending until …”')>=0)akJ86=i;});
+    if(akJ86<0)akJ86=akP86.b.indexOf('## Satıştan bankaya');akP86.b.splice(akJ86>=0?akJ86+1:akP86.b.length,0,akN86a);}
+  if(akP86.b.indexOf(akN86b)<0){var akK86=-1;akP86.b.forEach(function(x,i){if(String(x).indexOf('“kaba tahmin” diye işaretli')>=0)akK86=i;});akP86.b.splice(akK86>=0?akK86+1:akP86.b.length,0,akN86b);}
+  if(Array.isArray(akP86.src)&&!akP86.src.some(function(s){return String(s&&s[1]).indexOf('115015747228')>=0;}))akP86.src.push(['Ödeme hesabı ve bekleme süresi','https://help.etsy.com/hc/en-us/articles/115015747228']);}}catch(e){}
+
+/* ---------- arama, yenilikler ---------- */
+var __osPP86=palPages;palPages=function(){var r=__osPP86.apply(this,arguments);
+  try{r.forEach(function(x){if(x&&x.k==='page'&&/^Ödeme günleri/.test(String(x.label||''))&&String(x.kw||'').indexOf('tahmini odeme')<0)x.kw=String(x.kw||'')+' tahmini odeme ilk odeme yeni satici 14 gun pazartesi param ne zaman gelir ornek hesap rezerv bekleme';});}catch(e){}return r;};
+try{OH_NEWS.push([86,'🧪','Etsy verin yokken de ödeme günleri','Etsy finans verisi bağlı olmayan mağazada Ödeme günleri artık boş değil: Order Hub’daki siparişlerden ve Etsy’nin yeni satıcı kurallarından (satıştan 14 gün sonra çekilebilir, %30 rezerv ~45 gün, her pazartesi ödeme, 600 ₺ altı ücret) tahmini bir liste çıkarıyor. Bir öğrencinin gerçek Etsy kaydıyla sınandı: ödeme planı ve reklam bütçesi girilince ödeme günleri aynı, 30 günlük toplam %8 içinde. Siparişi olmayan için “bugün 25 dolarlık satış yapsan” örneği, ayar kartı ve Etsy’nin kuralları kartı var.','odeme']);}catch(e){}
 </script>
 </body>
 </html>
