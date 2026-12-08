@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-vGZIQDDErcEJe67Z+WH/PZuG0chrTLlvGLwQEQbtyKw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-8KgaU1IV2QlqSaD/0QIUHbiH/AQZ7pc9/BF5U2FbP74='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -17264,8 +17264,8 @@ try{OH_NEWS.push([91,'📝','Ödevler panosu ve toplu ödev','Mentörlük › �
 /* ================= v92 (08.12.2026): 🤝 Ortaklık defteri baştan: ortak gelir-gider, borç durumu, Etsy parasının bölüşümü ================= */
 /* Kullanıcı isteği (08.12 18:40-19:05, acil): ortak giderler yalnız "her ay tekrarlayan" biçimde giriliyormuş gibi duruyordu (bir
    mağazadaki 4 kaydın 4'ü de "her ay" kuralından otomatik yazılmıştı). Tekrar yalnız istenince olmalı. Ödeme tablosu basit ama ayrıntılı:
-   "Işılay 1.000 ödedi → Yaren 500 borçlu → elden nakit ödedi → borç kapandı". Etsy'den gelecek para açık borca göre bölünmeli
-   ("Yaren ödemediyse Etsy'den 23 bin Işılay'a, 22 bin Yaren'e"). Yazılmış kayda düzeltme. Kullanıcının isteğiyle o mağazanın eski
+   "A 1.000 ödedi → B 500 borçlu → elden nakit ödedi → borç kapandı". Etsy'den gelecek para açık borca göre bölünmeli
+   ("B ödemediyse Etsy'den 23 bin A'ya, 22 bin B'ye"). Yazılmış kayda düzeltme. Kullanıcının isteğiyle o mağazanın eski
    kayıtları (4 otomatik kayıt, 3 kural) silindi; ortaklar ve paylar kaldı.
    Sunucu değişmedi: partnerSave'in partners / add / del / recur işlemleri; kayıt alanları aynı (kind: gider | aldi | transfer).
    1) Borç durumu: ortak çiftleri arasında kim kime ne kadar borçlu ve hangi kalemlerden. "💵 Ödendi" ortaklar arası ödeme yazar
@@ -17273,7 +17273,7 @@ try{OH_NEWS.push([91,'📝','Ödevler panosu ve toplu ödev','Mentörlük › �
       birbirinden düşülür (mahsup). Etsy parası kimin hesabına geçtiyse diğerlerinin payı kadar ona borçlanır.
    2) Yeni kayıt: tek seferlik varsayılan; "🔁 Her ay tekrarla" yalnız işaretlenirse (TL gider). Kaydetmeden önce cümleyle önizleme.
    3) Etsy parası nasıl bölünür: tutar (Ödeme günleri'nin sıradaki ödeme tahmini gelir) ve kimin hesabına yattığı; açık borç düşülür:
-      "Işılay'ın elinde kalır 23.000 ₺ · Yaren'e gönderir 22.000 ₺". "Para geldi: deftere yaz" gelir kaydı yazar.
+      "A'nın elinde kalır 23.000 ₺ · B'ye gönderir 22.000 ₺". "Para geldi: deftere yaz" gelir kaydı yazar.
    4) Defter: her satır bir cümle; gider ve gelirde her ortağın payı ve durumu (✓ kapandı: nasıl kapandı, ⏳ açık: kim öder).
       ✏️ Düzelt: düzeltilmiş kayıt yazılır, eskisi silinir. "Her ay" kuralından gelen kayıt düzeltilir ya da silinirse kural o ayı
       yeniden yazmaz (eskiden silinen otomatik kayıt bir sonraki açılışta geri geliyordu).
@@ -17343,7 +17343,7 @@ function p2Tl(n){n=+n||0;return (n<0?'−':'')+Math.abs(Math.round(n)).toLocaleS
 function p2Sh(P){P=P||[];var tot=P.reduce(function(a,p){return a+(+p.share||0);},0),o={};
   P.forEach(function(p){o[p.id]=tot>0?(+p.share||0)/tot:1/Math.max(1,P.length);});return o;}
 function p2Sort(E){return (E||[]).slice().sort(function(a,b){return (String(a.date)+String(a.at)).localeCompare(String(b.date)+String(b.at));});}
-/* Türkçe ekler: son ünlüye göre (Işılay’a, Yaren’e, Ayşe’ye; Işılay’ın, Yaren’in, Ali’nin, Umut’un) */
+/* Türkçe ekler: son ünlüye göre (Ada’ya, Cem’e, Ayşe’ye; Ada’nın, Cem’in, Ali’nin, Umut’un) */
 function p2Vw(s){var t=String(s||'').toLocaleLowerCase('tr'),m=t.match(/[aeıioöuü](?=[^aeıioöuü]*$)/);return m?m[0]:'e';}
 function p2EndV(s){return /[aeıioöuü]$/.test(String(s||'').trim().toLocaleLowerCase('tr'));}
 function p2Dat(n){n=String(n||'').trim();var v=p2Vw(n);return n+'’'+(p2EndV(n)?'y':'')+(/[aıou]/.test(v)?'a':'e');}
