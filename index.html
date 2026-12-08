@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-45vYP5ZzgiI0xlIlfdBxv3irxiAJL5LrzIgBTCHVyXE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-1TlQVSPOKK8iarqOAdIMX/d4vYrjmX36J/OBBQecpdQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -18713,6 +18713,95 @@ var __gdPP=palPages;palPages=function(){var r=__gdPP.apply(this,arguments);try{i
 var __gdHR=hrItems;hrItems=function(){var L=__gdHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Para'&&Array.isArray(x[1]);})[0]||L[0];
   if(g&&Array.isArray(g[1]))g[1].push(['📦','Ürün ve kargo gideri','Tedarikçiye ödenen ürün ve kargo maliyetleri ay ay, o günün kuruyla yaklaşık TL ve kaba kâr; muhasebe CSV’sinde sipariş numaralarıyla.',function(){goView('muhasebe');},'gider maliyet urun kargo tedarikci kur muhasebe']);}}catch(e){}return L;};
 try{OH_NEWS.push([101,'📦','Muhasebe’de ürün ve kargo gideri','Muhasebe sayfasında yeni kart: siparişlerine yazılan ürün ve kargo maliyetleri ay ay, her biri o günün kuruyla yaklaşık TL; Etsy’de kalan paradan düşünce kaba kâr. Maliyeti eksik siparişler işaretli. Muhasebe CSV’sinde sipariş numaralarıyla ayrı bölüm var.','muhasebe']);}catch(e){}
+/* ================= v102 (08.12.2026): 🧩 Muhasebe'de eksikler listesi: maliyeti girilmemiş, uzun süredir "yeni", Order Hub'da olmayan ================= */
+/* Araştırma (not 42): A2X tutmayan bir ödemeyi "Inconsistent" diye işaretliyor ve incelemede tutarsızlığın hangi siparişlerde
+   olduğunu bağlantılarıyla gösteriyor; Craftybase sipariş akışını bir "maliyet kapanışı" adımıyla bitiriyor (maliyet yazıldı mı?).
+   v101 kartı eksikleri yalnız sayıyla söylüyordu. Gerçek veride bir mağazada 10 satış Order Hub'da yok, 6 siparişin maliyeti
+   girilmemiş ve 10 sipariş 16-36 gündür "yeni" görünüyor.
+   1) Kartta "Eksikleri göster" açılır bölümü: üç liste; her satırda gün, Etsy sipariş no ve durum. Order Hub'daki siparişler
+      "Aç" ile açılır (tabandaki hord eylemi).
+   2) Uzun süredir "yeni": maliyeti yok, Etsy'de satışı var, 7 günden eski ya da kargo son günü geçmiş. Varsa kartta uyarı kutusu.
+   3) Order Hub'da yok: Etsy defterindeki satış (gün, sipariş no, tutar).
+   4) Depoda / hazır (warehouse) durumu artık tedarikçiye verilmiş sayılıyor (tabandaki FLOW sırası); maliyeti yoksa "girilmemiş".
+   Alıcı adı ve adresi okunmaz; siparişten yalnız kimlik, Etsy no, mağaza, tarih, durum, son kargo günü ve maliyet. Sunucu değişmedi. */
+(function(){var st=document.createElement('style');st.textContent=`
+.gd-eks{margin:0 0 10px}
+.gd-eks>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px}
+.gd-eks h4{margin:12px 0 2px;font-size:14px}
+.gd-eks .hint{margin:2px 0 6px}
+.gd-ls{list-style:none;margin:0;padding:0}
+.gd-ls li{display:flex;align-items:center;gap:8px 10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.gd-ls li:last-child{border-bottom:0}
+.gd-ls .m{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.gd-ls .d{color:var(--mute);font-variant-numeric:tabular-nums}
+.gd-ls .no{font-weight:700;font-variant-numeric:tabular-nums}
+.gd-ls button{flex:none}
+`;document.head.appendChild(st);})();
+
+/* ---------- v102 eksikler (saf) ---------- */
+if(GD_ST.indexOf('warehouse')<0)GD_ST.push('warehouse');
+var GD_OLD=7,GD_CAP=40;
+/* bir mağazanın bir yıldaki eksikleri.
+   miss : tedarikçiye verilmiş (GD_ST) ama maliyeti yok; yıl satış gününe göre (gdRows ile aynı kural)
+   old  : iptal değil, maliyeti yok, tedarikçiye verilmemiş görünüyor; Etsy'de o yıl satışı var; 7 günden eski ya da kargo son günü geçmiş
+   noHub: defterde o yılın satışı var, mağazanın Order Hub siparişlerinde o numara yok (gdRecon ile aynı kural)
+   noRid: sipariş numarası olmayan satış satırı sayısı */
+function gdEks(O,L,store,year,now){year=+year;now=+now||Date.now();var hub={},sales={},list=[],noRid=0,miss=[],old=[];
+  (O||[]).forEach(function(o){if(o&&o.store===store&&o.etsyOrderId)hub[String(o.etsyOrderId)]=1;});
+  (L||[]).forEach(function(x){if(!x||x.cat!=='sale'||!(yiN(x.d)>0)||yiYear(x.d)!==year)return;var r=String(x.rid||'');if(!r){noRid++;return;}
+    var s=sales[r];if(!s){s=sales[r]={no:r,d:yiN(x.d),amt:0};list.push(s);}if(yiN(x.d)<s.d)s.d=yiN(x.d);s.amt=yiR2(s.amt+yiN(x.amt));});
+  (O||[]).forEach(function(o){if(!o||o.store!==store)return;var st=String(o.status||'new');if(st==='cancelled'||gdCost(o)>0)return;
+    var ms=Date.parse(o.created||'');if(!(ms>0))return;var day=gdDay(ms),id=String(o.id||''),no=o.etsyOrderId?String(o.etsyOrderId):'';
+    if(GD_ST.indexOf(st)>=0){if(+day.slice(0,4)===year)miss.push({id:id,no:no,day:day,st:st});return;}
+    if(!no||!sales[no])return;
+    var age=Math.max(0,Math.floor((now-ms)/864e5)),sb=Date.parse(o.shipBy||''),late=sb>0&&sb<now;
+    if(age>=GD_OLD||late)old.push({id:id,no:no,day:day,st:st,age:age,late:late});});
+  var noHub=list.filter(function(s){return !hub[s.no];}).map(function(s){return {no:s.no,day:gdDay(s.d*1000),amt:s.amt};});
+  var byDay=function(a,b){return a.day<b.day?-1:a.day>b.day?1:a.no<b.no?-1:a.no>b.no?1:0;};
+  miss.sort(byDay);noHub.sort(byDay);old.sort(function(a,b){return b.age-a.age||byDay(a,b);});
+  return {miss:miss,old:old,noHub:noHub,noRid:noRid,n:miss.length+old.length+noHub.length+noRid};}
+
+/* ---------- v102 eksikler (tarayıcı) ---------- */
+function gdStL(st){var s='';try{s=t('st_'+st);}catch(e){}return s&&s!=='st_'+st?s:st;}
+function gdEksHTML(E,cur,open){if(!E||!E.n)return '';
+  var f=function(n){return fxM(n,cur);},no=function(x){return x.no?'#'+esc(x.no):'<span class="hint">numarasız</span>';};
+  var btn=function(x){return x.id?'<button type="button" class="sm" data-a="hord" data-id="'+esc(x.id)+'">Aç</button>':'';};
+  var list=function(A,fn){var h='<ul class="gd-ls">'+A.slice(0,GD_CAP).map(fn).join('')+'</ul>';
+    return A.length>GD_CAP?h+'<p class="hint">… ve '+(A.length-GD_CAP)+' sipariş daha.</p>':h;};
+  var h='';
+  if(E.old.length){var nl=E.old.filter(function(x){return x.late;}).length;
+    h+='<div class="box note" style="margin-bottom:10px">⏳ <b>'+E.old.length+' sipariş</b> Etsy’de satılmış ama Order Hub’da '+GD_OLD+' günden uzun süredir tedarikçiye verilmemiş görünüyor'
+      +(nl?' (kargo son günü geçen: '+nl+')':'')+'. Tedarikçiye verdiysen siparişin durumunu ve maliyetini güncelle; vermediysen sipariş gecikiyor olabilir.</div>';}
+  h+='<details class="gd-eks"'+(open?' open':'')+'><summary><b>Eksikleri göster</b> <span class="chip r">'+E.n+'</span></summary>'
+    +'<p class="hint">Muhasebe için her Etsy satışının maliyeti burada olmalı. Düzelttikçe bu kart ve muhasebe CSV’si kendiliğinden güncellenir.</p>';
+  if(E.miss.length)h+='<h4>Maliyeti girilmemiş ('+E.miss.length+')</h4><p class="hint">Tedarikçiye verilmiş. Siparişi aç, Düzenle’den ürün ve kargo maliyetini yaz.</p>'
+    +list(E.miss,function(x){return '<li><span class="m"><span class="d">'+esc(gdDmy(x.day))+'</span><span class="no">'+no(x)+'</span><span class="chip">'+esc(gdStL(x.st))+'</span></span>'+btn(x)+'</li>';});
+  if(E.old.length)h+='<h4>Uzun süredir tedarikçiye verilmemiş ('+E.old.length+')</h4><p class="hint">Etsy’de satıldı, Order Hub’da hâlâ “yeni” ya da sorunlu. En eskisi üstte.</p>'
+    +list(E.old,function(x){return '<li><span class="m"><span class="d">'+esc(gdDmy(x.day))+'</span><span class="no">'+no(x)+'</span><span>'+x.age+' gündür</span>'
+      +(x.st!=='new'?'<span class="chip">'+esc(gdStL(x.st))+'</span>':'')+(x.late?'<span class="chip r">kargo günü geçti</span>':'')+'</span>'+btn(x)+'</li>';});
+  if(E.noHub.length)h+='<h4>Order Hub’da yok ('+E.noHub.length+')</h4><p class="hint">Etsy’de satıldı ama Order Hub’da bu numarada sipariş yok; Order Hub’dan önce ya da dışarıda işlenmiş olabilir. Maliyetini muhasebecine ayrıca bildir.</p>'
+    +list(E.noHub,function(x){return '<li><span class="m"><span class="d">'+esc(gdDmy(x.day))+'</span><span class="no">#'+esc(x.no)+'</span><span>'+esc(f(x.amt))+'</span></span></li>';});
+  if(E.noRid)h+='<p class="hint">'+E.noRid+' satış satırında sipariş numarası yok; Etsy’deki ödeme dökümünde kontrol et.</p>';
+  return h+'</details>';}
+/* kart: v101 kartına eksikler bölümü (kur notundan, tablodan ya da "Nasıl hesaplanıyor?"dan önce) */
+var __gdCard102=gdCard;
+gdCard=function(R,cur,G,C,fst,X){var h=__gdCard102.apply(this,arguments);
+  try{var c=S._yiCur||{},F=c.store&&S.fin&&S.fin[c.store],L=F&&F.snapshot&&F.snapshot.data&&F.snapshot.data.ledger;
+    if(!c.store||!Array.isArray(L)||!R)return h;
+    var E=gdEks(S.orders,L,c.store,R.year,Date.now());
+    var add=gdEksHTML(E,cur,!!S._gdEksO);if(!add)return h;
+    var mk=['<p class="hint" style="margin:0 0 8px">Kurlar yükleniyor…','<div class="box note" style="margin-bottom:10px">Günlük kurlar alınamadı','<div class="tscroll">','<details style="margin-top:10px"><summary><b>Nasıl hesaplanıyor?</b>'],i=-1;
+    mk.forEach(function(m){var j=h.indexOf(m);if(j>=0&&(i<0||j<i))i=j;});if(i<0)return h;
+    return h.slice(0,i)+add+h.slice(i);}catch(e){return h;}};
+/* liste açık mı: kullanıcının son seçimi (sayfa yeniden çizilince, ör. kurlar geç gelince, kapanmasın); aramadan gelince açık */
+try{document.addEventListener('toggle',function(e){var d=e&&e.target;if(d&&d.classList&&d.classList.contains('gd-eks'))S._gdEksO=!!d.open;},true);}catch(e){}
+
+/* ---------- menü, arama, harita, yenilik ---------- */
+var __gdEP=palPages;palPages=function(){var r=__gdEP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('alert'),label:'Eksik maliyetler (muhasebe): maliyeti girilmemiş, uzun süredir yeni, Order Hub’da olmayan siparişler',
+  kw:'eksik eksikler maliyet girilmemis maliyetsiz bekleyen yeni siparis tedarikci verilmemis order hub da yok etsy satis muhasebe kontrol',run:function(){S._gdEksO=true;goView('muhasebe');}});}catch(e){}return r;};
+var __gdEH=hrItems;hrItems=function(){var L=__gdEH.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Para'&&Array.isArray(x[1]);})[0]||L[0];
+  if(g&&Array.isArray(g[1]))g[1].push(['🧩','Eksik maliyetler','Muhasebe kartında “Eksikleri göster”: maliyeti girilmemiş, uzun süredir tedarikçiye verilmemiş ve Order Hub’da olmayan siparişler; her birini tek dokunuşla aç.',function(){S._gdEksO=true;goView('muhasebe');},'eksik maliyet bekleyen yeni siparis order hub da yok muhasebe']);}}catch(e){}return L;};
+try{OH_NEWS.push([102,'🧩','Muhasebe’de eksikler listesi','Ürün ve kargo maliyetleri kartında “Eksikleri göster”: maliyeti girilmemiş siparişler, Etsy’de satılıp uzun süredir tedarikçiye verilmemiş görünenler ve Order Hub’da hiç olmayan satışlar tek listede. Order Hub’dakileri “Aç” ile açıp düzeltebilirsin.','muhasebe']);}catch(e){}
 </script>
 </body>
 </html>
