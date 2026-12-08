@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-zICuAdsqKGqgkxBZlC0Ps76pQ/sya4j442qRiBi8rUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-vXyVBf6p4a5kInG/NEhpA+FZsjDPrzUxFeahQZcBJP4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -13348,6 +13348,427 @@ if(typeof rbSug==='function'){var __kvRS=rbSug;rbSug=function(){var L=__kvRS.app
 if(typeof bgNewsOk==='function'){var __kvNO=bgNewsOk;bgNewsOk=function(n){if(n&&n[5]==='s')return S.role==='student';return __kvNO.apply(this,arguments);};}
 try{OH_NEWS.push([74,'🔐','Verilerim','Ayarlar › 🔐 Verilerim: Order Hub’da senin hakkında ne var, kim görür, nerede durur. Verdiğin izinleri görürsün, verilerini tek dosyada indirirsin; KVKK haklarını ve hazır başvuru taslağını bulursun.','gizlilik','s'],
   [74,'🔐','KVKK sayfası','Ayarlar › 🔐 KVKK: yapılacaklar listesi, hub’ın gerçekte işlediği veriden üretilen aydınlatma metni taslağı, 30 günlük başvuru defteri ve öğrenci verisini dışa aktarma. Öğrenciler de Ayarlar › Verilerim’de kendi verilerini görür.','act:kvOpen']);}catch(e){}
+/* ================= v75 (08.12.2026): 📚 Soru bankası ================= */
+/* Araştırma 15 (md/ilerleme/hub/arastirma/15-soru-bankasi.md). Yeni başlayan öğrenci aynı soruları tekrar soruyordu; mentör her seferinde
+   baştan yazıyor, cevap yalnız o öğrencinin mesajlarında kalıyordu. Yardım merkezleri (Zendesk, Help Scout, Intercom): yazdıkça daralan arama,
+   cevabın altında 👍/👎, sonuç vermeyen aramalardan "eksik makale" listesi, soru yazarken benzer cevap önerisi (göndermeyi engellemeden).
+   1) Öğrenci › Topluluk › 📚 Soru bankası: Türkçe harf ve ek toleranslı arama, kategoriler, sabitlenenler üstte, 👍/👎;
+      👎 ya da sonuçsuz aramada "✉️ Mentörüne sor": soru Mesajlar'daki kutuya konur, gönderilmez.
+   2) Mesajlar: öğrenci yazarken bankadan en çok 3 benzer cevap (göndermeyi engellemez; ✕ ile kapanır).
+   3) Mentörlük › 📚 Soru bankası: ekle, düzenle, sabitle, sil; cevap başına 👍/👎; öğrencilerin sonuçsuz aramaları
+      (ad yok, kaç öğrencinin aradığı) ve son 60 günde cevaplanan mesajlardan "bankaya ekle". Mentör kaydedene kadar başlangıç seti görünür.
+   Veri: mentör verisinin resources dizisinde {kind:'sss',v:1,at,items:[{id,q,a,c,k,l,p,at}]} (en çok 80 cevap, 30 bin karakter).
+   Kaynaklar metni dizinin ilk öğesinde kalır. Kaynaklar düzenleyicisi diziyi baştan yazdığı için mSave sarılır ve banka korunur.
+   Yöneticinin cihazında son banka yedeği (oh_sb_bak): banka sunucudan kaybolursa "yedeği geri yükle".
+   Öğrencinin işaretleri ve son 10 sonuçsuz araması kendi 'yol' planında sb alanında: {r:{id:1|-1}, n:[{t,d}]}. Sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.sb-q{position:relative;min-width:0}
+.sb-q input{width:100%;box-sizing:border-box;font-size:16px;min-height:var(--tap);padding-left:40px}
+.sb-q .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.sb-cats{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+.sb-cats button{min-height:36px;padding:0 12px;border-radius:var(--pill);font-size:var(--f-s);background:var(--surface-3);color:var(--ink-2);border:1px solid transparent}
+.sb-cats button:hover{color:var(--ink)}
+.sb-cats button.on{background:var(--ink);color:var(--bg)}
+.sb-cats button small{opacity:.72;margin-left:5px;font-size:var(--f-xs)}
+@media (max-width:560px){.sb-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-right:-4px;scroll-snap-type:x proximity}
+  .sb-cats::-webkit-scrollbar{display:none}.sb-cats button{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}}
+.sb-gr{margin:18px 0 6px;font-size:var(--f-xs);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.sb-list{display:flex;flex-direction:column;gap:8px}
+.sb-it{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);min-width:0}
+.sb-it[open]{border-color:var(--line-3)}
+.sb-it>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;min-height:var(--tap);box-sizing:border-box;font-weight:650;line-height:1.4}
+.sb-it>summary::-webkit-details-marker{display:none}
+.sb-it>summary>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.sb-it>summary::after{content:'+';flex:0 0 auto;color:var(--mute);font-weight:700;font-size:18px;line-height:1.1}
+.sb-it[open]>summary::after{content:'−'}
+.sb-it>summary:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:var(--r)}
+.sb-a{padding:0 14px 10px;font-size:var(--f-m);line-height:1.6;overflow-wrap:anywhere}
+.sb-a ul{margin:6px 0;padding-left:20px}
+.sb-a li{margin:3px 0}
+.sb-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line-2)}
+.sb-foot .sp{flex:1 1 auto}
+.sb-rate{display:inline-flex;gap:6px;align-items:center}
+.sb-rate>span{font-size:var(--f-xs);color:var(--mute)}
+.sb-rate button{min-height:36px;min-width:44px;padding:0 10px}
+.sb-rate button.on{background:var(--acc-soft);border-color:var(--acc-text);color:var(--ink)}
+.sb-ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px dashed var(--line-3);font-size:var(--f-s);color:var(--ink-2)}
+.sb-none{text-align:center;padding:22px 14px;border:1px dashed var(--line-3);border-radius:var(--r);color:var(--ink-2);margin-top:6px;line-height:1.5}
+.sb-none b{display:block;color:var(--ink);font-size:var(--f-l);margin-bottom:4px}
+.sb-none .sb-btns{justify-content:center}
+.sb-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sb-sug{margin-top:10px;border:1px solid var(--line-3);border-radius:var(--r);background:var(--surface-2);padding:10px 12px}
+.sb-sug-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.sb-sug .hint{margin-top:8px}
+.sb-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sb-head h3{margin:0;min-width:0}
+.sb-head .chips2{display:flex;gap:6px;flex-wrap:wrap}
+.sb-meter{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;margin-top:12px}
+.sb-meter i{display:block;height:100%;background:var(--acc)}
+.sb-adm{list-style:none;margin:6px 0 0;padding:0}
+.sb-adm li{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:var(--f-s)}
+.sb-adm li:first-child{border-top:0}
+.sb-adm li>span{min-width:0;flex:1 1 220px;overflow-wrap:anywhere}
+.sb-adm li>span>small{display:block;color:var(--ink-2);font-size:var(--f-xs);margin-top:2px}
+.sb-form .f{display:block;margin-top:10px}
+.sb-form .f input,.sb-form .f textarea,.sb-form .f select{width:100%;box-sizing:border-box}
+.sb-form textarea{min-height:170px;font:inherit;line-height:1.5}
+.sb-form .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 10px}
+.sb-chk{display:flex;gap:8px;align-items:center;margin-top:12px;cursor:pointer;min-height:32px}
+.sb-chk input{width:20px;height:20px;min-height:0;margin:0}
+.sb-note{margin:12px 2px 0}
+`;document.head.appendChild(st);})();
+
+/* ---------- soru bankası hesapları (saf) ---------- */
+var SB_CATS=[['basla','🚀','Başlangıç'],['ilan','🏷️','İlan ve SEO'],['foto','📸','Fotoğraf'],['fiyat','💰','Fiyat ve ücretler'],['kargo','📦','Sipariş ve kargo'],
+  ['reklam','📣','Reklam ve pazarlama'],['kural','⚖️','Etsy kuralları'],['hub','🧭','Order Hub kullanımı'],['diger','💬','Diğer']];
+var SB_MAXN=80,SB_MAXC=30000,SB_MAXQ=200,SB_MAXA=1200,SB_MAXK=160,SB_MAXL=300,SB_MAXR=150,SB_MAXM=10;
+/* başlangıç seti: mentör kaydedene kadar öğrencilere bu görünür; menü yolları ve ders adları hub'daki gerçek adlar.
+   Etsy'nin değişebilen rakamları (ücret oranları) yazılmaz: Akademi dersine ve hesaplayıcıya yönlendirilir. */
+var SB_SEED=[
+ {id:'d1',c:'hub',p:true,q:'Order Hub’da bugün ne yapmalıyım?',k:'bugun gorev is yapilacak plan seri gunluk ne yapayim',
+  a:'Panom’u aç: ☀️ **Bugün** kartı senin durumuna göre günün işlerini sırayla gösterir (örneğin sipariş, ödev, haftalık rapor, yol haritası adımı, kısa ders).\n- Yaptığın işler kendiliğinden düşer; bazılarını “Yaptım” ile işaretlersin.\n- Her gün bir iş bitirirsen günlük serin büyür; haftada bir boş gün seriyi bozmaz.\n- Uzun vadeli sıra Koçluk › Yol haritası’nda.'},
+ {id:'d2',c:'hub',p:true,q:'Sorumu nereden sorarım?',k:'soru sor mesaj mentor yardim destek iletisim yazmak',
+  a:'Önce burada ara: mentörün sık gelen soruları bu bankada cevapladı. Bulamazsan **Mesajlar**’dan mentörüne yaz; cevap gelince bildirim alırsın.\n- Mesajlar’a yazarken bankadan benzer cevaplar önerilir; göndermek yine senin elinde.\n- Bir cevap işine yaramazsa 👎 ver: mentörün hangi cevabın eksik kaldığını görür.\n- Etsy kuralı sorularında son söz Etsy Yardım’ındır.'},
+ {id:'d3',c:'basla',q:'Etsy’de ilk ilanımı açmadan önce neleri hazırlamalıyım?',k:'baslangic acilis magaza kurulum hazirlik ilk adim yeni magaza acmak',
+  a:'Kısa liste:\n- Mağaza adı, logo, banner, Hakkında (About) metni ve mağaza politikaları\n- Ödeme, vergi ve kimlik doğrulaması\n- Gerçek işlem süresiyle kargo profili\n- İlk ilanlar için net fotoğraflar, doğru ölçüler ve özellikler\n\nKoçluk › Yol haritası bu adımları sırayla verir; Akademi’deki “İlk 30 gün: sırayla ne yapılır” dersi hafta hafta anlatır.'},
+ {id:'d4',c:'basla',q:'İlk satışım ne zaman gelir?',k:'ilk satis ilk siparis sabir sure zaman bekleme',
+  a:'Kesin bir süre yok: Etsy’de ilk satış çoğu mağazada birkaç hafta, bazen birkaç ay sürer. Düzenli çalışan mağaza zamanla öne çıkar.\n- İlan sayını düzenli artır ve her ilanı kurallara göre yaz.\n- Mağazam › Satış hunisi’nde ziyaret ve görüntüleme rakamlarını takip et.\n- Haftalık raporunu aksatma; mentörün gidişatı oradan görür.'},
+ {id:'d14',c:'basla',q:'Satışım yok; sorun nerede, nasıl anlarım?',k:'satis yok satis gelmiyor siparis gelmiyor ziyaret donusum huni istatistik trafik goruntulenme',
+  a:'Mağazam › Satış hunisi: Etsy › İstatistikler › son 30 gün rakamlarını gir (ziyaret, ilan görüntüleme, favori, sipariş). Hub zincirdeki en zayıf halkayı ve yapılacak işleri gösterir.\n- Ziyaret azsa sorun görünürlükte: başlık, etiket, ilan sayısı.\n- Ziyaret var ama satış yoksa kapak fotoğrafına, fiyata, kargo ücretine ve yorumlara bak.\n- 100 ziyaretin altında oranlar henüz anlamlı değil; önce trafik.'},
+ {id:'d5',c:'hub',q:'Haftalık raporu nasıl doldururum?',k:'rapor haftalik check in istatistik stats ciro',
+  a:'Koçluk › Haftalık rapor. Rakamları Etsy’de **Stats › son 7 gün**’den al: ciro, sipariş, ziyaret, aktif ilan; reklam veriyorsan harcamayı da yaz. Haftanın nasıl geçtiğini işaretle.\n- Cuma–Pazar arası o haftanın raporu yoksa sekmede hatırlatma çıkar.\n- Mentörünün yorumu aynı sayfada görünür.\n- 🔁 Haftalık rutin kartı 20 dakikalık kontrolü adım adım gösterir.'},
+ {id:'d6',c:'hub',q:'Ödevimi nasıl teslim ederim?',k:'odev teslim gonder yukle',
+  a:'Koçluk › Ödevler: ödevin altındaki kutuya ne yaptığını kısaca yaz, varsa bağlantı ekle (ilan, Drive, ekran görüntüsü) ve **📤 Teslim et**’e bas.\n- Mentörün onaylar ya da düzeltme ister; düzeltme istenirse aynı yerden yeniden teslim edersin.\n- Son günü olan ödevin yanında kalan gün yazar.'},
+ {id:'d7',c:'hub',q:'Mentörümle görüşme randevusu nasıl alırım?',k:'gorusme randevu toplanti call zoom saat takvim',
+  a:'Koçluk › Görüşmeler: mentörünün açtığı boş saatlerden birine dokun ve randevu iste; mentörün yanıtlayınca takviminde görünür.\n- Görüşmeden önce aynı sayfadaki 🎙️ Görüşmeye hazırlık kartını doldur: neler iyi gitti, nerede takıldın, soruların.\n- Hazırlık mesaj olarak gitmez; mentörün görüşme sekmesinde görür.'},
+ {id:'d8',c:'fiyat',q:'Bir üründen ne kadar kâr ederim?',k:'kar kazanc maliyet fiyat kesinti komisyon ucret marj hesap',
+  a:'Mağazam › Kâr hesaplama: liste fiyatını, ürün maliyetini, müşteriden aldığın ve gerçekte ödediğin kargoyu gir; Etsy kesintileri düşülmüş net kârı görürsün. Reklam payını ve sürekli indirimi de hesaba katabilirsin.\n- Kesinti oranları ülkene göre değişir; hesaplayıcıdaki “Etsy kesinti oranları” bölümünden kontrol et.\n- Akademi’deki “Bir satıştan ne kesilir? Etsy ücretleri” dersi kesintileri tek tek anlatır.'},
+ {id:'d9',c:'ilan',q:'İlan başlığı ve 13 etiketi nasıl yazarım?',k:'baslik etiket tag seo arama anahtar kelime title',
+  a:'Başlık ürün türüyle başlasın, ardından en ayırt edici 2-3 özellik gelsin; aynı kelimeyi tekrarlama.\n- 13 etiketin hepsini kullan; her biri en çok 20 karakter, çok kelimeli ve birbirinden farklı olsun.\n- Mağazam › İlan stüdyosu başlığı, etiketleri ve açıklamayı kurallara göre kontrol eder; hata ve uyarıları ayrı gösterir.\n- Akademi’deki “Başlık, 13 etiket ve özellikler” dersi örneklerle anlatır.'},
+ {id:'d10',c:'foto',q:'Ürün fotoğraflarında nelere dikkat etmeliyim?',k:'foto fotograf gorsel resim kapak cekim',
+  a:'- Kapak fotoğrafı ürünü net göstersin; üzerinde yazı, logo ya da kolaj olmasın.\n- Gerçek rengi, ölçeği ve malzemeyi gösteren kareler koy: yakın plan, detay, kullanımda.\n- Yapay zekâyla düzenlediğin görsel varsa açıklamada belirt.\n\nAkademi’deki “Fotoğraf seti ve kapak” dersi bir setin nasıl kurulacağını anlatır.'},
+ {id:'d11',c:'kargo',q:'Siparişim nerede, kargosu ne durumda?',k:'siparis kargo takip gecikme teslimat nerede nerde',
+  a:'Mağazam › Siparişlerim: her siparişin durumu ve takip numarası burada. Gecikme riski olan siparişleri Kokpit › Kargo radarı gösterir.\n- Bir siparişte sorun varsa Mesajlar’dan sipariş numarasıyla yaz.\n- Alıcıya yazacağın mesajlar için Kokpit › Mesaj şablonları’na bak.'},
+ {id:'d12',c:'reklam',q:'Etsy reklamlarını (Etsy Ads) ne zaman açmalıyım?',k:'reklam ads offsite butce roas tanitim',
+  a:'Önce ilanların sağlam olsun: iyi fotoğraf, doğru başlık ve etiket, rekabetçi fiyat. Reklam zayıf ilanı kurtarmaz.\n- Reklam veriyorsan rakamlarını Mağazam › Satış hunisi’ne gir: ROAS (reklam geliri ÷ harcama) 1’in altındaysa reklam zarar ettiriyor.\n- Bütçeyi ve hangi ürünlerin reklamda kalacağını mentörünle konuş.\n- Akademi’deki “Etsy Ads ve Offsite Ads” dersi iki reklam türünü anlatır.'},
+ {id:'d13',c:'kural',q:'Etsy’de neleri satamam, kuralları nereden öğrenirim?',k:'kural politika yasak telif marka yaratici standart creativity',l:'https://www.etsy.com/legal/sellers/',
+  a:'Akademi’deki “Ne satabilirim? Yaratıcılık Standartları” ve “İndirim, kupon ve fiyat kuralları” dersleri en sık yapılan hataları anlatır. Esas metin Etsy’nin satıcı politikası (aşağıdaki bağlantı).\n- Marka, karakter ya da telifli tasarım içeren ürün satma.\n- Emin olmadığın bir ürünü yayınlamadan önce mentörüne sor.'},
+ {id:'d15',c:'hub',q:'Hakkımda hangi veriler var, nasıl indiririm?',k:'veri verilerim gizlilik kvkk indir kisisel',
+  a:'Ayarlar › 🔐 Verilerim: hub’da senin hakkında ne tutulduğunu, kimin gördüğünü ve verdiğin izinleri gösterir. **Verilerimi indir** ile kopyanı tek dosyada alırsın; KVKK haklarını ve hazır başvuru taslağını da orada bulursun.'}];
+var SB_FOLD={'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u'};
+var SB_STOP=(function(){var o=Object.create(null);('ve ile bir bu su o da de mi mu ne nasil neden nicin icin gibi ama veya ya ki cok daha en her hangi hangisi kac '
+  +'ben sen biz siz benim senin bizim bana sana var yok olur olsun olarak ise nedir neler nelerdir nerede nereden nereye zaman kadar sey seyi bunu sunu onu '
+  +'acaba lazim gerek gerekir gerekiyor yapmaliyim yaparim yapabilirim yapilir edilir ederim in un yi yu ye ya te ta nin nun den dan ten tan le la yla yle '
+  +'ler lar si dir dur tir tur misin miyim mudur midir merhaba selam hocam hoca abi abla tesekkurler tesekkur lutfen rica istiyorum isterim istedim '
+  +'almak yapmak etmek olmak bilmiyorum anlamadim emin degilim').split(' ').forEach(function(w){if(w)o[w]=1;});return o;})();
+/* bankadaki sayıdan bağımsız hep zayıf sayılan kelimeler: bankanın tamamı zaten Etsy üzerine (etsy, etsyde, etsynin…) */
+var SB_WEAK=['etsy'];
+function sbCatOk(c){return SB_CATS.some(function(x){return x[0]===c;});}
+function sbCat(c){return SB_CATS.filter(function(x){return x[0]===c;})[0]||SB_CATS[SB_CATS.length-1];}
+function sbLine(v,n){return String(v==null?'':v).replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,n);}
+/* cevap metni: satır sonları kalır, en çok bir boş satır */
+function sbTxt(v,n){return String(v==null?'':v).replace(/\r\n?/g,'\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]+/g,' ').replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n')
+  .replace(/\n{3,}/g,'\n\n').trim().slice(0,n);}
+function sbUrl(u){u=sbLine(u,2000);return u.length<=SB_MAXL&&/^https:\/\/[^\s<>"'`]+$/i.test(u)?u:'';}
+function sbDay(d){d=String(d==null?'':d);if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;var t=Date.parse(d+'T00:00:00Z');return !isNaN(t)&&new Date(t).toISOString().slice(0,10)===d;}
+function sbDM(d){return sbDay(d)?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'—';}
+/* zaman damgası → Türkiye günü (UTC+3) */
+function sbTR(x){if(x==null||x==='')return '';var d=new Date(String(x));return isNaN(d.getTime())?'':new Date(d.getTime()+108e5).toISOString().slice(0,10);}
+function sbDT(x){return sbDM(sbTR(x));}
+function sbK(n){return String(Math.round((+n||0)/100)/10).replace('.',',');}
+function sbItem(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;
+  var id=String(x.id==null?'':x.id),q=sbLine(x.q,SB_MAXQ),a=sbTxt(x.a,SB_MAXA),at=String(x.at==null?'':x.at).slice(0,30);
+  if(!/^[a-z0-9]{1,24}$/.test(id)||q.length<2||a.length<2)return null;if(at&&isNaN(Date.parse(at)))at='';
+  return {id:id,q:q,a:a,c:sbCatOk(x.c)?x.c:'diger',k:sbLine(x.k,SB_MAXK),l:sbUrl(x.l),p:x.p===true,at:at};}
+function sbItems(L){var o=[],seen=Object.create(null);(Array.isArray(L)?L.slice(0,300):[]).forEach(function(x){var it=sbItem(x);if(it&&!seen[it.id]){seen[it.id]=1;o.push(it);}});return o.slice(0,SB_MAXN);}
+function sbIsBank(x){return !!x&&typeof x==='object'&&!Array.isArray(x)&&x.kind==='sss';}
+function sbFind(R){R=Array.isArray(R)?R:[];for(var i=0;i<R.length;i++)if(sbIsBank(R[i]))return R[i];return null;}
+function sbMake(items,at){return {kind:'sss',v:1,at:String(at==null?'':at).slice(0,30),items:sbItems(items)};}
+function sbSize(x){try{return JSON.stringify(x).length;}catch(e){return 0;}}
+/* görünen banka: kaydedilmişse o, yoksa başlangıç seti */
+function sbBankOf(R){var el=sbFind(R);return el?{items:sbItems(el.items),dflt:false,at:String(el.at||'').slice(0,30)}:{items:sbItems(SB_SEED),dflt:true,at:''};}
+/* resources'ın yeni hâli: banka dışındaki öğeler yerinde (Kaynaklar metni 0. sırada), banka sonda */
+function sbResWith(R,el){var o=(Array.isArray(R)?R:[]).filter(function(x){return !sbIsBank(x);});if(el)o.push(el);return o;}
+/* Kaynaklar düzenleyicisi diziyi baştan yazar: içinde banka yoksa mevcut banka eklenir */
+function sbKeep(R,cur){R=Array.isArray(R)?R.slice():[];if(cur&&!R.some(sbIsBank))R.push(cur);return R;}
+
+/* arama: Türkçe harfler katlanır, dolgu kelimeler atılır, ekler tanınır */
+function sbFold(s){var t=String(s==null?'':s);try{t=t.toLocaleLowerCase('tr');}catch(e){t=t.toLowerCase();}
+  t=t.replace(/[çğıöşüâîû]/g,function(c){return SB_FOLD[c];});try{t=t.normalize('NFD').replace(/[̀-ͯ]/g,'');}catch(e){}
+  return t.replace(/[^a-z0-9]+/g,' ').trim();}
+function sbToks(s){var o=[],seen=Object.create(null);sbFold(s).split(' ').forEach(function(w){if(w.length<2||SB_STOP[w]||seen[w])return;seen[w]=1;o.push(w);});return o;}
+/* aynı kelime ya da ekli hâli (ilan ~ ilanimi, ucret ~ ucretleri); 3 harfli kökte ek ünlüyle başlamalı (kar ~ kari, kar ≠ kargo) */
+function sbHit(a,b){if(a===b)return true;var s=a.length<=b.length?a:b,l=s===a?b:a;if(l.indexOf(s)!==0)return false;
+  if(s.length>=4)return true;return s.length===3&&/[aeiou]/.test(l.charAt(3));}
+function sbIn(L,t){for(var i=0;i<L.length;i++)if(sbHit(t,L[i]))return true;return false;}
+/* puan: soru ya da eş anlamlıda geçen kelime 3, cevapta ya da kategoride 1; bankanın yarısından çoğunda geçen kelime ve SB_WEAK (etsy) 0,3 sayılır.
+   3+ kelimelik aramada kelimelerin en az üçte biri tutmalı; aramanın tamamı soruda geçerse +4. o.min 3: en az bir kelime soruda ya da eş anlamlıda */
+function sbSearch(items,query,o){o=o||{};var Q=sbToks(query).slice(0,12),fq=sbFold(query);if(!Q.length)return [];
+  var P=(items||[]).map(function(it){return {it:it,q:sbToks(it.q+' '+it.k),a:sbToks(it.a),c:sbToks(sbCat(it.c)[2]),f:' '+sbFold(it.q)+' '};});
+  var N=P.length,df=Object.create(null);Q.forEach(function(t){df[t]=P.filter(function(p){return sbIn(p.q,t)||sbIn(p.a,t)||sbIn(p.c,t);}).length;});
+  var com=function(t){return SB_WEAK.some(function(w){return sbHit(w,t);})||(N>=6&&df[t]*2>N);},allc=Q.every(com),R=[];
+  P.forEach(function(p){var sc=0,m=0,rare=0;
+    Q.forEach(function(t){var v=sbIn(p.q,t)?3:(sbIn(p.a,t)||sbIn(p.c,t))?1:0;if(!v)return;m++;if(!com(t))rare++;sc+=v*(com(t)&&!allc?0.3:1);});
+    if(!m||(!rare&&!allc))return;if(Q.length>=3&&m*3<Q.length)return;
+    if(fq.length>=5&&p.f.indexOf(' '+fq)>=0)sc+=4;
+    if(sc<(o.min||1))return;R.push({it:p.it,sc:Math.round(sc*10)/10,m:m});});
+  R.sort(function(a,b){return b.sc-a.sc||b.m-a.m||(b.it.p?1:0)-(a.it.p?1:0)||a.it.q.length-b.it.q.length;});
+  return R.slice(0,o.max||50);}
+
+/* öğrencinin planı: r = {id: 1|-1} (en çok 150), n = son 10 sonuçsuz arama [{t,d}] */
+function sbNormP(x){var d={r:{},n:[]};if(!x||typeof x!=='object'||Array.isArray(x))return d;
+  var r=x.r&&typeof x.r==='object'&&!Array.isArray(x.r)?x.r:{},ks=Object.keys(r).filter(function(k){return /^[a-z0-9]{1,24}$/.test(k)&&(r[k]===1||r[k]===-1);});
+  ks.slice(-SB_MAXR).forEach(function(k){d.r[k]=r[k];});
+  (Array.isArray(x.n)?x.n.slice(-40):[]).forEach(function(e){if(!e||typeof e!=='object'||Array.isArray(e))return;var t=sbLine(e.t,80);if(t&&sbDay(e.d))d.n.push({t:t,d:String(e.d)});});
+  d.n=d.n.slice(-SB_MAXM);return d;}
+/* sonuçsuz arama kaydı: aynı gün yazmaya devam edilen ifade son kaydın yerine geçer (uzun olan kalır); listede olan ifade tekrar yazılmaz */
+function sbMiss(X,q,day){X=sbNormP(X);var t=sbLine(q,80),f=sbFold(t);if(f.length<3||!sbDay(day))return X;
+  var L=X.n,last=L[L.length-1];
+  if(last&&last.d===day){var lf=sbFold(last.t);if(f.indexOf(lf)===0||lf.indexOf(f)===0){if(f.length>lf.length)last.t=t;return X;}}
+  if(L.some(function(e){return sbFold(e.t)===f;}))return X;
+  L.push({t:t,d:day});X.n=L.slice(-SB_MAXM);return X;}
+/* 👍/👎: aynı işarete yeniden basmak kaldırır */
+function sbRateSet(X,id,v){X=sbNormP(X);id=String(id==null?'':id);if(!/^[a-z0-9]{1,24}$/.test(id)||(v!==1&&v!==-1))return X;
+  var was=Object.prototype.hasOwnProperty.call(X.r,id)?X.r[id]:0;delete X.r[id];if(was!==v)X.r[id]=v;
+  var ks=Object.keys(X.r);if(ks.length>SB_MAXR)ks.slice(0,ks.length-SB_MAXR).forEach(function(k){delete X.r[k];});return X;}
+/* mentör özeti (planlar adsız dizi): cevap başına 👍/👎, sonuçsuz aramalar (kaç öğrenci aradı; artık güçlü bir cevabı var mı) */
+function sbAgg(plans,items){var rate=Object.create(null),gaps=Object.create(null);
+  (Array.isArray(plans)?plans:[]).forEach(function(P){if(!P||typeof P!=='object')return;var X=sbNormP(P.sb),mine=Object.create(null);
+    Object.keys(X.r).forEach(function(id){var o=rate[id]||(rate[id]={u:0,d:0});if(X.r[id]>0)o.u++;else o.d++;});
+    X.n.forEach(function(e){var f=sbFold(e.t);if(!f||mine[f])return;mine[f]=1;var g=gaps[f]||(gaps[f]={t:e.t,n:0,d:''});g.n++;if(e.d>g.d){g.d=e.d;g.t=e.t;}});});
+  var G=Object.keys(gaps).map(function(f){var g=gaps[f];return {t:g.t,n:g.n,d:g.d,ok:sbSearch(items||[],g.t,{min:3,max:1}).length>0};});
+  G.sort(function(a,b){return (a.ok?1:0)-(b.ok?1:0)||b.n-a.n||(a.d<b.d?1:a.d>b.d?-1:0)||(a.t<b.t?-1:a.t>b.t?1:0);});
+  return {rate:rate,gaps:G};}
+/* mesajlardan aday: öğrencinin sorusu + ondan sonraki ilk mentör cevabı; yeni önce */
+function sbFromChat(L,since){var o=[];L=Array.isArray(L)?L:[];
+  for(var i=0;i<L.length;i++){var x=L[i];if(!x||x.from!=='s'||!x.text)continue;if(since&&String(x.at||'')<since)continue;
+    var a='';for(var j=i+1;j<L.length;j++){if(L[j]&&L[j].from==='m'&&L[j].text){a=String(L[j].text);break;}}
+    if(a)o.push({at:String(x.at||''),q:sbLine(x.text,SB_MAXQ),a:sbTxt(a,SB_MAXA)});}
+  return o.reverse();}
+
+/* ---------- soru bankası çizimi ---------- */
+function sbRes(){return (S.mentor&&S.mentor.resources)||[];}
+function sbBank(){return sbBankOf(sbRes());}
+function sbGetP(){var P=null;try{P=HSY.get();}catch(e){}return sbNormP(P&&P.sb);}
+function sbPutP(X){try{var P=HSY.get();P.sb=sbNormP(X);HSY.save(P);return true;}catch(e){return false;}}
+function sbNewId(){return 's'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);}
+function sbKeepY(){var y=window.scrollY||0;return Promise.resolve(render()).then(function(){try{window.scrollTo(0,y);}catch(e){}});}
+function sbScrollTo(id,focus){setTimeout(function(){var e=document.getElementById(id);if(e)try{e.scrollIntoView({behavior:'smooth',block:'start'});}catch(x){}
+  var f=focus&&document.getElementById(focus);if(f)try{f.focus({preventScroll:true});}catch(x){}},60);}
+function sbCatBtns(items,cat){var n=Object.create(null);items.forEach(function(it){n[it.c]=(n[it.c]||0)+1;});
+  return '<button type="button" class="'+(cat?'':'on')+'" data-a="sbCat" data-k="" aria-pressed="'+(!cat)+'">Tümü<small>'+items.length+'</small></button>'
+    +SB_CATS.filter(function(c){return n[c[0]];}).map(function(c){var on=cat===c[0];return '<button type="button" class="'+(on?'on':'')+'" data-a="sbCat" data-k="'+c[0]+'" aria-pressed="'+on+'">'+c[1]+' '+esc(c[2])+'<small>'+n[c[0]]+'</small></button>';}).join('');}
+/* tek cevap: o.X öğrencinin işaretleri (👍/👎 düğmeleri), o.mini Mesajlar önerisi, o.open açık */
+function sbItemHTML(it,o){o=o||{};var X=o.X,v=X&&Object.prototype.hasOwnProperty.call(X.r,it.id)?X.r[it.id]:0,c=sbCat(it.c),id=esc(it.id);
+  var h='<details class="sb-it" data-sb="'+id+'"'+(o.open?' open':'')+'><summary><span>'+(it.p?'📌 ':'')+esc(it.q)+'</span></summary><div class="sb-a">'+md(it.a)
+    +(it.l?'<p style="margin:8px 0 0"><a class="linkbtn" href="'+su(it.l)+'" target="_blank" rel="noopener">Kaynağı aç '+ic('ext','sm')+'</a></p>':'')+'</div>'
+    +'<div class="sb-foot"><span class="chip">'+c[1]+' '+esc(c[2])+'</span><span class="sp"></span>';
+  if(o.mini)h+='<button type="button" class="sm" data-a="sbGo" data-id="'+id+'">📚 Soru bankasında aç</button>';
+  else if(X)h+='<span class="sb-rate" role="group" aria-label="Bu cevap işine yaradı mı?"><span>İşine yaradı mı?</span>'
+    +'<button type="button" class="sm'+(v>0?' on':'')+'" data-a="sbRate" data-id="'+id+'" data-v="1" aria-pressed="'+(v>0)+'" aria-label="Evet, işime yaradı">👍</button>'
+    +'<button type="button" class="sm'+(v<0?' on':'')+'" data-a="sbRate" data-id="'+id+'" data-v="-1" aria-pressed="'+(v<0)+'" aria-label="Hayır, işime yaramadı">👎</button></span>';
+  h+='</div>';
+  if(X&&!o.mini&&v<0)h+='<div class="sb-ask"><span>İşine yaramadıysa sorunu mentörüne yaz.</span><button type="button" class="sm pri" data-a="sbAsk" data-id="'+id+'">✉️ Mentörüne sor</button></div>';
+  return h+'</details>';}
+function sbAskBox(t,s){return '<div class="sb-none" role="status"><b>'+t+'</b>'+s+'<div class="sb-btns"><button type="button" class="pri" data-a="sbAsk">✉️ Mentörüne sor</button></div></div>';}
+function sbListHTML(items,q,cat,X){
+  if(!items.length)return sbAskBox('Soru bankası henüz boş','Mentörün cevap ekleyince burada görünür. O zamana kadar sorunu Mesajlar’dan sorabilirsin.');
+  var L=cat?items.filter(function(it){return it.c===cat;}):items;
+  if(sbToks(q).length){var R=sbSearch(L,q);
+    if(!R.length)return sbAskBox('Bu aramayla cevap bulunamadı','Başka kelimelerle dene'+(cat?' ya da “Tümü”nü seç':'')+'. Bulamazsan aramanı Mesajlar’daki kutuya koyarız; göndermek senin elinde.');
+    return '<div class="hint" role="status" style="margin:10px 0 8px">'+R.length+' cevap bulundu</div><div class="sb-list">'+R.map(function(r,i){return sbItemHTML(r.it,{X:X,open:i===0&&R.length<=3});}).join('')+'</div>'
+      +(X?'<div class="sb-ask" style="border:0;padding:12px 2px 0"><span>Aradığın bunlar değil mi?</span><button type="button" class="sm" data-a="sbAsk">✉️ Mentörüne sor</button></div>':'');}
+  var pin=L.filter(function(it){return it.p;}),rest=L.filter(function(it){return !it.p;}),h='';
+  if(pin.length)h+='<div class="sb-gr">📌 Sabitlenenler</div><div class="sb-list">'+pin.map(function(it){return sbItemHTML(it,{X:X});}).join('')+'</div>';
+  SB_CATS.forEach(function(c){var G=rest.filter(function(it){return it.c===c[0];});if(G.length)h+='<div class="sb-gr">'+c[1]+' '+esc(c[2])+'</div><div class="sb-list">'+G.map(function(it){return sbItemHTML(it,{X:X});}).join('')+'</div>';});
+  return h||'<div class="sb-none"><b>Bu kategoride cevap yok</b></div>';}
+function sbNewN(){try{var t=seenAt('sss');if(!t)return 0;return sbBank().items.filter(function(it){return it.at&&it.at>t;}).length;}catch(e){return 0;}}
+
+/* ---------- öğrenci: Topluluk › 📚 Soru bankası ---------- */
+function sbStuHTML(){var B=sbBank(),X=sbGetP(),q=String(S.sbQ||''),cat=sbCatOk(S.sbCat)?S.sbCat:'';
+  var h=vhead('📚 Soru bankası','Mentörünün sık sorulan sorulara hazır cevapları. Ara ya da kategoriye göz at; cevabını bulamazsan mentörüne sor.')+subtabsHTML();
+  h+='<div class="card"><div class="sb-q">'+ic('search')+'<input id="sb_q" type="search" data-i="sbQ" autocomplete="off" enterkeyhint="search" maxlength="120" placeholder="Ne soracaktın? Örn. Etsy ücreti, kargo, ilk ilan" aria-label="Soru bankasında ara" value="'+esc(q)+'"></div>'
+    +'<div class="sb-cats" role="group" aria-label="Kategoriler">'+sbCatBtns(B.items,cat)+'</div><div id="sb_res">'+sbListHTML(B.items,q,cat,X)+'</div></div>';
+  h+='<p class="hint sb-note">👍 / 👎 işaretlerin ve sonuç vermeyen son '+SB_MAXM+' araman kendi planında durur. Mentörün eksik cevapları bulmak için bunları Mentörlük › Soru bankası’nda adın yazılmadan, toplu sayı olarak görür.</p>';
+  setTimeout(function(){try{if(S.view==='sss'&&S.role==='student'){store.set(seenKey('sss'),new Date().toISOString());S._shell=null;drawShell();}}catch(e){}},1200);
+  try{HSY.once(['sss']);}catch(e){}
+  return h;}
+INP.sbQ=function(x){if(!x)return;S.sbQ=String(x.value||'').slice(0,120);var el=document.getElementById('sb_res'),cat=sbCatOk(S.sbCat)?S.sbCat:'';
+  if(el)el.innerHTML=sbListHTML(sbBank().items,S.sbQ,cat,S.role==='student'?sbGetP():null);
+  clearTimeout(S._sbMT);if(S.role!=='student')return;var q=S.sbQ;
+  S._sbMT=setTimeout(function(){if(S.view!=='sss'||S.role!=='student'||S.sbQ!==q||!sbToks(q).length)return;
+    if(sbSearch(sbBank().items,q,{min:3}).length)return;var t=q;try{if(typeof rbScrub==='function')t=rbScrub(q);}catch(e){}
+    sbPutP(sbMiss(sbGetP(),t,trToday()));},1800);};
+ACT.sbCat=function(x){var k=x&&x.dataset?String(x.dataset.k||''):'';S.sbCat=sbCatOk(k)?k:'';
+  sbKeepY().then(function(){var b=document.querySelector('.sb-cats button.on'),p=b&&b.parentNode;   /* dar ekranda kayan satır: seçili düğme görünür kalsın */
+    if(p&&p.scrollWidth>p.clientWidth+2)try{p.scrollLeft=Math.max(0,b.getBoundingClientRect().left-p.getBoundingClientRect().left-16);}catch(e){}});};
+ACT.sbRate=function(x){if(S.role!=='student'||!x)return;var id=String(x.dataset.id||''),v=x.dataset.v==='1'?1:-1,X=sbRateSet(sbGetP(),id,v);
+  if(!sbPutP(X)){toast('Kaydedilemedi','err');return;}
+  var it=sbBank().items.filter(function(y){return y.id===id;})[0],d=x.closest('details');if(it&&d){var op=d.open;d.outerHTML=sbItemHTML(it,{X:X,open:op});}
+  var r=Object.prototype.hasOwnProperty.call(X.r,id)?X.r[id]:0;toast(r>0?'Teşekkürler 👍':r<0?'Not edildi: mentörün bu cevabın eksik kaldığını görür':'İşaret kaldırıldı');};
+/* soruyu Mesajlar'daki kutuya koyar; göndermez */
+ACT.sbAsk=function(x){if(S.role!=='student')return;var id=x&&x.dataset?String(x.dataset.id||''):'',it=id?sbBank().items.filter(function(y){return y.id===id;})[0]:null,q=sbLine(S.sbQ,120);
+  S.sbDraft=(it?'Soru bankasındaki “'+it.q+'” cevabı sorumu karşılamadı. Sorum: ':q).slice(0,600);S.view='sQa';S.cur=null;
+  Promise.resolve(render()).then(sbFill);try{window.scrollTo(0,0);}catch(e){}};
+function sbFill(){var d=S.sbDraft,el=document.getElementById('ch_t');S.sbDraft=null;if(!el||S.view!=='sQa')return;
+  if(d){el.value=d;el.rows=Math.min(8,Math.max(2,Math.ceil(d.length/60)));}
+  try{el.focus();el.setSelectionRange(el.value.length,el.value.length);el.scrollIntoView({block:'center'});}catch(e){}
+  toast(d?'Sorun kutuda: tamamla, sonra Gönder’e bas':'Sorunu yaz, sonra Gönder’e bas');}
+function sbOpen(id){try{closeModal();}catch(e){}S.sbQ='';S.sbCat='';S.view='sss';S.cur=null;
+  Promise.resolve(render()).then(function(){if(!id)return;var d=document.querySelector('details[data-sb="'+id+'"]');if(d){d.open=true;try{d.scrollIntoView({block:'center'});}catch(e){}}});
+  try{window.scrollTo(0,0);}catch(e){}}
+ACT.sbGo=function(x){var id=x&&x.dataset?String(x.dataset.id||''):'';if(!/^[a-z0-9]{1,24}$/.test(id))id='';if(S.role==='student')sbOpen(id);};
+ACT.sbRb=function(){try{if(typeof rbClose==='function')rbClose();}catch(e){}if(S.role==='student')sbOpen('');};
+
+/* ---------- Mesajlar: yazarken benzer cevaplar (göndermeyi engellemez) ---------- */
+document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='ch_t'||S.role!=='student'||S.view!=='sQa')return;clearTimeout(S._sbSugT);S._sbSugT=setTimeout(sbSugPaint,350);});
+function sbSugPaint(){var el=document.getElementById('ch_t'),box=document.getElementById('sb_sug');
+  if(!el||S.view!=='sQa'||S.role!=='student'){if(box)box.remove();return;}
+  var v=String(el.value||''),R=(S.sbSugOff||sbFold(v).length<8)?[]:sbSearch(sbBank().items,v,{min:3,max:3});
+  if(!R.length){if(box)box.remove();return;}
+  if(!box){var ci=el.closest('.chatin');if(!ci||!ci.parentNode)return;box=document.createElement('div');box.id='sb_sug';box.className='sb-sug';
+    box.setAttribute('role','region');box.setAttribute('aria-label','Soru bankasından öneriler');ci.parentNode.insertBefore(box,ci.nextSibling);}
+  var key=R.map(function(r){return r.it.id;}).join(',');if(box.getAttribute('data-k')===key)return;box.setAttribute('data-k',key);
+  box.innerHTML='<div class="sb-sug-h"><b>📚 Soru bankasında benzer cevaplar</b><button type="button" class="sm ghost" data-a="sbSugX" aria-label="Önerileri kapat">✕</button></div>'
+    +'<div class="sb-list">'+R.map(function(r){return sbItemHTML(r.it,{mini:true});}).join('')+'</div><div class="hint">Cevap işine yaramazsa mesajını yine gönderebilirsin.</div>';}
+ACT.sbSugX=function(){S.sbSugOff=true;var b=document.getElementById('sb_sug');if(b)b.remove();};
+
+/* ---------- yönetici: Mentörlük › 📚 Soru bankası ---------- */
+function sbBak(el){if(S.role!=='admin'||!sbIsBank(el)||!Array.isArray(el.items)||!el.items.length)return;
+  try{var o=store.get('oh_sb_bak')||'';if(o){try{var p=JSON.parse(o);if(p&&JSON.stringify(p.el)===JSON.stringify(el))return;}catch(e){}}
+    store.set('oh_sb_bak',JSON.stringify({at:new Date().toISOString(),el:el}));}catch(e){}}
+function sbBakGet(){try{var o=JSON.parse(store.get('oh_sb_bak')||'null');if(o&&sbIsBank(o.el)&&sbItems(o.el.items).length)return o;}catch(e){}return null;}
+function sbPeekPlans(){var M=S.hsPeek||{};return Object.keys(M).map(function(k){var e=M[k];return e&&e.P?e.P:null;}).filter(Boolean);}
+async function sbStore(L,msg){if(S.role!=='admin')return false;if(S._sbBusy){toast('Kaydediliyor…');return false;}
+  if(L.length>SB_MAXN){oops('Banka dolu: en çok '+SB_MAXN+' cevap. Eskileri sil.');return false;}
+  var el=sbMake(L,new Date().toISOString());if(sbSize(el)>SB_MAXC){oops('Banka dolu: '+(SB_MAXC/1000)+' bin karakter sınırı. Uzun cevapları kısalt ya da eskileri sil.');return false;}
+  S._sbBusy=1;var ok=false;try{ok=await mSave('resources.save',{resources:sbResWith(sbRes(),el)});}finally{S._sbBusy=0;}
+  if(ok){sbBak(sbFind(sbRes()));if(msg)toast(msg);}return ok;}
+function sbFormHTML(F){return '<div class="card sb-form" id="sb_form"><h3>'+(F.id?'✏️ Cevabı düzenle':'＋ Yeni cevap')+'</h3>'
+    +'<label class="f">Soru (öğrencinin soracağı gibi)<input id="sb_fq" maxlength="'+SB_MAXQ+'" autocomplete="off" value="'+esc(F.q)+'" placeholder="Örn. Etsy bir satıştan ne kadar keser?"></label>'
+    +'<label class="f">Cevap<textarea id="sb_fa" rows="8" maxlength="'+SB_MAXA+'" placeholder="Kısa ve adım adım. “- ” ile başlayan satır madde olur; **kalın** yazılabilir.">'+esc(F.a)+'</textarea></label>'
+    +'<div class="two"><label class="f">Kategori<select id="sb_fc">'+SB_CATS.map(function(c){return '<option value="'+c[0]+'"'+(F.c===c[0]?' selected':'')+'>'+c[1]+' '+esc(c[2])+'</option>';}).join('')+'</select></label>'
+    +'<label class="f">Eş anlamlılar, yazım hataları<input id="sb_fk" maxlength="'+SB_MAXK+'" autocomplete="off" value="'+esc(F.k)+'" placeholder="komisyon, kesinti, ucret"></label></div>'
+    +'<label class="f">Bağlantı (isteğe bağlı, https://)<input id="sb_fl" type="url" inputmode="url" maxlength="'+SB_MAXL+'" autocomplete="off" value="'+esc(F.l)+'"></label>'
+    +'<label class="sb-chk"><input type="checkbox" id="sb_fp"'+(F.p?' checked':'')+'> <span>📌 Üstte sabitle</span></label>'
+    +'<div class="sb-btns"><button type="button" class="pri" data-a="sbSave">💾 Kaydet</button><button type="button" data-a="sbCancel">Vazgeç</button></div>'
+    +'<p class="hint" style="margin-top:10px">Kaydedince bütün öğrenciler görür. Arama soruyu, eş anlamlıları ve cevabı tarar; Türkçe ekleri tanır (ilan, ilanımı, ilanlar).</p></div>';}
+function sbAdmHTML(){var R=sbRes(),B=sbBankOf(R),el=sbFind(R),items=B.items,F=S.sbForm,ok=(+S.ek||0)>=7,A=sbAgg(sbPeekPlans(),items),bak=B.dflt?sbBakGet():null;
+  var sz=sbSize(el||sbMake(items,'')),pc=Math.min(100,Math.round(sz*100/SB_MAXC)),have=Object.create(null);items.forEach(function(it){have[it.id]=1;});
+  var miss=B.dflt?[]:sbItems(SB_SEED).filter(function(d){return !have[d.id];});
+  if(!B.dflt)sbBak(el);
+  setTimeout(async function(){var ch=false;try{ch=await hsPeekBoth(false);}catch(e){}var ae=document.activeElement;
+    if(ch&&S.view==='mentor'&&!S.mSid&&S.mPanel==='sss'&&!S.sbForm&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))sbKeepY();},40);
+  var h='';
+  if(bak)h+='<div class="box note" style="margin-bottom:12px">⚠️ Sunucuda soru bankası yok ama bu cihazda '+sbItems(bak.el.items).length+' cevaplık bir yedek var ('+esc(sbDT(bak.at))+'). Başka bir cihazdaki eski sürüm Kaynaklar’ı kaydederken bankayı silmiş olabilir. <button type="button" class="sm pri" data-a="sbRestore">↺ Yedeği geri yükle</button></div>';
+  h+='<div class="cols"><div>';
+  h+='<div class="card" id="sb_top"><div class="sb-head"><h3>📚 Soru bankası</h3><span class="chips2"><span class="chip">'+items.length+' cevap</span>'+(B.dflt?'<span class="chip y">başlangıç seti</span>':'')+'</span></div>'
+    +'<p class="hint" style="margin-top:8px">'+(B.dflt?'Öğrenciler şu an hazır başlangıç setini görüyor (hub kullanımı ve Etsy temelleri). İlk kaydında set senin bankana kopyalanır; sonra istediğini değiştirir ya da silersin.'
+      :'Öğrenciler Topluluk › 📚 Soru bankası’nda arar; Mesajlar’a yazarken benzer cevaplar önerilir.')+' Banka bütün öğrencilere açık: ad, mağaza adı ya da sipariş numarası yazma.</p>'
+    +'<div class="sb-meter" role="img" aria-label="Banka doluluğu yüzde '+pc+'"><i style="width:'+pc+'%"></i></div>'
+    +'<div class="hint" style="margin-top:4px">'+sbK(sz)+' / '+(SB_MAXC/1000)+' bin karakter · '+items.length+'/'+SB_MAXN+' cevap</div>'
+    +'<div class="sb-btns"><button type="button" class="pri" data-a="sbNew">'+ic('plus')+' Yeni cevap</button>'+(miss.length?'<button type="button" data-a="sbSeed">Başlangıç setinden ekle ('+miss.length+')</button>':'')+'</div></div>';
+  if(F)h+=sbFormHTML(F);
+  h+='<div class="card" id="sb_all"><div class="sb-head"><h3>📋 Cevaplar</h3></div>';
+  if(!items.length)h+='<div class="hint" style="margin-top:6px">Banka boş. “Yeni cevap” ile ekle'+(miss.length?' ya da başlangıç setini geri getir':'')+'.</div>';
+  SB_CATS.forEach(function(c){var L=items.filter(function(it){return it.c===c[0];});if(!L.length)return;
+    h+='<div class="sb-gr">'+c[1]+' '+esc(c[2])+'</div><ul class="sb-adm">'+L.map(function(it){var r=A.rate[it.id]||{u:0,d:0},id=esc(it.id);
+      return '<li><span><b>'+(it.p?'📌 ':'')+esc(it.q)+'</b><small>'+(r.u||r.d?'👍 '+r.u+' · 👎 '+r.d:'henüz işaret yok')+(it.at?' · '+esc(sbDT(it.at)):'')+'</small></span>'
+        +'<button type="button" class="sm" data-a="sbEdit" data-id="'+id+'" aria-label="Düzenle">'+ic('edit','sm')+'</button>'
+        +'<button type="button" class="sm" data-a="sbPin" data-id="'+id+'" aria-label="'+(it.p?'Sabitlemeyi kaldır':'Üstte sabitle')+'" aria-pressed="'+it.p+'">📌</button>'
+        +'<button type="button" class="sm" data-a="sbDel" data-id="'+id+'" aria-label="Sil">'+ic('trash','sm')+'</button></li>';}).join('')+'</ul>';});
+  h+='</div></div><div>';
+  var G=A.gaps.filter(function(g){return !g.ok;}),Gok=A.gaps.length-G.length;
+  var neg=items.map(function(it){var r=A.rate[it.id];return {it:it,u:r?r.u:0,d:r?r.d:0};}).filter(function(o){return o.d>0;}).sort(function(a,b){return b.d-a.d||a.u-b.u;});
+  h+='<div class="card" id="sb_gap"><div class="sb-head"><h3>🔎 Eksik cevaplar</h3>'+(G.length?'<span class="chip y">'+G.length+'</span>':'')+'</div>';
+  if(!ok)h+='<p class="hint" style="margin-top:8px">Öğrenci işaretleri sunucu eki v7 ile okunur.</p>';
+  else{h+='<p class="hint" style="margin-top:8px">Öğrencilerin sonuç bulamadığı aramalar ve 👎 alan cevaplar. Kimin aradığı yazılmaz; sayı, o ifadeyi arayan öğrenci sayısıdır.</p>'
+      +(G.length?'<ul class="sb-adm">'+G.slice(0,15).map(function(g){return '<li><span><b>“'+esc(g.t)+'”</b><small>'+g.n+' öğrenci · son '+esc(sbDM(g.d))+'</small></span><button type="button" class="sm" data-a="sbFromGap" data-q="'+esc(g.t)+'">'+ic('plus','sm')+' Cevap yaz</button></li>';}).join('')+'</ul>'
+        :'<div class="hint" style="margin-top:6px">Sonuçsuz arama yok.</div>')
+      +(Gok?'<div class="hint" style="margin-top:6px">'+Gok+' arama artık bir cevap buluyor.</div>':'')
+      +(neg.length?'<div class="sb-gr">👎 alan cevaplar</div><ul class="sb-adm">'+neg.slice(0,10).map(function(o){return '<li><span><b>'+esc(o.it.q)+'</b><small>👎 '+o.d+' · 👍 '+o.u+'</small></span><button type="button" class="sm" data-a="sbEdit" data-id="'+esc(o.it.id)+'">'+ic('edit','sm')+' Düzenle</button></li>';}).join('')+'</ul>':'');}
+  h+='</div>';
+  var since=new Date(Date.now()-60*864e5).toISOString(),MQ=[];
+  ((S.mentor&&S.mentor.students)||[]).forEach(function(s){if(!s||!s.id||s.status==='archived')return;var L=[];try{L=chatItems(s);}catch(e){}
+    sbFromChat(L,since).forEach(function(m){MQ.push({sid:s.id,at:m.at,q:m.q,a:m.a});});});
+  MQ.sort(function(a,b){return a.at<b.at?1:a.at>b.at?-1:0;});
+  h+='<div class="card" id="sb_msg"><h3>💬 Mesajlardan bankaya</h3><p class="hint" style="margin-top:8px">Son 60 günde cevapladığın öğrenci soruları. Sık gelen bir soruyu bir kez bankaya koy; kaydetmeden önce kişisel bilgileri çıkar.</p>'
+    +(MQ.length?'<ul class="sb-adm">'+MQ.slice(0,8).map(function(m){return '<li><span><b>'+esc(m.q.length>120?m.q.slice(0,117)+'…':m.q)+'</b><small>'+esc(sbDT(m.at))+' · cevabın: '+esc(m.a.length>90?m.a.slice(0,87)+'…':m.a)+'</small></span>'
+        +'<button type="button" class="sm" data-a="sbFromMsg" data-sid="'+esc(m.sid)+'" data-at="'+esc(m.at)+'">📚 Bankaya ekle</button></li>';}).join('')+'</ul>'
+      :'<div class="hint" style="margin-top:6px">Son 60 günde cevaplanmış soru yok.</div>')+'</div>';
+  h+='</div></div>';
+  return h;}
+function sbFormRead(){var g=function(id){var e=document.getElementById(id);return e?String(e.value||''):'';},p=document.getElementById('sb_fp');
+  return {q:g('sb_fq'),a:g('sb_fa'),c:g('sb_fc'),k:g('sb_fk'),l:g('sb_fl'),p:!!(p&&p.checked)};}
+function sbFormOpen(F,focus){S.sbForm=F;Promise.resolve(render()).then(function(){sbScrollTo('sb_form',focus);});}
+ACT.sbNew=function(){if(S.role!=='admin')return;sbFormOpen({id:'',q:'',a:'',c:'basla',k:'',l:'',p:false},'sb_fq');};
+ACT.sbEdit=function(x){if(S.role!=='admin')return;var id=String((x&&x.dataset&&x.dataset.id)||''),it=sbBank().items.filter(function(y){return y.id===id;})[0];if(!it)return;
+  sbFormOpen({id:it.id,q:it.q,a:it.a,c:it.c,k:it.k,l:it.l,p:it.p},'sb_fa');};
+ACT.sbCancel=function(){S.sbForm=null;sbKeepY();};
+ACT.sbFromGap=function(x){if(S.role!=='admin')return;sbFormOpen({id:'',q:sbLine((x&&x.dataset&&x.dataset.q)||'',SB_MAXQ),a:'',c:'diger',k:'',l:'',p:false},'sb_fa');};
+ACT.sbFromMsg=function(x){if(S.role!=='admin'||!x)return;var sid=String(x.dataset.sid||''),at=String(x.dataset.at||''),s=((S.mentor&&S.mentor.students)||[]).filter(function(z){return z&&z.id===sid;})[0];if(!s)return;
+  var m=sbFromChat(chatItems(s),'').filter(function(y){return y.at===at;})[0];if(!m)return;
+  sbFormOpen({id:'',q:m.q,a:m.a,c:'diger',k:'',l:'',p:false},'sb_fq');toast('Forma kondu: kişisel bilgileri çıkar, sonra kaydet');};
+ACT.sbSave=async function(x){if(S.role!=='admin'||!S.sbForm)return;var f=sbFormRead(),id=S.sbForm.id;
+  if(sbLine(f.q,SB_MAXQ).length<5){oops('Soruyu yaz (en az 5 karakter)');return;}
+  if(sbTxt(f.a,SB_MAXA).length<10){oops('Cevabı yaz (en az 10 karakter)');return;}
+  if(f.l.trim()&&!sbUrl(f.l)){oops('Bağlantı https:// ile başlamalı');return;}
+  var it=sbItem({id:id||sbNewId(),q:f.q,a:f.a,c:f.c,k:f.k,l:f.l,p:f.p,at:new Date().toISOString()});if(!it){oops('Kaydedilemedi');return;}
+  var L=sbBank().items.slice(),i=L.map(function(y){return y.id;}).indexOf(it.id);if(i>=0)L[i]=it;else L.push(it);
+  if(x)x.disabled=true;var done=false;try{done=await sbStore(L,i>=0?'Cevap güncellendi':'Cevap eklendi · öğrenciler görüyor');}finally{if(x)x.disabled=false;}
+  if(done){S.sbForm=null;sbKeepY();}};
+ACT.sbPin=async function(x){if(S.role!=='admin')return;var id=String((x&&x.dataset&&x.dataset.id)||''),L=sbBank().items.slice(),it=L.filter(function(y){return y.id===id;})[0];if(!it)return;
+  it.p=!it.p;if(await sbStore(L,it.p?'Üstte sabitlendi':'Sabitleme kaldırıldı'))sbKeepY();};
+ACT.sbDel=async function(x){if(S.role!=='admin')return;var id=String((x&&x.dataset&&x.dataset.id)||''),B=sbBank(),it=B.items.filter(function(y){return y.id===id;})[0];if(!it)return;
+  if(!await ask('“'+it.q+'” bankadan silinsin mi?',{yes:'Sil',danger:true,hint:'Öğrenciler bu cevabı artık göremez.'}))return;
+  if(await sbStore(B.items.filter(function(y){return y.id!==id;}),'Silindi')){if(S.sbForm&&S.sbForm.id===id)S.sbForm=null;sbKeepY();}};
+ACT.sbSeed=async function(){if(S.role!=='admin')return;var B=sbBank(),have=Object.create(null);B.items.forEach(function(y){have[y.id]=1;});
+  var add=sbItems(SB_SEED).filter(function(d){return !have[d.id];});if(!add.length)return;
+  if(await sbStore(B.items.concat(add),add.length+' başlangıç cevabı eklendi'))sbKeepY();};
+ACT.sbRestore=async function(){if(S.role!=='admin')return;var b=sbBakGet();if(!b)return;var L=sbItems(b.el.items);
+  if(!await ask('Yedekteki '+L.length+' cevap sunucuya geri yüklensin mi?',{yes:'Geri yükle'}))return;
+  if(await sbStore(L,'Yedek geri yüklendi'))sbKeepY();};
+ACT.sbOpen=function(){if(S.role!=='admin')return;S.mSid=null;S.mPanel='sss';goView('mentor');};
+
+/* Kaynaklar düzenleyicisi resources dizisini baştan yazar: bankayı koru */
+var __sbMS=mSave;mSave=async function(action,p){
+  if(action==='resources.save'&&S.role==='admin'){try{var cur=sbFind(sbRes());if(cur){p=p||{};var R0=Array.isArray(p.resources)?p.resources:[],R=sbKeep(R0,cur);if(R.length!==R0.length)p=Object.assign({},p,{resources:R});}}catch(e){}}
+  return __sbMS.call(this,action,p);};
+
+/* ---------- Mentörlük sekmesi ---------- */
+function sbTabBtn(on){var n=0;try{n=sbAgg(sbPeekPlans(),sbBank().items).gaps.filter(function(g){return !g.ok;}).length;}catch(e){}
+  return '<button class="'+(on?'on':'')+'" data-act="mPanel" data-p="sss">📚 Soru bankası'+(n?'<span class="bd">'+n+'</span>':'')+'</button>';}
+var __sbVM=VIEW.mentor;VIEW.mentor=async function(){
+  var mine=S.role==='admin'&&S.mPanel==='sss'&&!S.mSid,h=await __sbVM.apply(this,arguments);
+  try{if(S.role!=='admin'||S.mSid||typeof h!=='string')return h;var i=h.indexOf('<div class="subtabs">'),j=i>=0?h.indexOf('</div>',i):-1;if(j<0)return h;
+    if(mine)return h.slice(0,j)+sbTabBtn(true)+'</div>'+sbAdmHTML();
+    return h.slice(0,j)+sbTabBtn(false)+h.slice(j);}catch(e){try{console.warn('Soru bankası',e);}catch(e2){}return h;}};
+
+/* ---------- menü, arama, harita, robot, yenilikler ---------- */
+VIEW.sss=async function(){if(S.role!=='student')return '';try{await loadMentor();}catch(e){}return sbStuHTML();};
+try{if(!STU_VIEWS.includes('sss'))STU_VIEWS.push('sss');}catch(e){}
+var __sbVV=validView;validView=function(v){if(v==='sss')return S.role==='student';return __sbVV.apply(this,arguments);};
+var __sbSO=spaceOf;spaceOf=function(v){if(v==='sss'&&S.role==='student')return 'club';return __sbSO.apply(this,arguments);};
+var __sbST=subTabs;subTabs=function(sp){var r=__sbST.apply(this,arguments);try{if(sp==='club'&&S.role==='student'&&!r.some(function(x){return x[0]==='sss';}))r=r.concat([['sss','📚 Soru bankası',sbNewN()]]);}catch(e){}return r;};
+var __sbNB=navBadge;navBadge=function(id){var r=__sbNB.apply(this,arguments);try{if(id==='club'&&S.role==='student'){var n=sbNewN();if(n)r=[(+r[0]||0)+n,r[1]];}}catch(e){}return r;};
+var __sbPP=palPages;palPages=function(){var r=__sbPP.apply(this,arguments);try{
+  if(S.role==='student'){r.push({k:'page',ic:ic('help'),label:'Soru bankası (mentörünün hazır cevapları)',kw:'soru bankasi sss sik sorulan sorular cevap yardim',run:function(){sbOpen('');}});
+    sbBank().items.forEach(function(it){r.push({k:'page',ic:ic('help'),label:'📚 '+it.q,kw:sbFold(it.k+' '+sbCat(it.c)[2]+' soru bankasi'),run:function(){sbOpen(it.id);}});});}
+  else if(S.role==='admin')r.push({k:'page',ic:ic('help'),label:'Soru bankası (Mentörlük: hazır cevaplar, eksik cevaplar)',kw:'soru bankasi sss sik sorulan cevap eksik arama mentor',run:function(){ACT.sbOpen();}});}catch(e){}return r;};
+var __sbHR=hrItems;hrItems=function(){var L=__sbHR.apply(this,arguments);try{if(L&&L[0]&&Array.isArray(L[0][1])){
+    if(S.role==='student')L[0][1].push(['📚','Soru bankası','Topluluk › 📚 Soru bankası: mentörünün sık sorulan sorulara hazır cevapları; ara, 👍/👎 ver, bulamazsan mentörüne sor.',function(){sbOpen('');},'soru bankasi sss sik sorulan cevap']);
+    else if(S.role==='admin')L[0][1].push(['📚','Soru bankası','Mentörlük › 📚 Soru bankası: sık gelen soruların cevapları, eksik cevaplar (sonuçsuz aramalar, 👎) ve Mesajlar’dan bankaya ekleme.',function(){ACT.sbOpen();},'soru bankasi sss sik sorulan cevap eksik']);}}catch(e){}return L;};
+if(typeof rbSug==='function'){var __sbRS=rbSug;rbSug=function(){var L=__sbRS.apply(this,arguments);try{var q='';
+    if(S.role==='student'&&S.view==='sss')q='Etsy’ye yeni başlayanlar en sık hangi hataları yapar?';
+    else if(S.role==='admin'&&S.view==='mentor'&&!S.mSid&&S.mPanel==='sss')q='Yeni başlayan öğrencinin sık sorduğu bir soruyu kısa ve net nasıl cevaplarım?';
+    if(q)L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}catch(e){}return L;};}
+/* robot kurulmamışken öğrenciye soru bankasını göster */
+if(typeof rbEmpty==='function'){var __sbRE=rbEmpty;rbEmpty=function(){var h=__sbRE.apply(this,arguments);try{
+    if(S.role==='student'&&typeof RB!=='undefined'&&RB.st&&!RB.st.key&&typeof h==='string'&&/<\/div>$/.test(h))
+      h=h.replace(/<\/div>$/,'<p style="margin-top:10px">Bu arada mentörünün hazır cevaplarına bakabilirsin.</p><div class="kv"><button type="button" data-a="sbRb">📚 Soru bankası</button></div></div>');}catch(e){}return h;};}
+try{if(typeof KV_PARTS!=='undefined'&&!KV_PARTS.some(function(x){return x[0]==='sb';}))KV_PARTS.push(['sb','📚','Soru bankası işaretlerin ve sonuçsuz aramaların']);}catch(e){}
+try{OH_NEWS.push([75,'📚','Soru bankası','Topluluk › 📚 Soru bankası: mentörünün sık sorulan sorulara hazır cevapları. Ara, kategoriye göz at, 👍/👎 ver; bulamazsan sorunu tek dokunuşla Mesajlar’a taşı. Mesajlar’a yazarken de benzer cevaplar önerilir.','sss','s'],
+  [75,'📚','Soru bankası','Mentörlük › 📚 Soru bankası: sık gelen soruları bir kez cevapla, öğrenciler arasın. Sonuç vermeyen aramalar ve 👎 alan cevaplar “Eksik cevaplar”da; cevapladığın mesajları tek dokunuşla bankaya koyarsın. Sen kaydedene kadar öğrenciler hazır başlangıç setini görür.','act:sbOpen']);}catch(e){}
 </script>
 </body>
 </html>
