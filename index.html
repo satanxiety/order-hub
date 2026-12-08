@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-L5zcctMgJl9u0livSmANhJADEtzoXhKfq+Q/IDjZnC8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-UrT0Vr2TRi2eiOT9xlF6RXSVbE5v5vngp/sg7mdJyXc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -14179,6 +14179,616 @@ if(typeof rbSug==='function'){var __cdRS=rbSug;rbSug=function(){var L=__cdRS.app
 try{if(typeof KV_PARTS!=='undefined'&&!KV_PARTS.some(function(x){return x[0]==='cd';}))KV_PARTS.push(['cd','🎤','Canlı ders katılım işaretlerin ve soruların']);}catch(e){}
 try{OH_NEWS.push([76,'🎤','Canlı dersler','Topluluk › 🎤 Canlı dersler: mentörünün grup dersleri. Katılacağını işaretle, sorunu önceden bırak (istersen adın anılmadan), Google Takvim’e ya da 1 saat önce uyaran telefon takvimine ekle. Ders saati gelince “Derse katıl” öne çıkar; kaçırırsan kaydı ve notları burada.','cd','s'],
   [76,'🎤','Canlı dersler','Mentörlük › 🎤 Canlı dersler: haftalık grup dersi ya da soru-cevap aç. Kaç öğrencinin katılacağını ve önceden bırakılan soruları görürsün; bir soruyu tek dokunuşla soru bankasına taşırsın. Ders bitince kayıt bağlantısını ve notları ekle. Dersler takvimde de görünür.','act:cdOpen']);}catch(e){}
+/* ================= v77 (08.12.2026): 📸 Fotoğraf kontrolü ================= */
+/* Araştırma 17 (md/ilerleme/hub/arastirma/17-fotograf-kontrolu.md). Etsy Yardım "Requirements and Best Practices for Images":
+   ilk fotoğraf yatay ya da kare; kısa kenar 2000 px ve üstü önerilir, ilk fotoğraf 635 px'ten küçükse aramada geride kalabilir;
+   1 MB üstü dosyanın yüklemesi yarıda kalabilir; sRGB (CMYK baskı içindir); saydam PNG ve hareketli GIF desteklenmez (saydam alan siyah görünür);
+   karanlık, bulanık ya da kolaj ana fotoğraf aramada geride kalabilir; her ilanda ürünün düzenlenmemiş, gerçek ortamda en az bir fotoğrafı;
+   yapay zekâ düzenlemesi açıklamada belirtilir. Seller Handbook (Ağustos 2025): ilan başına en çok 20 fotoğraf. Video: en çok 2, 3–15 sn,
+   en çok 100 MB, en az 500 px (1080 ideal), ses kaldırılır.
+   1) Mağazam › Fotoğraf kontrolü (öğrenci) ve Ürünler › Fotoğraf kontrolü (yönetici): fotoğraflar seçilir ya da sürüklenir, hiçbir yere
+      yüklenmez; tarayıcıda okunur. Her kare: biçim, boyut, renk profili, konum bilgisi (GPS), saydamlık, ışık, netlik; kapakta yön, kolaj
+      ve küçük resim kırpımları (kare, dikey, yatay; yaklaşık). Set: kare sayısı (hub önerisi 8+), düzenlenmemiş gerçek fotoğraf, yapay zekâ
+      notu, 1 MB üstü dosyalar, neredeyse aynı kareler, karışık yön, eksik açılar (öğrencinin seçtiği rollere göre), video.
+   2) "Etsy’ye hazır kopya": kısa kenar en çok 2000 px (büyütme yok), JPG, ~1 MB, sRGB, konum bilgisi yok, saydam alan beyaz; tek tek ya da
+      sıra ve rol adıyla tek .zip (sıkıştırmasız; JPG zaten sıkışık).
+   3) Sonuç özeti (fotoğraf değil) öğrencinin 'yol' planında ft alanında: {e:[{id,d,l,n,v,x,o,c,u,a,m}]} en çok 12 kayıt, 3000 karakter.
+      Mentör haftalık özette ve denetim formunun "Kapak fotoğrafı" başlığında görür. Bugün kartı: 30 günde bir kontrol; kırmızı uyarı varsa
+      14 gün "düzelt ve yeniden kontrol et". Sunucu değişmez. Hub'ın CSP'si media-src vermediği için video oynatılmaz; süre MP4/MOV'un
+      moov › mvhd kutusundan okunur. */
+(function(){var st=document.createElement('style');st.textContent=`
+.ft-drop{border:2px dashed var(--line-3);border-radius:var(--r);background:var(--surface);padding:28px 16px;text-align:center;line-height:1.5;transition:border-color .15s,background .15s}
+.ft-drop.on{border-color:var(--acc);background:var(--acc-soft)}
+.ft-drop .ft-big{font-size:42px;line-height:1}
+.ft-drop>b{display:block;font-size:var(--f-l);margin:8px 0 4px}
+.ft-drop .hint{max-width:48ch;margin:0 auto}
+.ft-pick{position:relative;cursor:pointer;overflow:hidden}
+.ft-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;min-height:0;margin:0;padding:0}
+.ft-pick:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+label.linkbtn.ft-pick.ft-main{background:var(--acc);color:var(--on-acc);border-color:transparent;font-weight:700;min-height:44px;padding:0 18px}
+.ft-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.ft-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ft-head h3{margin:0;min-width:0}
+.ft-cnt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ft-prog{height:6px;border-radius:var(--pill);background:var(--surface-3);overflow:hidden;margin-top:10px}
+.ft-prog i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.ft-list{list-style:none;margin:10px 0 0;padding:0}
+.ft-list li{position:relative;padding:6px 0 6px 18px;border-top:1px solid var(--line);font-size:var(--f-s);line-height:1.45;overflow-wrap:anywhere}
+.ft-list li:first-child{border-top:0}
+.ft-list li::before{content:'';position:absolute;left:2px;top:12px;width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.ft-list li.r::before{background:var(--red)}
+.ft-list li.y::before{background:var(--amber)}
+.ft-list li.g::before{background:var(--green)}
+.ft-list li.i::before{background:var(--blue)}
+.ft-list li b{font-weight:650}
+.ft-sm li{font-size:var(--f-xs);padding:4px 0 4px 15px}
+.ft-sm li::before{top:9px;width:8px;height:8px}
+.ft-f{display:block;margin-top:12px}
+.ft-f input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font-size:16px}
+.ft-gap{margin-top:14px}
+.ft-cv{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:10px}
+@media (max-width:640px){.ft-cv{grid-template-columns:minmax(0,1fr)}}
+.ft-cvm{margin:0;border-radius:12px;overflow:hidden;background:var(--surface-3);display:flex;align-items:center;justify-content:center;min-height:120px}
+.ft-cvm img{display:block;max-width:100%;max-height:340px;object-fit:contain}
+.ft-crops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.ft-crops figure{margin:0;text-align:center;min-width:0}
+.ft-cr{border-radius:10px;overflow:hidden;background:var(--surface-3);border:2px solid transparent;max-width:100%}
+.ft-cr img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.ft-cr.cut{border-color:var(--amber)}
+.ft-crops figcaption{font-size:var(--f-xs);color:var(--ink-2);margin-top:4px}
+.ft-crops figcaption b{color:var(--amber)}
+.ft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;margin-top:14px}
+.ft-it{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:12px;display:flex;gap:12px;min-width:0}
+.ft-it.bad{border-color:var(--red)}
+.ft-th{position:relative;flex:0 0 96px;width:96px;height:96px;border-radius:10px;overflow:hidden;background:var(--surface-3);display:flex;align-items:center;justify-content:center;font-size:28px}
+.ft-th img{width:100%;height:100%;object-fit:contain}
+.ft-no{position:absolute;left:5px;top:5px;min-width:22px;height:22px;padding:0 6px;border-radius:var(--pill);background:rgba(0,0,0,.62);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.ft-no.cv{background:var(--acc);color:var(--on-acc)}
+.ft-bd{flex:1 1 auto;min-width:0}
+.ft-nm{font-weight:650;font-size:var(--f-s);overflow-wrap:anywhere}
+.ft-nm small{display:block;font-weight:400;color:var(--ink-2);margin-top:2px}
+.ft-ctl{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.ft-ctl select{width:100%;min-height:38px;font-size:16px;box-sizing:border-box}
+.ft-chk{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:34px;font-size:var(--f-s)}
+.ft-chk input{width:18px;height:18px;min-height:0;margin:0;flex:none}
+.ft-vid{padding:10px 0;border-top:1px solid var(--line)}
+.ft-vid:first-of-type{border-top:0}
+.ft-vid b{overflow-wrap:anywhere;min-width:0}
+.ft-hist{list-style:none;margin:8px 0 0;padding:0}
+.ft-hist li{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:var(--f-s)}
+.ft-hist li:first-child{border-top:0}
+.ft-hist li>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.ft-rules>summary{cursor:pointer;font-weight:650;min-height:40px;display:flex;align-items:center}
+.ft-rules ul{margin:8px 0;padding-left:20px;line-height:1.55}
+.ft-rules li{margin:3px 0}
+`;document.head.appendChild(st);})();
+
+/* ---------- fotoğraf hesapları (saf) ---------- */
+var FT_MAXF=20,FT_MAXV=2,FT_MIN=635,FT_REC=2000,FT_MB=1e6,FT_VMB=1e8,FT_VMIN=3,FT_VMAX=15,FT_VPX=500,FT_VHD=1080,FT_SET=8,
+    FT_AN=1024,FT_TH=360,FT_KEEP=12,FT_MAXB=3000,FT_DARK=130,FT_DIM=145,FT_BLUR=50,FT_SOFT=150,FT_DUP=5,FT_BUSY=0.04;
+/* eşikler 08.12.2026'da 1165 gerçek ilan ve tedarik fotoğrafıyla ayarlandı (v77/kalibre.py, Edge ile karşılaştırma):
+   FT_DARK / FT_DIM en parlak %2'nin eşiği: gerçek fotoğraflarda en az 139 (koyu renkli ürünler dahil), yarı karartılınca en çok 127.
+   FT_BLUR / FT_SOFT netlik (1024 px, Chromium): gerçek fotoğraflarda en az ~200; σ=2 px bulanıkta en çok 42, σ=1 px'te ortası ~105.
+   FT_DUP: aynı ilandaki 3976 farklı kare çiftinin en yakını 6; aynı kare bulanık ya da karanlık olunca en çok 4.
+   FT_BUSY: çerçeve kenarındaki (%3) kenar yoğunluğu; aksesuarlı sahne kapaklarında 0,042-0,22, düz fonlu ürün fotoğraflarında çoğunlukla 0-0,03.
+   Kalabalık sahnede konu kutusu sahnenin tamamını tutar, kırpım yorumu yapılmaz (önizlemeler yine görünür). */
+var FT_ID=/^f[a-z0-9]{4,14}$/,FT_DAY=/^\d{4}-\d{2}-\d{2}$/;
+/* rol: kare ne gösteriyor (kapak her zaman 1. fotoğraf) */
+var FT_ROLES=[['olcek','📏','Ölçek / boyut'],['detay','🔍','Yakın / detay'],['uzak','🖼️','Bütün / uzak'],['kullanim','🧍','Kullanımda / model'],
+  ['malzeme','🧵','Malzeme / kalite'],['varyasyon','🎨','Renk / seçenek'],['bilgi','📋','Bilgi görseli (ölçü, bakım)'],['paket','🎁','Paket / hediye'],['arka','↩️','Arka / yan']];
+/* setin önerilen açıları (Etsy çalışanı, eRank, Alura ve hub'ın 8 kareli seti) */
+var FT_WANT=[[['kullanim'],'🧍 kullanımda ya da modelde'],[['detay'],'🔍 yakın detay'],[['uzak'],'🖼️ bütün görünüm'],[['olcek','bilgi'],'📏 ölçek ya da ölçü görseli'],
+  [['malzeme'],'🧵 malzeme ve kalite'],[['paket'],'🎁 paket ya da hediye sahnesi']];
+/* küçük resim kırpımları: Etsy oranı yazmıyor; kare 1:1, dikey 4:5, yatay 4:3 yaklaşık */
+var FT_CROPS=[['kare','Kare',1],['dikey','Dikey',0.8],['yatay','Yatay',4/3]];
+var FT_IMG={jpg:1,png:1,gif:1,svg:1,heic:1};
+var FT_VOK={mp4:1,mov:1,flv:1,avi:1,'3gp':1,mpeg:1};
+var FT_KN={jpg:'JPG',png:'PNG',gif:'GIF',svg:'SVG',heic:'HEIC',webp:'WebP',avif:'AVIF',bmp:'BMP',tiff:'TIFF',mp4:'MP4',mov:'MOV',flv:'FLV',avi:'AVI','3gp':'3GP',mpeg:'MPEG'};
+var FT_CF={p:'kapak dikey',s:'kapak 635 px altı',b:'kapak bulanık olabilir',k:'kapak karanlık',g:'kapak kolaj olabilir',e:'ürün küçük resimde kesilebilir'};
+function ftLine(s,n){s=String(s==null?'':s).replace(/[\u0000-\u001f\u007f​-‏‪-‮⁦-⁩]/g,' ').replace(/\s+/g,' ').trim();
+  return s.length>n?s.slice(0,n-1).trim()+'…':s;}
+function ftRole(r){r=String(r||'');return FT_ROLES.some(function(x){return x[0]===r;})?r:'';}
+function ftSize(b){b=+b||0;if(b<999500)return Math.max(1,Math.round(b/1000))+' KB';return (b/1e6).toFixed(b<9995000?2:1).replace('.',',')+' MB';}
+function ftSec(s){return String(Math.round(s*10)/10).replace('.',',')+' sn';}
+function ftDM(d){var M=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],p=String(d||'').split('-');return p.length===3&&M[+p[1]-1]?(+p[2])+' '+M[+p[1]-1]:'';}
+function ftDiff(a,b){var A=Date.parse(a+'T00:00:00Z'),B=Date.parse(b+'T00:00:00Z');return isFinite(A)&&isFinite(B)?Math.round((B-A)/864e5):null;}
+function ftSlug(s){var m={'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','Ç':'c','Ğ':'g','İ':'i','Ö':'o','Ş':'s','Ü':'u'};
+  return String(s||'').replace(/[çğıöşüÇĞİÖŞÜ]/g,function(c){return m[c];}).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40).replace(/-+$/,'');}
+function ftName(k,role,cov){return (k<9?'0':'')+(k+1)+'-'+(cov?'kapak':(ftRole(role)||'foto'))+'.jpg';}
+
+/* bayt okuma */
+function ftU16(u,i,le){return le?(u[i]|(u[i+1]<<8)):((u[i]<<8)|u[i+1]);}
+function ftU32(u,i,le){return le?((u[i]|(u[i+1]<<8)|(u[i+2]<<16))+u[i+3]*16777216):(u[i]*16777216+((u[i+1]<<16)|(u[i+2]<<8)|u[i+3]));}
+function ftStr(u,i,n){var s='';for(var k=0;k<n&&i+k<u.length;k++)s+=String.fromCharCode(u[i+k]);return s;}
+/* biçim: dosyanın ilk baytlarından (uzantıya güvenilmez) */
+function ftSniff(u){if(!u||u.length<4)return '?';
+  if(u[0]===0xFF&&u[1]===0xD8&&u[2]===0xFF)return 'jpg';
+  if(u[0]===0x89&&ftStr(u,1,3)==='PNG')return 'png';
+  var h6=ftStr(u,0,6);if(h6==='GIF87a'||h6==='GIF89a')return 'gif';
+  var h4=ftStr(u,0,4);
+  if(h4==='RIFF'){var r=ftStr(u,8,4);if(r==='WEBP')return 'webp';if(r==='AVI ')return 'avi';}
+  if(u.length>=12&&ftStr(u,4,4)==='ftyp'){var sz=Math.min(ftU32(u,0),u.length,96),B=[];for(var i=8;i+4<=sz;i+=4){if(i!==12)B.push(ftStr(u,i,4));}
+    if(B.some(function(b){return b==='avif'||b==='avis';}))return 'avif';
+    if(B.some(function(b){return /^(heic|heix|hevc|hevx|heim|heis|hevm|hevs|mif1|msf1)$/.test(b);}))return 'heic';
+    if(B[0]==='qt  ')return 'mov';if(/^3g/.test(B[0]||''))return '3gp';return 'mp4';}
+  if(u.length>=8&&/^(moov|mdat|wide|free|skip)$/.test(ftStr(u,4,4)))return 'mov';
+  if(ftStr(u,0,3)==='FLV')return 'flv';
+  if(u[0]===0&&u[1]===0&&u[2]===1&&(u[3]===0xBA||u[3]===0xB3))return 'mpeg';
+  if(u[0]===0x42&&u[1]===0x4D)return 'bmp';
+  if(h4==='II*\u0000'||h4==='MM\u0000*')return 'tiff';
+  var t=ftStr(u,0,Math.min(u.length,300)).replace(/^ï»¿/,'').replace(/^\s+/,'');if(/^<(\?xml|svg|!--)/i.test(t)&&/<svg/i.test(t))return 'svg';
+  return '?';}
+function ftExtKind(n){var e=(String(n||'').toLowerCase().match(/\.([a-z0-9]{2,5})$/)||[])[1]||'';
+  var M={jpg:'jpg',jpeg:'jpg',jpe:'jpg',png:'png',gif:'gif',webp:'webp',heic:'heic',heif:'heic',avif:'avif',bmp:'bmp',tif:'tiff',tiff:'tiff',svg:'svg',
+    mp4:'mp4',m4v:'mp4',mov:'mov',qt:'mov','3gp':'3gp','3g2':'3gp',flv:'flv',avi:'avi',mpeg:'mpeg',mpg:'mpeg'};return M[e]||'?';}
+/* JPEG: EXIF'te GPS (enlem ya da boylam sıfırdan farklı), ICC profil adı, CMYK (SOF'ta 4 bileşen) */
+function ftJpeg(u){var o={cmyk:false,gps:false,icc:''},icc=[],i=2,n=u.length,guard=0;
+  while(i+4<=n&&guard++<400){if(u[i]!==0xFF)break;var m=u[i+1];if(m===0xFF){i++;continue;}
+    if(m===0xD8||m===0x01||(m>=0xD0&&m<=0xD7)){i+=2;continue;}
+    if(m===0xD9||m===0xDA)break;
+    var L=ftU16(u,i+2),s=i+4,e=i+2+L;if(L<2||e>n)break;
+    if(m===0xE1&&ftStr(u,s,6)==='Exif\u0000\u0000'){try{if(ftExifGps(u,s+6,e))o.gps=true;}catch(x){}}
+    else if(m===0xE2&&e-s>14&&ftStr(u,s,12)==='ICC_PROFILE\u0000')icc.push([u[s+12],u.subarray(s+14,e)]);
+    else if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC&&e-s>=6)o.cmyk=u[s+5]===4;
+    i=e;}
+  if(icc.length){icc.sort(function(a,b){return a[0]-b[0];});var tot=icc.reduce(function(t,c){return t+c[1].length;},0),buf=new Uint8Array(tot),p=0;
+    icc.forEach(function(c){buf.set(c[1],p);p+=c[1].length;});o.icc=ftIccName(buf);}
+  return o;}
+function ftExifGps(u,t,end){var bo=ftStr(u,t,2),le=bo==='II';if(!le&&bo!=='MM')return false;if(ftU16(u,t+2,le)!==42)return false;
+  var ifd=t+ftU32(u,t+4,le);if(ifd+2>end)return false;var cnt=ftU16(u,ifd,le),g=0,k;
+  for(k=0;k<cnt&&k<400;k++){var p=ifd+2+k*12;if(p+12>end)break;if(ftU16(u,p,le)===0x8825){g=t+ftU32(u,p+8,le);break;}}
+  if(!g||g+2>end)return false;var gc=ftU16(u,g,le),hit=false;
+  for(k=0;k<gc&&k<100;k++){var q=g+2+k*12;if(q+12>end)break;var tag=ftU16(u,q,le),typ=ftU16(u,q+2,le),c=ftU32(u,q+4,le);
+    if((tag===2||tag===4)&&typ===5&&c>=1){var vo=t+ftU32(u,q+8,le);for(var j=0;j<Math.min(c,3);j++){var a=vo+j*8;if(a+8>end)break;if(ftU32(u,a,le)!==0)hit=true;}}}
+  return hit;}
+function ftIccName(b){if(!b||b.length<132)return '';var cs=ftStr(b,16,4),n=ftU32(b,128),nm='';
+  for(var k=0;k<n&&k<100;k++){var p=132+k*12;if(p+12>b.length)break;if(ftStr(b,p,4)==='desc'){nm=ftIccDesc(b,ftU32(b,p+4));break;}}
+  return ftIccKind(nm,cs);}
+function ftIccDesc(b,off){if(off+12>b.length)return '';var ty=ftStr(b,off,4);
+  if(ty==='desc')return ftStr(b,off+12,Math.min(ftU32(b,off+8),200)).replace(/\u0000+$/,'');
+  if(ty==='mluc'){if(ftU32(b,off+8)<1||off+28>b.length)return '';var ln=ftU32(b,off+20),so=ftU32(b,off+24),s='';
+    for(var i=0;i+1<ln&&i<400;i+=2){var a=off+so+i;if(a+1>=b.length)break;s+=String.fromCharCode((b[a]<<8)|b[a+1]);}return s.replace(/\u0000+$/,'');}
+  return '';}
+function ftIccKind(nm,cs){var s=String(nm||'').toLowerCase();
+  if(cs==='CMYK')return 'CMYK';
+  if(/srgb|iec ?61966/.test(s))return 'sRGB';
+  if(/display ?p3|dci-?p3|\bp3\b/.test(s))return 'Display P3';
+  if(/adobe ?rgb|compatible with adobe/.test(s))return 'Adobe RGB';
+  if(/prophoto|romm/.test(s))return 'ProPhoto RGB';
+  if(cs==='GRAY')return 'Gri ton';
+  return nm?ftLine(nm,40):'';}
+/* PNG: başlıktaki saydamlık (piksel denetimiyle doğrulanır), renk profili, APNG */
+function ftPng(u){var o={alpha:false,icc:'',anim:false},i=8,n=u.length,g=0;
+  while(i+8<=n&&g++<4000){var L=ftU32(u,i),ty=ftStr(u,i+4,4),d=i+8;
+    if(ty==='IHDR'&&d+13<=n){var ct=u[d+9];if(ct===4||ct===6)o.alpha=true;}
+    else if(ty==='tRNS')o.alpha=true;
+    else if(ty==='sRGB')o.icc='sRGB';
+    else if(ty==='iCCP'&&!o.icc){var e=d,nm='';while(e<n&&e<d+80&&u[e]!==0){nm+=String.fromCharCode(u[e]);e++;}o.icc=ftIccKind(nm,'');}
+    else if(ty==='acTL')o.anim=true;
+    else if(ty==='IDAT'||ty==='IEND')break;
+    i=d+L+4;}
+  return o;}
+/* GIF: kare sayısı (2'de durur) */
+function ftGifFrames(u){if(!u||u.length<13)return 0;var p=u[10],i=13+((p&0x80)?3*(1<<((p&7)+1)):0),f=0,n=u.length;
+  while(i<n){var b=u[i];if(b===0x3B)break;
+    if(b===0x21){i+=2;while(i<n&&u[i])i+=u[i]+1;i++;}
+    else if(b===0x2C){f++;if(f>1)return f;if(i+10>n)break;var q=u[i+9];i+=10;if(q&0x80)i+=3*(1<<((q&7)+1));i++;while(i<n&&u[i])i+=u[i]+1;i++;}
+    else break;}
+  return f;}
+/* MP4 / MOV: moov kutusunun içeriğinden süre (mvhd) ve en büyük iz boyutu (tkhd) */
+function ftBoxes(u,s,e,fn){var i=s,k=0;while(i+8<=e&&k++<500){var sz=ftU32(u,i),ty=ftStr(u,i+4,4),h=8;
+  if(sz===1){if(i+16>e)break;sz=ftU32(u,i+8)*4294967296+ftU32(u,i+12);h=16;}else if(sz===0)sz=e-i;
+  if(sz<h||i+sz>e)break;if(fn(ty,i+h,i+sz)===false)break;i+=sz;}}
+function ftMoov(u){var o={dur:null,w:0,h:0};
+  ftBoxes(u,0,u.length,function(ty,s,e){
+    if(ty==='mvhd'&&e-s>=20){var v=u[s],ts,du;if(v===1){if(e-s<32)return;ts=ftU32(u,s+20);du=ftU32(u,s+24)*4294967296+ftU32(u,s+28);}else{ts=ftU32(u,s+12);du=ftU32(u,s+16);}
+      if(ts>0&&isFinite(du))o.dur=du/ts;}
+    else if(ty==='trak')ftBoxes(u,s,e,function(t2,s2,e2){if(t2!=='tkhd')return;var off=u[s2]===1?88:76;if(s2+off+8>e2)return;
+      var w=ftU32(u,s2+off)/65536,h=ftU32(u,s2+off+4)/65536;if(w*h>o.w*o.h){o.w=Math.round(w);o.h=Math.round(h);}});});
+  return o;}
+
+/* piksel ölçümleri: g = parlaklık (0-255), w×h inceleme boyutu (uzun kenar en çok 1024) */
+function ftLuma(d,n){var g=new Float32Array(n),tr=0;
+  for(var i=0,j=0;i<n;i++,j+=4){var a=d[j+3],y=0.299*d[j]+0.587*d[j+1]+0.114*d[j+2];g[i]=a===255?y:(y*a+255*(255-a))/255;if(a<250)tr++;}
+  return {g:g,tr:n?tr/n:0};}
+/* netlik: 32 px karelerde Laplace varyansı, en net %10'un ortalaması (odak bölgesi; düz fon sonucu düşürmez) */
+function ftSharp(g,w,h){var T=32,tx=Math.floor((w-2)/T),ty=Math.floor((h-2)/T),V=[];if(tx<1||ty<1)return 0;
+  for(var by=0;by<ty;by++)for(var bx=0;bx<tx;bx++){var s=0,s2=0,c=0;
+    for(var y=1+by*T;y<1+(by+1)*T;y++){var r=y*w;for(var x=1+bx*T;x<1+(bx+1)*T;x++){var i=r+x,L=g[i-1]+g[i+1]+g[i-w]+g[i+w]-4*g[i];s+=L;s2+=L*L;c++;}}
+    var mu=s/c;V.push(s2/c-mu*mu);}
+  V.sort(function(a,b){return b-a;});var k=Math.min(V.length,Math.max(3,Math.ceil(V.length*0.1))),t=0;for(var j=0;j<k;j++)t+=V[j];return k?t/k:0;}
+/* konu kutusu: kenar yoğunluğunun %96'sını taşıyan dikdörtgen (0-1); kenar çok azsa null */
+function ftBox(g,w,h){if(w<8||h<8)return null;var M=new Float32Array(w*h),hist=new Uint32Array(256),x,y,i;
+  for(y=1;y<h-1;y++)for(x=1;x<w-1;x++){i=y*w+x;var v=Math.abs(g[i+1]-g[i-1])+Math.abs(g[i+w]-g[i-w]);M[i]=v;hist[v>255?255:v|0]++;}
+  var tot=(w-2)*(h-2),acc=0,p99=0;for(var b=255;b>=0;b--){acc+=hist[b];if(acc>=tot*0.01){p99=b;break;}}
+  var t=Math.max(18,p99*0.25),cx=new Float64Array(w),cy=new Float64Array(h),cnt=0,bw=Math.max(2,Math.round(w*0.03)),bh=Math.max(2,Math.round(h*0.03)),be=0,bn=0;
+  for(y=1;y<h-1;y++)for(x=1;x<w-1;x++){var ed=x<bw||x>=w-bw||y<bh||y>=h-bh;if(ed)bn++;if(M[y*w+x]>=t){cx[x]++;cy[y]++;cnt++;if(ed)be++;}}
+  if(cnt<w*h*0.002)return null;
+  function rng(c,L){var a=0,lo=0,hi=L-1,k;for(k=0;k<L;k++){a+=c[k];if(a>cnt*0.02){lo=k;break;}}a=0;for(k=L-1;k>=0;k--){a+=c[k];if(a>cnt*0.02){hi=k;break;}}return [lo/(L-1),hi/(L-1)];}
+  var X=rng(cx,w),Y=rng(cy,h);return {x0:X[0],x1:X[1],y0:Y[0],y1:Y[1],a:(X[1]-X[0])*(Y[1]-Y[0]),f:cnt/(w*h),bd:bn?be/bn:0};}
+function ftCrop(w,h,r){var a=w/h;if(a>r){var cw=r/a;return {x0:(1-cw)/2,x1:(1+cw)/2,y0:0,y1:1};}var ch=a/r;return {x0:0,x1:1,y0:(1-ch)/2,y1:(1+ch)/2};}
+function ftFits(b,c,tol){tol=tol==null?0.02:tol;return b.x0>=c.x0-tol&&b.x1<=c.x1+tol&&b.y0>=c.y0-tol&&b.y1<=c.y1+tol;}
+/* hangi küçük resimlerde kesilebilir: [] hepsinde kadrajda, null belirlenemedi (konu bütün kareye yayılmış, sahne kalabalık ya da kenar yok) */
+function ftCut(b,w,h){if(!b||!(w>0&&h>0)||b.a>0.85||b.bd>FT_BUSY)return null;return FT_CROPS.filter(function(c){return !ftFits(b,ftCrop(w,h,c[2]));}).map(function(c){return c[0];});}
+/* kolaj: ortada boydan boya düz bir bant (12-88%) ve iki yanındaki çizgilerin çoğu bant renginden farklı (fotoğraf kenara kadar dolu) */
+function ftSeam(g,w,h){if(w<40||h<40)return false;
+  function line(k,rows){var mn=255,mx=0,s=0,L=rows?w:h;for(var j=0;j<L;j++){var v=rows?g[k*w+j]:g[j*w+k];if(v<mn)mn=v;if(v>mx)mx=v;s+=v;}return {u:mx-mn<=10,m:s/L};}
+  function far(k,rows,c){var L=rows?w:h,n=0;for(var j=0;j<L;j++){var v=rows?g[k*w+j]:g[j*w+k];if(Math.abs(v-c)>12)n++;}return n/L;}
+  function scan(rows){var L=rows?h:w,U=[],k;for(k=0;k<L;k++)U.push(line(k,rows));
+    var a=Math.floor(L*0.12),b=Math.ceil(L*0.88),need=Math.max(2,Math.round(L*0.006));k=a;
+    while(k<b){if(!U[k].u){k++;continue;}var s=k;while(k<L&&U[k].u)k++;var e=k-1;
+      if(s>0&&e<L-1&&e-s+1>=need&&e-s+1<L*0.3){var c=U[s].m,p=Math.max(0,s-2),q=Math.min(L-1,e+2);
+        if(far(p,rows,c)>=0.6&&far(q,rows,c)>=0.6)return true;}}
+    return false;}
+  return scan(true)||scan(false);}
+/* neredeyse aynı kare: 9×8 fark özeti (64 bit, onaltılık) ve Hamming uzaklığı */
+function ftHash(g,w,h){var C=9,R=8,a=new Float32Array(C*R),r,c;
+  for(r=0;r<R;r++){var y0=Math.floor(r*h/R),y1=Math.max(y0+1,Math.floor((r+1)*h/R));
+    for(c=0;c<C;c++){var x0=Math.floor(c*w/C),x1=Math.max(x0+1,Math.floor((c+1)*w/C)),s=0,k=0;
+      for(var y=y0;y<y1;y+=2)for(var x=x0;x<x1;x+=2){s+=g[y*w+x];k++;}a[r*C+c]=k?s/k:0;}}
+  var hex='';for(r=0;r<R;r++){var by=0;for(c=0;c<8;c++)if(a[r*C+c]<a[r*C+c+1])by|=1<<c;hex+=(by<16?'0':'')+by.toString(16);}return hex;}
+function ftHam(a,b){if(!a||!b||a.length!==b.length)return 64;var d=0;for(var i=0;i<a.length;i+=2){var x=parseInt(a.substr(i,2),16)^parseInt(b.substr(i,2),16);while(x){d+=x&1;x>>=1;}}return d;}
+/* m ortalama parlaklık, hi en parlak %2'nin eşiği (koyu renkli ama iyi ışıklı üründe parlak noktalar kalır; az ışıkta hi da düşer) */
+function ftPx(d,w,h){var n=w*h,L=ftLuma(d,n),g=L.g,s=0,s2=0,H=new Uint32Array(256);for(var i=0;i<n;i++){var v=g[i];s+=v;s2+=v*v;H[v>=255?255:v|0]++;}var m=n?s/n:0;
+  var hi=0,acc=0;for(var b=255;b>=0;b--){acc+=H[b];if(acc>n*0.02){hi=b;break;}}
+  return {m:m,hi:hi,sd:Math.sqrt(Math.max(0,n?s2/n-m*m:0)),tr:L.tr,sh:ftSharp(g,w,h),box:ftBox(g,w,h),seam:ftSeam(g,w,h),hash:ftHash(g,w,h),w:w,h:h};}
+
+/* bulgular: {lv: r kırmızı | y turuncu | i bilgi | g tamam, k anahtar, s kısa başlık, t açıklama, cv kapak bölümünde} */
+function ftFind(it,i){var F=[],cov=i===0;function add(lv,k,s,t,cv){var f={lv:lv,k:k,s:s,t:t||''};if(cv)f.cv=1;F.push(f);}
+  if(!it)return F;var k=it.kind,M=it.meta||{},A=it.an;
+  if(!it.ok){if(k==='heic')add('i','heic','HEIC kontrol edilemedi','Bu tarayıcı HEIC açamıyor. Etsy HEIC kabul ediyor; kontrol için aynı fotoğrafın JPG’sini seç (iPhone: Ayarlar › Kamera › Biçimler › En Uyumlu).');
+    else if(k==='svg')add('i','svg','SVG kontrol edilemedi','Vektör dosyasının boyutu okunamadı. Etsy SVG kabul ediyor.');
+    else add('r','open','Açılamadı','Dosya bozuk ya da tarayıcının açamadığı bir biçim. Fotoğrafı JPG olarak yeniden kaydet.');
+    return F;}
+  if(!FT_IMG[k])add('r','fmt','Biçim: '+(FT_KN[k]||'bilinmiyor'),'Etsy yalnız JPG, PNG, GIF, SVG ve HEIC kabul ediyor. “Etsy kopyası” JPG yapar.');
+  if((k==='gif'||k==='png')&&M.anim)add('r','anim','Hareketli '+(k==='gif'?'GIF':'PNG'),'Etsy hareketli görseli desteklemiyor. Kopya ilk kareyi JPG yapar.');
+  if(A&&A.tr>0.005)add('r','alpha','Saydam arka plan','Etsy’de saydam alanlar siyah görünür (küçük resimde öyle gösterdik). “Etsy kopyası” beyaz fona oturtur.');
+  if(M.cmyk||M.icc==='CMYK')add('r','cmyk','CMYK renk','Baskı içindir; Etsy sRGB istiyor, renkler bozuk görünebilir. “Etsy kopyası” sRGB yapar.');
+  else if(M.icc==='Adobe RGB'||M.icc==='ProPhoto RGB')add('y','icc','Renk profili '+M.icc,'Etsy sRGB istiyor; renkler soluk görünebilir. “Etsy kopyası” sRGB’ye çevirir.');
+  var mn=Math.min(it.w,it.h);
+  if(mn<FT_MIN)add(cov?'r':'y','px',(cov?'Kapak çok küçük':'Çok küçük')+' ('+it.w+'×'+it.h+')',cov?'Etsy 635 px’ten küçük ilk fotoğrafı aramada daha aşağıda gösterebilir.':'Etsy kısa kenarı 2000 px ve üstünü öneriyor.');
+  else if(mn<FT_REC)add('y','px','Kısa kenar '+mn+' px','Etsy 2000 px ve üstünü öneriyor; alıcı yakınlaştırınca net görsün. Küçük fotoğraf büyütülerek düzelmez, yeniden çek.');
+  if(M.gps)add('y','gps','Konum bilgisi (GPS)','Fotoğrafın çekildiği yer dosyada yazılı. Yüklemeden önce “Etsy kopyası”nı kullan; kopyada konum yok.');
+  if(A){if(A.hi<FT_DARK&&A.m<100)add('y','dark','Karanlık',(cov?'Etsy karanlık ana fotoğrafın aramada geride kalabileceğini söylüyor. ':'')+'En parlak yerleri bile soluk. Gün ışığında, pencere yanında yeniden çek.');
+    else if(A.hi<FT_DIM&&A.m<90)add('i','dark','Biraz karanlık','Daha çok ışıkla daha iyi görünür. Ürün koyu renkliyse sorun olmayabilir.');
+    if(A.sh<FT_BLUR)add('y','blur','Bulanık olabilir',cov?'Etsy bulanık ana fotoğrafın aramada geride kalabileceğini söylüyor. Telefonu sabitle, dijital yakınlaştırma yerine yaklaş.':'Telefonu sabitle, dijital yakınlaştırma yerine yaklaş.');
+    else if(A.sh<FT_SOFT)add('i','blur','Netlik orta','Ürün odakta mı, büyütüp bak.');}
+  if(cov&&A){if(it.h>it.w*1.02)add('y','dik','Kapak dikey','Etsy ilk fotoğrafın yatay ya da kare olmasını istiyor; dikey kapak küçük resimlerde kırpılır.',1);
+    if(A.seam)add('y','kolaj','Kolaj olabilir','Yan yana birden çok fotoğraf gibi görünüyor. Etsy kolaj ana fotoğrafın aramada geride kalabileceğini söylüyor.',1);
+    var cut=ftCut(A.box,it.w,it.h),nm={kare:'kare',dikey:'dikey',yatay:'yatay'};
+    if(cut&&cut.length)add('y','cut','Kenara yakın','Ürün '+cut.map(function(c){return nm[c];}).join(', ')+' küçük resimde kesilebilir. Biraz uzaktan çek ya da ortala; Etsy’de “Adjust thumbnail” ile ayarla.',1);
+    else if(cut)add('g','cut','Kadraj','Ürün kare, dikey ve yatay küçük resimde kadrajda görünüyor (yaklaşık).',1);}
+  return F;}
+function ftMiss(R){var out=[];FT_WANT.forEach(function(w,i){if(!w[0].some(function(r){return R.indexOf(r)>=0;}))out.push(i);});return out;}
+function ftDups(L){var P=[];for(var i=0;i<L.length;i++){var a=L[i]&&L[i].ok&&L[i].an;if(!a)continue;
+  for(var j=i+1;j<L.length;j++){var b=L[j]&&L[j].ok&&L[j].an;if(b&&ftHam(a.hash,b.hash)<=FT_DUP)P.push([i,j]);}}return P.slice(0,4);}
+function ftSetFind(L,V){var F=[],n=L.length,ok=L.filter(function(x){return x&&x.ok;});function add(lv,k,s,t){F.push({lv:lv,k:k,s:s,t:t||''});}
+  if(!n){if(V&&V.length)add('i','n','Fotoğraf yok','Videoyla birlikte fotoğraflarını da ekle.');return F;}
+  if(n>FT_MAXF)add('r','n',n+' fotoğraf','Etsy bir ilana en çok 20 fotoğraf alır; '+(n-FT_MAXF)+' fazla.');
+  else if(n<FT_SET)add('y','n',n+' kare','Hub önerisi en az 8 (Etsy en çok 20). Her kare alıcının bir sorusunu cevaplasın: ölçü, detay, kullanım, paket.');
+  else add('g','n',n+' kare','Etsy en çok 20 kabul ediyor.');
+  if(!L.some(function(x){return x&&x.un;}))add('r','un','Gerçek fotoğraf işaretli değil','Etsy her ilanda ürünün düzenlenmemiş, gerçek ortamda en az bir fotoğrafını istiyor. Varsa o karede “Düzenlenmemiş gerçek fotoğraf” kutusunu işaretle.');
+  else add('g','un','Gerçek fotoğraf var','Düzenlenmemiş en az bir kare işaretli.');
+  var ai=L.filter(function(x){return x&&x.ai;}).length;if(ai)add('i','ai',ai+' karede yapay zekâ','İlan açıklamasında belirt (Etsy kuralı); ürünün rengini, ölçeğini ve kusurlarını değiştirmesin.');
+  var big=L.filter(function(x){return x&&x.size>FT_MB;}).length;if(big)add('i','mb',big+' dosya 1 MB’tan büyük','Etsy 1 MB üstü dosyaların yüklemesinin yarıda kalabileceğini söylüyor. “Etsy’ye hazır kopyalar” ~1 MB.');
+  var p3=ok.filter(function(x){return x.meta&&x.meta.icc==='Display P3';}).length;if(p3)add('i','p3',p3+' fotoğraf Display P3','Telefon kamerasının renk profili; Etsy sRGB öneriyor. Kopyalar sRGB.');
+  var D=ftDups(L);if(D.length)add('y','dup','Neredeyse aynı kareler',D.map(function(p){return (p[0]+1)+' ve '+(p[1]+1);}).join(', ')+'. Her kare yeni bir bilgi göstersin; birini başka bir açıyla değiştir.');
+  var por=ok.filter(function(x){return x.h>x.w*1.02;}).length,lan=ok.filter(function(x){return x.w>x.h*1.02;}).length;
+  if(por&&lan)add('i','yon','Karışık yön',lan+' yatay, '+por+' dikey: Etsy setin tek yönde çekilmesini öneriyor.');
+  var R=L.map(function(x){return x&&x.role;}).filter(Boolean);
+  if(R.length*2>=n){var miss=ftMiss(R);if(miss.length)add('i','rol','Eksik açılar',miss.map(function(i){return FT_WANT[i][1];}).join(', ')+'.');else add('g','rol','Açılar tamam','Önerilen açıların hepsi var.');}
+  else add('i','rol','Rolleri seç','Her karenin ne gösterdiğini seç (ölçek, detay, kullanımda…): eksik açıları gösterelim.');
+  if(!V||!V.length)add('i','vid','Video yok','Etsy 3–15 sn’lik kısa video öneriyor (en çok 2, ses kaldırılır).');
+  return F;}
+function ftVFind(v){var F=[];function add(lv,k,s,t){F.push({lv:lv,k:k,s:s,t:t||''});}if(!v)return F;
+  if(!FT_VOK[v.kind])add('r','fmt','Biçim: '+(FT_KN[v.kind]||'bilinmiyor'),'Etsy MP4, MOV, FLV, AVI, 3GP ya da MPEG kabul ediyor.');
+  if(v.size>FT_VMB)add('r','mb',ftSize(v.size),'Etsy en çok 100 MB kabul ediyor; videoyu kısalt ya da daha düşük çözünürlükte kaydet.');
+  if(v.dur==null)add('i','dur','Süre okunamadı','Etsy 3–15 sn istiyor; telefonunda süresine bak.');
+  else if(v.dur<FT_VMIN-0.05||v.dur>FT_VMAX+0.05)add('r','dur',ftSec(v.dur),'Etsy 3–15 sn arası video kabul ediyor.');
+  else add('g','dur',ftSec(v.dur),'Etsy 3–15 sn kabul ediyor.');
+  if(v.w&&v.h){var mn=Math.min(v.w,v.h);if(mn<FT_VPX)add('r','px',v.w+'×'+v.h,'Etsy en az 500 px istiyor.');else if(mn<FT_VHD)add('y','px',v.w+'×'+v.h,'Etsy en az 1080 px öneriyor.');}
+  return F;}
+function ftOrd(F){var o={r:0,y:1,i:2,g:3};return (F||[]).slice().sort(function(a,b){return o[a.lv]-o[b.lv];});}
+function ftAll(L,V){L=L||[];V=V||[];var per=L.map(function(x,i){return ftFind(x,i);}),vid=V.map(ftVFind),set=ftSetFind(L,V),t={r:0,y:0,i:0,g:0};
+  [set].concat(per,vid).forEach(function(F){F.forEach(function(f){t[f.lv]=(t[f.lv]||0)+1;});});return {set:set,per:per,vid:vid,t:t};}
+
+/* kayıt (öğrencinin planı, ft alanı): fotoğraf değil, yalnız özet */
+function ftEntry(L,V,label,day,id){L=L||[];V=V||[];var A=ftAll(L,V),cf=A.per[0]||[],c='';
+  function has(k,lv){return cf.some(function(f){return f.k===k&&(lv?f.lv===lv:(f.lv==='r'||f.lv==='y'));});}
+  if(has('dik'))c+='p';if(has('px','r'))c+='s';if(has('blur'))c+='b';if(has('dark'))c+='k';if(has('kolaj'))c+='g';if(has('cut'))c+='e';
+  var R=L.map(function(x){return x&&x.role;}).filter(Boolean),m=L.length&&R.length*2>=L.length?ftMiss(R).join(''):'?';
+  return {id:id,d:day,l:ftLine(label,60),n:Math.min(L.length,FT_MAXF),v:Math.min(V.length,FT_MAXV),x:A.t.r,o:A.t.y,c:c,u:L.some(function(x){return x&&x.un;})?1:0,a:L.filter(function(x){return x&&x.ai;}).length,m:m};}
+function ftNormE(e){if(!e||typeof e!=='object')return null;var id=String(e.id||''),d=String(e.d||'');if(!FT_ID.test(id)||!FT_DAY.test(d))return null;
+  function I(v,a,b){v=Math.round(+v);return isFinite(v)?Math.max(a,Math.min(b,v)):a;}
+  var m=String(e.m==null?'?':e.m);if(!/^(\?|[0-5]{0,6})$/.test(m))m='?';
+  return {id:id,d:d,l:ftLine(e.l,60),n:I(e.n,0,FT_MAXF),v:I(e.v,0,FT_MAXV),x:I(e.x,0,99),o:I(e.o,0,99),c:String(e.c||'').replace(/[^psbkge]/g,'').slice(0,8),u:+e.u?1:0,a:I(e.a,0,FT_MAXF),m:m};}
+function ftNorm(X){var L=(X&&Array.isArray(X.e)?X.e:[]).map(ftNormE).filter(Boolean),seen={},out=[];
+  L.forEach(function(e){if(!seen[e.id]){seen[e.id]=1;out.push(e);}});
+  out=out.map(function(e,i){return [e,i];}).sort(function(a,b){return a[0].d<b[0].d?-1:a[0].d>b[0].d?1:a[1]-b[1];}).map(function(p){return p[0];});
+  out=out.slice(-FT_KEEP);while(out.length&&JSON.stringify({e:out}).length>FT_MAXB)out.shift();return {e:out};}
+function ftPut(X,e,old){var Y=ftNorm(X);Y.e=Y.e.filter(function(x){return x.id!==old&&x.id!==e.id;});Y.e.push(e);return ftNorm(Y);}
+function ftDrop(X,id){var Y=ftNorm(X);Y.e=Y.e.filter(function(x){return x.id!==id;});return Y;}
+function ftInfo(X,t){var L=ftNorm(X).e,e=L[L.length-1]||null;return {last:e,age:e?ftDiff(e.d,t):null,n:L.length};}
+function ftSum(e){if(!e)return '';return (e.l?e.l+' · ':'')+e.n+' kare'+(e.v?' + '+e.v+' video':'')+(e.x?' · 🔴 '+e.x:'')+(e.o?' · 🟠 '+e.o:'')+(!e.x&&!e.o?' · ✓ temiz':'');}
+/* Bugün kartı: dükkânı olan öğrenciye 30 günde bir kontrol; son kontrolde kırmızı varsa 14 gün "düzelt" */
+function ftTaskAdd(T,c){var f=c&&c.ft;if(!f||!f.shop)return T;var e=f.last,k,t,d,pri;
+  if(e&&e.x>0&&f.age!=null&&f.age>=0&&f.age<=14){k='ft-fix';t='Fotoğraf kontrolünde '+e.x+' kırmızı uyarı vardı: düzelt, yeniden kontrol et';
+    d=(e.l?e.l+' · ':'')+'Kırmızılar Etsy kuralı: biçim, boyut, gerçek fotoğraf. “Etsy’ye hazır kopyalar” biçim ve boyutu tek dokunuşla düzeltir.';pri=8;}
+  else if(!e||f.age==null||f.age>=30){k='ft';t='Bir ilanının fotoğraflarını kontrol et';d='Kapak yönü, boyut, netlik, ışık ve konum bilgisi; Etsy’ye hazır kopyalar tek dosyada. Fotoğrafların cihazından çıkmaz.';pri=9;}
+  else return T;
+  if(T.some(function(o){return o.k===k;}))return T;T=T.slice();T.push({k:k,ic:'📸',t:t,d:d,pri:pri,v:'foto',b:'Fotoğraf kontrolü'});
+  T.sort(function(a,b){return a.pri-b.pri;});return T;}
+/* mentörün haftalık özeti: aralıktaki son kontrol öne çıkanlarda, kırmızı varsa dikkat */
+function ftNoteAdd(N,E,R){if(!N||!E||!E.length)return N;R=R||{};var a=R.a||'',b=R.b||R.a||'';if(!a)return N;
+  var W=E.filter(function(e){return e.d>=a&&e.d<=b;});if(!W.length)return N;var e=W[W.length-1];
+  N.w.push(['📸','Fotoğraf kontrolü'+(W.length>1?' ('+W.length+' kez)':'')+': '+ftSum(e)]);
+  if(e.x>0)N.c.push(['📸','Fotoğraf kontrolünde '+e.x+' kırmızı uyarı'+(e.l?' ('+e.l+')':'')]);
+  return N;}
+/* denetim formu, "Kapak fotoğrafı & görseller" başlığı */
+function ftEvid(E){var e=E&&E.length?E[E.length-1]:null;if(!e)return null;
+  var bits=e.c.split('').map(function(ch){return FT_CF[ch];}).filter(Boolean);
+  if(!e.u)bits.push('düzenlenmemiş gerçek fotoğraf işaretlenmemiş');if(e.n<FT_SET)bits.push('8’den az kare');if(!e.v)bits.push('video yok');
+  if(/^[0-5]+$/.test(e.m))bits.push('eksik açı: '+e.m.split('').map(function(i){return FT_WANT[+i][1].replace(/^\S+ /,'');}).join(', '));
+  return {lv:e.x?'r':e.o?'y':'g',t:'Fotoğraf kontrolü'+(e.l?' ('+e.l+')':'')+': '+e.n+' kare'+(e.x?', '+e.x+' kırmızı':'')+(e.o?', '+e.o+' turuncu':'')+(bits.length?'; '+bits.join(', '):''),d:e.d};}
+/* Mesajlar taslağı (gönderilmez) */
+/* mentöre soru taslağı: önce kırmızılar, sonra turuncular (en çok 7 satır; fazlası "… ve N uyarı daha") */
+function ftDraft(L,V,label){L=L||[];V=V||[];var A=ftAll(L,V),T=A.t,R=[],Y=[];
+  var head='📸 Fotoğraf kontrolü'+(label?' · '+ftLine(label,60):'')+': '+L.length+' kare'+(V.length?' + '+V.length+' video':'')+' · 🔴 '+T.r+' · 🟠 '+T.y;
+  function pick(F,pre){(F||[]).forEach(function(f){if(f.lv==='r')R.push('• '+pre+f.s);else if(f.lv==='y')Y.push('• '+pre+f.s);});}
+  pick(A.set,'');A.per.forEach(function(F,i){pick(F,(i===0?'Kapak':(i+1)+'. kare')+': ');});
+  (A.vid||[]).forEach(function(F,i){pick(F,'Video'+(A.vid.length>1?' '+(i+1):'')+': ');});
+  var all=R.concat(Y),lines=all.slice(0,7);if(all.length>7)lines.push('• … ve '+(all.length-7)+' uyarı daha');
+  return [head].concat(lines,['Fotoğraflarıma bakıp kapak ve set için ne önerirsin?']).join('\n').slice(0,900);}
+/* ZIP (sıkıştırmasız): JPG zaten sıkışık; dosya adları ASCII */
+var FT_CRC=null;
+function ftCrc(u){if(!FT_CRC){FT_CRC=new Int32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;FT_CRC[n]=c;}}
+  var x=-1;for(var i=0;i<u.length;i++)x=FT_CRC[(x^u[i])&255]^(x>>>8);return (x^-1)>>>0;}
+function ftZip(F,D){D=D||new Date();var tm=((D.getHours()&31)<<11)|((D.getMinutes()&63)<<5)|((D.getSeconds()>>1)&31),dt=(((D.getFullYear()-1980)&127)<<9)|(((D.getMonth()+1)&15)<<5)|(D.getDate()&31);
+  function enc(s){var o=new Uint8Array(s.length);for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);o[i]=c>31&&c<127?c:95;}return o;}
+  function w16(a,p,v){a[p]=v&255;a[p+1]=(v>>>8)&255;}function w32(a,p,v){a[p]=v&255;a[p+1]=(v>>>8)&255;a[p+2]=(v>>>16)&255;a[p+3]=(v>>>24)&255;}
+  var parts=[],cen=[],off=0;
+  F.forEach(function(f){var nm=enc(String(f.n||'dosya')),u=f.u,crc=ftCrc(u),h=new Uint8Array(30+nm.length),c=new Uint8Array(46+nm.length);
+    w32(h,0,0x04034b50);w16(h,4,20);w16(h,10,tm);w16(h,12,dt);w32(h,14,crc);w32(h,18,u.length);w32(h,22,u.length);w16(h,26,nm.length);h.set(nm,30);
+    w32(c,0,0x02014b50);w16(c,4,20);w16(c,6,20);w16(c,12,tm);w16(c,14,dt);w32(c,16,crc);w32(c,20,u.length);w32(c,24,u.length);w16(c,28,nm.length);w32(c,42,off);c.set(nm,46);
+    parts.push(h,u);cen.push(c);off+=h.length+u.length;});
+  var cs=cen.reduce(function(a,c){return a+c.length;},0),e=new Uint8Array(22);w32(e,0,0x06054b50);w16(e,8,F.length);w16(e,10,F.length);w32(e,12,cs);w32(e,16,off);
+  var out=new Uint8Array(off+cs+22),p=0;parts.concat(cen,[e]).forEach(function(a){out.set(a,p);p+=a.length;});return out;}
+
+/* ---------- fotoğraf okuma (tarayıcı) ---------- */
+function ftS(){if(!S.ft)S.ft={items:[],vids:[],q:[],label:'',busy:0,done:0,todo:0,seq:0,saved:'',zip:0};return S.ft;}
+function ftClose(b){try{if(b&&b.close)b.close();}catch(e){}}
+function ftDims(b){return b?{w:b.naturalWidth||b.width||0,h:b.naturalHeight||b.height||0}:{w:0,h:0};}
+async function ftDecode(f){
+  if(typeof createImageBitmap==='function'){try{return await createImageBitmap(f,{imageOrientation:'from-image'});}catch(e){try{return await createImageBitmap(f);}catch(e2){}}}
+  var u='';try{u=URL.createObjectURL(f);var im=new Image();im.decoding='async';im.src=u;await im.decode();return im;}catch(e){return null;}
+  finally{if(u)setTimeout(function(){try{URL.revokeObjectURL(u);}catch(e){}},0);}}
+async function ftBytes(f,n){try{return new Uint8Array(await f.slice(0,Math.min(f.size||0,n)).arrayBuffer());}catch(e){return new Uint8Array(0);}}
+async function ftRead(f){var it={id:'p'+(++ftS().seq),f:f,name:ftLine(f.name||'fotoğraf',80),size:f.size||0,kind:'?',ok:false,w:0,h:0,th:'',an:null,meta:{},role:'',un:false,ai:false};
+  var gif=/gif$/i.test(f.type||'')||/\.gif$/i.test(f.name||''),u=await ftBytes(f,gif?8388608:524288);it.kind=ftSniff(u);if(it.kind==='?')it.kind=ftExtKind(f.name);
+  try{if(it.kind==='jpg')it.meta=ftJpeg(u);else if(it.kind==='png')it.meta=ftPng(u);else if(it.kind==='gif')it.meta={anim:ftGifFrames(u)>1};}catch(e){}
+  var b=await ftDecode(f);if(!b)return it;
+  var c=document.createElement('canvas'),t=document.createElement('canvas');
+  try{var D=ftDims(b);it.w=D.w;it.h=D.h;if(!(it.w>0&&it.h>0))return it;
+    var s=Math.min(1,FT_AN/Math.max(it.w,it.h)),aw=Math.max(1,Math.round(it.w*s)),ah=Math.max(1,Math.round(it.h*s));c.width=aw;c.height=ah;
+    var x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(b,0,0,aw,ah);
+    it.an=ftPx(x.getImageData(0,0,aw,ah).data,aw,ah);
+    var ts=Math.min(1,FT_TH/Math.max(aw,ah)),tw=Math.max(1,Math.round(aw*ts)),th=Math.max(1,Math.round(ah*ts));t.width=tw;t.height=th;
+    var y=t.getContext('2d');y.fillStyle=it.an.tr>0.005?'#000':'#fff';y.fillRect(0,0,tw,th);y.imageSmoothingEnabled=true;y.imageSmoothingQuality='high';y.drawImage(c,0,0,tw,th);
+    it.th=t.toDataURL('image/jpeg',0.82);it.ok=true;}
+  catch(e){it.ok=false;it.an=null;}
+  finally{ftClose(b);c.width=c.height=0;t.width=t.height=0;}
+  return it;}
+async function ftMp4Read(f){var pos=0,n=f.size||0,k=0;
+  while(pos+8<=n&&k++<64){var h=new Uint8Array(await f.slice(pos,Math.min(n,pos+16)).arrayBuffer());if(h.length<8)break;var sz=ftU32(h,0),ty=ftStr(h,4,4),hd=8;
+    if(sz===1){if(h.length<16)break;sz=ftU32(h,8)*4294967296+ftU32(h,12);hd=16;}else if(sz===0)sz=n-pos;
+    if(sz<hd)break;
+    if(ty==='moov'){if(sz>16777216)return null;return ftMoov(new Uint8Array(await f.slice(pos+hd,Math.min(n,pos+sz)).arrayBuffer()));}
+    pos+=sz;}
+  return null;}
+async function ftVRead(f){var v={id:'v'+(++ftS().seq),name:ftLine(f.name||'video',80),size:f.size||0,kind:'?',dur:null,w:0,h:0};
+  v.kind=ftSniff(await ftBytes(f,96));if(v.kind==='?')v.kind=ftExtKind(f.name);
+  if(v.kind==='mp4'||v.kind==='mov'||v.kind==='3gp'){try{var m=await ftMp4Read(f);if(m){v.dur=m.dur;v.w=m.w;v.h=m.h;}}catch(e){}}
+  return v;}
+function ftIsVid(f){return /^video\//.test(f.type||'')||/\.(mp4|m4v|mov|qt|3gp|3g2|avi|flv|mpe?g)$/i.test(f.name||'');}
+function ftIsImg(f){return /^image\//.test(f.type||'')||/\.(jpe?g|png|gif|webp|heic|heif|avif|bmp|tiff?|svg)$/i.test(f.name||'');}
+function ftAdd(files){var F=ftS(),A=Array.prototype.slice.call(files||[]),seen={},I=[],V=[],dup=0,bad=0,over=0;if(!A.length)return;
+  F.items.concat(F.vids).forEach(function(x){seen[x.key]=1;});F.q.forEach(function(q){seen[q[1]]=1;});
+  A.forEach(function(f){var key=(f.name||'')+'|'+(f.size||0)+'|'+(f.lastModified||0);if(seen[key]){dup++;return;}seen[key]=1;
+    if(ftIsVid(f))V.push([f,key,1]);else if(ftIsImg(f))I.push([f,key,0]);else bad++;});
+  var qi=F.q.filter(function(q){return !q[2];}).length,qv=F.q.length-qi,ri=Math.max(0,FT_MAXF-F.items.length-qi),rv=Math.max(0,FT_MAXV-F.vids.length-qv);
+  if(I.length>ri){over+=I.length-ri;I=I.slice(0,ri);}if(V.length>rv){over+=V.length-rv;V=V.slice(0,rv);}
+  F.q=F.q.concat(I,V);F.todo+=I.length+V.length;
+  var msg=[];if(over)msg.push('Etsy sınırı en çok 20 fotoğraf ve 2 video: '+over+' dosya eklenmedi');if(dup)msg.push(dup+' dosya zaten listede');if(bad)msg.push(bad+' dosya fotoğraf ya da video değil');
+  if(msg.length)toast(msg.join(' · '));
+  ftRun();}
+async function ftRun(){var F=ftS();if(F.busy)return;if(!F.q.length){ftPaint(true);return;}F.busy=1;ftPaint();
+  try{while(F.q.length){var q=F.q.shift();
+      try{if(q[2]){var v=await ftVRead(q[0]);v.key=q[1];F.vids.push(v);}else{var it=await ftRead(q[0]);it.key=q[1];F.items.push(it);}}catch(e){}
+      F.done++;ftPaint();await new Promise(function(r){setTimeout(r,0);});}}
+  finally{F.busy=0;F.done=0;F.todo=0;ftPaint(true);}}
+/* yeniden çizim: kaydırma yeri korunur; ilan adı yazılırken ara çizim yapılmaz (yalnız ilerleme yazısı) */
+function ftKeep(){var y=window.scrollY||0;return Promise.resolve(render()).then(function(){try{window.scrollTo(0,y);}catch(e){}});}
+function ftPaint(fin){if(S.view!=='foto')return;var F=ftS(),ae=document.activeElement;
+  if(!fin&&ae&&ae.id==='ft_l'){var p=document.getElementById('ft_prog');if(p)p.textContent=Math.min(F.done,F.todo)+'/'+Math.max(1,F.todo)+' inceleniyor…';return;}
+  ftKeep();}
+/* Etsy'ye hazır kopya: kısa kenar en çok 2000 px (büyütme yok), beyaz fon, JPG ~1 MB; kanvas EXIF'i (GPS dahil) taşımaz, sRGB yazar */
+/* Etsy'ye hazır kopya (adı ftJpeg olamaz: o ad JPEG üst bilgisi okuyucusunun) */
+async function ftCopy(it){var b=await ftDecode(it.f);if(!b)return null;var c=document.createElement('canvas');
+  try{var D=ftDims(b),m=Math.min(D.w,D.h);if(!(m>0))return null;var s=m>FT_REC?FT_REC/m:1,W=Math.max(1,Math.round(D.w*s)),H=Math.max(1,Math.round(D.h*s));c.width=W;c.height=H;
+    var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(b,0,0,W,H);
+    var Q=[0.9,0.84,0.78,0.72,0.66,0.6],out=null;
+    for(var i=0;i<Q.length;i++){var q=Q[i];out=await new Promise(function(r){c.toBlob(r,'image/jpeg',q);});if(out&&out.size<=FT_MB)break;}
+    return out;}
+  finally{ftClose(b);c.width=c.height=0;}}
+function ftDl(b,name){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){try{URL.revokeObjectURL(u);}catch(e){}},8000);}
+/* sürükle-bırak: yalnız bu sayfada (katalog sayfasının kendi bırakma işleyicisi burada çalışmaz) */
+function ftDnd(){if(window.__ftDnd)return;window.__ftDnd=1;
+  function files(e){var t=e.dataTransfer&&e.dataTransfer.types;return !!t&&Array.prototype.indexOf.call(t,'Files')>=0;}
+  document.addEventListener('dragover',function(e){if(S.view!=='foto'||!files(e))return;e.preventDefault();var z=document.getElementById('ft_drop');if(z)z.classList.add('on');});
+  document.addEventListener('dragleave',function(e){if(S.view!=='foto')return;var z=document.getElementById('ft_drop');if(z&&!e.relatedTarget)z.classList.remove('on');});
+  document.addEventListener('drop',function(e){if(S.view!=='foto'||!e.dataTransfer||!e.dataTransfer.files||!e.dataTransfer.files.length)return;e.preventDefault();
+    var z=document.getElementById('ft_drop');if(z)z.classList.remove('on');ftAdd(e.dataTransfer.files);});}
+
+/* ---------- fotoğraf kontrolü çizimi ---------- */
+function ftFL(F,cls){if(!F||!F.length)return '';return '<ul class="ft-list'+(cls?' '+cls:'')+'">'+F.map(function(f){return '<li class="'+f.lv+'"><b>'+esc(f.s)+'</b>'+(f.t?' '+esc(f.t):'')+'</li>';}).join('')+'</ul>';}
+function ftPick(lbl,acc,main,aria){return '<label class="linkbtn ft-pick'+(main?' ft-main':'')+'">'+lbl+'<input type="file" accept="'+acc+'" multiple data-c="ftPick" aria-label="'+aria+'"></label>';}
+var FT_ACC_I='image/*,.heic,.heif',FT_ACC_V='video/*,.mov,.mp4';
+function ftDropHTML(){return '<div class="ft-drop" id="ft_drop"><div class="ft-big" aria-hidden="true">📸</div><b>Fotoğraflarını seç ya da buraya bırak</b>'
+  +'<div class="hint">Bir ilanın fotoğrafları (en çok 20, Etsy’nin sınırı) ve istersen videosu. Fotoğraflar hiçbir yere yüklenmez; inceleme bu cihazda yapılır.</div>'
+  +'<div class="ft-btns" style="justify-content:center">'+ftPick(ic('camera','sm')+' Fotoğraf seç',FT_ACC_I,1,'Fotoğraf seç')+ftPick('🎬 Video ekle',FT_ACC_V,0,'Video seç')+'</div></div>';}
+function ftSumHTML(F,A){var T=A.t,L=F.items,V=F.vids,stu=S.role==='student',busy=!!(F.busy||F.q.length),okN=L.filter(function(x){return x.ok;}).length;
+  var st=busy?'<span class="chip b">İnceleniyor…</span>':T.r?'<span class="chip r">Düzeltilecek: '+T.r+' kırmızı</span>':T.y?'<span class="chip y">'+T.y+' uyarı</span>':'<span class="chip g">Etsy’ye hazır görünüyor</span>';
+  var h='<div class="hcard ft-gap"><div class="ft-head"><h3>Sonuç'+(L.length?' · '+L.length+' fotoğraf':'')+(V.length?' + '+V.length+' video':'')+'</h3>'+st+'</div>';
+  if(busy){var tot=Math.max(1,F.todo),dn=Math.min(F.done,tot);h+='<div class="ft-prog" aria-hidden="true"><i style="width:'+Math.round(dn/tot*100)+'%"></i></div><div class="hint" id="ft_prog" style="margin-top:6px">'+dn+'/'+tot+' inceleniyor…</div>';}
+  else h+='<div class="ft-cnt">'+(T.r?'<span class="chip r">🔴 '+T.r+' kırmızı</span>':'')+(T.y?'<span class="chip y">🟠 '+T.y+' turuncu</span>':'')+(T.i?'<span class="chip b">ℹ️ '+T.i+' bilgi</span>':'')+(T.g?'<span class="chip g">✓ '+T.g+' tamam</span>':'')+'</div>';
+  h+='<label class="ft-f"><span class="hint">Hangi ilan? (isteğe bağlı; kayıtta görünür)</span><input id="ft_l" data-i="ftLabel" maxlength="60" value="'+esc(F.label||'')+'" placeholder="Örn. Keten önlük, bej" autocomplete="off"></label>';
+  h+=ftFL(ftOrd(A.set));
+  h+='<div class="ft-btns">'+(L.length<FT_MAXF?ftPick(ic('plus','sm')+' Fotoğraf ekle',FT_ACC_I,0,'Fotoğraf ekle'):'')+(V.length<FT_MAXV?ftPick('🎬 Video ekle',FT_ACC_V,0,'Video ekle'):'')+'</div>';
+  h+='<div class="ft-btns"><button type="button" class="pri" data-a="ftZip"'+(okN&&!busy?'':' disabled')+'>'+ic('download','sm')+' Etsy’ye hazır kopyalar (.zip)</button>'
+    +'<button type="button" data-a="ftSave"'+(busy||!L.length?' disabled':'')+'>💾 '+(F.saved?'Kaydı güncelle':'Sonucu kaydet')+'</button>'
+    +(stu?'<button type="button" class="ghost" data-a="ftAsk"'+(L.length&&!busy?'':' disabled')+'>💬 Mentörüne sor</button>':'')
+    +'<button type="button" class="ghost" data-a="ftClear">Temizle</button></div>';
+  h+='<p class="hint" style="margin:10px 0 0">Kopyalar: kısa kenar en çok 2000 px (küçük fotoğraf büyütülmez), JPG, ~1 MB, sRGB, konum bilgisi yok, saydam alan beyaz; adlar sırayı ve rolü taşır (01-kapak). '
+    +(stu?'Kaydet yalnız sonuç özetini planına yazar: mentörün görür, fotoğrafları görmez.':'Kaydet yalnız sonuç özetini planına yazar.')+'</p>';
+  return h+'</div>';}
+function ftCovHTML(it,F0){var C=(F0||[]).filter(function(f){return f.cv;}),h='<div class="hcard ft-gap"><div class="ft-head"><h3>⭐ Kapak · 1. fotoğraf</h3>'+(it.ok&&it.h>it.w*1.02?'<span class="chip y">Dikey</span>':'')+'</div>';
+  if(!it.ok||!it.th)return h+'<div class="hint" style="margin-top:6px">Kapak açılamadığı için küçük resim önizlemesi yok.</div></div>';
+  var cut=ftCut(it.an&&it.an.box,it.w,it.h)||[];
+  h+='<div class="ft-cv"><figure class="ft-cvm"><img src="'+it.th+'" alt="Kapak fotoğrafı"></figure><div><div class="ft-crops">'
+    +FT_CROPS.map(function(c){var bad=cut.indexOf(c[0])>=0,ar=c[2]===1?'1 / 1':c[2]<1?'4 / 5':'4 / 3';
+      return '<figure><div class="ft-cr'+(bad?' cut':'')+'" style="aspect-ratio:'+ar+'"><img src="'+it.th+'" alt=""></div><figcaption>'+c[1]+(bad?' · <b>kesilebilir</b>':'')+'</figcaption></figure>';}).join('')
+    +'</div><div class="hint" style="margin-top:8px">Etsy küçük resmi kare, dikey ve yatay kırpar; çerçeveler yaklaşık ve ortadan. Yükledikten sonra Etsy’de “Adjust thumbnail” ile ürünü üç görünümde de ortala.</div></div></div>';
+  return h+ftFL(ftOrd(C))+'</div>';}
+function ftGridHTML(L,A){if(!L.length)return '';var n=L.length;
+  return '<div class="ft-grid">'+L.map(function(it,i){var F=(A.per[i]||[]).filter(function(f){return !f.cv;}),bad=F.some(function(f){return f.lv==='r';}),id=esc(it.id);
+    var meta=(it.ok?it.w+'×'+it.h+' px · ':'')+ftSize(it.size)+' · '+(FT_KN[it.kind]||'?')+(it.meta&&it.meta.icc&&it.meta.icc!=='sRGB'?' · '+it.meta.icc:'');
+    var h='<article class="ft-it'+(bad?' bad':'')+'" id="ft_'+id+'"><div class="ft-th">'+(it.th?'<img src="'+it.th+'" alt="'+(i+1)+'. fotoğraf">':'<span aria-hidden="true">🖼️</span>')
+      +'<span class="ft-no'+(i===0?' cv':'')+'">'+(i===0?'⭐ 1':(i+1))+'</span></div><div class="ft-bd"><div class="ft-nm">'+esc(it.name)+'<small>'+esc(meta)+'</small></div>'+ftFL(ftOrd(F),'ft-sm');
+    h+='<div class="ft-ctl"><select data-c="ftRole" data-id="'+id+'" aria-label="'+(i+1)+'. fotoğraf ne gösteriyor?"><option value="">Ne gösteriyor? (rol seç)</option>'
+      +FT_ROLES.map(function(r){return '<option value="'+r[0]+'"'+(it.role===r[0]?' selected':'')+'>'+r[1]+' '+esc(r[2])+'</option>';}).join('')+'</select>'
+      +'<label class="ft-chk"><input type="checkbox" data-c="ftUn" data-id="'+id+'"'+(it.un?' checked':'')+'> <span>Düzenlenmemiş gerçek fotoğraf</span></label>'
+      +'<label class="ft-chk"><input type="checkbox" data-c="ftAi" data-id="'+id+'"'+(it.ai?' checked':'')+'> <span>Yapay zekâ ile düzenlendi</span></label></div>';
+    h+='<div class="ft-btns" style="margin-top:6px">'+(i>0?'<button type="button" class="sm" data-a="ftCover" data-id="'+id+'">⭐ Kapak yap</button>':'')
+      +(i>0?'<button type="button" class="sm ghost" data-a="ftMove" data-id="'+id+'" data-d="-1" aria-label="'+(i+1)+'. fotoğrafı öne al">◀</button>':'')
+      +(i<n-1?'<button type="button" class="sm ghost" data-a="ftMove" data-id="'+id+'" data-d="1" aria-label="'+(i+1)+'. fotoğrafı geriye al">▶</button>':'')
+      +(it.ok?'<button type="button" class="sm" data-a="ftOne" data-id="'+id+'">'+ic('download','sm')+' Kopya</button>':'')
+      +'<button type="button" class="sm ghost" data-a="ftDel" data-id="'+id+'" aria-label="'+(i+1)+'. fotoğrafı setten çıkar">✕</button></div>';
+    return h+'</div></article>';}).join('')+'</div>';}
+function ftVidHTML(V,A){if(!V.length)return '';
+  return '<div class="hcard ft-gap"><h3 style="margin:0">🎬 Video</h3>'+V.map(function(v,i){
+    return '<div class="ft-vid"><div class="ft-head"><b>'+esc(v.name)+'</b><button type="button" class="sm ghost" data-a="ftVDel" data-id="'+esc(v.id)+'" aria-label="Videoyu çıkar">✕</button></div>'
+      +'<div class="hint">'+esc(ftSize(v.size)+' · '+(FT_KN[v.kind]||'bilinmeyen biçim')+(v.w?' · '+v.w+'×'+v.h:''))+'</div>'+ftFL(ftOrd(A.vid[i]),'ft-sm')+'</div>';}).join('')
+    +'<p class="hint" style="margin:8px 0 0">Etsy videonun sesini kaldırır: ürünü kullanırken, üzerinde ya da yapılırken göster. Video burada oynatılmaz; süre dosyanın içinden okunur.</p></div>';}
+function ftHistHTML(){var E=[];try{E=ftNorm(HSY.get().ft).e;}catch(e){}if(!E.length)return '';
+  return '<div class="hcard ft-gap"><h3 style="margin:0">🗂️ Kayıtlı kontroller</h3><ul class="ft-hist">'+E.slice().reverse().map(function(e){
+    return '<li><span><b>'+esc(ftDM(e.d))+'</b> · '+esc(ftSum(e))+'</span><button type="button" class="sm ghost" data-a="ftHDel" data-id="'+esc(e.id)+'">Sil</button></li>';}).join('')
+    +'</ul><p class="hint" style="margin:8px 0 0">'+(S.role==='student'?'Mentörün bu özetleri haftalık özette ve mağaza denetiminde görür; fotoğrafları görmez.':'Özetler planında durur; fotoğraflar saklanmaz.')+'</p></div>';}
+function ftRulesHTML(){return '<details class="hcard ft-gap ft-rules"><summary>📏 Etsy’nin fotoğraf kuralları (özet)</summary><ul>'
+  +'<li>İlk fotoğraf <b>yatay ya da kare</b>; küçük resim kare, dikey ve yatay kırpılır. Ürünü ortala, gerekenden biraz uzaktan çek.</li>'
+  +'<li>Kısa kenar <b>2000 px</b> ve üstü önerilir; ilk fotoğraf 635 px’ten küçükse aramada geride kalabilir.</li>'
+  +'<li>JPG, PNG, GIF, SVG ya da HEIC. Saydam PNG’nin saydam alanı <b>siyah</b> görünür, hareketli GIF desteklenmez. 1 MB üstü dosyanın yüklemesi yarıda kalabilir.</li>'
+  +'<li>Renk sRGB olmalı; CMYK baskı içindir.</li>'
+  +'<li>Karanlık, bulanık ya da kolaj kapak aramada geride kalabilir.</li>'
+  +'<li>Her ilanda ürünün <b>düzenlenmemiş, gerçek ortamda</b> en az bir fotoğrafı olmalı. Yapay zekâ ile düzenlediysen açıklamada belirt; kusuru gizleme, rengi ve ölçeği değiştirme.</li>'
+  +'<li>En çok <b>20 fotoğraf</b> ve <b>2 video</b> (3–15 sn, en çok 100 MB, ses kaldırılır).</li>'
+  +'<li>Hub önerisi: en az 8 kare; her kare alıcının bir sorusunu cevaplasın (kullanımda, detay, bütün, ölçek, malzeme, paket).</li></ul>'
+  +'<div class="hint">Kaynak: <a href="https://help.etsy.com/hc/en-us/articles/115015663347" target="_blank" rel="noopener">Etsy Yardım: fotoğraf kuralları</a> · <a href="https://help.etsy.com/hc/en-us/articles/360053206073" target="_blank" rel="noopener">ilan videosu</a> · <a href="https://help.etsy.com/hc/en-us/articles/360016260113" target="_blank" rel="noopener">küçük resmi ayarlama</a></div>'
+  +'<div class="ft-btns"><button type="button" class="sm" data-a="akGo" data-id="foto">🎓 Fotoğraf dersi</button>'+(S.role==='student'?'<button type="button" class="sm ghost" data-v="sProducts">Mentörüne göstermek için Ürünlerim’e ekle</button>':'')+'</div></details>';}
+function ftHTML(){var F=ftS(),L=F.items,V=F.vids,h=vhead('📸 Fotoğraf kontrolü','Etsy’ye yüklemeden önce fotoğraf setini kontrol et: boyut, biçim, kapak, netlik, ışık ve konum bilgisi. Fotoğrafların bu cihazdan çıkmaz, hiçbir yere yüklenmez.')+subtabsHTML();
+  if(!L.length&&!V.length&&!F.busy&&!F.q.length)h+=ftDropHTML();
+  else{var A=ftAll(L,V);h+=ftSumHTML(F,A)+(L.length?ftCovHTML(L[0],A.per[0]):'')+ftGridHTML(L,A)+ftVidHTML(V,A);}
+  return h+ftHistHTML()+ftRulesHTML();}
+
+/* ---------- eylemler ---------- */
+function ftIdx(x){var id=String((x&&x.dataset&&x.dataset.id)||''),L=ftS().items;for(var i=0;i<L.length;i++)if(L[i].id===id)return i;return -1;}
+CHG.ftPick=function(x){var fs=x&&x.files;if(fs&&fs.length)ftAdd(fs);try{x.value='';}catch(e){}};
+INP.ftLabel=function(x){ftS().label=ftLine(x&&x.value,60);};
+ACT.ftCover=function(x){var F=ftS(),i=ftIdx(x);if(i<=0)return;F.items.unshift(F.items.splice(i,1)[0]);ftKeep();toast('Kapak bu fotoğraf oldu');};
+ACT.ftMove=function(x){var F=ftS(),i=ftIdx(x),j=i+(+(x&&x.dataset&&x.dataset.d)||0);if(i<0||j<0||j>=F.items.length||i===j)return;var t=F.items[i];F.items[i]=F.items[j];F.items[j]=t;ftKeep();};
+ACT.ftDel=function(x){var F=ftS(),i=ftIdx(x);if(i<0)return;F.items.splice(i,1);ftKeep();};
+ACT.ftVDel=function(x){var F=ftS(),id=String((x&&x.dataset&&x.dataset.id)||'');F.vids=F.vids.filter(function(v){return v.id!==id;});ftKeep();};
+CHG.ftRole=function(x){var i=ftIdx(x);if(i<0)return;ftS().items[i].role=ftRole(x.value);ftKeep();};
+CHG.ftUn=function(x){var i=ftIdx(x);if(i<0)return;ftS().items[i].un=!!x.checked;ftKeep();};
+CHG.ftAi=function(x){var i=ftIdx(x);if(i<0)return;ftS().items[i].ai=!!x.checked;ftKeep();};
+/* temizle: ilk dokunuşta "Emin misin?", 4 sn içinde ikinci dokunuş */
+ACT.ftClear=function(x){var F=ftS();if(F.busy||F.q.length){oops('İnceleme bitince temizle');return;}
+  if(x&&x.dataset.ok!=='1'&&(F.items.length||F.vids.length)){x.dataset.ok='1';x.textContent='Emin misin?';setTimeout(function(){if(x.isConnected){x.dataset.ok='';x.textContent='Temizle';}},4000);return;}
+  S.ft=null;ftKeep();try{window.scrollTo(0,0);}catch(e){}};
+ACT.ftOne=async function(x){var F=ftS(),i=ftIdx(x);if(i<0)return;var it=F.items[i];if(!it.ok){oops('Bu fotoğraf açılamadığı için kopyası yapılamıyor');return;}
+  var k=F.items.slice(0,i).filter(function(y){return y.ok;}).length,nm=ftName(k,it.role,i===0);
+  if(x)x.disabled=true;try{var b=await ftCopy(it);if(!b)throw new Error('kopya');ftDl(b,nm);toast('İndi: '+nm+' · '+ftSize(b.size));}
+  catch(e){oops('Kopya yapılamadı');}finally{if(x&&x.isConnected)x.disabled=false;}};
+ACT.ftZip=async function(x){var F=ftS();if(F.zip||F.busy)return;var L=F.items.filter(function(it){return it.ok;});if(!L.length){oops('Önce açılabilen bir fotoğraf ekle');return;}
+  F.zip=1;var b0=x?x.innerHTML:'';if(x)x.disabled=true;
+  try{var out=[];for(var i=0;i<F.items.length;i++){var it=F.items[i];if(!it.ok)continue;if(x)x.textContent='Hazırlanıyor '+(out.length+1)+'/'+L.length+'…';
+      var b=await ftCopy(it);if(b)out.push({n:ftName(out.length,it.role,i===0),u:new Uint8Array(await b.arrayBuffer())});}
+    if(!out.length)throw new Error('bos');var sl=ftSlug(F.label);
+    ftDl(new Blob([ftZip(out,new Date())],{type:'application/zip'}),'etsy-fotograflar'+(sl?'-'+sl:'')+'.zip');
+    toast(out.length+' fotoğraf tek dosyada indi: Etsy’ye 01’den başlayarak sırayla yükle');}
+  catch(e){oops('Kopyalar hazırlanamadı');}
+  finally{F.zip=0;if(x&&x.isConnected){x.innerHTML=b0;x.disabled=false;}}};
+function ftNewId(){return 'f'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);}
+ACT.ftSave=function(){var F=ftS();if(!F.items.length){oops('Önce fotoğraf ekle');return;}if(F.busy||F.q.length){oops('İnceleme bitince kaydet');return;}
+  var old=F.saved||'',e=ftEntry(F.items,F.vids,F.label,trToday(),old&&FT_ID.test(old)?old:ftNewId());
+  try{var P=HSY.get();P.ft=ftPut(P.ft,e,old);HSY.save(P);}catch(err){toast('Kaydedilemedi','err');return;}
+  if(S.role==='student'){try{bgMark('ft',true);}catch(err){}}
+  F.saved=e.id;ftKeep();toast(S.role==='student'?'Kaydedildi: mentörün özeti görür, fotoğrafları görmez':'Kaydedildi');};
+ACT.ftHDel=function(x){var id=String((x&&x.dataset&&x.dataset.id)||'');if(!FT_ID.test(id))return;
+  if(x.dataset.ok!=='1'){x.dataset.ok='1';x.textContent='Silinsin mi?';x.style.color='var(--red)';setTimeout(function(){if(x.isConnected){x.dataset.ok='';x.textContent='Sil';x.style.color='';}},4000);return;}
+  try{var P=HSY.get();P.ft=ftDrop(P.ft,id);HSY.save(P);}catch(e){return;}var F=ftS();if(F.saved===id)F.saved='';toast('Silindi');ftKeep();};
+/* öğrenci: özet Mesajlar kutusuna konur, gönderilmez */
+ACT.ftAsk=function(){if(S.role!=='student')return;var F=ftS();if(!F.items.length){oops('Önce fotoğraf ekle');return;}
+  S.sbDraft=ftDraft(F.items,F.vids,F.label);S.view='sQa';S.cur=null;
+  Promise.resolve(render()).then(function(){try{if(typeof sbFill==='function')sbFill();}catch(e){}});try{window.scrollTo(0,0);}catch(e){}};
+
+/* ---------- Bugün kartı, haftalık özet, denetim ---------- */
+/* görev, mağazası açılmış (mentörün yazdığı mağaza adı) ya da satış/kayıt izi olan öğrenciye: ilk ilan fotoğrafları da kontrol edilsin */
+var __ftBC=bgCtxStu;bgCtxStu=function(s){var c=__ftBC.apply(this,arguments);try{if(c){var I=ftInfo(HSY.get().ft,c.t||trToday());I.shop=!!(s&&String(s.store||'').trim())||wrHasShop(s);c.ft=I;}}catch(e){}return c;};
+var __ftBT=bgTasks;bgTasks=function(c){var T=__ftBT.apply(this,arguments);try{T=ftTaskAdd(T,c);}catch(e){}return T;};
+var __ftML=bgMkLabel;bgMkLabel=function(k){if(String(k||'')==='ft')return 'Fotoğraf kontrolü kaydedildi';return __ftML.apply(this,arguments);};
+/* kontrol kaydı "Geri al"sız: geri almak kaydı silmezdi (kaydı Fotoğraf kontrolü sayfasında sil) */
+var __ftDI=bgDoneItems;bgDoneItems=function(L,lk){var r=__ftDI.apply(this,arguments);try{(r||[]).forEach(function(x){if(x&&x.mk==='ft'){x.ic='📸';x.t='Fotoğraf kontrolü kaydedildi';delete x.mk;}});}catch(e){}return r;};
+var __ftCO=hfCtxOf;hfCtxOf=function(s){var c=__ftCO.apply(this,arguments);try{var y=S.hsPeek&&S.hsPeek[s.id];if(c&&c.e&&y&&y.P)c.e.ft=ftNorm(y.P.ft).e;}catch(e){}return c;};
+var __ftNo=hfNotes;hfNotes=function(x,e){var N=__ftNo.apply(this,arguments);try{if(e&&e.ft)ftNoteAdd(N,e.ft,(x&&x.R)||{});}catch(err){}return N;};
+if(typeof dnEvidFor==='function'){var __ftEF=dnEvidFor;dnEvidFor=function(s){var E=__ftEF.apply(this,arguments);
+  try{var y=S.hsPeek&&s&&S.hsPeek[s.id],P=y&&y.P;if(E&&P){var v=ftEvid(ftNorm(P.ft).e),L=(E.thumb||[]).slice();
+      L.push(v?{lv:v.lv,t:v.t,src:'Fotoğraf kontrolü',d:dnDM(v.d)}:{lv:'i',t:'Fotoğraf kontrolü yapılmamış',src:'Fotoğraf kontrolü',d:''});
+      var ord={r:0,y:1,i:2,g:3};L.sort(function(a,b){return ord[a.lv]-ord[b.lv];});E.thumb=L.slice(0,5);}}catch(e){}
+  return E;};}
+
+/* ---------- Akademi: fotoğraf dersine Etsy'nin sayıları ---------- */
+try{var __ftL=typeof AK_BY==='object'&&AK_BY?AK_BY.foto:null;
+  if(__ftL&&Array.isArray(__ftL.b)&&!__ftL._ft){__ftL._ft=1;__ftL.dk=4;
+    var __fi=__ftL.b.indexOf('## Kurallar');if(__fi<0)__fi=__ftL.b.length;
+    __ftL.b.splice(__fi,0,'## Etsy’nin sayıları',
+      '• Kısa kenar 2000 px ve üstü önerilir; ilk fotoğraf 635 px’ten küçükse aramada geride kalabilir. 1 MB üstü dosyanın yüklemesi yarıda kalabilir.',
+      '• JPG, PNG, GIF, SVG ya da HEIC; renk sRGB. Saydam PNG’nin saydam alanı siyah görünür, hareketli GIF desteklenmez.',
+      '• Küçük resim kare, dikey ve yatay kırpılır: ürünü ortala, gerekenden biraz uzaktan çek, yükledikten sonra “Adjust thumbnail” ile ayarla. Karanlık, bulanık ya da kolaj kapak aramada geride kalabilir.',
+      '• İlan başına en çok 20 fotoğraf ve 2 video (3–15 sn, en çok 100 MB, ses kaldırılır).');
+    __ftL.b=__ftL.b.map(function(x){
+      if(/^Ürün fotoğraflarını Order Hub’da Ürünlerim’e/.test(x))return 'Order Hub’da Mağazam › Fotoğraf kontrolü setini yüklemeden önce denetler ve Etsy’ye hazır kopyaları (2000 px, ~1 MB, sRGB, konumsuz) tek dosyada verir. Mentoruna göstermek için fotoğraflarını Ürünlerim’e ekleyebilirsin.';
+      return x.replace('Her ilanda ürünün gerçek bir fotoğrafı kalsın.','Etsy her ilanda ürünün düzenlenmemiş, gerçek ortamda en az bir fotoğrafını istiyor.');});
+    if(Array.isArray(__ftL.k)&&__ftL.k.indexOf('Kapak yatay ya da kare, 2000 px; en az bir düzenlenmemiş gerçek fotoğraf.')<0)__ftL.k.push('Kapak yatay ya da kare, 2000 px; en az bir düzenlenmemiş gerçek fotoğraf.');
+    if(Array.isArray(__ftL.src))__ftL.src.push(['Etsy Yardım: fotoğraf kuralları','https://help.etsy.com/hc/en-us/articles/115015663347'],['Etsy Yardım: ilan videosu','https://help.etsy.com/hc/en-us/articles/360053206073']);}}catch(e){}
+
+/* ---------- menü, arama, harita, robot, KVKK, yenilikler ---------- */
+VIEW.foto=async function(){if(S.role!=='admin'&&S.role!=='student')return '';
+  if(S.role==='student'){var m0=null;try{m0=me();}catch(e){}if(!(m0&&m0.id)){try{await loadMentor();}catch(e){}}}
+  try{HSY.once(['foto']);}catch(e){}ftDnd();return ftHTML();};
+try{if(!STU_VIEWS.includes('foto'))STU_VIEWS.push('foto');}catch(e){}
+var __ftVV=validView;validView=function(v){if(v==='foto')return S.role==='admin'||S.role==='student';return __ftVV.apply(this,arguments);};
+var __ftSO=spaceOf;spaceOf=function(v){if(v==='foto'){if(S.role==='student')return 'shop';if(S.role==='admin')return 'catalog';}return __ftSO.apply(this,arguments);};
+var __ftST=subTabs;subTabs=function(sp){var r=__ftST.apply(this,arguments);
+  try{if(((sp==='shop'&&S.role==='student')||(sp==='catalog'&&S.role==='admin'))&&!r.some(function(x){return x[0]==='foto';})){
+      var i=r.map(function(x){return x[0];}).indexOf('ilan'),t=['foto','Fotoğraf kontrolü'];r=i>=0?r.slice(0,i+1).concat([t],r.slice(i+1)):r.concat([t]);}}catch(e){}
+  return r;};
+var __ftPP=palPages;palPages=function(){var r=__ftPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('camera'),label:'Fotoğraf kontrolü (Etsy fotoğraf kuralları, kapak ve küçük resim, netlik, konum bilgisi, Etsy’ye hazır kopya)',
+  kw:'foto fotograf resim gorsel kapak kucuk resim thumbnail netlik bulanik karanlik boyut piksel 2000 635 kare yatay dikey gps konum exif heic png saydam srgb cmyk video zip yapay zeka',run:function(){goView('foto');}});}catch(e){}return r;};
+var __ftHR=hrItems;hrItems=function(){var L=__ftHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&L&&L[0]&&Array.isArray(L[0][1]))L[0][1].push(['📸','Fotoğraf kontrolü','Fotoğraf setini Etsy’ye yüklemeden önce denetler (boyut, biçim, kapak, netlik, ışık, konum bilgisi) ve Etsy’ye hazır kopyaları tek dosyada verir; fotoğraflar cihazından çıkmaz.',function(){goView('foto');},'foto fotograf kapak gorsel resim']);}catch(e){}return L;};
+if(typeof rbSug==='function'){var __ftRS=rbSug;rbSug=function(){var L=__ftRS.apply(this,arguments);try{if(S.view==='foto'){var q='Etsy kapak fotoğrafım nasıl olmalı?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
+try{if(typeof KV_PARTS!=='undefined'&&!KV_PARTS.some(function(x){return x[0]==='ft';}))KV_PARTS.push(['ft','📸','Fotoğraf kontrolü özetlerin (fotoğrafların kendisi değil)']);}catch(e){}
+try{OH_NEWS.push([77,'📸','Fotoğraf kontrolü','Fotoğraflarını Etsy’ye yüklemeden önce kontrol et: boyut, biçim, kapak yönü, netlik, ışık, konum bilgisi; küçük resim kırpımları ve “düzenlenmemiş gerçek fotoğraf” kuralı. Etsy’ye hazır kopyalar (2000 px, ~1 MB, sRGB, konumsuz) tek .zip dosyasında. Fotoğraflar cihazından çıkmaz. Öğrencide Mağazam › Fotoğraf kontrolü, yöneticide Ürünler › Fotoğraf kontrolü.','foto']);}catch(e){}
 </script>
 </body>
 </html>
