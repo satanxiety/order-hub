@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-fQuYFkdn4mNEoGoysVCmX4HAzXMnDP+W8vZucb5XJ88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-u9S/Re7i24dyK/bde8D8n92uIiJOtYfmENBcpW8cYkw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -17027,6 +17027,240 @@ var __kuHR=hrItems;hrItems=function(){var L=__kuHR.apply(this,arguments);try{if(
   L[0][1].push(['🧭','Kurulum durumu','Mentörlük › 🧭 Kurulum: her öğrencinin şifresi, ilk girişi, girişteki zorunlu formu, mağaza linki ve verisi, son senkronu, bildirimi, hub’daki ilk işi ve görüşmesi; önce takılanlar, öğrenciye hazır mesaj.',function(){ACT.kuOpenP();},'kurulum durum ogrenci sifre giris profil form senkron veri bildirim takildi davet']);}catch(e){}return L;};
 var __kuPP=palPages;palPages=function(){var r=__kuPP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('cap'),label:'Kurulum durumu (öğrenciler)',kw:'kurulum durum ogrenci sifre giris profil form senkron veri bildirim takildi davet',run:function(){ACT.kuOpenP();}});}catch(e){}return r;};
 try{OH_NEWS.push([90,'🧭','Öğrenci kurulum durumu','Mentörlük › 🧭 Kurulum: her öğrencinin başlangıç adımları tek ekranda (şifre, ilk giriş, girişteki zorunlu form, mağaza linki ve verisi, son senkron, bildirim, hub’da ilk iş, görüşme). Takılanlar önce; öğrenciden beklenenler için hazır mesaj. Takılan öğrenci varsa Ana sayfada da çıkar.','act:kuOpenP','a']);}catch(e){}
+
+/* ================= v91 (08.12.2026): 📝 Ödevler: tüm öğrencilerin ödevleri tek panoda, toplu ödev (mentör) ================= */
+/* Araştırma 31 (md/ilerleme/hub/arastirma/31-toplu-odev.md). Ödev bugüne kadar yalnız öğrenci sayfasından, tek tek veriliyordu;
+   teslim edilen ödevi bulmak için öğrencileri tek tek açmak gerekiyordu, son günü geçen ödev hiçbir yerde toplu görünmüyordu.
+   Google Classroom: bir ödevi birden çok sınıfa ya da seçili öğrencilere verme, eski gönderiyi düzenleyip yeniden kullanma.
+   CoachAccountable: grup eylemi (aynı işi grubun bir kısmına ya da hepsine verme; son gün ve hatırlatma), kursta göreli son gün
+   (verildiği günden itibaren), şablon kitaplığı, öğrenciye göre düzenlenebilen bildirim.
+   1) Mentörlük › 📝 Ödevler (yalnız yönetici): incelemeni bekleyenler (en eski teslim önce), son günü geçenler (hazır hatırlatma
+      mesajı, gönderen mentör), verilen ödevler başlığa göre gruplu: kim onaylı, kim teslim etti, kim bekliyor.
+   2) ＋ Toplu ödev ver: boş, daha önce verilen bir ödevden ya da yol haritası dersinden başla; son gün +3/+7/+14 gün; {ad} her
+      öğrencide kendi adı olur. Aynı başlıkta ödevi olan ve panele giremeyen (v90 kurulum) öğrenci seçili gelmez; seçilirse uyarı.
+      Her öğrenciye sunucudaki hw.add ile sırayla ayrı ödev verilir; hata olursa durur, kaçına verildiğini söyler.
+   3) Öğrenci sayfasındaki "Ödev ver" formunda "👥 Birden çok öğrenciye" (formdaki yazı toplu ödeve taşınır).
+   Sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.od-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 12px;border-radius:var(--r);background:var(--surface-2);margin-top:6px}
+.od-row>div{min-width:0}
+.od-row b,.od-g b,.od-pick b{overflow-wrap:anywhere}
+.od-row small,.od-stu small,.od-pick small{display:block;color:var(--ink-2);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}
+.od-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.od-btns button{min-height:44px}
+@media(max-width:560px){.od-row{grid-template-columns:minmax(0,1fr)}.od-btns{justify-content:flex-start}}
+.od-g{margin-top:8px;border-radius:var(--r);background:var(--surface-2)}
+.od-g>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px;min-height:44px}
+.od-g>summary::-webkit-details-marker{display:none}
+.od-g>summary>div{min-width:0}
+.od-g>summary b{font-size:15px;color:var(--ink)}
+.od-g>summary .chip{white-space:nowrap}
+.od-gb{padding:0 12px 12px}
+.od-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--surface-3);margin-top:8px}
+.od-bar span{display:block;height:100%}
+.od-bar .a{background:var(--green)}.od-bar .s{background:var(--blue)}.od-bar .r{background:var(--orange)}.od-bar .o{background:var(--amber-hi)}
+.od-cnt{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;color:var(--ink-2);margin-top:4px}
+.od-stu{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.od-stu li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:6px 10px;border-radius:var(--r);background:var(--surface)}
+.od-stu li>div{min-width:0}
+.od-nm{all:unset;box-sizing:border-box;cursor:pointer;font-weight:700;text-decoration:underline;overflow-wrap:anywhere;min-height:40px;display:inline-flex;align-items:center}
+.od-nm:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.od-pick{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.od-pick label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 8px;align-items:start;padding:10px;border-radius:var(--r);background:var(--surface-2);cursor:pointer;min-height:44px;font-weight:400}
+.od-pick input{width:20px;height:20px;margin:2px 0 0}
+.od-pick .od-w{color:var(--red)}
+.od-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-content:flex-end}
+.od-chips button{min-height:40px}
+.od-note{margin-top:10px;padding:10px 12px;border-radius:var(--r);background:var(--amber-bg);color:var(--amber-ink);font-size:13.5px}
+.od-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:14px}
+.od-msg{width:100%;font:inherit;font-size:14px;line-height:1.5}
+`;document.head.appendChild(st);})();
+
+/* ---------- v91 ödevler (saf) ---------- */
+var OD_K=['open','submitted','approved','revise'];
+function odSt(v){return OD_K.indexOf(v)>=0?v:'open';}
+/* aynı ödev: büyük-küçük harf (Türkçe), fazla boşluk ve sondaki noktalama farkı sayılmaz */
+function odNorm(t){return String(t==null?'':t).toLocaleLowerCase('tr').replace(/[\s ]+/g,' ').replace(/[\s.!?…:;,]+$/,'').trim();}
+/* gün + n gün (YYYY-MM-DD) */
+function odAdd(d,n){d=kuDay(d);if(!d)return '';var p=d.split('-'),x=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+(Math.round(+n)||0)));return isNaN(x.getTime())?'':x.toISOString().slice(0,10);}
+function odFirst(name){return String(name||'').trim().split(/\s+/)[0]||'';}
+/* {ad} → öğrencinin adı; ad yoksa {ad} ve önündeki boşluk silinir */
+function odFill(txt,name){var f=odFirst(name),s=String(txt==null?'':txt);return f?s.replace(/\{ad\}/gi,f):s.replace(/[ \t]?\{ad\}/gi,'');}
+/* bir öğrencinin ödevleri. td = bugün (Türkiye). late: son günden bu yana gün (yalnız yapılacak ve düzeltmede olanlar);
+   left: son güne kalan gün; wait: teslimden beri gün (inceleme bekleyenler) */
+function odItems(s,td){if(!s)return [];return (s.homework||[]).filter(function(h){return h&&String(h.title||'').trim();}).map(function(h){
+  var st=odSt(h.status),due=kuDay(h.due),act=st==='open'||st==='revise',d=due?kuDiff(due,td):null,sub=kuTr(h.submittedAt);
+  return {sid:String(s.id||''),name:String(s.name||''),id:String(h.id||''),title:String(h.title).trim(),key:odNorm(h.title),desc:String(h.desc||''),lesson:String(h.lesson||''),
+    st:st,due:due,late:act&&d!=null&&d>0?d:0,left:act&&d!=null&&d<=0?-d+0:null,at:kuTr(h.createdAt),ca:String(h.createdAt||''),
+    sub:sub,sa:String(h.submittedAt||''),wait:st==='submitted'&&sub?Math.max(0,kuDiff(sub,td)||0):0,rev:kuTr(h.reviewedAt)};});}
+/* aktif öğrencilerin hepsi */
+function odAll(L,td){var R=[];(L||[]).forEach(function(s){if(s&&(s.status||'active')==='active')R=R.concat(odItems(s,td));});return R;}
+/* inceleme sırası: en eski teslim önce */
+function odQueue(R){return (R||[]).filter(function(x){return x.st==='submitted';}).sort(function(a,b){return a.sa.localeCompare(b.sa)||a.name.localeCompare(b.name,'tr');});}
+/* son günü geçenler: en çok geciken önce */
+function odLate(R){return (R||[]).filter(function(x){return x.late>0;}).sort(function(a,b){return b.late-a.late||a.name.localeCompare(b.name,'tr');});}
+var OD_R={submitted:0,revise:1,open:2,approved:3};
+/* aynı başlıklı ödevler bir grup; başlık, açıklama ve ders en son verilenden. Sıra: incelemesi bekleyen, geciken, süren, bitmiş; sonra en yeni */
+function odGroups(R){var G={},O=[];(R||[]).forEach(function(x){var g=G[x.key];
+    if(!g){g=G[x.key]={key:x.key,title:x.title,desc:x.desc,lesson:x.lesson,ca:x.ca,items:[],n:0,c:{open:0,submitted:0,approved:0,revise:0},late:0};O.push(g);}
+    else if(x.ca>g.ca){g.title=x.title;g.desc=x.desc;g.lesson=x.lesson;g.ca=x.ca;}
+    g.items.push(x);g.n++;g.c[x.st]++;if(x.late)g.late++;});
+  O.forEach(function(g){g.done=g.c.approved===g.n;g.items.sort(function(a,b){return OD_R[a.st]-OD_R[b.st]||b.late-a.late||a.name.localeCompare(b.name,'tr');});});
+  return O.sort(function(a,b){return (b.c.submitted>0)-(a.c.submitted>0)||(b.late>0)-(a.late>0)||(a.done?1:0)-(b.done?1:0)||b.ca.localeCompare(a.ca);});}
+/* şablonlar: daha önce verilenler (en yenisi önce), sonra yol haritası dersleri (dersin görevleri açıklamaya yazılır) */
+function odTpls(G,mods){var T=[];(G||[]).slice().sort(function(a,b){return b.ca.localeCompare(a.ca);}).forEach(function(g){T.push({k:'h:'+g.key,src:'h',title:g.title,desc:g.desc,lesson:g.lesson,n:g.n});});
+  (mods||[]).forEach(function(m){((m&&m.lessons)||[]).forEach(function(l){if(!l||!String(l.title||'').trim())return;var tk=(l.tasks||[]).map(function(t){return '- '+t.t;});
+    T.push({k:'l:'+l.id,src:'l',title:String(l.title).trim(),desc:(tk.length?'Bu dersteki adımları tamamla:\n'+tk.join('\n')+'\n\n':'')+'Bitirince ne yaptığını kısaca yaz, varsa linkini ekle.',lesson:String(l.id||''),mod:((m.icon?m.icon+' ':'')+(m.title||'')).trim()});});});
+  return T;}
+/* toplu ödev: öğrenci başına öneri. Bu başlıkta ödevi olan ya da panele giremeyen (out: {öğrenci kimliği: 1}) seçili gelmez */
+function odPick(L,title,out){var k=odNorm(title),O=out||{};return (L||[]).filter(function(s){return s&&(s.status||'active')==='active';}).map(function(s){
+  var H=k?(s.homework||[]).filter(function(h){return h&&odNorm(h.title)===k;}):[],o=!!O[s.id];
+  return {sid:String(s.id||''),name:String(s.name||''),has:H.length?odSt(H[H.length-1].status):'',out:o,
+    open:(s.homework||[]).filter(function(h){return h&&String(h.title||'').trim()&&(h.status==='open'||h.status==='revise');}).length,def:!H.length&&!o};});}
+function odSel(P,sel){var r={n:0,out:0,dup:0,ids:[]};(P||[]).forEach(function(p){if(!sel||!sel[p.sid])return;r.n++;r.ids.push(p.sid);if(p.out)r.out++;if(p.has)r.dup++;});return r;}
+/* satırdaki tarih özeti */
+function odWhen(x){var a=[];
+  if(x.st==='submitted')a.push('teslim '+(kuDM(x.sub)||'—')+(x.wait?' · '+x.wait+' gündür bekliyor':''));
+  else if(x.st==='approved')a.push('onay '+(kuDM(x.rev)||'—'));
+  else{a.push(x.st==='revise'?'düzeltme istendi'+(x.rev?' '+kuDM(x.rev):''):'verildi '+(kuDM(x.at)||'—'));
+    if(x.due)a.push('son gün '+kuDM(x.due)+(x.late?' · '+x.late+' gün geçti':x.left===0?' · bugün':x.left>0?' · '+x.left+' gün kaldı':''));}
+  return a.join(' · ');}
+/* hatırlatma taslağı; gönderen mentör */
+function odRemind(name,x,url){var f=odFirst(name),dd=x&&x.due?kuDM(x.due):'',T=['Merhaba'+(f?' '+f:'')+' 👋',''];
+  if(x.st==='revise')T.push('“'+x.title+'” ödevinde düzeltme istemiştim'+(dd?'; son gün '+dd+(x.late?' idi.':'.'):'.'));
+  else T.push('“'+x.title+'” '+(dd?'ödevinin son günü '+dd+(x.late?' idi.':'.'):'ödevi seni bekliyor.'));
+  T.push('Takıldığın bir yer varsa yaz, birlikte bakalım. Bitirince Order Hub’da ödevin altındaki kutuya ne yaptığını yazıp “📤 Teslim et”e basman yeterli. 💪');
+  if(url)T.push('','Panel: '+url);return T.join('\n');}
+
+/* ---------- v91 tarayıcı ---------- */
+function odStu(sid){return ((S.mentor&&S.mentor.students)||[]).filter(function(z){return z&&z.id===sid;})[0]||null;}
+function odMods(){try{return cur()||[];}catch(e){return [];}}
+function odLes(id){if(!id)return '';var r='';odMods().forEach(function(m){((m&&m.lessons)||[]).forEach(function(l){if(l&&l.id===id)r=((m.icon?m.icon+' ':'')+l.title).trim();});});return r;}
+/* panele giremeyenler (v90 kurulum: şifre yok, giriş yok ya da girişteki formda kalmış) */
+function odOutIds(){var o={};try{kuAll().forEach(function(x){if(kuOut(x.R)||x.R.some(function(r){return r.k==='hesap'&&r.st==='past';}))o[x.s.id]=1;});}catch(e){}return o;}
+var OD_ST={open:['📝 Yapılacak','b'],submitted:['📤 Teslim edildi','o'],approved:['✓ Onaylandı','g'],revise:['✏️ Düzeltme istendi','r']};
+function odQCount(){try{return odQueue(odAll((S.mentor&&S.mentor.students)||[],trToday())).length;}catch(e){return 0;}}
+function odGroupHTML(g){var c=g.c,n=g.n||1,les=odLes(g.lesson);
+  var bar='<div class="od-bar" aria-hidden="true">'+[['a',c.approved],['s',c.submitted],['r',c.revise],['o',c.open]].map(function(p){return p[1]?'<span class="'+p[0]+'" style="width:'+(p[1]*100/n).toFixed(1)+'%"></span>':'';}).join('')+'</div>';
+  var cnt='<div class="od-cnt">'+[c.approved?'✓ '+c.approved+' onaylı':'',c.submitted?'📤 '+c.submitted+' inceleme bekliyor':'',c.revise?'✏️ '+c.revise+' düzeltmede':'',c.open?'📝 '+c.open+' yapılacak':'',g.late?'⏰ '+g.late+' geç kaldı':''].filter(Boolean).map(function(t){return '<span>'+t+'</span>';}).join('')+'</div>';
+  return '<details class="od-g"'+(c.submitted||g.late?' open':'')+'><summary><div><b>'+esc(g.title)+'</b>'+cnt+bar+'</div><span class="chip '+(g.done?'g':'b')+'">'+g.n+' öğrenci</span></summary><div class="od-gb">'
+    +(les?'<div class="hint" style="margin-bottom:6px">Ders: '+esc(les)+'</div>':'')
+    +'<ul class="od-stu">'+g.items.map(function(x){var S2=OD_ST[x.st];return '<li><div><button type="button" class="od-nm" data-a="odOpen" data-sid="'+esc(x.sid)+'">'+esc(x.name||'Öğrenci')+'</button><small>'+esc(odWhen(x))+'</small></div><span class="chip '+S2[1]+'">'+S2[0]+'</span></li>';}).join('')+'</ul>'
+    +'<div class="kv" style="margin-top:8px;flex-wrap:wrap"><button type="button" data-a="odNew" data-g="'+esc(g.key)+'">👥 Başka öğrencilere de ver</button></div></div></details>';}
+function odMentorHTML(){var td=trToday(),stu=(S.mentor&&S.mentor.students)||[],act=stu.filter(function(s){return s&&(s.status||'active')==='active';}),R=odAll(stu,td),Q=odQueue(R),La=odLate(R),G=odGroups(R);
+  var h='<div class="card"><b>📝 Ödevler</b><div class="hint" style="margin-top:4px">Tüm öğrencilerin ödevleri tek yerde: önce teslim edilip incelemeni bekleyenler, sonra son günü geçenler. Aynı ödevi birden çok öğrenciye tek seferde verebilirsin; her öğrenci ödevi ayrı alır, ayrı teslim eder.</div>'
+    +'<div class="kv" style="margin-top:10px;flex-wrap:wrap"><button type="button" class="pri" data-a="odNew">＋ Toplu ödev ver</button><button type="button" data-a="odRe">'+ic('refresh')+' Yenile</button></div></div>';
+  if(!act.length)return h+emptyBox('cap','Aktif öğrenci yok','');
+  var open=R.filter(function(x){return x.st==='open'||x.st==='revise';}).length,ap=R.filter(function(x){return x.st==='approved'&&x.rev&&kuDiff(x.rev,td)<=30;}).length;
+  h+='<div class="kpis"><div class="kpi '+(Q.length?'blue':'green')+'"><span class="v">'+Q.length+'</span><span class="l">İncelemeni bekleyen</span></div>'
+    +'<div class="kpi '+(La.length?'red':'green')+'"><span class="v">'+La.length+'</span><span class="l">Son günü geçen</span></div>'
+    +'<div class="kpi"><span class="v">'+open+'</span><span class="l">Öğrencilerde açık ödev</span></div>'
+    +'<div class="kpi teal"><span class="v">'+ap+'</span><span class="l">Son 30 günde onayladığın</span></div></div>';
+  h+='<div class="card"><b>🔎 İncelemeni bekleyenler'+(Q.length?' ('+Q.length+')':'')+'</b>'
+    +(Q.length?'<div class="hint" style="margin-top:4px">En eski teslim en üstte. İncele’ye basınca öğrencinin Ödevler sekmesi açılır; onay ya da düzeltme isteği orada.</div>'
+      +Q.map(function(x){return '<div class="od-row"><div><b>'+esc(x.title)+'</b><small>'+esc((x.name||'Öğrenci')+' · '+odWhen(x))+'</small></div><div class="od-btns"><button type="button" class="pri" data-a="odOpen" data-sid="'+esc(x.sid)+'">İncele</button></div></div>';}).join('')
+      :'<div class="hint" style="margin-top:6px">✓ İnceleme bekleyen ödev yok.</div>')+'</div>';
+  if(La.length)h+='<div class="card"><b>⏰ Son günü geçenler ('+La.length+')</b><div class="hint" style="margin-top:4px">Öğrenci henüz teslim etmedi. Otomatik bildirim yalnız son günden bir gün önce ve son gün gider (Ayarlar › Otomasyon › Öğrenci hatırlatmaları); sonrası senden. Hatırlat’a basınca hazır mesaj açılır, düzenleyip sen gönderirsin.</div>'
+    +La.map(function(x){return '<div class="od-row"><div><b>'+esc(x.title)+'</b><small>'+esc((x.name||'Öğrenci')+' · '+odWhen(x))+'</small></div><div class="od-btns"><button type="button" data-a="odRemind" data-sid="'+esc(x.sid)+'" data-id="'+esc(x.id)+'">✉️ Hatırlat</button><button type="button" data-a="odOpen" data-sid="'+esc(x.sid)+'">Aç</button></div></div>';}).join('')+'</div>';
+  h+='<div class="card"><b>📋 Verilen ödevler'+(G.length?' ('+G.length+')':'')+'</b>'
+    +(G.length?'<div class="hint" style="margin-top:4px">Aynı başlıklı ödevler bir arada: kim onaylı, kim teslim etti, kim bekliyor. Öğrencinin adına basınca Ödevler sekmesi açılır.</div>'+G.map(odGroupHTML).join('')
+      :'<div class="hint" style="margin-top:6px">Henüz ödev verilmemiş. “＋ Toplu ödev ver” ile yol haritası derslerinden birini seçip öğrencilere verebilirsin.</div>')+'</div>';
+  return h;}
+
+/* ---------- toplu ödev penceresi ---------- */
+function odPickHTML(P,sel){return P.map(function(p){var w=[];
+    if(p.out)w.push('<span class="od-w">⛔ panele giremiyor görünüyor, ödevi göremez (🧭 Kurulum)</span>');
+    if(p.has)w.push('<span class="od-w">bu başlıkta ödevi var: '+esc(OD_ST[p.has][0])+'</span>');
+    if(!w.length)w.push(p.open?p.open+' açık ödevi var':'açık ödevi yok');
+    return '<li><label><input type="checkbox" data-od-sid="'+esc(p.sid)+'"'+(sel[p.sid]?' checked':'')+'><span><b>'+esc(p.name||'Öğrenci')+'</b><small>'+w.join(' · ')+'</small></span></label></li>';}).join('');}
+function odNewModal(pre){if(S.role!=='admin')return;pre=pre||{};try{kuSecLoad(false);}catch(e){}
+  var L=(S.mentor&&S.mentor.students)||[],T=odTpls(odGroups(odAll(L,trToday())),odMods()),out=odOutIds(),sel=null,touched=false,P=[];
+  var opt=function(src,lb){var A=T.filter(function(t){return t.src===src;});return A.length?'<optgroup label="'+esc(lb)+'">'+A.map(function(t){return '<option value="'+esc(t.k)+'">'+esc(t.title+(t.src==='h'?' · '+t.n+' öğrenci':t.mod?' · '+t.mod:''))+'</option>';}).join('')+'</optgroup>':'';};
+  var les='<option value="">— yok —</option>'+odMods().map(function(m){return ((m&&m.lessons)||[]).map(function(l){return '<option value="'+esc(l.id)+'"'+(pre.lesson&&pre.lesson===l.id?' selected':'')+'>'+esc(((m.icon?m.icon+' ':'')+l.title).trim())+'</option>';}).join('');}).join('');
+  modal('<h2>📝 Toplu ödev ver</h2><div class="hint">Seçtiğin her öğrenciye ayrı bir ödev verilir: her biri bildirim alır, kendi ödevini teslim eder, sen her birini ayrı onaylarsın.</div>'
+    +'<div class="grid" style="margin-top:10px"><label class="full">Şablon (isteğe bağlı)<select id="od_tp"><option value="">— boş başla —</option>'+opt('h','Daha önce verdiklerin')+opt('l','Yol haritası dersleri')+'</select></label>'
+    +'<label class="full">Başlık *<input id="od_t" maxlength="200" value="'+esc(pre.title||'')+'" placeholder="ör. İlk 10 ilanı yayınla"></label>'
+    +'<label>Son gün<input id="od_d" type="date" value="'+esc(kuDay(pre.due)||'')+'"><span class="hint">Son günden bir gün önce ve son gün öğrenciye bildirim gider (Otomasyon açıksa).</span></label><div class="od-chips">'+[3,7,14].map(function(n){return '<button type="button" data-od-due="'+n+'">+'+n+' gün</button>';}).join('')+'</div>'
+    +'<label class="full">Açıklama<textarea id="od_x" rows="5" maxlength="3000" placeholder="Beklenen çıktı: ne yapacak, neyi teslim edecek?">'+esc(pre.desc||'')+'</textarea><span class="hint">{ad} yazarsan her öğrencide kendi adı çıkar.</span></label>'
+    +'<label class="full">Derse bağla (isteğe bağlı)<select id="od_l">'+les+'</select></label></div>'
+    +'<div class="od-hd"><b>Öğrenciler</b><span class="hint" id="od_n"></span></div><div class="od-chips"><button type="button" id="od_all">Önerilenleri seç</button><button type="button" id="od_none">Hiçbirini seçme</button></div>'
+    +'<ul class="od-pick" id="od_p"></ul><div class="od-note" id="od_w" hidden></div>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button type="button" data-a="close">Vazgeç</button><button type="button" class="pri" id="od_go">📝 Ödev ver</button></div>');
+  var $t=$('#od_t'),$x=$('#od_x'),$d=$('#od_d'),$l=$('#od_l'),$p=$('#od_p'),$w=$('#od_w'),$n=$('#od_n'),$g=$('#od_go'),$tp=$('#od_tp');
+  if(!$t||!$p||!$g)return;
+  function upd(){var r=odSel(P,sel),t=($t.value||'').trim(),W=[];if($n)$n.textContent=r.n+' / '+P.length+' seçili';
+    if(r.out)W.push(r.out+' seçili öğrenci panele giremiyor görünüyor: ödev verilir ama göremez. Önce Mentörlük › 🧭 Kurulum’daki sorunu çöz.');
+    if(r.dup)W.push(r.dup+' seçili öğrencinin bu başlıkta ödevi zaten var; yeniden verirsen iki kez görünür.');
+    if($w){$w.hidden=!W.length;$w.textContent=W.join(' ');}
+    if(!S._odRun){$g.disabled=!r.n||!t;$g.textContent=!t?'📝 Önce başlık yaz':!r.n?'📝 Öğrenci seç':'📝 '+r.n+' öğrenciye ödev ver';}}
+  function draw(reset){P=odPick(L,$t.value||'',out);if(!sel||reset||!touched){sel={};P.forEach(function(p){if(p.def)sel[p.sid]=1;});}
+    $p.innerHTML=odPickHTML(P,sel);upd();}
+  $t.oninput=function(){draw(false);};
+  $p.onchange=function(e){var c=e.target;if(!c||!c.dataset||!c.dataset.odSid)return;touched=true;if(c.checked)sel[c.dataset.odSid]=1;else delete sel[c.dataset.odSid];upd();};
+  var all=$('#od_all'),none=$('#od_none');
+  if(all)all.onclick=function(){touched=false;draw(true);};
+  if(none)none.onclick=function(){touched=true;sel={};draw(false);};
+  Array.prototype.forEach.call(document.querySelectorAll('#sheet [data-od-due]'),function(b){b.onclick=function(){if($d)$d.value=odAdd(trToday(),+b.dataset.odDue);};});
+  if($tp)$tp.onchange=function(){var k=$tp.value,t=T.filter(function(z){return z.k===k;})[0];if(!t)return;$t.value=t.title;if($x)$x.value=t.desc||'';
+    if($l){$l.value=t.lesson||'';if($l.value!==(t.lesson||''))$l.value='';}draw(false);};
+  $g.onclick=function(){odRun({t:$t,x:$x,d:$d,l:$l,g:$g,w:$w},function(){return sel;},function(ok){ok.forEach(function(id){delete sel[id];});touched=true;L=(S.mentor&&S.mentor.students)||L;draw(false);});};
+  draw(false);}
+/* her öğrenciye sırayla ayrı ödev (sunucuda hw.add); hata olursa durur */
+async function odRun(E,getSel,after){if(S._odRun||S.role!=='admin')return;
+  var t=((E.t||{}).value||'').trim(),x=((E.x||{}).value||'').trim(),d=kuDay((E.d||{}).value||''),l=((E.l||{}).value||'').trim(),sel=getSel()||{},
+      ids=Object.keys(sel).filter(function(k){return sel[k]&&odStu(k);});
+  if(!t){toast('Başlık yaz');return;}if(!ids.length){toast('Öğrenci seç');return;}
+  S._odRun=1;var ok=[],err=null,b=E.g;
+  try{for(var i=0;i<ids.length;i++){var s=odStu(ids[i]);if(!s)continue;if(b){b.disabled=true;b.textContent='Veriliyor… '+(i+1)+'/'+ids.length;}
+      try{var r=await api('mentorSave',S.pass,'hw.add',{sid:s.id,title:t,desc:odFill(x,s.name),due:d,lesson:l});if(r&&typeof r==='object'&&Array.isArray(r.students))S.mentor=r;ok.push(s.id);}
+      catch(e){err={n:s.name||'Öğrenci',m:String((e&&e.message)||e||'hata')};break;}}}
+  finally{S._odRun=0;}
+  if(!err){closeModal(true);toast('✓ '+ok.length+' öğrenciye ödev verildi');S.view='mentor';S.mSid=null;S.mPanel='odev';try{render();window.scrollTo(0,0);}catch(e){}return;}
+  try{after(ok);}catch(e){}
+  toast(err.n+' için ödev verilemedi');
+  if(E.w){E.w.hidden=false;E.w.textContent=(ok.length?ok.length+' öğrenciye verildi. ':'')+err.n+' için verilemedi: '+err.m+'. '+(ids.length-ok.length>1?'Sonrakilere verilmedi. ':'')+(ok.length?'Verilenler seçimden çıkarıldı; ':'')+'yeniden denemek için düğmeye bas.';}}
+
+/* ---------- eylemler ---------- */
+ACT.odOpenP=function(){S.mSid=null;S.mPanel='odev';goView('mentor');};
+ACT.odRe=function(){if(S.role!=='admin'||S._odRe)return;S._odRe=1;toast('Yenileniyor…');
+  Promise.resolve(loadMentor(true)).catch(function(){}).then(function(){S._odRe=0;try{if(S.view==='mentor'&&!busy())render();}catch(e){}});};
+ACT.odOpen=function(x){var s=odStu(String((x&&x.dataset&&x.dataset.sid)||''));if(!s)return;S.view='mentor';S.mPanel=null;S.mSid=s.id;S.mTab='hw';S.sesEdit=null;S.cur=null;render();try{window.scrollTo(0,0);}catch(e){}};
+ACT.odNew=function(x){if(S.role!=='admin')return;var ds=(x&&x.dataset)||{},pre={};
+  if(ds.g){var g=odGroups(odAll((S.mentor&&S.mentor.students)||[],trToday())).filter(function(z){return z.key===ds.g;})[0];if(g)pre={title:g.title,desc:g.desc,lesson:g.lesson};}
+  else if(ds.from==='form'){var v=function(q){var e=$(q);return e?String(e.value||'').trim():'';};pre={title:v('#hwT'),desc:v('#hwD'),due:v('#hwDue'),lesson:v('#hwL')};}
+  odNewModal(pre);};
+ACT.odRemind=function(x){var ds=(x&&x.dataset)||{},s=odStu(String(ds.sid||''));if(!s||S.role!=='admin')return;
+  var it=odItems(s,trToday()).filter(function(z){return z.id===String(ds.id||'');})[0];if(!it)return;
+  var out=!!odOutIds()[s.id],txt=odRemind(s.name,it,typeof HUB_URL!=='undefined'?HUB_URL:'');
+  modal('<h2>✉️ Ödev hatırlatması</h2><div class="hint">'+esc(s.name||'')+' · '+(out?'Öğrenci panele giremiyor görünüyor; hub mesajını göremez. Kopyalayıp WhatsApp’tan gönder.':'İstediğin gibi düzenle. Gönderen sensin: kopyala ya da öğrencinin Mesajlar kutusuna koy, kontrol edip Gönder’e bas.')+'</div>'
+    +'<textarea id="od_rt" class="od-msg" rows="9" style="margin-top:10px">'+esc(txt)+'</textarea>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button type="button" data-a="close">Kapat</button><button type="button" id="od_rc">'+ic('copy')+' Kopyala</button>'
+    +'<a class="wa" id="od_rw" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">WhatsApp</a>'+(out?'':'<button type="button" class="pri" id="od_ro">Mesajlar’a koy</button>')+'</div>');
+  var c=$('#od_rc'),op=$('#od_ro'),wa=$('#od_rw'),ta=$('#od_rt');
+  if(c)c.onclick=function(){copyText((ta||{}).value||'');};
+  if(ta&&wa)ta.oninput=function(){wa.href='https://wa.me/?text='+encodeURIComponent(ta.value||'');};
+  if(op)op.onclick=function(){var v=((ta||{}).value||'').trim();closeModal();if(!v)return;S.hfDraft={sid:s.id,t:v};S.view='mentor';S.mPanel=null;S.mSid=s.id;S.mTab='qa';S.cur=null;
+    Promise.resolve(render()).then(hfFill);try{window.scrollTo(0,0);}catch(e){}};};
+
+/* ---------- Mentörlük sekmesi (🧭 Kurulum'dan sonra), öğrenci sayfasındaki ödev formu ---------- */
+function odTabBtn(on,q){return '<button class="'+(on?'on':'')+'" data-act="mPanel" data-p="odev">📝 Ödevler'+(q?'<span class="bd">'+q+'</span>':'')+'</button>';}
+var __odVM=VIEW.mentor;VIEW.mentor=async function(){
+  var mine=S.role==='admin'&&S.mPanel==='odev'&&!S.mSid,h=await __odVM.apply(this,arguments);
+  try{if(S.role!=='admin'||S.mSid||typeof h!=='string')return h;var i=h.indexOf('<div class="subtabs">'),j=i>=0?h.indexOf('</div>',i):-1;if(j<0)return h;
+    var mk='data-p="kur">🧭 Kurulum</button>',k=h.indexOf(mk,i);k=(k>=0&&k<j)?k+mk.length:j;
+    var b=odTabBtn(mine,odQCount());
+    if(mine)return h.slice(0,k)+b+h.slice(k,j)+'</div>'+odMentorHTML();
+    return h.slice(0,k)+b+h.slice(k);}catch(e){try{console.warn('Ödevler',e);}catch(e2){}return h;}};
+var __odHW=hwHTML;hwHTML=function(s,admin){var h=__odHW.apply(this,arguments);
+  try{if(admin&&S.role==='admin'&&typeof h==='string'){var mk='data-act="hwAdd">📝 Ödev ver</button>',i=h.indexOf(mk);
+    if(i>=0)h=h.slice(0,i+mk.length)+'<button type="button" data-a="odNew" data-from="form">👥 Birden çok öğrenciye</button>'+h.slice(i+mk.length);}}catch(e){}
+  return h;};
+
+/* ---------- arama, harita, yenilikler ---------- */
+var __odHR=hrItems;hrItems=function(){var L=__odHR.apply(this,arguments);try{if(S.role==='admin'&&L&&L[0]&&Array.isArray(L[0][1]))
+  L[0][1].push(['📝','Ödevler ve toplu ödev','Mentörlük › 📝 Ödevler: tüm öğrencilerin ödevleri tek yerde; önce incelemeni bekleyenler, sonra son günü geçenler (hazır hatırlatma). ＋ Toplu ödev ver: aynı ödevi birden çok öğrenciye ver.',function(){ACT.odOpenP();},'odev odevler toplu odev ver teslim inceleme onay geciken hatirlat sablon']);}catch(e){}return L;};
+var __odPP=palPages;palPages=function(){var r=__odPP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('book'),label:'Ödevler (tüm öğrenciler)',kw:'odev odevler toplu odev ver teslim inceleme onay geciken hatirlat sablon',run:function(){ACT.odOpenP();}});}catch(e){}return r;};
+try{OH_NEWS.push([91,'📝','Ödevler panosu ve toplu ödev','Mentörlük › 📝 Ödevler: tüm öğrencilerin ödevleri tek yerde. Önce incelemeni bekleyenler, sonra son günü geçenler (hazır hatırlatma mesajı). ＋ Toplu ödev ver: aynı ödevi birden çok öğrenciye tek seferde ver; daha önce verdiğin bir ödevden ya da yol haritası dersinden başla.','act:odOpenP','a']);}catch(e){}
 </script>
 </body>
 </html>
