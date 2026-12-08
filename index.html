@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-rfoSt4gAXNYSU/c/M5x0NiU7tJTGgH/Ij6gqAFV6bJA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-OVrHwkjhPL8LP5quOnEEpapLYS+d2tJfTYpcblbXS6k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -11519,6 +11519,287 @@ var __dnRn=render;render=function(){var p=__dnRn.apply(this,arguments);try{Promi
 var __dnHR=hrItems;hrItems=function(){var L=__dnHR.apply(this,arguments);try{if(S.role==='admin'&&L&&L[0]&&Array.isArray(L[0][1]))L[0][1].push(['🔍','Mağaza denetimi','Mentörlük › öğrenci › Denetim: 10 başlıkta 1-5 puan. Formda hub’ın bulguları; 3 ve altı puanlı başlıklar öğrencinin iş listesine ve Bugün kartına düşer; önceki denetime göre ▲▼ ve önce / sonra satış hunisi.',function(){goView('mentor');},'denetim audit magaza inceleme puan ogrenci is listesi']);}catch(e){}return L;};
 try{OH_NEWS.push([68,'🔍','Mağaza denetimi işe dönüştü','Denetim formunda her başlığın altında hub’ın bulguları. 3 ve altı puanlı başlıklar öğrencinin iş listesine ve Bugün kartına düşer, öğrenci “Düzelttim” der; önceki denetime göre ▲▼ ve önce / sonra satış hunisi. Haftalık kartta 🔍 Denetim.','mentor'],
   [68,'🔍','Mağaza denetimin işe dönüştü','Mentörünün 3 ve altı puan verdiği başlıklar artık iş listende ve Bugün kartında: düzelttikçe işaretle, mentörün görür. Önceki denetime göre ilerlemen ve satış hunisinde önce / sonra.','sAudit']);}catch(e){}
+/* ================= v69 (08.12.2026): 📣 Paylaş: Share & Save ve sosyal medya ================= */
+/* Araştırma 09 (md/ilerleme/hub/arastirma/09-sosyal-medya-share-save.md). Yeni satıcının trafiğini kendisi de getirmesi gerekiyor;
+   hub'da öğrencinin paylaşım yapıp yapmadığı ve Etsy'nin Share & Save programına katılıp katılmadığı hiçbir yerde yoktu.
+   Öğrencide Mağazam › Paylaş, yöneticide Pazarlama › Paylaş (kendi mağazaları):
+   1) Share & Save kartı: Etsy Yardım (08.12.2026'da okundu): paylaşılan bağlantıdan 30 gün içinde gelen siparişte %4 geri (kargo dahil,
+      vergi hariç), son tıklama sayılır, Offsite Ads son ziyaretse sayılmaz, Etsy Mesajları ve ilan açıklamasındaki bağlantı sayılmaz.
+      "Katıldım" mağaza başına gün olarak tutulur.
+   2) Paylaşım hazırlayıcı: fikir türü + ürün (katalogdan, son 60 günün siparişine göre sıralı, ya da yazarak) + Etsy etiketleri →
+      İngilizce açıklama şablonu, en çok 5 Instagram etiketi (Instagram @creators, 18.12.2025), mağaza bağlantısı mağazaadı.etsy.com.
+   3) Paylaşım günlüğü: gün, kanal, kısa not; haftalık hedef hub kuralı (varsayılan 3, Etsy sayı vermiyor). Bugünkü kayıt seriye sayılır.
+   4) Ölçüm: satış hunisindeki sosyal medya payı (Etsy sözlüğü: bu satıra Instagram, Facebook, Pinterest'teki Offsite Ads de girer).
+   Bugün kartı: katılmadıysa bir kez "Share & Save'e katıl" (Yaptım katılımı işaretler); hedefin gerisindeyse "bir paylaşım yap".
+   Mentör: haftalık özette paylaşım sayısı ve katılım öne çıkanlarda, katılmayana hedef. Satış hunisindeki Pinterest işi Paylaş'a gider.
+   Akademi "Dış trafik" dersine Share & Save ve Instagram bölümü eklendi (sınav soruları aynı).
+   Veri plan 'yol' içinde pa alanında: {j:{mağaza:gün}, g:{mağaza:hedef}, p:[{d,s,c,t}]} (en çok 120 kayıt); sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.pa-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
+.pa-form{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.pa-form .pa-wide{grid-column:1/-1}.pa-form select{width:100%}
+.chips.pa-wrap{flex-wrap:wrap;overflow-x:visible}
+.pa-more{margin-top:10px}.pa-more>summary{cursor:pointer;font-weight:600;font-size:var(--f-s)}
+@media(max-width:1000px){.pa-grid{grid-template-columns:1fr}}.pa-grid>div{min-width:0;display:grid;gap:16px}.pa-grid .card{margin:0}
+.pa-prog{height:10px;border-radius:var(--pill);background:var(--surface-2);overflow:hidden;margin-top:10px}
+.pa-prog>i{display:block;height:100%;background:var(--green);border-radius:var(--pill)}
+.pa-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.pa-day{text-align:center;padding:6px 2px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line-2);font-size:var(--f-xs);color:var(--ink-2);min-width:0}
+.pa-day>span{display:block}.pa-day>b{display:block;font-size:var(--f-l,17px);font-weight:800;color:var(--ink,inherit);font-variant-numeric:tabular-nums}
+.pa-day.on{background:var(--green-bg,rgba(31,157,85,.12));border-color:var(--green)}
+.pa-day.tod{outline:2px solid var(--teal);outline-offset:1px}
+.pa-list{list-style:none;margin:8px 0 0;padding:0}
+.pa-list>li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pa-list>li:first-child{border-top:0}.pa-list>li>span{flex:1;min-width:0;overflow-wrap:anywhere}.pa-list small{color:var(--mute)}
+.pa-facts{margin:10px 0 0;padding-left:20px;font-size:var(--f-s);line-height:1.5}.pa-facts>li{margin:4px 0}
+.pa-lab{display:block;margin-top:12px;font-size:var(--f-s);color:var(--ink-2)}
+.pa-out{display:block;width:100%;min-height:150px;margin-top:6px;font-family:inherit;line-height:1.45;box-sizing:border-box}
+.pa-tags{margin-top:8px;padding:8px 10px;border-radius:var(--r);background:var(--surface-2);font-size:var(--f-s);overflow-wrap:anywhere}
+.pa-src{font-size:var(--f-xs);color:var(--mute);margin-top:10px}
+.pa-ok{color:var(--green);font-weight:700;margin-top:6px}
+.pa-big{margin-top:8px}.pa-big>b{font-size:var(--f-xl);font-weight:800;font-variant-numeric:tabular-nums}
+`;document.head.appendChild(st);})();
+
+/* ---------- paylaşım hesapları (saf) ---------- */
+var PA_DAY=/^\d{4}-\d{2}-\d{2}$/,PA_MAXP=120,PA_MAXB=12000,PA_GOAL=3,PA_BACK=13;
+var PA_CH=[['ig','📸','Instagram'],['pin','📌','Pinterest'],['tt','🎵','TikTok'],['fb','👍','Facebook'],['diger','🔗','Diğer']];
+/* fikir türleri: [anahtar, simge, ad, nasıl (TR), açıklama şablonu (EN; {name} {line} {shop} {tags}; {line} ya da {tags} boşsa o satır düşer)] */
+var PA_IDEA=[
+  ['vitrin','✨','Ürün vitrini','Ürünü net ışıkta, kullanırken ya da yakın planda göster; kısa bir video (Reels) da olur. Gönderideki ürün ilandakiyle aynı olsun.',
+    ['{name} ✨','{line}','Available in my Etsy shop: link in bio 🔗','','{tags}']],
+  ['nasil','💡','Nasıl kullanılır','Nasıl kullanılır, kombinlenir ya da bakılır: 3 kısa adım yaz (… yerlerini doldur).',
+    ['Quick tips for your {name} 👇','1. …','2. …','3. …','{line}','Find it on Etsy: link in bio 🔗','','{tags}']],
+  ['perde','🎬','Perde arkası','Kendi yaptığın işi göster: paketleme, fotoğraf çekimi, tasarım. Yapmadığın bir işi yapmış gibi gösterme (Etsy’nin “kim yaptı” kuralı).',
+    ['Behind the scenes at {shop} 🎬','{line}','Thanks for stopping by! Shop link in bio 🔗','','{tags}']],
+  ['yeni','🆕','Yeni ürün','Yeni ürünü ilk gün paylaş; birkaç gün sonra başka bir fotoğrafla yeniden paylaşabilirsin.',
+    ['New in the shop: {name} 🆕','{line}','Tap the link in bio to see it on Etsy 🔗','','{tags}']],
+  ['anket','🗳️','Anket','İki renk ya da model arasında seçtir (hikâyede anket çıkartması da olur). Etsy’nin @EtsySuccess ekibi anket ve soruyla takipçiden yeni ürün fikri almayı öneriyor.',
+    ['Help me choose! A or B? 👇','{name}','{line}','Tell me in the comments 💬','Shop link in bio 🔗','','{tags}']]];
+var PA_IDEA_BY=Object.create(null);PA_IDEA.forEach(function(x){PA_IDEA_BY[x[0]]=x;});
+function paCh(c){for(var i=0;i<PA_CH.length;i++)if(PA_CH[i][0]===c)return PA_CH[i];return null;}
+function paTxt(s,n){return String(s==null?'':s).replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/ {2,}/g,' ').trim().slice(0,n||80);}
+function paSt(k){return typeof hsKey==='function'?hsKey(k):paTxt(k,60);}
+function paObj(x){return x&&typeof x==='object'&&!Array.isArray(x)?x:{};}
+function paNorm(x){var d={j:{},g:{},p:[]};if(!x||typeof x!=='object'||Array.isArray(x))return d;var J=paObj(x.j),G=paObj(x.g);
+  Object.keys(J).slice(0,40).forEach(function(k){var s=paSt(k),v=String(J[k]);if(s&&PA_DAY.test(v))d.j[s]=v;});
+  Object.keys(G).slice(0,40).forEach(function(k){var s=paSt(k),n=Math.round(+G[k]);if(s&&n>=1&&n<=14)d.g[s]=n;});
+  (Array.isArray(x.p)?x.p:[]).slice(-400).forEach(function(e){if(!e||typeof e!=='object'||Array.isArray(e))return;var dd=String(e.d||''),s=paSt(e.s),c=String(e.c||'');
+    if(!PA_DAY.test(dd)||!s||!paCh(c))return;var o={d:dd,s:s,c:c},t=paTxt(e.t,80);if(t)o.t=t;d.p.push(o);});
+  d.p.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});d.p=d.p.slice(-PA_MAXP);
+  /* boyut bütçesi: 'yol' planı sunucuda 60 bin karakterle sınırlı ve hsNormY 20 binden uzun alanı tümden atar; uzun notlarda en eski kayıtlar düşer */
+  var n=JSON.stringify(d).length;while(n>PA_MAXB&&d.p.length){var cut=Math.max(1,Math.ceil((n-PA_MAXB)*d.p.length/n));d.p=d.p.slice(cut);n=JSON.stringify(d).length;}
+  return d;}
+function paOf(P){return paNorm(P&&P.pa);}
+function paDM(d){var p=String(d||'').split('-');return p.length===3?p[2]+'.'+p[1]:'';}
+function paDMY(d){var p=String(d||'').split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:'';}
+function paPct(x){if(x==null||!isFinite(x))return '—';return String(Math.round(x*10)/10).replace('.',',');}
+/* hafta Pazartesi başlar (Bugün kartı ve haftalık özetle aynı) */
+function paMon(t){var p=String(t).split('-'),wd=new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay();return szAdd(t,-((wd+6)%7));}
+function paWeek(A,st,t){var a=paMon(t),b=szAdd(a,6),days=[],by={},n=0,i;
+  A.p.forEach(function(e){if(e.s===st&&e.d>=a&&e.d<=b){by[e.d]=(by[e.d]||0)+1;n++;}});
+  for(i=0;i<7;i++){var d=szAdd(a,i);days.push({d:d,n:by[d]||0});}
+  var g=A.g[st]||PA_GOAL;return {a:a,b:b,days:days,n:n,g:g,left:Math.max(0,g-n),tod:by[t]||0};}
+function paCount(A,st,a,b){return A.p.filter(function(e){return e.s===st&&e.d>=a&&e.d<=b;}).length;}
+/* Etsy etiketi → Instagram etiketi: küçük harf, boşluk ve işaretler atılır, yalnız rakamdan oluşan atılır, tekrar yok, en çok 5 */
+function paTags(raw){var out=[];String(raw||'').split(/[,\n;]+/).forEach(function(t){var h=t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+    if(h&&h.length<=40&&!/^\d+$/.test(h)&&out.indexOf('#'+h)<0)out.push('#'+h);});return out.slice(0,5);}
+/* uzun Etsy başlığından kısa ürün adı: ilk virgül, dikey çizgi ya da tireye kadar, en çok 60 karakter */
+function paShort(t){var s=paTxt(String(t||'').split(/\s*[,|•–—]\s*|\s+-\s+/)[0],200);if(s.length<=60)return s;var c=s.slice(0,60),i=c.lastIndexOf(' ');return (i>30?c.slice(0,i):c).trim();}
+function paCaption(k,o){o=o||{};var I=PA_IDEA_BY[k]||PA_IDEA[0],v={name:paTxt(o.name,90)||'my new piece',line:paTxt(o.line,200),shop:paTxt(o.shop,40)||'my shop',tags:(o.tags||[]).join(' ')},out=[];
+  I[4].forEach(function(L){var m=/\{(line|tags)\}/.exec(L);if(m&&!v[m[1]])return;out.push(L.replace(/\{(name|line|shop|tags)\}/g,function(_,x){return v[x];}));});
+  return out.join('\n').replace(/\n{3,}/g,'\n\n').replace(/\n+$/,'');}
+/* Share & Save'in saydığı mağaza bağlantısı biçimi: mağazaadı.etsy.com */
+function paShopUrl(name){var n=String(name||'').replace(/[^A-Za-z0-9]/g,'').toLowerCase();return n?'https://'+n+'.etsy.com':'';}
+/* satış hunisinin son iki ölçümünde sosyal medyanın ziyaret payı */
+function paSoc(H,st){var L=(st&&H&&H.e&&H.e[st])||[],e=L[L.length-1]||null,p=L.length>1?L[L.length-2]:null;if(!e)return null;
+  function sh(x){return x&&x.so!=null&&+x.v>0&&isFinite(+x.so)?(+x.so)/(+x.v):null;}
+  return {at:e.at,so:e.so==null?null:+e.so,v:+e.v,sh:sh(e),psh:sh(p),pat:p?p.at:''};}
+function paInfo(A,st,t){if(!st)return null;return {st:st,j:A.j[st]||'',w:paWeek(A,st,t)};}
+/* Bugün kartı: Share & Save'e katılmadıysa bir kez (Yaptım katılımı işaretler); haftalık hedefin gerisindeyse ve bugün paylaşım yoksa bir paylaşım */
+function paTaskAdd(T,c){var p=c&&c.pa;if(!p)return T;var tod=((c.mk||{})[c.t])||[];T=T.slice();
+  if(!p.j&&tod.indexOf('pa-ss')<0&&!T.some(function(o){return o.k==='pa-ss';}))
+    T.push({k:'pa-ss',ic:'🔗',t:'Share & Save’e katıl: paylaşımından gelen siparişte %4 geri',d:'Etsy › Shop Manager › Marketing › Share & Save › Join now (1 dakika). Katılınca “Yaptım”a bas.',pri:10,v:'paylas',b:'Nasıl?',man:1});
+  if(p.w&&p.w.left>0&&!p.w.tod&&tod.indexOf('pa')<0&&!T.some(function(o){return o.k==='pa';}))
+    T.push({k:'pa',ic:'📣',t:'Bugün bir paylaşım yap (bu hafta '+p.w.n+'/'+p.w.g+')',d:'Instagram, Pinterest ya da TikTok’ta bir ürününü göster; mağaza bağlantın profilinde dursun. Paylaşınca Paylaş sayfasında kaydet.',pri:10,v:'paylas',b:'Hazırla'});
+  T.sort(function(a,b){return a.pri-b.pri;});return T;}
+/* haftalık özet: dönemdeki paylaşım sayısı ve katılım öne çıkanlara; hedef en sona (yer varsa) */
+function paNoteAdd(N,p,R){if(!N||!p)return N;R=R||{};var a=R.a||'',b=R.b||R.a||'';if(!a)return N;
+  var n=(p.d||[]).filter(function(d){return d>=a&&d<=b;}).length;if(n)N.w.push(['📣',n+' paylaşım kaydetti']);
+  if(p.j&&p.j>=a&&p.j<=b)N.w.push(['🔗','Share & Save’e katıldı']);return N;}
+function paGoalAdd(G,p,R){if(!p)return G;R=R||{};var a=R.a||'',b=R.b||R.a||'',n=a?(p.d||[]).filter(function(d){return d>=a&&d<=b;}).length:0;
+  var gl=p.g||PA_GOAL,habit=!!p.j&&n<gl,g=!p.j?'Share & Save’e katıl: paylaşımdan gelen siparişte %4 geri (Shop Manager › Marketing)':habit?'Haftada '+gl+' paylaşım: Instagram, Pinterest ya da TikTok (Mağazam › Paylaş)':'';
+  if(!g||G.some(function(x){return String(x).indexOf(g)===0;}))return G;
+  /* liste doluysa paylaşım hedefi yalnız genel "Bugün kartından bir iş yap" hedefinin yerine geçer: daha somut ve her paylaşım Bugün serine sayılır */
+  if(G.length>=3){if(habit&&/Bugün kartından bir iş yap$/.test(String(G[2])))return [G[0],G[1],g+'; her paylaşım Bugün serine sayılır'];return G.slice(0,3);}
+  return G.concat([g]);}
+
+/* ---------- paylaşım çizimi ---------- */
+function paStores(){if(S.role==='student'){var st='';try{st=hsCtxStudent().store;}catch(e){}return st?[st]:[];}
+  var L=[];try{L=hsOwnStores();if(!L.length)L=hsOwnAll();}catch(e){}return L;}
+function paCanEdit(st){return !!st&&paStores().indexOf(st)>=0;}
+function paShopName(st){var n='';if(S.role==='admin'){try{n=pnEtsyName(st);}catch(e){}}return n||String(st||'').replace(/[^A-Za-z0-9]/g,'');}
+function paItems(st){var cnt={};
+  try{var from=Date.now()-60*864e5;(S.orders||[]).forEach(function(o){if(!o||o.status==='cancelled'||!(o.store===st||(S.role==='student'&&!o.store)))return;var t=Date.parse(o.created)||0;if(t<from)return;rkLids(o).forEach(function(id){cnt[id]=(cnt[id]||0)+1;});});}catch(e){}
+  return (S.cat||[]).filter(function(x){return x&&x.title&&x.listingId&&(x.store===st||(S.role==='student'&&!x.store))&&(!x.state||x.state==='active');})
+    .map(function(x){return {x:x,n:cnt[String(x.listingId)]||0};}).sort(function(a,b){return b.n-a.n||String(a.x.title).localeCompare(String(b.x.title));}).slice(0,200);}
+function paVal(id){var i=document.getElementById(id);return i?i.value:null;}
+function paOut(){var st=S.paCur||'',n=paVal('pa_n'),l=paVal('pa_l'),g=paVal('pa_g');
+  if(n!=null)S.paName=n;if(l!=null)S.paLine=l;if(g!=null)S.paTagsRaw=g;
+  var tags=paTags(S.paTagsRaw),name=paShopName(st);
+  return {tags:tags,url:paShopUrl(name),cap:paCaption(S.paIdea||'vitrin',{name:S.paName,line:S.paLine,shop:name||st,tags:tags})};}
+function paRefresh(){var o=paOut(),c=document.getElementById('pa_out'),t=document.getElementById('pa_tags');if(c)c.value=o.cap;
+  if(t)t.textContent=o.tags.length?o.tags.join(' '):'Etiket yok: Etsy etiketlerinden 3-5 tanesini yaz';}
+function paWeekHTML(A,st,t){var w=paWeek(A,st,t),pct=Math.min(100,Math.round(w.n*100/w.g)),cur=S.paCh&&paCh(S.paCh)?S.paCh:'ig';
+  var h='<div class="card" id="pa_wk"><div class="kv" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h3 style="margin:0">🗓️ Bu hafta '+w.n+'/'+w.g+' paylaşım</h3>'
+    +'<label class="hint" style="display:flex;gap:6px;align-items:center;margin:0">Haftalık hedef<select data-c="paGoal" data-store="'+esc(st)+'" style="width:auto">'+[1,2,3,4,5,7,10,14].map(function(n){return '<option value="'+n+'"'+(n===w.g?' selected':'')+'>'+n+'</option>';}).join('')+'</select></label></div>'
+    +'<div class="pa-prog" role="progressbar" aria-label="Haftalık hedef" aria-valuemin="0" aria-valuemax="'+w.g+'" aria-valuenow="'+Math.min(w.n,w.g)+'"><i style="width:'+pct+'%"></i></div>'
+    +'<div class="pa-week">'+w.days.map(function(x,i){return '<div class="pa-day'+(x.n?' on':'')+(x.d===t?' tod':'')+'" title="'+esc(paDMY(x.d))+'"><span>'+esc(BG_WD[i])+'</span><b>'+(x.n||'·')+'</b></div>';}).join('')+'</div>'
+    +'<div class="hint" style="margin-top:8px">Hedef hub kuralı (varsayılan '+PA_GOAL+'); Etsy bir sayı vermiyor. '+(S.role==='student'?'Bugünkü kayıt Bugün kartındaki serine sayılır.':'Kayıtlar yalnız sende durur.')+'</div>'
+    +'<h4 style="margin-top:14px">＋ Paylaştım</h4><div class="chips pa-wrap" style="margin-top:6px">'+PA_CH.map(function(c){return '<button type="button" class="'+(c[0]===cur?'on':'')+'" data-a="paChSel" data-ch="'+c[0]+'">'+c[1]+' '+esc(c[2])+'</button>';}).join('')+'</div>'
+    +'<div class="hs-form pa-form" style="margin-top:8px"><label>Ne paylaştın? (isteğe bağlı)<input type="text" id="pa_t" maxlength="80" autocomplete="off" placeholder="Reels: yeni küpe, gün ışığında"></label>'
+    +'<label>Gün<input type="date" id="pa_d" value="'+esc(t)+'" max="'+esc(t)+'" min="'+esc(szAdd(t,-PA_BACK))+'"></label></div>'
+    +'<div class="kv" style="margin-top:10px"><button type="button" class="pri" data-a="paLog" data-store="'+esc(st)+'">Kaydet</button></div>';
+  var L=A.p.filter(function(e){return e.s===st;}).slice(-8).reverse();
+  if(L.length)h+='<h4 style="margin-top:14px">Son paylaşımlar</h4><ul class="pa-list">'+L.map(function(e){var c=paCh(e.c)||PA_CH[4];
+      return '<li><span>'+c[1]+' <b>'+esc(c[2])+'</b> · '+esc(paDM(e.d))+(e.t?'<br><small>'+esc(e.t)+'</small>':'')+'</span><button type="button" class="sm ghost" data-a="paDel" data-store="'+esc(st)+'" data-d="'+esc(e.d)+'" data-ch="'+esc(e.c)+'" data-t="'+esc(e.t||'')+'">Sil</button></li>';}).join('')+'</ul>';
+  return h+'</div>';}
+function paMakerHTML(st){var I=PA_IDEA_BY[S.paIdea]||PA_IDEA[0],R=paItems(st),sel=null;
+  if(S.paLid)R.forEach(function(r){if(String(r.x.listingId)===String(S.paLid))sel=r.x;});
+  var h='<div class="card" id="pa_mk"><h3>✍️ Paylaşım hazırla</h3><div class="hint">Fikri seç, ürünü ve Etsy etiketlerini yaz: hub İngilizce açıklama, en çok 5 etiket ve mağaza bağlantını hazırlar. Kopyala, istediğin gibi düzenle, paylaş.</div>'
+    +'<div class="chips pa-wrap" style="margin-top:10px">'+PA_IDEA.map(function(x){return '<button type="button" class="'+(x[0]===I[0]?'on':'')+'" data-a="paIdea" data-k="'+x[0]+'">'+x[1]+' '+esc(x[2])+'</button>';}).join('')+'</div>'
+    +'<div class="hint" id="pa_ih" style="margin-top:8px">'+esc(I[3])+'</div><div class="hs-form pa-form" style="margin-top:10px">'
+    +(R.length?'<label class="pa-wide">Katalogdan ürün (en çok satan önce)<select data-c="paLid"><option value="">Seç ya da adı aşağıya yaz</option>'+R.map(function(r){return '<option value="'+esc(r.x.listingId)+'"'+(sel===r.x?' selected':'')+'>'+esc(String(r.x.title).slice(0,70))+(r.n?' ('+r.n+' sipariş)':'')+'</option>';}).join('')+'</select></label>':'')
+    +'<label>Ürün adı (İngilizce, kısa)<input type="text" id="pa_n" data-i="paIn" maxlength="90" autocomplete="off" value="'+esc(S.paName||'')+'" placeholder="Gold hoop earrings"></label>'
+    +'<label>Bir cümle (isteğe bağlı, İngilizce)<input type="text" id="pa_l" data-i="paIn" maxlength="200" autocomplete="off" value="'+esc(S.paLine||'')+'" placeholder="Lightweight and easy to wear every day."></label>'
+    +'<label class="pa-wide">Etsy etiketleri (virgülle)<input type="text" id="pa_g" data-i="paIn" maxlength="400" autocomplete="off" value="'+esc(S.paTagsRaw||'')+'" placeholder="gold hoops, minimalist earrings, gift for her"></label></div>';
+  var o=paOut();
+  h+='<label class="pa-lab">Açıklama (alanları değiştirince yeniden yazılır)<textarea id="pa_out" class="pa-out" rows="8">'+esc(o.cap)+'</textarea></label>'
+    +'<div class="pa-tags" id="pa_tags">'+esc(o.tags.length?o.tags.join(' '):'Etiket yok: Etsy etiketlerinden 3-5 tanesini yaz')+'</div>'
+    +'<div class="kv" style="flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="pri" data-a="paCopy" data-k="cap">📋 Açıklamayı kopyala</button><button type="button" data-a="paCopy" data-k="tags">#️⃣ Etiketleri kopyala</button>'
+    +(o.url?'<button type="button" data-a="paCopy" data-k="url">🔗 Mağaza bağlantısı</button>':'')+'<button type="button" data-v="pin">📌 Pinterest dosyası</button></div>'
+    +'<ul class="pa-facts"><li>Instagram açıklamadaki etiketi 5 ile sınırlıyor ve az, hedefli etiket öneriyor.</li>'
+    +'<li>Bağlantıyı profil bağlantına ve hikâyedeki bağlantı çıkartmasına koy; açıklamada “link in bio” yazar.</li>'
+    +'<li>'+(o.url?'Mağaza bağlantın <b>'+esc(o.url.replace(/^https:\/\//,''))+'</b> (Etsy’deki mağaza adınla aynı olmalı). ':'')+'İlan bağlantısını Etsy’de ilanın ⚙ › Share düğmesinden al.</li>'
+    +'<li>Etsy: en çok ziyaret ve satış getiren ürünlerini sosyal medyada öne çıkar.</li></ul>'
+    +'<div class="pa-src">Kaynak: Instagram @creators (18.12.2025, Social Media Today aktardı) · Etsy Yardım: Share & Save, How to Share to Social Media, How to Use Etsy Stats.</div></div>';
+  return h;}
+function paSSHTML(A,st){var j=A.j[st]||'',res='İstatistikler’de “Traffic from your Share & Save links”, siparişte “Share & Save” rozeti, geri ödeme Payment account › Fees’te.';
+  var F='<ul class="pa-facts"><li>Paylaştığın bağlantıya tıklayan alıcı <b>30 gün içinde</b> sipariş verirse sipariş tutarının <b>%4’ü</b> (kargo ve hediye paketi dahil, vergi hariç) Etsy ödeme hesabına geri gelir: 100 $ siparişte 4 $.</li>'
+    +'<li>Son tıklanan bağlantı sayılır; alıcının son ziyareti Offsite Ads’ten geldiyse sipariş sayılmaz.</li>'
+    +'<li>Sayılan bağlantılar: mağaza bağlantısı (<b>mağazaadı.etsy.com</b>), ilan bağlantısı (ilanın ⚙ › Share düğmesi), indirim kodu.</li>'
+    +'<li><b>Sayılmaz:</b> Etsy Mesajları’nda gönderilen ya da ilan açıklamasına yazılan bağlantılar.</li>'
+    +'<li>Etsy’nin ortaklık programıyla aynı anda olunmuyor; ikisinden birini seçersin (basın, 2023).</li>'
+    +'<li>Etsy’nin sayfasında “20 Ekim – 4 Ocak arası %6,5” yazıyor; yıl belirtilmemiş, güncel oranı Share & Save sayfasında gör.</li></ul>';
+  return '<div class="card" id="pa_ss"><h3>🔗 Share & Save: paylaşımdan gelen siparişte %4 geri</h3>'
+    +(j?'<div class="pa-ok">✓ Katıldın ('+esc(paDMY(j))+')</div><div class="hint" style="margin-top:6px">Sonucu nerede görürsün: '+res+'</div><details class="pa-more"><summary>Nasıl çalışır?</summary>'+F+'</details>'
+      :'<div class="hint" style="margin-top:6px">Henüz katılmadın. Ücretsiz ve isteğe bağlı; katılmak bir dakika sürer.</div>'+F
+      +'<h4 style="margin-top:12px">Nasıl katılırım?</h4><ol class="pa-facts"><li>Etsy › Shop Manager › Marketing › <b>Share & Save</b> › “Join now”.</li>'
+      +'<li>Mağaza bağlantını Instagram profiline ve kullandığın diğer kanallara koy.</li><li>Sonuç: '+res+'</li></ol>')
+    +'<div class="kv" style="margin-top:10px;gap:8px;flex-wrap:wrap">'+(j?'<button type="button" class="sm ghost" data-a="paJoin" data-store="'+esc(st)+'" data-on="0">Katılım işaretini kaldır</button>':'<button type="button" class="pri" data-a="paJoin" data-store="'+esc(st)+'" data-on="1">✓ Katıldım</button>')
+    +'<span class="kg-btn"><a href="'+su('https://help.etsy.com/hc/en-us/articles/16981332744087')+'" target="_blank" rel="noopener">Etsy Yardım ↗</a></span></div>'
+    +'<div class="pa-src">Kaynak: Etsy Yardım, “How to Save on Etsy Fees with the Share & Save Program” (08.12.2026’da okundu).</div></div>';}
+function paMeasureHTML(P,st){var H=null;try{H=hnOf(P);}catch(e){}var m=paSoc(H,st),h='<div class="card" id="pa_ms"><h3>📊 İşe yarıyor mu?</h3>';
+  if(!m)h+='<div class="hint" style="margin-top:6px">Satış hunisine Etsy İstatistikleri’nden son 30 günü girince sosyal medyadan gelen ziyaretin payı burada görünür.</div>';
+  else if(m.sh==null)h+='<div class="hint" style="margin-top:6px">Son huni ölçümünde ('+esc(paDMY(m.at))+') “Sosyal medya” kaynağı boş. İstatistikler › How shoppers found you › Social media rakamını huniye ekle.</div>';
+  else{var d=m.psh!=null?m.sh-m.psh:null;
+    h+='<div class="pa-big"><b>%'+paPct(m.sh*100)+'</b> ziyaret sosyal medyadan'+(d!=null&&Math.abs(d)>=0.0005?' <span class="'+(d>0?'hn-up':'hn-dn')+'">'+(d>0?'▲ ':'▼ ')+paPct(Math.abs(d)*100)+' puan</span>':'')+'</div>'
+      +'<div class="hint">'+esc(paDMY(m.at))+' ölçümü: 30 günde '+m.so+' / '+m.v+' ziyaret'+(m.pat?' · önceki ölçüm '+esc(paDMY(m.pat)):'')+'</div>';}
+  return h+'<ul class="pa-facts"><li>Etsy bu satıra Instagram, Facebook ve Pinterest’teki <b>Offsite Ads</b> ziyaretlerini de katıyor; artış her zaman senin paylaşımın demek değil.</li>'
+    +'<li>Share & Save’e katıldıysan İstatistikler’de “Traffic from your Share & Save links” satırı paylaşımlarından gelen ziyareti ayrı gösterir.</li>'
+    +'<li>Ziyaret satış demek değil: siparişe dönmesi için kapak, fiyat ve kargo da önemli.</li></ul>'
+    +'<div class="kv" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button type="button" class="sm" data-v="huni">📉 Satış hunisi</button><button type="button" class="sm" data-a="akGo" data-id="trafik">🎓 Ders: Dış trafik</button></div>'
+    +'<div class="pa-src">Kaynak: Etsy Yardım, Shop Stats Glossary.</div></div>';}
+/* sütunlar: katılmamışken solda Share & Save ve günlük, sağda hazırlayıcı ve ölçüm; katılınca solda günlük ve hazırlayıcı, sağda ölçüm ve kısa Share & Save.
+   Telefonda tek sütun: sol sütunun kartları önce gelir. */
+function paBody(P,st,t){S.paCur=st;var A=paOf(P),j=!!A.j[st],ss=paSSHTML(A,st),wk=paWeekHTML(A,st,t),mk=paMakerHTML(st),ms=paMeasureHTML(P,st);
+  return '<div class="pa-grid"><div>'+(j?wk+mk:ss+wk)+'</div><div>'+(j?ms+ss:mk+ms)+'</div></div>';}
+VIEW.paylas=async function(){
+  if(S.role!=='admin'&&S.role!=='student')return '';
+  if(S.role==='student'){var m0=null;try{m0=me();}catch(e){}if(!(m0&&m0.id)){try{await loadMentor();}catch(e){}}}
+  if(!S.cat){try{if(typeof loadCatalog==='function')await loadCatalog();}catch(e){}}
+  HSY.once(['paylas']);
+  var own=paStores(),st=own.indexOf(S.paStore)>=0?S.paStore:(own[0]||'');
+  var h=vhead('📣 Paylaş','Kendi trafiğini getir: Instagram, Pinterest ve TikTok’ta düzenli paylaş. Etsy’nin Share & Save programıyla bu bağlantılardan gelen siparişlerde %4 geri alırsın.')+subtabsHTML();
+  if(S.role==='admin'&&own.length>1)h+='<div class="chips">'+own.map(function(s){return '<button class="'+(s===st?'on':'')+'" data-a="paStore" data-s="'+esc(s)+'">'+esc(s)+'</button>';}).join('')+'</div>';
+  if(!st)return h+emptyBox('store',S.role==='student'?'Mağaza adın kayıtlı değil':'Mağaza bulunamadı',S.role==='student'?'Mentorun mağaza adını profiline eklediğinde bu sayfa açılır.':'Katalogda kendi mağazan olduğunda burada görünür.');
+  return h+paBody(HSY.get(),st,trToday());};
+
+/* ---------- eylemler ---------- */
+function paKeep(){var y=window.scrollY||0;Promise.resolve(render()).then(function(){try{window.scrollTo(0,y);}catch(e){}});}
+function paSetJoin(st,on,noMk){var P=HSY.get(),A=paOf(P);if(on){if(!A.j[st])A.j[st]=trToday();}else delete A.j[st];P.pa=A;HSY.save(P);
+  if(!noMk&&S.role==='student'){try{bgMark('pa-ss',!!on);}catch(e){}}}
+ACT.paStore=function(x){var s=String((x&&x.dataset&&x.dataset.s)||'');if(!s)return;S.paStore=s;render();};
+ACT.paChSel=function(x){var c=String((x&&x.dataset&&x.dataset.ch)||'');if(!paCh(c))return;S.paCh=c;
+  [].forEach.call(document.querySelectorAll('[data-a="paChSel"]'),function(b){b.classList.toggle('on',b.dataset.ch===c);});};
+ACT.paLog=function(x){var st=paSt(x&&x.dataset&&x.dataset.store);if(!paCanEdit(st)){toast('Yalnız kendi mağazan için kaydedebilirsin');return;}
+  var t=trToday(),d=String(paVal('pa_d')||t),c=S.paCh&&paCh(S.paCh)?S.paCh:'ig',note=paTxt(paVal('pa_t'),80);
+  if(!PA_DAY.test(d)||d>t||szDiff(d,t)>PA_BACK){toast('Gün bugün ya da son iki hafta içinde olmalı');return;}
+  var P=HSY.get(),A=paOf(P),e={d:d,s:st,c:c};if(note)e.t=note;A.p.push(e);P.pa=paNorm(A);HSY.save(P);
+  if(S.role==='student'&&d===t){try{bgMark('pa',true);}catch(err){}}
+  var w=paWeek(paOf(HSY.get()),st,t);toast('Kaydedildi ✓ · bu hafta '+w.n+'/'+w.g);paKeep();};
+/* sil: ilk dokunuşta "Silinsin mi?", 4 sn içinde ikinci dokunuş siler */
+ACT.paDel=function(x){var st=paSt(x&&x.dataset&&x.dataset.store),d=String(x.dataset.d||''),c=String(x.dataset.ch||''),tx=String(x.dataset.t||'');if(!paCanEdit(st)||!PA_DAY.test(d))return;
+  if(x.dataset.ok!=='1'){x.dataset.ok='1';x.textContent='Silinsin mi?';x.style.color='var(--red)';setTimeout(function(){if(x.isConnected){x.dataset.ok='';x.textContent='Sil';x.style.color='';}},4000);return;}
+  var P=HSY.get(),A=paOf(P),i;for(i=A.p.length-1;i>=0;i--){var e=A.p[i];if(e.s===st&&e.d===d&&e.c===c&&(e.t||'')===tx)break;}if(i<0)return;
+  A.p.splice(i,1);P.pa=A;HSY.save(P);var t=trToday();
+  if(S.role==='student'&&d===t&&!A.p.some(function(e){return e.s===st&&e.d===t;})){try{bgMark('pa',false);}catch(err){}}
+  toast('Silindi');paKeep();};
+CHG.paGoal=function(x){var st=paSt(x&&x.dataset&&x.dataset.store),n=Math.round(+x.value);if(!paCanEdit(st)||!(n>=1&&n<=14))return;
+  var P=HSY.get(),A=paOf(P);A.g[st]=n;P.pa=A;HSY.save(P);toast('Haftalık hedef '+n);paKeep();};
+ACT.paJoin=function(x){var st=paSt(x&&x.dataset&&x.dataset.store),on=String((x&&x.dataset&&x.dataset.on)||'')==='1';if(!paCanEdit(st))return;
+  paSetJoin(st,on,false);toast(on?'✓ Share & Save’e katıldın olarak işaretlendi':'Katılım işareti kaldırıldı');paKeep();};
+ACT.paIdea=function(x){var k=String((x&&x.dataset&&x.dataset.k)||'');if(!PA_IDEA_BY[k])return;S.paIdea=k;
+  [].forEach.call(document.querySelectorAll('[data-a="paIdea"]'),function(b){b.classList.toggle('on',b.dataset.k===k);});
+  var h=document.getElementById('pa_ih');if(h)h.textContent=PA_IDEA_BY[k][3];paRefresh();};
+INP.paIn=function(){paRefresh();};
+CHG.paLid=function(x){S.paLid=String((x&&x.value)||'');var it=null;paItems(S.paCur||'').forEach(function(r){if(String(r.x.listingId)===S.paLid)it=r.x;});
+  if(it){var n=document.getElementById('pa_n');if(n)n.value=paShort(it.title);}paRefresh();};
+ACT.paCopy=function(x){var k=String((x&&x.dataset&&x.dataset.k)||''),o=paOut(),v=k==='cap'?String(paVal('pa_out')||''):k==='tags'?o.tags.join(' '):k==='url'?o.url:'';
+  if(!v.trim()){toast(k==='tags'?'Önce Etsy etiketlerini yaz':'Kopyalanacak bir şey yok');return;}copyText(v);};
+
+/* ---------- öğrenci Bugün kartı ---------- */
+var __paBC=bgCtxStu;bgCtxStu=function(s){var c=__paBC.apply(this,arguments);try{var st=hsCtxStudent().store;if(c&&st)c.pa=paInfo(paOf(HSY.get()),st,c.t);}catch(e){}return c;};
+var __paBT=bgTasks;bgTasks=function(c){var T=__paBT.apply(this,arguments);try{T=paTaskAdd(T,c);}catch(e){}return T;};
+var __paML=bgMkLabel;bgMkLabel=function(k){var s=String(k||'');if(s==='pa')return 'Paylaşım yapıldı';if(s==='pa-ss')return 'Share & Save’e katıldın';return __paML.apply(this,arguments);};
+/* paylaşım kaydı "Geri al"sız: geri almak kaydı silmez, yalnız seriyi bozardı (kaydı Paylaş sayfasında sil) */
+var __paDI=bgDoneItems;bgDoneItems=function(L,lk){var r=__paDI.apply(this,arguments);try{(r||[]).forEach(function(x){if(x&&x.mk==='pa'){x.ic='📣';x.t='Paylaşım kaydedildi';delete x.mk;}});}catch(e){}return r;};
+function paBgSync(x,on){try{if(String((x&&x.dataset&&x.dataset.k)||'')!=='pa-ss'||S.role!=='student')return;var st=hsCtxStudent().store;if(st)paSetJoin(st,on,true);}catch(e){}}
+var __paBD=ACT.bgDone;ACT.bgDone=function(x){paBgSync(x,true);return __paBD.apply(this,arguments);};
+var __paBU=ACT.bgUndo;ACT.bgUndo=function(x){paBgSync(x,false);return __paBU.apply(this,arguments);};
+
+/* ---------- mentörün haftalık özeti ---------- */
+var __paCO=hfCtxOf;hfCtxOf=function(s){var c=__paCO.apply(this,arguments);try{var y=S.hsPeek&&S.hsPeek[s.id],st=hsKey(s.store||'');
+  if(c&&c.e&&y&&y.P&&st){var A=paOf(y.P);c.e.pa={st:st,j:A.j[st]||'',g:A.g[st]||PA_GOAL,d:A.p.filter(function(e){return e.s===st;}).map(function(e){return e.d;})};}}catch(e){}return c;};
+var __paNo=hfNotes;hfNotes=function(x,e){var N=__paNo.apply(this,arguments);try{if(e&&e.pa)paNoteAdd(N,e.pa,(x&&x.R)||{});}catch(err){}return N;};
+var __paGo=hfGoals;hfGoals=function(x,e){var G=__paGo.apply(this,arguments);try{if(e&&e.pa)G=paGoalAdd(G,e.pa,(x&&x.R)||{});}catch(err){}return G;};
+
+/* ---------- satış hunisi ve akademi ---------- */
+/* hunideki "Pinterest" işi artık Paylaş sayfasına gider (Pinterest dosyası oradan açılır) */
+try{if(typeof HN_ACT==='object'&&HN_ACT&&HN_ACT.pin)HN_ACT.pin={t:'Kendi trafiğini getir: Instagram, Pinterest ya da TikTok’ta düzenli paylaş; Share & Save ile bu bağlantılardan gelen siparişte %4 geri',src:'Etsy · hub',v:'paylas',b:'📣 Paylaş'};}catch(e){}
+/* "Dış trafik" dersine Share & Save ve Instagram bölümü (sınav soruları değişmedi) */
+try{var __paL=typeof AK_BY==='object'&&AK_BY?AK_BY.trafik:null;
+  if(__paL&&Array.isArray(__paL.b)&&!__paL._pa){__paL._pa=1;__paL.dk=4;__paL.o='İlk ziyaretçileri getirmek, Share & Save ile %4 geri almak ve ölçmek.';
+    var __pi=__paL.b.indexOf('## Ölç');if(__pi<0)__pi=__paL.b.length;
+    __paL.b.splice(__pi,0,'• Instagram açıklamadaki etiketi 5 ile sınırlıyor (Aralık 2025) ve az, hedefli etiket öneriyor: ürüne özgü 3-5 etiket seç.',
+      '• Bağlantıyı profil bağlantına ve hikâyedeki bağlantı çıkartmasına koy; gönderi açıklamasına “link in bio” yaz.',
+      '## Share & Save: kendi getirdiğin siparişte %4 geri',
+      '• Paylaştığın bağlantıya tıklayan alıcı 30 gün içinde sipariş verirse sipariş tutarının %4’ü (kargo dahil, vergi hariç) Etsy ödeme hesabına geri gelir. Son tıklanan bağlantı sayılır; son ziyaret Offsite Ads’tense sayılmaz.',
+      '• Katılmak: Shop Manager › Marketing › Share & Save › Join now. Mağaza bağlantısı mağazaadı.etsy.com biçiminde olmalı; ilan bağlantısını ilanın ⚙ › Share düğmesinden al.',
+      '• Etsy Mesajları’nda gönderilen ya da ilan açıklamasına yazılan bağlantı sayılmaz.');
+    __paL.b=__paL.b.map(function(x){return /^Order Hub’daki Pinterest sayfası/.test(x)?'Order Hub’da Mağazam › Paylaş: Share & Save, paylaşım hazırlayıcı (açıklama, 5 etiket, mağaza bağlantısı), haftalık paylaşım günlüğü ve Pinterest dosyası.':x;});
+    if(Array.isArray(__paL.k)&&__paL.k.indexOf('Share & Save: 30 gün, %4 geri.')<0)__paL.k.push('Share & Save: 30 gün, %4 geri.');
+    if(Array.isArray(__paL.src)){__paL.src.push(['Share & Save (Etsy Yardım)','https://help.etsy.com/hc/en-us/articles/16981332744087'],['Etsy İstatistikleri sözlüğü','https://help.etsy.com/hc/articles/115015628207']);}}}catch(e){}
+
+/* ---------- menü, arama, harita, robot, yenilikler ---------- */
+try{if(!STU_VIEWS.includes('paylas'))STU_VIEWS.push('paylas');}catch(e){}
+var __paVV=validView;validView=function(v){if(v==='paylas')return S.role==='admin'||S.role==='student';return __paVV.apply(this,arguments);};
+var __paSO=spaceOf;spaceOf=function(v){if(v==='paylas'){if(S.role==='student')return 'shop';if(S.role==='admin')return 'pazar';}return __paSO.apply(this,arguments);};
+var __paST=subTabs;subTabs=function(sp){var r=__paST.apply(this,arguments);try{var ins=function(after){if(r.some(function(x){return x[0]==='paylas';}))return;var i=r.map(function(x){return x[0];}).indexOf(after);
+    r=i>=0?r.slice(0,i+1).concat([['paylas','Paylaş']],r.slice(i+1)):r.concat([['paylas','Paylaş']]);};
+  if(sp==='shop'&&S.role==='student')ins('huni');if(sp==='pazar'&&S.role==='admin')ins('pin');}catch(e){}return r;};
+var __paPP=palPages;palPages=function(){var r=__paPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('share'),label:'Paylaş (Share & Save, Instagram açıklaması ve etiketleri, paylaşım günlüğü)',kw:'paylas paylasim sosyal medya instagram tiktok pinterest facebook share save yuzde 4 etiket hashtag reels link in bio',run:function(){goView('paylas');}});}catch(e){}return r;};
+var __paHR=hrItems;hrItems=function(){var L=__paHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&L&&L[0]&&Array.isArray(L[0][1]))L[0][1].push(['📣','Paylaş','Share & Save (paylaştığın bağlantıdan gelen siparişte %4 geri), İngilizce açıklama ve en çok 5 Instagram etiketi hazırlayıcı, haftalık paylaşım hedefi ve günlüğü.',function(){goView('paylas');},'paylas sosyal medya instagram share save etiket']);}catch(e){}return L;};
+if(typeof rbSug==='function'){var __paRS=rbSug;rbSug=function(){var L=__paRS.apply(this,arguments);try{if(S.view==='paylas'){var q='Etsy ürünümü Instagram’da nasıl paylaşayım?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
+try{OH_NEWS.push([69,'📣','Paylaş: Share & Save ve sosyal medya','Etsy’nin Share & Save programı (paylaştığın bağlantıdan 30 gün içinde gelen siparişte %4 geri), İngilizce açıklama ve en çok 5 Instagram etiketi hazırlayıcı, haftalık paylaşım hedefi ve günlüğü. Öğrencide Mağazam › Paylaş, yöneticide Pazarlama › Paylaş; mentör haftalık özette görür.','paylas']);}catch(e){}
 </script>
 </body>
 </html>
