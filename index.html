@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-vXyVBf6p4a5kInG/NEhpA+FZsjDPrzUxFeahQZcBJP4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-L5zcctMgJl9u0livSmANhJADEtzoXhKfq+Q/IDjZnC8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -13769,6 +13769,416 @@ if(typeof rbEmpty==='function'){var __sbRE=rbEmpty;rbEmpty=function(){var h=__sb
 try{if(typeof KV_PARTS!=='undefined'&&!KV_PARTS.some(function(x){return x[0]==='sb';}))KV_PARTS.push(['sb','📚','Soru bankası işaretlerin ve sonuçsuz aramaların']);}catch(e){}
 try{OH_NEWS.push([75,'📚','Soru bankası','Topluluk › 📚 Soru bankası: mentörünün sık sorulan sorulara hazır cevapları. Ara, kategoriye göz at, 👍/👎 ver; bulamazsan sorunu tek dokunuşla Mesajlar’a taşı. Mesajlar’a yazarken de benzer cevaplar önerilir.','sss','s'],
   [75,'📚','Soru bankası','Mentörlük › 📚 Soru bankası: sık gelen soruları bir kez cevapla, öğrenciler arasın. Sonuç vermeyen aramalar ve 👎 alan cevaplar “Eksik cevaplar”da; cevapladığın mesajları tek dokunuşla bankaya koyarsın. Sen kaydedene kadar öğrenciler hazır başlangıç setini görür.','act:sbOpen']);}catch(e){}
+/* ================= v76 (08.12.2026): 🎤 Canlı dersler ================= */
+/* Araştırma 16 (md/ilerleme/hub/arastirma/16-canli-dersler.md). Mentörlük programları haftalık grup dersiyle (canlı soru-cevap) yürüyor;
+   hub'da yalnız birebir görüşme vardı. Topluluk platformları (Kajabi Meetups, Circle Events): etkinlik sayfası, "katılacağım" (yeniden basınca geri alınır),
+   takvime ekleme (Google bağlantısı, ICS), sonradan izlenecek kayıt. Grup koçluğu rehberleri: soruları önceden topla, kaydı notlarla paylaş.
+   Webinar verisi: tek hatırlatma 1 saat önce en iyisi (WebinarGeek); kayıt olanların yarısı kadarı gelir (Livestorm %47,7).
+   1) Mentörlük › 🎤 Canlı dersler: ekle, düzenle, iptal et, sil, haftaya kopyala; katılım sayısı ve önceden bırakılan sorular (adlı ya da adsız),
+      soruyu tek dokunuşla soru bankasına taslak; bitince kayıt bağlantısı ve notlar. Dersler Takvim'de.
+   2) Öğrenci › Topluluk › 🎤 Canlı dersler: sıradaki ders büyük kartta; "Katılacağım / Katılamayacağım", soru bırak (ders başına 3, istenirse adı anılmadan),
+      Google Takvim bağlantısı ve 1 saat önce uyaran .ics dosyası, 15 dakika kala öne çıkan "Derse katıl", bitince kayıt ve notlar.
+      Başka öğrencilerin katılımı ve soruları gösterilmez.
+   3) Bugün kartı: ders günü "Bugün 21:00 canlı ders", 3 gün içinde işaretlenmemiş ders "Katılacak mısın?", katılmayan ya da işaretlemeyen öğrenciye
+      7 gün boyunca "Kaçırdıysan kaydı izle".
+   Veri: mentör verisinin resources dizisinde {kind:'cd',v:1,at,items:[{id,t,d,h,m,l,a,r,n,x,at}]} (en çok 40 ders, 16 bin karakter; bitişinden 120 gün geçen ders
+   kayıtta listeden çıkar). Kaynaklar düzenleyicisi ve soru bankası kaydı bu öğeyi korur; yöneticinin cihazında son liste yedeği (oh_cd_bak).
+   Öğrencinin işaretleri kendi 'yol' planında cd alanında: {g:{id:1|-1}, q:{id:[{t,a,at}]}, w:{id:1}}. Saatler Türkiye saati (UTC+3). Sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.cd-it{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:14px;min-width:0}
+.cd-it+.cd-it{margin-top:10px}
+.cd-it.cd-big{border-color:var(--line-3);border-width:1.5px}
+.cd-it.cd-x{opacity:.75}
+.cd-row{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.cd-date{flex:0 0 auto;width:56px;border-radius:10px;background:var(--surface-3);text-align:center;padding:6px 0 7px;line-height:1.1}
+.cd-date small{display:block;font-size:var(--f-xs);color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
+.cd-date b{display:block;font-size:22px;font-variant-numeric:tabular-nums;margin:2px 0}
+.cd-big .cd-date{background:var(--acc-soft)}
+.cd-main{flex:1 1 auto;min-width:0}
+.cd-top{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.cd-top h3,.cd-top h4,.cd-top b{margin:0;min-width:0;overflow-wrap:anywhere}
+.cd-top h4{font-size:var(--f-m)}
+.cd-when{margin-top:4px;color:var(--ink-2);font-size:var(--f-s);overflow-wrap:anywhere}
+.cd-a{margin-top:8px;line-height:1.55;overflow-wrap:anywhere}
+.cd-a ul{margin:6px 0;padding-left:20px}
+.cd-a li{margin:3px 0}
+.cd-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.cd-btns .sp{flex:1 1 auto}
+a.linkbtn.cd-join{background:var(--acc);color:var(--on-acc);border-color:transparent;font-weight:700}
+.cd-live{display:inline-flex;align-items:center;gap:6px;font-size:var(--f-xs);font-weight:700;padding:2px 9px;border-radius:var(--pill);background:var(--red-bg);color:var(--red)}
+.cd-live i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:cdPulse 1.4s ease-in-out infinite}
+@keyframes cdPulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.cd-live i{animation:none}}
+.cd-q{margin-top:14px;border-top:1px dashed var(--line-3);padding-top:12px}
+.cd-q>b{font-size:var(--f-s)}
+.cd-q textarea{display:block;width:100%;box-sizing:border-box;min-height:64px;margin-top:8px;font:inherit;font-size:16px;line-height:1.45}
+.cd-myq{list-style:none;margin:6px 0 0;padding:0}
+.cd-myq li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:var(--f-s)}
+.cd-myq li:first-child{border-top:0}
+.cd-myq li>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.cd-myq li>span>small{display:block;color:var(--ink-2);font-size:var(--f-xs);margin-top:2px}
+.cd-chk{display:inline-flex;gap:8px;align-items:center;cursor:pointer;min-height:36px;font-size:var(--f-s)}
+.cd-chk input{width:20px;height:20px;min-height:0;margin:0}
+.cd-notes{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.cd-notes>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;font-size:var(--f-s)}
+.cd-notes .cd-a{margin:0 0 10px}
+.cd-gr{margin:20px 0 8px;font-size:var(--f-xs);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.cd-empty{text-align:center;padding:24px 14px;border:1px dashed var(--line-3);border-radius:var(--r);color:var(--ink-2);line-height:1.5}
+.cd-empty b{display:block;color:var(--ink);font-size:var(--f-l);margin-bottom:4px}
+.cd-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.cd-head h3{margin:0;min-width:0}
+.cd-adm{list-style:none;margin:6px 0 0;padding:0}
+.cd-adm>li{padding:12px 0;border-top:1px solid var(--line)}
+.cd-adm>li:first-child{border-top:0}
+.cd-who{margin-top:6px;font-size:var(--f-s)}
+.cd-who>summary{cursor:pointer;color:var(--ink-2);min-height:32px;display:inline-flex;align-items:center}
+.cd-form .f{display:block;margin-top:10px}
+.cd-form .f input,.cd-form .f textarea,.cd-form .f select{width:100%;box-sizing:border-box}
+.cd-form textarea{font:inherit;line-height:1.5}
+.cd-form .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 10px}
+.cd-form details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:0 12px 10px}
+.cd-form details>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600}
+.cd-note{margin:14px 2px 0}
+.cev.c-cd{background:var(--acc-soft);color:var(--ink);font-weight:650}
+`;document.head.appendChild(st);})();
+
+/* ---------- canlı ders hesapları (saf) ---------- */
+var CD_MAXN=40,CD_MAXC=16000,CD_MAXT=80,CD_MAXA=500,CD_MAXR=1200,CD_MAXL=300,CD_MAXQ=280,CD_MAXQN=3,CD_MAXQE=12,CD_MAXK=60,CD_KEEP=120,CD_SOON=15,CD_TZ=108e5;
+var CD_ID=/^[a-z0-9]{1,24}$/,CD_DURS=[30,45,60,75,90,120];
+var CD_DOW=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],CD_DOW3=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+var CD_MON=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],CD_MON3=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+function cdLine(v,n){return String(v==null?'':v).replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,n);}
+/* açıklama ve notlar: satır sonları kalır, en çok bir boş satır */
+function cdTxt(v,n){return String(v==null?'':v).replace(/\r\n?/g,'\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]+/g,' ').replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n')
+  .replace(/\n{3,}/g,'\n\n').trim().slice(0,n);}
+function cdUrl(u){u=cdLine(u,2000);return u.length<=CD_MAXL&&/^https:\/\/[^\s<>"'`\\]+$/i.test(u)?u:'';}
+function cdDay(d){d=String(d==null?'':d);if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;var t=Date.parse(d+'T00:00:00Z');return !isNaN(t)&&new Date(t).toISOString().slice(0,10)===d;}
+function cdHM(h){return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(h==null?'':h));}
+function cdDur(m){m=Math.round(+m);return m>=15&&m<=240?m:60;}
+function cdTs(x){x=String(x==null?'':x).slice(0,30);return x&&!isNaN(Date.parse(x))?x:'';}
+function cdItem(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;
+  var id=String(x.id==null?'':x.id),t=cdLine(x.t,CD_MAXT),d=String(x.d==null?'':x.d),h=String(x.h==null?'':x.h);
+  if(!CD_ID.test(id)||t.length<2||!cdDay(d)||!cdHM(h))return null;
+  return {id:id,t:t,d:d,h:h,m:cdDur(x.m),l:cdUrl(x.l),a:cdTxt(x.a,CD_MAXA),r:cdUrl(x.r),n:cdTxt(x.n,CD_MAXR),x:x.x===true,at:cdTs(x.at)};}
+/* Türkiye'de yaz saati yok (2016'dan beri UTC+3) */
+function cdMs(it){return Date.parse(it.d+'T'+it.h+':00+03:00');}
+function cdEndMs(it){return cdMs(it)+it.m*6e4;}
+function cdSort(a,b){return cdMs(a)-cdMs(b)||(a.id<b.id?-1:a.id>b.id?1:0);}
+function cdItems(L){var o=[],seen=Object.create(null);(Array.isArray(L)?L.slice(0,200):[]).forEach(function(x){var it=cdItem(x);if(it&&!seen[it.id]){seen[it.id]=1;o.push(it);}});
+  o.sort(cdSort);return o.slice(-CD_MAXN);}
+function cdIsEl(x){return !!x&&typeof x==='object'&&!Array.isArray(x)&&x.kind==='cd';}
+function cdFind(R){R=Array.isArray(R)?R:[];for(var i=0;i<R.length;i++)if(cdIsEl(R[i]))return R[i];return null;}
+function cdMake(items,at){return {kind:'cd',v:1,at:String(at==null?'':at).slice(0,30),items:cdItems(items)};}
+function cdSize(x){try{return JSON.stringify(x).length;}catch(e){return 0;}}
+/* resources'ın yeni hâli: canlı ders dışındaki öğeler yerinde (Kaynaklar metni 0. sırada), canlı dersler sonda */
+function cdResWith(R,el){var o=(Array.isArray(R)?R:[]).filter(function(x){return !cdIsEl(x);});if(el)o.push(el);return o;}
+/* Kaynaklar düzenleyicisi diziyi baştan yazar: içinde canlı ders öğesi yoksa mevcut öğe eklenir */
+function cdKeep(R,cur){R=Array.isArray(R)?R.slice():[];if(cur&&!R.some(cdIsEl))R.push(cur);return R;}
+/* bitişinden 120 gün geçen ders kayıtta listeden çıkar */
+function cdPrune(L,now){var lim=now-CD_KEEP*864e5;return (L||[]).filter(function(it){return cdEndMs(it)>=lim;});}
+
+/* zaman */
+function cdTRd(now){return new Date(now+CD_TZ).toISOString().slice(0,10);}
+function cdDiffDays(a,b){return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);}
+function cdAddDays(d,n){return new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);}
+function cdWhen(it){var D=new Date(it.d+'T12:00:00Z');return CD_DOW[D.getUTCDay()]+' '+D.getUTCDate()+' '+CD_MON[D.getUTCMonth()]+', '+it.h;}
+function cdEndHM(it){var e=new Date(cdEndMs(it)+CD_TZ);return ('0'+e.getUTCHours()).slice(-2)+':'+('0'+e.getUTCMinutes()).slice(-2);}
+function cdDT(x){var t=Date.parse(String(x==null?'':x));if(isNaN(t))return '';var d=cdTRd(t);return d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4);}
+/* x iptal · past bitti · live şu an · soon 15 dakika içinde · next */
+function cdState(it,now){if(it.x)return 'x';var s=cdMs(it),e=cdEndMs(it);if(now>=e)return 'past';if(now>=s)return 'live';if(now>=s-CD_SOON*6e4)return 'soon';return 'next';}
+function cdRel(it,now){var st=cdState(it,now);if(st==='x')return 'İptal edildi';if(st==='past')return 'Bitti';if(st==='live')return 'Şu an canlı';
+  var min=Math.ceil((cdMs(it)-now)/6e4);if(min<=60)return min+' dakika sonra';var n=cdDiffDays(cdTRd(now),it.d);
+  if(n<=0)return 'Bugün '+it.h;if(n===1)return 'Yarın '+it.h;return n+' gün sonra';}
+function cdUpcoming(L,now){return (L||[]).filter(function(it){return !it.x&&cdEndMs(it)>now;}).sort(cdSort);}
+function cdPast(L,now){return (L||[]).filter(function(it){return !it.x&&cdEndMs(it)<=now;}).sort(function(a,b){return cdSort(b,a);});}
+function cdNext(L,now){return cdUpcoming(L,now)[0]||null;}
+/* ilk durum değişikliğine kalan süre (15 dk kala, başlangıç, bitiş): sayfa o an yenilenir */
+function cdNextChange(L,now){var nx=Infinity;(L||[]).forEach(function(it){if(it.x)return;[cdMs(it)-CD_SOON*6e4,cdMs(it),cdEndMs(it)].forEach(function(t){if(t>now&&t<nx)nx=t;});});return nx-now;}
+
+/* takvime ekleme: Google bağlantısı ve RFC 5545 dosyası (1 saat önce uyarı) */
+function cdZ(ms){return new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');}
+function cdDetails(it){return (it.a?it.a+'\n\n':'')+(it.l?'Katılım bağlantısı: '+it.l+'\n':'')+'Order Hub › Topluluk › 🎤 Canlı dersler';}
+function cdGcal(it){return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(it.t)+'&dates='+cdZ(cdMs(it))+'/'+cdZ(cdEndMs(it))
+  +'&details='+encodeURIComponent(cdDetails(it))+(it.l?'&location='+encodeURIComponent(it.l):'')+'&ctz=Europe%2FIstanbul';}
+function cdIcsEsc(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r\n?|\n/g,'\\n');}
+function cdU8(ch){var c=ch.codePointAt(0);return c<0x80?1:c<0x800?2:c<0x10000?3:4;}
+/* satır en çok 75 sekizli; devam satırı bir boşlukla başlar; çok baytlı harf bölünmez */
+function cdFold(line){var out=[],cur='',n=0;Array.from(String(line)).forEach(function(ch){var b=cdU8(ch);if(n+b>75){out.push(cur);cur=' '+ch;n=1+b;}else{cur+=ch;n+=b;}});out.push(cur);return out.join('\r\n');}
+function cdIcs(it,now){var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Order Hub//Canli dersler//TR','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+    'BEGIN:VEVENT','UID:'+it.id+'@order-hub','DTSTAMP:'+cdZ(now),'DTSTART:'+cdZ(cdMs(it)),'DTEND:'+cdZ(cdEndMs(it)),'SUMMARY:'+cdIcsEsc(it.t),'DESCRIPTION:'+cdIcsEsc(cdDetails(it))];
+  if(it.l)L.push('URL:'+it.l,'LOCATION:'+cdIcsEsc(it.l));
+  L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+cdIcsEsc(it.t+': 1 saat sonra canlı ders'),'TRIGGER:-PT1H','END:VALARM','END:VEVENT','END:VCALENDAR');
+  return L.map(cdFold).join('\r\n')+'\r\n';}
+function cdSlug(s){var m={'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u'},t=String(s==null?'':s);try{t=t.toLocaleLowerCase('tr');}catch(e){t=t.toLowerCase();}
+  return t.replace(/[çğıöşüâîû]/g,function(c){return m[c];}).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40).replace(/-+$/,'')||'ders';}
+
+/* öğrencinin planı: g katılım {id: 1 katılacağım | -1 katılamayacağım}, q sorular {id:[{t,a(adı anılmasın),at}]} (ders başına 3, son 12 ders), w kaydı açtı {id:1} */
+function cdNormP(x){var d={g:{},q:{},w:{}};if(!x||typeof x!=='object'||Array.isArray(x))return d;
+  var obj=function(o){return o&&typeof o==='object'&&!Array.isArray(o)?o:{};},g=obj(x.g),q=obj(x.q),w=obj(x.w);
+  Object.keys(g).filter(function(k){return CD_ID.test(k)&&(g[k]===1||g[k]===-1);}).slice(-CD_MAXK).forEach(function(k){d.g[k]=g[k];});
+  Object.keys(w).filter(function(k){return CD_ID.test(k)&&w[k]===1;}).slice(-CD_MAXK).forEach(function(k){d.w[k]=1;});
+  Object.keys(q).filter(function(k){return CD_ID.test(k)&&Array.isArray(q[k]);}).slice(-CD_MAXQE).forEach(function(k){var L=[];
+    q[k].slice(0,10).forEach(function(e){if(!e||typeof e!=='object'||Array.isArray(e))return;var t=cdLine(e.t,CD_MAXQ);if(t.length>=3)L.push({t:t,a:e.a===true,at:cdTs(e.at)});});
+    if(L.length)d.q[k]=L.slice(0,CD_MAXQN);});
+  return d;}
+function cdCap(o,n){var ks=Object.keys(o);if(ks.length>n)ks.slice(0,ks.length-n).forEach(function(k){delete o[k];});return o;}
+/* katılım: aynı düğmeye yeniden basmak işareti kaldırır */
+function cdGoSet(X,id,v){X=cdNormP(X);id=String(id==null?'':id);if(!CD_ID.test(id)||(v!==1&&v!==-1))return X;
+  var was=Object.prototype.hasOwnProperty.call(X.g,id)?X.g[id]:0;delete X.g[id];if(was!==v)X.g[id]=v;cdCap(X.g,CD_MAXK);return X;}
+function cdFoldQ(s){var t=String(s);try{t=t.toLocaleLowerCase('tr');}catch(e){t=t.toLowerCase();}return t.replace(/\s+/g,' ').trim();}
+/* soru bırak: {X, err} · err: '' | 'id' | 'kisa' (5 harften kısa) | 'dolu' (3 soru) | 'ayni' */
+function cdAskAdd(X,id,t,anon,at){X=cdNormP(X);id=String(id==null?'':id);var s=cdLine(t,CD_MAXQ);
+  if(!CD_ID.test(id))return {X:X,err:'id'};if(s.length<5)return {X:X,err:'kisa'};
+  var L=(X.q[id]||[]).slice();if(L.length>=CD_MAXQN)return {X:X,err:'dolu'};
+  if(L.some(function(e){return cdFoldQ(e.t)===cdFoldQ(s);}))return {X:X,err:'ayni'};
+  L.push({t:s,a:anon===true,at:cdTs(at)});delete X.q[id];X.q[id]=L;cdCap(X.q,CD_MAXQE);return {X:X,err:''};}
+function cdAskDel(X,id,i){X=cdNormP(X);id=String(id==null?'':id);var L=X.q[id];i=+i;if(!L||!(i>=0&&i<L.length)||i!==Math.floor(i))return X;
+  L=L.slice();L.splice(i,1);if(L.length)X.q[id]=L;else delete X.q[id];return X;}
+function cdSeen(X,id){X=cdNormP(X);id=String(id==null?'':id);if(!CD_ID.test(id))return X;delete X.w[id];X.w[id]=1;cdCap(X.w,CD_MAXK);return X;}
+/* mentör özeti. M {öğrenciId: yol planı}, names {öğrenciId: ad}. Ders başına katılacak ve katılamayacak öğrenciler,
+   sorular: an = "adım anılmasın" (ad ve kimlik yok); adı bilinmeyen öğrencide who boş kalır */
+function cdAgg(M,names){var o=Object.create(null),nm=names||{};
+  var at=function(id){return o[id]||(o[id]={go:[],no:[],q:[]});};
+  Object.keys(M||{}).sort().forEach(function(sid){var P=M[sid];if(!P||typeof P!=='object')return;var X=cdNormP(P.cd);
+    Object.keys(X.g).forEach(function(id){at(id)[X.g[id]>0?'go':'no'].push(sid);});
+    Object.keys(X.q).forEach(function(id){X.q[id].forEach(function(z){at(id).q.push({sid:z.a?'':sid,who:z.a?'':String(nm[sid]||''),an:z.a,t:z.t,at:z.at});});});});
+  Object.keys(o).forEach(function(id){o[id].q.sort(function(a,b){return a.at<b.at?-1:a.at>b.at?1:0;});});
+  return o;}
+/* Bugün kartı: 1) bugün (ya da şu an) olan ve "katılamayacağım" denmemiş ders 2) 3 gün içinde işaretlenmemiş ders
+   3) son 7 günde biten, kaydı olan, "katılacağım" denmemiş ve kaydı açılmamış ders */
+function cdInfo(L,X,now){X=cdNormP(X);var t=cdTRd(now),U=cdUpcoming(L,now);
+  for(var i=0;i<U.length;i++){var it=U[i],n=cdDiffDays(t,it.d),g=X.g[it.id]||0;if(g<0)continue;
+    if(n<=0)return {k:'today',it:it,st:cdState(it,now),g:g};
+    if(n<=3&&!g)return {k:'ask',it:it,n:n};}
+  var P=cdPast(L,now);
+  for(var j=0;j<P.length;j++){var p=P[j],m=cdDiffDays(p.d,t);if(m>7)break;if(p.r&&X.g[p.id]!==1&&!X.w[p.id])return {k:'rec',it:p,n:m};}
+  return null;}
+function cdTask(inf){if(!inf||!inf.it)return null;var it=inf.it;
+  if(inf.k==='today'){var hot=inf.st==='live'||inf.st==='soon';
+    return {k:'cd-'+it.id,ic:'🎤',t:(inf.st==='live'?'Canlı ders şu an: ':inf.st==='soon'?'Canlı ders birazdan: ':'Bugün '+it.h+' canlı ders: ')+it.t,
+      d:hot?(it.l?'Katılım bağlantısı Canlı dersler sayfasında.':'Bağlantıyı mentörün ekleyecek.'):inf.g>0?'Katılıyorsun. Sorunu önceden bırakabilirsin.':'Katılacak mısın? Sorunu önceden bırakabilirsin.',
+      pri:hot?2:5,cls:hot?'org':'',v:'cd',b:hot?'Derse git':'Aç'};}
+  if(inf.k==='ask')return {k:'cd-'+it.id,ic:'🎤',t:'Canlı ders '+(inf.n===1?'yarın':inf.n+' gün sonra')+': '+it.t,d:cdWhen(it)+' · Katılacak mısın? Sorunu önceden bırakabilirsin.',pri:7,v:'cd',b:'Aç'};
+  if(inf.k==='rec')return {k:'cdr-'+it.id,ic:'🎬',t:'Kaçırdıysan kaydı izle: '+it.t,d:cdWhen(it)+' dersinin kaydı'+(it.n?' ve notları':'')+' hazır.',pri:10,v:'cd',b:'Kayıt'};
+  return null;}
+function cdTaskAdd(T,c){var o=null;try{o=cdTask(c&&c.cd);}catch(e){}if(!o||T.some(function(x){return x.k===o.k;}))return T;
+  T=T.slice();T.push(o);T.sort(function(a,b){return a.pri-b.pri;});return T;}
+
+/* ---------- canlı ders çizimi ---------- */
+function cdRes(){return (S.mentor&&S.mentor.resources)||[];}
+function cdList(){var el=cdFind(cdRes());return el?cdItems(el.items):[];}
+function cdGet(x){var id=String((x&&x.dataset&&x.dataset.id)||'');return CD_ID.test(id)?cdList().filter(function(y){return y.id===id;})[0]||null:null;}
+function cdGetP(){var P=null;try{P=HSY.get();}catch(e){}return cdNormP(P&&P.cd);}
+function cdPutP(X){try{var P=HSY.get();P.cd=cdNormP(X);HSY.save(P);return true;}catch(e){return false;}}
+function cdNewId(){return 'c'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);}
+/* yeniden çizim: kaydırma yeri ve yazılmakta olan sorular (kutu ve "adım anılmasın") korunur; skip: az önce gönderilen dersin kutusu boşalır */
+function cdKeepY(skip){var y=window.scrollY||0,o={};
+  try{Array.prototype.forEach.call(document.querySelectorAll('textarea[id^="cd_q_"],input[id^="cd_n_"]'),function(e){var id=e.id;
+    if(typeof skip==='string'&&(id==='cd_q_'+skip||id==='cd_n_'+skip))return;if(e.type==='checkbox'?e.checked:e.value)o[id]=e.type==='checkbox'?true:e.value;});}catch(e){}
+  return Promise.resolve(render()).then(function(){try{Object.keys(o).forEach(function(id){var e=document.getElementById(id);if(!e)return;if(e.type==='checkbox')e.checked=true;else e.value=o[id];});
+    window.scrollTo(0,y);}catch(e){}});}
+function cdTyping(){var ae=document.activeElement;return !!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));}
+function cdDateTile(it){var D=new Date(it.d+'T12:00:00Z');return '<div class="cd-date" aria-hidden="true"><small>'+CD_DOW3[D.getUTCDay()]+'</small><b>'+D.getUTCDate()+'</b><small>'+CD_MON3[D.getUTCMonth()]+'</small></div>';}
+function cdChip(it,now){var st=cdState(it,now);
+  if(st==='live')return '<span class="cd-live"><i></i>Şu an canlı</span>';if(st==='x')return '<span class="chip r">İptal edildi</span>';if(st==='past')return '';
+  return '<span class="chip'+(st==='soon'?' y':'')+'">'+esc(cdRel(it,now))+'</span>';}
+function cdTimes(it){return esc(cdWhen(it))+' – '+esc(cdEndHM(it))+' · '+it.m+' dk';}
+/* sayfa açıkken "15 dakika kala", başlangıç ve bitişte kendini yeniler (yazarken değil) */
+function cdTick(L,view){clearTimeout(S._cdT);var ms=cdNextChange(L,Date.now());if(!(ms<6*36e5))return;
+  S._cdT=setTimeout(function(){if(S.view!==view||cdTyping())return;if(view==='mentor'&&(S.mPanel!=='cd'||S.mSid||S.cdForm))return;cdKeepY();},Math.max(1000,ms+800));}
+
+/* ---------- öğrenci: Topluluk › 🎤 Canlı dersler ---------- */
+function cdStuCard(it,X,now,big){var st=cdState(it,now),g=X.g[it.id]||0,id=esc(it.id),Q=X.q[it.id]||[],hot=st==='soon'||st==='live',past=st==='past';
+  var h='<article class="cd-it'+(big?' cd-big':'')+(it.x?' cd-x':'')+'" id="cd_'+id+'"><div class="cd-row">'+cdDateTile(it)+'<div class="cd-main"><div class="cd-top">'
+    +(big?'<h3>':'<h4>')+esc(it.t)+(big?'</h3>':'</h4>')+cdChip(it,now)+'</div><div class="cd-when">'+cdTimes(it)+' · Türkiye saati</div>'
+    +(it.a&&!past?'<div class="cd-a">'+md(it.a)+'</div>':'')+'</div></div>';
+  if(it.x)return h+'<div class="hint" style="margin-top:10px">Bu ders iptal edildi. Yeni tarih için mentörünün duyurularına ve bu sayfaya bak.</div></article>';
+  if(past){var w=!!X.w[it.id];
+    h+=it.r?'<div class="cd-btns"><a class="linkbtn'+(w?'':' cd-join')+'" href="'+su(it.r)+'" target="_blank" rel="noopener" data-a="cdRec" data-id="'+id+'">🎬 '+(w?'Kaydı yeniden izle':'Kaydı izle')+' '+ic('ext','sm')+'</a></div>'
+      :'<div class="hint" style="margin-top:10px">Kayıt bağlantısı henüz eklenmedi.</div>';
+    if(it.n)h+='<details class="cd-notes"><summary>📝 Ders notları</summary><div class="cd-a">'+md(it.n)+'</div></details>';
+    if(Q.length)h+='<div class="hint" style="margin-top:8px">Bu derse '+Q.length+' soru bırakmıştın'+(it.r?'; cevapları kayıtta.':'.')+'</div>';
+    return h+'</article>';}
+  h+='<div class="cd-btns">';
+  if(it.l)h+='<a class="linkbtn'+(hot?' cd-join':'')+'" href="'+su(it.l)+'" target="_blank" rel="noopener">🎥 '+(hot?'Derse katıl':'Ders bağlantısı')+' '+ic('ext','sm')+'</a>';
+  h+='<button type="button" class="'+(g>0?'on':'')+'" data-a="cdGo" data-id="'+id+'" data-g="1" aria-pressed="'+(g>0)+'">'+(g>0?'✓ Katılıyorsun':'✋ Katılacağım')+'</button>'
+    +'<button type="button" class="'+(g<0?'on':'ghost')+'" data-a="cdGo" data-id="'+id+'" data-g="-1" aria-pressed="'+(g<0)+'">'+(g<0?'✕ Katılamıyorsun':'Katılamayacağım')+'</button></div>';
+  if(!it.l)h+='<div class="hint" style="margin-top:8px">Katılım bağlantısını mentörün ekleyecek; ders saatinde burada olur.</div>';
+  h+='<div class="cd-btns"><a class="linkbtn" href="'+su(cdGcal(it))+'" target="_blank" rel="noopener">'+ic('calendar','sm')+' Google Takvim’e ekle</a>'
+    +'<button type="button" class="sm" data-a="cdIcs" data-id="'+id+'">'+ic('download','sm')+' Telefon takvimine ekle (.ics)</button></div>';
+  h+='<div class="cd-q"><b>❓ Sorunu önceden bırak</b> <span class="hint">'+Q.length+'/'+CD_MAXQN+'</span>';
+  if(Q.length)h+='<ul class="cd-myq">'+Q.map(function(q,i){return '<li><span>'+esc(q.t)+(q.a?'<small>adın anılmayacak</small>':'')+'</span><button type="button" class="sm ghost" data-a="cdAskDel" data-id="'+id+'" data-n="'+i+'" aria-label="Soruyu geri al">✕</button></li>';}).join('')+'</ul>';
+  if(Q.length<CD_MAXQN)h+='<textarea id="cd_q_'+id+'" rows="2" maxlength="'+CD_MAXQ+'" aria-label="'+esc(it.t)+' dersi için sorun" placeholder="Örn. İlk ilanımın kapak fotoğrafı yeterince net mi?"></textarea>'
+    +'<div class="cd-btns" style="margin-top:8px"><label class="cd-chk"><input type="checkbox" id="cd_n_'+id+'"> <span>Derste adım anılmasın</span></label><span class="sp"></span><button type="button" class="sm pri" data-a="cdAsk" data-id="'+id+'">Soruyu bırak</button></div>';
+  else h+='<div class="hint" style="margin-top:6px">Bu derse '+CD_MAXQN+' soru bıraktın. Başka bir soru için birini geri al.</div>';
+  return h+'</div></article>';}
+function cdStuHTML(){var L=cdList(),X=cdGetP(),now=Date.now(),U=cdUpcoming(L,now),P=cdPast(L,now).slice(0,8),XC=L.filter(function(it){return it.x&&cdEndMs(it)>now;});
+  var h=vhead('🎤 Canlı dersler','Mentörünün grup dersleri. Katılacağını işaretle, sorunu önceden bırak, takvimine ekle; kaçırırsan kaydı burada.')+subtabsHTML();
+  if(!L.length)h+='<div class="cd-empty"><b>Henüz canlı ders yok</b>Mentörün bir canlı ders açınca burada görünür; Bugün kartında da haber verilir.</div>';
+  else{
+    h+=U.length?cdStuCard(U[0],X,now,true):'<div class="cd-empty"><b>Yaklaşan ders yok</b>Mentörün yeni bir ders açınca burada görünür.</div>';
+    if(U.length>1)h+='<div class="cd-gr">Sonraki dersler</div>'+U.slice(1).map(function(it){return cdStuCard(it,X,now,false);}).join('');
+    if(XC.length)h+='<div class="cd-gr">İptal edilenler</div>'+XC.map(function(it){return cdStuCard(it,X,now,false);}).join('');
+    if(P.length)h+='<div class="cd-gr">Geçmiş dersler ve kayıtlar</div>'+P.map(function(it){return cdStuCard(it,X,now,false);}).join('');}
+  h+='<p class="hint cd-note">Katılım işaretin ve soruların kendi planında durur; yalnız mentörün görür, diğer öğrenciler görmez. Saatler Türkiye saatidir. Telefon takvimine eklediğin ders 1 saat önce uyarır.</p>';
+  setTimeout(function(){try{if(S.view==='cd'&&S.role==='student'){store.set(seenKey('cd'),new Date().toISOString());S._shell=null;drawShell();}}catch(e){}},1200);
+  try{HSY.once(['cd']);}catch(e){}
+  cdTick(L,'cd');
+  return h;}
+function cdNewN(){try{var t=seenAt('cd');return cdUpcoming(cdList(),Date.now()).filter(function(it){return !t||(it.at&&it.at>t);}).length;}catch(e){return 0;}}
+ACT.cdGo=function(x){if(S.role!=='student'||!x)return;var it=cdGet(x);if(!it||it.x||cdState(it,Date.now())==='past')return;var v=x.dataset.g==='-1'?-1:1,X=cdGoSet(cdGetP(),it.id,v);
+  if(!cdPutP(X)){toast('Kaydedilemedi','err');return;}var g=X.g[it.id]||0;cdKeepY();
+  toast(g>0?'✓ Katılıyorsun. Takvimine eklemeyi unutma':g<0?'Not edildi. Kaydı sonra bu sayfada olur':'İşaret kaldırıldı');};
+ACT.cdAsk=function(x){if(S.role!=='student'||!x)return;var it=cdGet(x);if(!it||it.x||cdState(it,Date.now())==='past')return;
+  var ta=document.getElementById('cd_q_'+it.id),nm=document.getElementById('cd_n_'+it.id),r=cdAskAdd(cdGetP(),it.id,ta?ta.value:'',!!(nm&&nm.checked),new Date().toISOString());
+  if(r.err==='kisa'){oops('Sorunu yaz (en az 5 harf)');return;}if(r.err==='dolu'){oops('Bir derse en çok '+CD_MAXQN+' soru bırakabilirsin');return;}if(r.err==='ayni'){oops('Bu soruyu zaten bıraktın');return;}if(r.err)return;
+  if(!cdPutP(r.X)){toast('Kaydedilemedi','err');return;}cdKeepY(it.id);toast('Sorun bırakıldı. Mentörün derste cevaplar');};
+ACT.cdAskDel=function(x){if(S.role!=='student'||!x)return;var id=String(x.dataset.id||''),X=cdGetP(),n=(X.q[id]||[]).length,Y=cdAskDel(X,id,x.dataset.n);
+  if((Y.q[id]||[]).length===n)return;if(!cdPutP(Y)){toast('Kaydedilemedi','err');return;}cdKeepY();toast('Soru geri alındı');};
+/* bağlantı yeni sekmede açılır; çizim biraz sonra (tıklanan bağlantı yerinde kalsın) */
+ACT.cdRec=function(x){if(S.role!=='student'||!x)return;var id=String(x.dataset.id||'');if(!CD_ID.test(id))return;var X=cdGetP();if(X.w[id])return;cdPutP(cdSeen(X,id));setTimeout(function(){cdKeepY();},500);};
+ACT.cdIcs=function(x){var it=cdGet(x);if(!it)return;
+  try{var b=new Blob([cdIcs(it,Date.now())],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');
+    a.href=u;a.download='canli-ders-'+it.d+'-'+cdSlug(it.t)+'.ics';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){try{URL.revokeObjectURL(u);}catch(e){}},5000);
+    toast('Takvim dosyası indi: açınca telefon takvimine eklenir, 1 saat önce uyarır');}catch(e){oops('Takvim dosyası oluşturulamadı');}};
+function cdOpenStu(){try{closeModal();}catch(e){}if(S.role!=='student')return;S.view='cd';S.cur=null;render();try{window.scrollTo(0,0);}catch(e){}}
+
+/* ---------- yönetici: Mentörlük › 🎤 Canlı dersler ---------- */
+function cdBak(el){if(S.role!=='admin'||!cdIsEl(el)||!Array.isArray(el.items)||!el.items.length)return;
+  try{var o=store.get('oh_cd_bak')||'';if(o){try{var p=JSON.parse(o);if(p&&JSON.stringify(p.el)===JSON.stringify(el))return;}catch(e){}}
+    store.set('oh_cd_bak',JSON.stringify({at:new Date().toISOString(),el:el}));}catch(e){}}
+function cdBakGet(){try{var o=JSON.parse(store.get('oh_cd_bak')||'null');if(o&&cdIsEl(o.el)&&cdItems(o.el.items).length)return o;}catch(e){}return null;}
+function cdPeekMap(){var M=S.hsPeek||{},o={};Object.keys(M).forEach(function(k){if(M[k]&&M[k].P)o[k]=M[k].P;});return o;}
+function cdNames(){var o={};((S.mentor&&S.mentor.students)||[]).forEach(function(s){if(s&&s.id)o[s.id]=String(s.name||'').trim().split(/\s+/)[0]||'Öğrenci';});return o;}
+async function cdStore(L,msg){if(S.role!=='admin')return false;if(S._cdBusy){toast('Kaydediliyor…');return false;}
+  var A=(L||[]).map(cdItem).filter(Boolean),P=cdPrune(A,Date.now()),drop=A.length-P.length;
+  if(P.length>CD_MAXN){oops('En çok '+CD_MAXN+' ders tutulur. Eski dersleri sil.');return false;}
+  var el=cdMake(P,new Date().toISOString());if(cdSize(el)>CD_MAXC){oops('Canlı ders listesi dolu ('+(CD_MAXC/1000)+' bin karakter). Eski derslerin notlarını kısalt ya da eski dersleri sil.');return false;}
+  S._cdBusy=1;var ok=false;try{ok=await mSave('resources.save',{resources:cdResWith(cdRes(),el)});}finally{S._cdBusy=0;}
+  if(ok){cdBak(cdFind(cdRes()));if(msg)toast(msg+(drop>0?' · '+drop+' eski ders listeden çıktı':''));}return ok;}
+function cdFormHTML(F){var D=CD_DURS.indexOf(F.m)<0?CD_DURS.concat([F.m]).sort(function(a,b){return a-b;}):CD_DURS;
+  return '<div class="card cd-form" id="cd_form"><h3>'+(F.id?'✏️ Canlı dersi düzenle':'＋ Yeni canlı ders')+'</h3>'
+    +'<label class="f">Başlık<input id="cd_ft" maxlength="'+CD_MAXT+'" autocomplete="off" value="'+esc(F.t)+'" placeholder="Örn. Haftalık soru-cevap: ilk satış"></label>'
+    +'<div class="two"><label class="f">Gün<input id="cd_fd" type="date" value="'+esc(F.d)+'"></label><label class="f">Saat (Türkiye)<input id="cd_fh" type="time" step="300" value="'+esc(F.h)+'"></label>'
+    +'<label class="f">Süre<select id="cd_fm">'+D.map(function(m){return '<option value="'+m+'"'+(m===F.m?' selected':'')+'>'+m+' dk</option>';}).join('')+'</select></label></div>'
+    +'<label class="f">Görüşme bağlantısı (https://: Meet, Zoom, Teams…)<input id="cd_fl" type="url" inputmode="url" maxlength="'+CD_MAXL+'" autocomplete="off" value="'+esc(F.l)+'" placeholder="https://meet.google.com/…"></label>'
+    +'<label class="f">Kısa açıklama (isteğe bağlı)<textarea id="cd_fa" rows="3" maxlength="'+CD_MAXA+'" placeholder="Bu derste ne konuşulacak? “- ” ile başlayan satır madde olur.">'+esc(F.a)+'</textarea></label>'
+    +'<details'+(F.r||F.n||F.rec?' open':'')+'><summary>🎬 Kayıt ve ders notları (ders bitince)</summary>'
+    +'<label class="f">Kayıt bağlantısı (https://)<input id="cd_fr" type="url" inputmode="url" maxlength="'+CD_MAXL+'" autocomplete="off" value="'+esc(F.r)+'" placeholder="https://drive.google.com/… ya da liste dışı YouTube"></label>'
+    +'<label class="f">Ders notları (dakikasıyla yazabilirsin)<textarea id="cd_fn" rows="5" maxlength="'+CD_MAXR+'" placeholder="- 05:10 İlk satış ne zaman gelir?&#10;- 18:40 Kargo profili">'+esc(F.n)+'</textarea></label></details>'
+    +(F.id?'<label class="cd-chk" style="margin-top:12px"><input type="checkbox" id="cd_fx"'+(F.x?' checked':'')+'> <span>Bu ders iptal edildi (öğrencilere “İptal edildi” görünür)</span></label>':'')
+    +'<div class="cd-btns"><button type="button" class="pri" data-a="cdSave">💾 Kaydet</button><button type="button" data-a="cdCancel">Vazgeç</button></div>'
+    +'<p class="hint" style="margin-top:10px">Kaydedince bütün öğrenciler dersi ve bağlantısını görür. Saat Türkiye saatidir. Bitişinden 120 gün geçen ders listeden çıkar.</p></div>';}
+function cdAdmLi(it,a,now,ok,nm){a=a||{go:[],no:[],q:[]};var st=cdState(it,now),id=esc(it.id),past=st==='past';
+  var h='<li><div class="cd-row">'+cdDateTile(it)+'<div class="cd-main"><div class="cd-top"><b>'+esc(it.t)+'</b>'+cdChip(it,now)+'</div>'
+    +'<div class="cd-when">'+cdTimes(it)+(it.l||past||it.x?'':' · <span style="color:var(--red)">bağlantı yok</span>')+'</div>';
+  if(ok&&!it.x)h+='<div class="cd-when">✋ '+a.go.length+' katılacak'+(a.no.length?' · '+a.no.length+' katılamayacak':'')+' · ❓ '+a.q.length+' soru</div>';
+  if(past)h+='<div class="cd-when">'+(it.r?'🎬 Kayıt eklendi':'🎬 Kayıt yok')+(it.n?' · 📝 notlar var':'')+'</div>';
+  if(ok&&a.go.length)h+='<details class="cd-who"><summary>Katılacaklar</summary><div class="hint">'+a.go.map(function(s){return esc(nm[s]||'Öğrenci');}).join(', ')+'</div></details>';
+  if(a.q.length)h+='<ul class="cd-myq">'+a.q.map(function(q){return '<li><span>'+esc(q.t)+'<small>'+(q.an?'adı anılmasın':esc(q.who||'Öğrenci'))+(q.at?' · '+esc(cdDT(q.at)):'')+'</small></span>'
+      +'<button type="button" class="sm" data-a="cdToBank" data-q="'+esc(q.t)+'" title="Soru bankasına taslak olarak koy">📚 Bankaya</button></li>';}).join('')+'</ul>';
+  h+='<div class="cd-btns">'+(past?'<button type="button" class="sm'+(it.r?'':' pri')+'" data-a="cdEdit" data-id="'+id+'" data-f="r">🎬 Kayıt ve notlar</button>'
+      :'<button type="button" class="sm" data-a="cdEdit" data-id="'+id+'">'+ic('edit','sm')+' Düzenle</button>')
+    +'<button type="button" class="sm" data-a="cdCopy" data-id="'+id+'">'+ic('copy','sm')+' Haftaya kopyala</button>'
+    +'<button type="button" class="sm" data-a="cdDel" data-id="'+id+'" aria-label="Sil">'+ic('trash','sm')+'</button></div>';
+  return h+'</div></div></li>';}
+function cdAdmHTML(){var el=cdFind(cdRes()),L=el?cdItems(el.items):[],now=Date.now(),F=S.cdForm,ok=(+S.ek||0)>=7,A=cdAgg(cdPeekMap(),cdNames()),nm=cdNames(),bak=el?null:cdBakGet();
+  if(el)cdBak(el);
+  setTimeout(async function(){var ch=false;try{ch=await hsPeekBoth(false);}catch(e){}
+    if(ch&&S.view==='mentor'&&!S.mSid&&S.mPanel==='cd'&&!S.cdForm&&!cdTyping())cdKeepY();},40);
+  cdTick(L,'mentor');
+  var U=cdUpcoming(L,now),P=cdPast(L,now),XC=L.filter(function(it){return it.x;}).sort(function(a,b){return cdSort(b,a);}),h='';
+  if(bak)h+='<div class="box note" style="margin-bottom:12px">⚠️ Sunucuda canlı ders listesi yok ama bu cihazda '+cdItems(bak.el.items).length+' derslik bir yedek var ('+esc(cdDT(bak.at))+'). Başka bir cihazdaki eski sürüm Kaynaklar’ı kaydederken listeyi silmiş olabilir. <button type="button" class="sm pri" data-a="cdRestore">↺ Yedeği geri yükle</button></div>';
+  h+='<div class="cols"><div>';
+  h+='<div class="card" id="cd_top"><div class="cd-head"><h3>🎤 Canlı dersler</h3><span class="chip">'+U.length+' yaklaşan</span></div>'
+    +'<p class="hint" style="margin-top:8px">Haftalık grup dersi ya da soru-cevap aç. Öğrenciler Topluluk › 🎤 Canlı dersler’de görür, katılacağını işaretler, sorusunu önceden bırakır ve takvimine ekler. Bugün kartı 3 gün önceden haber verir; telefon takvimi 1 saat önce uyarır. Bağlantı bütün öğrencilere açıktır.</p>'
+    +(ok?'':'<p class="hint">Katılım ve soruları okumak için sunucu eki v7 gerekiyor.</p>')
+    +'<div class="cd-btns"><button type="button" class="pri" data-a="cdNew">'+ic('plus')+' Yeni canlı ders</button></div></div>';
+  if(F)h+=cdFormHTML(F);
+  h+='<div class="card" id="cd_up"><h3>📅 Yaklaşan dersler</h3>'+(U.length?'<ul class="cd-adm">'+U.map(function(it){return cdAdmLi(it,A[it.id],now,ok,nm);}).join('')+'</ul>'
+    :'<div class="hint" style="margin-top:6px">Yaklaşan ders yok. “Yeni canlı ders” ile aç ya da geçmiş bir dersi “Haftaya kopyala”.</div>')+'</div>';
+  h+='</div><div>';
+  h+='<div class="card" id="cd_past"><h3>🎬 Geçmiş dersler</h3><p class="hint" style="margin-top:6px">Ders bitince kayıt bağlantısını ve notları ekle: kaçıranlara Bugün kartında 7 gün “Kaydı izle” çıkar.</p>'
+    +(P.length?'<ul class="cd-adm">'+P.slice(0,12).map(function(it){return cdAdmLi(it,A[it.id],now,ok,nm);}).join('')+'</ul>':'<div class="hint" style="margin-top:6px">Henüz biten ders yok.</div>')+'</div>';
+  if(XC.length)h+='<div class="card" id="cd_x"><h3>🚫 İptal edilenler</h3><ul class="cd-adm">'+XC.slice(0,10).map(function(it){return cdAdmLi(it,A[it.id],now,ok,nm);}).join('')+'</ul></div>';
+  h+='</div></div>';
+  return h;}
+function cdFormRead(){var g=function(id){var e=document.getElementById(id);return e?String(e.value||''):'';},x=document.getElementById('cd_fx');
+  return {t:g('cd_ft'),d:g('cd_fd'),h:g('cd_fh').slice(0,5),m:+g('cd_fm')||60,l:g('cd_fl'),a:g('cd_fa'),r:g('cd_fr'),n:g('cd_fn'),x:!!(x&&x.checked)};}
+function cdFormOpen(F,focus){S.cdForm=F;Promise.resolve(render()).then(function(){setTimeout(function(){var e=document.getElementById('cd_form');if(e)try{e.scrollIntoView({behavior:'smooth',block:'start'});}catch(z){}
+  var f=focus&&document.getElementById(focus);if(f)try{f.focus({preventScroll:true});}catch(z){}},60);});}
+ACT.cdNew=function(){if(S.role!=='admin')return;var last=cdList().filter(function(it){return !it.x;}).slice(-1)[0];
+  cdFormOpen({id:'',t:last?last.t:'',d:cdTRd(Date.now()+864e5),h:last?last.h:'21:00',m:last?last.m:60,l:last?last.l:'',a:'',r:'',n:'',x:false},'cd_ft');};
+ACT.cdEdit=function(x){if(S.role!=='admin')return;var it=cdGet(x);if(!it)return;var rec=String(x.dataset.f||'')==='r';
+  cdFormOpen({id:it.id,t:it.t,d:it.d,h:it.h,m:it.m,l:it.l,a:it.a,r:it.r,n:it.n,x:it.x,rec:rec},rec?'cd_fr':'cd_ft');};
+ACT.cdCopy=function(x){if(S.role!=='admin')return;var it=cdGet(x);if(!it)return;var now=Date.now(),d=cdAddDays(it.d,7),i=0;
+  while(cdMs({d:d,h:it.h})<=now&&i++<60)d=cdAddDays(d,7);
+  cdFormOpen({id:'',t:it.t,d:d,h:it.h,m:it.m,l:it.l,a:it.a,r:'',n:'',x:false},'cd_fd');toast('Kopya formda: günü kontrol et, sonra kaydet');};
+ACT.cdCancel=function(){S.cdForm=null;cdKeepY();};
+ACT.cdSave=async function(x){if(S.role!=='admin'||!S.cdForm)return;var f=cdFormRead(),id=S.cdForm.id;
+  if(cdLine(f.t,CD_MAXT).length<3){oops('Başlığı yaz (en az 3 harf)');return;}
+  if(!cdDay(f.d)){oops('Günü seç');return;}if(!cdHM(f.h)){oops('Saati seç');return;}
+  if(f.l.trim()&&!cdUrl(f.l)){oops('Görüşme bağlantısı https:// ile başlamalı');return;}
+  if(f.r.trim()&&!cdUrl(f.r)){oops('Kayıt bağlantısı https:// ile başlamalı');return;}
+  var old=id?cdList().filter(function(y){return y.id===id;})[0]:null;
+  var it=cdItem({id:id||cdNewId(),t:f.t,d:f.d,h:f.h,m:f.m,l:f.l,a:f.a,r:f.r,n:f.n,x:f.x,at:new Date().toISOString()});if(!it){oops('Kaydedilemedi');return;}
+  if(!id&&cdEndMs(it)<=Date.now()&&!await ask('Bu ders geçmişte kalıyor. Yine de eklensin mi?',{yes:'Ekle',hint:'Geçmiş bir dersin kaydını paylaşmak için olabilir; öğrenciler “Geçmiş dersler”de görür.'}))return;
+  var L=cdList().slice(),i=L.map(function(y){return y.id;}).indexOf(it.id);if(i>=0)L[i]=it;else L.push(it);
+  var msg=i<0?'Canlı ders eklendi · öğrenciler görüyor':it.x&&!(old&&old.x)?'Ders iptal edildi · öğrenciler görüyor':'Ders güncellendi';
+  if(x)x.disabled=true;var done=false;try{done=await cdStore(L,msg);}finally{if(x)x.disabled=false;}
+  if(done){S.cdForm=null;cdKeepY();}};
+ACT.cdDel=async function(x){if(S.role!=='admin')return;var it=cdGet(x);if(!it)return;var a=cdAgg(cdPeekMap(),{})[it.id]||{go:[],q:[]};
+  var past=cdState(it,Date.now())==='past',hint=(a.go.length||a.q.length?a.go.length+' öğrenci katılacağını işaretledi, '+a.q.length+' soru var. ':'')+'Öğrenciler bu dersi artık göremez.'+(past||it.x?'':' Dersi yapmayacaksan Düzenle’den “İptal edildi” işaretlemek öğrencilere haber verir.');
+  if(!await ask('“'+it.t+'” ('+cdWhen(it)+') silinsin mi?',{yes:'Sil',danger:true,hint:hint}))return;
+  if(await cdStore(cdList().filter(function(y){return y.id!==it.id;}),'Silindi')){if(S.cdForm&&S.cdForm.id===it.id)S.cdForm=null;cdKeepY();}};
+ACT.cdRestore=async function(){if(S.role!=='admin')return;var b=cdBakGet();if(!b)return;var L=cdItems(b.el.items);
+  if(!await ask('Yedekteki '+L.length+' ders sunucuya geri yüklensin mi?',{yes:'Geri yükle'}))return;
+  if(await cdStore(L,'Yedek geri yüklendi'))cdKeepY();};
+/* öğrencinin sorusunu soru bankası formuna koyar (kaydetmez) */
+ACT.cdToBank=function(x){if(S.role!=='admin'||!x)return;var q=cdLine(x.dataset.q||'',200);if(q.length<3||typeof sbFormOpen!=='function')return;
+  S.cdForm=null;S.mSid=null;S.mPanel='sss';sbFormOpen({id:'',q:q,a:'',c:'diger',k:'',l:'',p:false},'sb_fa');toast('Soru bankası formunda: cevabı yaz, sonra kaydet');};
+ACT.cdOpen=function(){if(S.role!=='admin')return;S.mSid=null;S.mPanel='cd';goView('mentor');};
+
+/* Kaynaklar düzenleyicisi resources dizisini baştan yazar: canlı dersleri koru (v75 soru bankası koruması bunun içinde çalışır) */
+var __cdMS=mSave;mSave=async function(action,p){
+  if(action==='resources.save'&&S.role==='admin'){try{var cur=cdFind(cdRes());if(cur){p=p||{};var R0=Array.isArray(p.resources)?p.resources:[],R=cdKeep(R0,cur);if(R.length!==R0.length)p=Object.assign({},p,{resources:R});}}catch(e){}}
+  return __cdMS.call(this,action,p);};
+
+/* ---------- Mentörlük sekmesi ---------- */
+function cdTabBtn(on){var n=0;try{var nx=cdNext(cdList(),Date.now());if(nx){var a=cdAgg(cdPeekMap(),{})[nx.id];n=a?a.q.length:0;}}catch(e){}
+  return '<button class="'+(on?'on':'')+'" data-act="mPanel" data-p="cd">🎤 Canlı dersler'+(n?'<span class="bd">'+n+'</span>':'')+'</button>';}
+var __cdVM=VIEW.mentor;VIEW.mentor=async function(){
+  var mine=S.role==='admin'&&S.mPanel==='cd'&&!S.mSid,h=await __cdVM.apply(this,arguments);
+  try{if(S.role!=='admin'||S.mSid||typeof h!=='string')return h;var i=h.indexOf('<div class="subtabs">'),j=i>=0?h.indexOf('</div>',i):-1;if(j<0)return h;
+    if(mine)return h.slice(0,j)+cdTabBtn(true)+'</div>'+cdAdmHTML();
+    return h.slice(0,j)+cdTabBtn(false)+h.slice(j);}catch(e){try{console.warn('Canlı dersler',e);}catch(e2){}return h;}};
+
+/* ---------- menü, takvim, Bugün kartı, arama, harita, robot, yenilikler ---------- */
+VIEW.cd=async function(){if(S.role!=='student')return '';try{await loadMentor();}catch(e){}return cdStuHTML();};
+try{if(!STU_VIEWS.includes('cd'))STU_VIEWS.push('cd');}catch(e){}
+var __cdVV=validView;validView=function(v){if(v==='cd')return S.role==='student';return __cdVV.apply(this,arguments);};
+var __cdSO=spaceOf;spaceOf=function(v){if(v==='cd'&&S.role==='student')return 'club';return __cdSO.apply(this,arguments);};
+var __cdST=subTabs;subTabs=function(sp){var r=__cdST.apply(this,arguments);try{if(sp==='club'&&S.role==='student'&&!r.some(function(x){return x[0]==='cd';}))r=r.concat([['cd','🎤 Canlı dersler',cdNewN()]]);}catch(e){}return r;};
+var __cdNB=navBadge;navBadge=function(id){var r=__cdNB.apply(this,arguments);try{if(id==='club'&&S.role==='student'){var n=cdNewN();if(n)r=[(+r[0]||0)+n,r[1]];}}catch(e){}return r;};
+/* takvimdeki dersten Mentörlük › Canlı dersler'e */
+var __cdGV=goView;goView=function(v){if(v==='cdAdm'){if(S.role!=='admin')return;S.mSid=null;S.mPanel='cd';return __cdGV.call(this,'mentor');}return __cdGV.apply(this,arguments);};
+var __cdCI=calItems;calItems=function(students){var out=__cdCI.apply(this,arguments);try{var adm=S.role==='admin';
+  out=out.concat(cdList().filter(function(it){return !it.x;}).map(function(it){return {date:it.d,time:it.h,ic:'🎤',t:it.t,cls:'c-cd',v:adm?'cdAdm':'cd'};}));}catch(e){}return out;};
+var __cdBC=bgCtxStu;bgCtxStu=function(s){var c=__cdBC.apply(this,arguments);try{if(c&&s)c.cd=cdInfo(cdList(),cdGetP(),Date.now());}catch(e){}return c;};
+var __cdBT=bgTasks;bgTasks=function(c){var T=__cdBT.apply(this,arguments);try{T=cdTaskAdd(T,c);}catch(e){}return T;};
+var __cdPP=palPages;palPages=function(){var r=__cdPP.apply(this,arguments);try{
+  if(S.role==='student')r.push({k:'page',ic:ic('calendar'),label:'Canlı dersler (grup dersleri ve kayıtlar)',kw:'canli ders canli yayin grup dersi soru cevap zoom meet kayit webinar etkinlik',run:cdOpenStu});
+  else if(S.role==='admin')r.push({k:'page',ic:ic('calendar'),label:'Canlı dersler (Mentörlük: grup dersi aç, katılım ve sorular)',kw:'canli ders grup dersi soru cevap zoom meet kayit webinar etkinlik',run:function(){ACT.cdOpen();}});}catch(e){}return r;};
+var __cdHR=hrItems;hrItems=function(){var L=__cdHR.apply(this,arguments);try{if(L&&L[0]&&Array.isArray(L[0][1])){
+    if(S.role==='student')L[0][1].push(['🎤','Canlı dersler','Topluluk › 🎤 Canlı dersler: mentörünün grup dersleri; katılacağını işaretle, sorunu önceden bırak, takvimine ekle, kaçırırsan kaydı izle.',cdOpenStu,'canli ders grup dersi soru cevap kayit']);
+    else if(S.role==='admin')L[0][1].push(['🎤','Canlı dersler','Mentörlük › 🎤 Canlı dersler: grup dersi aç, katılım ve önceden bırakılan sorular, kayıt ve notlar; dersler takvimde.',function(){ACT.cdOpen();},'canli ders grup dersi soru cevap kayit etkinlik']);}}catch(e){}return L;};
+if(typeof rbSug==='function'){var __cdRS=rbSug;rbSug=function(){var L=__cdRS.apply(this,arguments);try{var q='';
+    if(S.role==='student'&&S.view==='cd')q='Canlı derste mentörüme sormak için iyi bir soruyu nasıl yazarım?';
+    else if(S.role==='admin'&&S.view==='mentor'&&!S.mSid&&S.mPanel==='cd')q='Yeni başlayan Etsy satıcılarıyla haftalık 60 dakikalık bir soru-cevap dersini nasıl planlarım?';
+    if(q)L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}catch(e){}return L;};}
+try{if(typeof KV_PARTS!=='undefined'&&!KV_PARTS.some(function(x){return x[0]==='cd';}))KV_PARTS.push(['cd','🎤','Canlı ders katılım işaretlerin ve soruların']);}catch(e){}
+try{OH_NEWS.push([76,'🎤','Canlı dersler','Topluluk › 🎤 Canlı dersler: mentörünün grup dersleri. Katılacağını işaretle, sorunu önceden bırak (istersen adın anılmadan), Google Takvim’e ya da 1 saat önce uyaran telefon takvimine ekle. Ders saati gelince “Derse katıl” öne çıkar; kaçırırsan kaydı ve notları burada.','cd','s'],
+  [76,'🎤','Canlı dersler','Mentörlük › 🎤 Canlı dersler: haftalık grup dersi ya da soru-cevap aç. Kaç öğrencinin katılacağını ve önceden bırakılan soruları görürsün; bir soruyu tek dokunuşla soru bankasına taşırsın. Ders bitince kayıt bağlantısını ve notları ekle. Dersler takvimde de görünür.','act:cdOpen']);}catch(e){}
 </script>
 </body>
 </html>
