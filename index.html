@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-pGB8R9hkCwni03IJMR8LXCP/uKdyaILetAHWPhnXGnI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-8VpYZXeHkpy9GCiw6Ft/7aAOfqyOA3WpGeq0QEPTtc8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -16576,6 +16576,176 @@ var __hmHR=hrItems;hrItems=function(){var L=__hmHR.apply(this,arguments);try{if(
 if(typeof bgNewsOk==='function'){var __hmNO=bgNewsOk;bgNewsOk=function(n){if(n&&n[4]==='act:hmOpen')return S.role==='student';return __hmNO.apply(this,arguments);};}
 try{OH_NEWS.push([88,'🗓️','Haftam: kendi haftalık karnen','Panom’da Bugün kartının altında: bu haftan ya da geçen haftan (kaç gün çalıştın, sipariş, ders, yol haritası, rapor, XP), öne çıkanların, dikkat etmen gerekenler ve hedeflerin. Haftada en az 3 gün iş yaptığın haftalar üst üste sayılır: 🏅 haftalık seri.','act:hmOpen','s'],
   [88,'🗓️','Öğrenciler kendi haftasını görüyor','Haftalık özet’teki karne artık öğrencinin Panom’unda da var (mesaj taslağın görünmez). Karnelere 🏅 haftalık seri eklendi: haftada en az 3 gün iş yapılan ardışık haftalar; mesaj taslağına da girer.','act:hfOpen','a']);}catch(e){}
+
+/* ================= v89 (08.12.2026): ✨ Zaten yaptıkların: yol haritası mağaza verisinden tanınan adımları önerir ================= */
+/* Araştırma 29 (md/ilerleme/hub/arastirma/29-zaten-yaptiklarin.md). 08.12 gerçek veri (yalnız sayılar): 6 etkin öğrencinin 4'ü ilk
+   girişte şifresini değiştirmiş, son 30 günde 14 öğrenci oturumu açılmış; ama yol haritasında tek işaret yok. Bir öğrencinin mağazası
+   141 aktif ilan ve 40 siparişle satıyor, Panom'u ise "Sıradaki adımın: Mağaza adını ve nişini belirle" diyordu.
+   Shopify kurulum rehberi kalıbı: satıcı işi bitirince adım tamam görünür ("3 adımdan 1'i tamam"), rehber kapatılabilir.
+   Kazandırılmış ilerleme (Nunes ve Drèze 2006): önden dolu kart daha çok tamamlanır. Duolingo "Jump Here": bildiğini atla.
+   1) ydFind: işaretsiz görevlerden mağaza verisiyle yapılmış görünenler. Kural görev başlığına göre; mentör kendi müfredatını
+      yazdıysa ve başlık eşleşmezse öneri çıkmaz. Her önerinin kanıt satırı var ("141 aktif ilan", "9 sipariş teslim edildi").
+   2) Yol haritası sayfasının başında ✨ Zaten yaptıkların: tanınanlar seçili, ilk bölümün doğrulanamayan görevleri ("yaptıysan
+      seç") seçisiz. "Seçilenleri işaretle" var olan progress.toggle ucuyla sırayla yazar; her görevden önce işaretli mi diye
+      bakılır (uç aç/kapa yapar, işaretliyi kaldırırdı). Görev listesinde tanınan görevin yanında "✨ hazır".
+   3) progressOf().next hazır görevleri atlar: Panom'daki sıradaki adım, Bugün kartı, mentörün öğrenci satırı ve Haftalık hedefleri.
+      Bugün kartına "✨ Yol haritanda N adımı zaten yapmışsın" işi; Panom'da yol haritası sayısına "✨N hazır".
+   4) Yönetici öğrencinin yol haritası sekmesinde bilgi kartını ve ✨ işaretlerini görür; işaretlemeyi öğrenci yapar.
+   Sunucu değişmez. Yazma yalnız öğrenci "Seçilenleri işaretle"ye basınca olur. */
+(function(){var st=document.createElement('style');st.textContent=`
+.yd-card{border-color:var(--amber-hi)}
+.yd-card>summary{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;cursor:pointer;list-style:none;min-height:40px;position:relative;padding-right:26px}
+.yd-card>summary::-webkit-details-marker{display:none}
+.yd-card>summary::after{content:'▾';position:absolute;right:2px;top:10px;color:var(--ink-2);font-size:14px;line-height:1;transition:transform .2s}
+.yd-card[open]>summary::after{transform:rotate(180deg)}
+.yd-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.yd-list label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--r);background:var(--surface-2);cursor:pointer;min-height:44px}
+.yd-list input{margin-top:3px;flex:none;width:18px;height:18px}
+.yd-list label>span{min-width:0;flex:1;overflow-wrap:anywhere}
+.yd-list em{font-style:normal;color:var(--green);font-weight:600}
+.yd-list small{display:block;color:var(--ink-2);font-size:12.5px;margin-top:2px}
+.yd-h4{margin:14px 0 0;font-size:var(--f-s);color:var(--ink-2);font-weight:700}
+.yd-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--surface-3);margin-top:8px}
+.yd-bar i{display:block;height:100%}
+.yd-bar i.d{background:var(--green)}
+.yd-bar i.r{background:repeating-linear-gradient(45deg,var(--amber-hi) 0 6px,var(--amber-bg) 6px 12px)}
+.yd-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.yd-btns button{min-height:44px}
+.task .yd-chip{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;color:var(--amber-ink);background:var(--amber-bg);border-radius:999px;padding:2px 8px;white-space:nowrap;align-self:center}
+`;document.head.appendChild(st);})();
+
+/* ---------- v89 tanıma (saf) ---------- */
+function ydNorm(t){t=String(t==null?'':t);try{t=t.toLocaleLowerCase('tr-TR');}catch(e){t=t.toLowerCase();}return t.replace(/\s+/g,' ').trim();}
+/* ISO hafta "YYYY-Www" → o haftanın pazartesisi (1970'ten gün sayısı); geçersiz ya da o yılda olmayan 53. hafta → null */
+function ydWeekDay(w){var m=/^(\d{4})-W(\d{2})$/.exec(String(w||''));if(!m)return null;var y=+m[1],n=+m[2];if(n<1||n>53)return null;
+  var mon=function(yy){var j4=Date.UTC(yy,0,4),dw=new Date(j4).getUTCDay()||7;return j4-(dw-1)*864e5;};
+  var d=mon(y)+(n-1)*7*864e5;if(d>=mon(y+1))return null;return Math.round(d/864e5);}
+/* en uzun ardışık rapor haftası dizisi */
+function ydRun(K){var D=[];(K||[]).forEach(function(c){var d=ydWeekDay(c&&c.week);if(d!=null&&D.indexOf(d)<0)D.push(d);});D.sort(function(a,b){return a-b;});
+  var best=0,cur=0;for(var i=0;i<D.length;i++){cur=(i&&D[i]-D[i-1]===7)?cur+1:1;if(cur>best)best=cur;}return best;}
+function ydShip(o){try{if(typeof etsyShip==='function')return !!etsyShip(o);}catch(e){}return /^Etsy: shipped/m.test(String((o&&o.agentNote)||''));}
+/* C: öğrencinin ürünleri, O: siparişleri, K: haftalık raporları */
+function ydCalc(C,O,K){C=C||[];O=(O||[]).filter(function(o){return !!o&&o.status!=='cancelled';});
+  return {A:C.filter(function(x){return !!x&&(!x.state||x.state==='active');}).length,ord:O.length,
+    ets:O.filter(function(o){return !!String(o.etsyOrderId||'').trim();}).length,
+    dlv:O.filter(function(o){return o.status==='delivered';}).length,
+    es:O.filter(ydShip).length,ck:ydRun(K)};}
+/* kurallar sırayla denenir; başlığa uyan ilk kural karar verir (kanıtı yoksa öneri çıkmaz, başka kurala geçilmez) */
+var YD_R=[
+  {id:'shop',re:/ma[gğ]aza ad[ıi].*belirle/,f:function(c){return c.A>=1?c.A+' aktif ilanla mağazan yayında':'';}},
+  {id:'pay',re:/(ö|o)deme.*(do[gğ]rulama|vergi)/,f:function(c){return c.ord>=1?'mağazan sipariş alıyor ('+c.ord+'), Etsy ödeme hesabın kurulu':'';}},
+  {id:'l60',re:/60 aktif ilan/,f:function(c){return c.A>=60?c.A+' aktif ilan':'';}},
+  {id:'l10',re:/ilk 10 ilan/,f:function(c){return c.A>=10?c.A+' aktif ilan':'';}},
+  {id:'sync',re:/senkron.*(yer imi|kur)/,f:function(c){return c.ets>=1?c.ets+' sipariş Etsy’den Order Hub’a geldi':'';}},
+  {id:'mas',re:/mark as shipped/,f:function(c){return c.es>=1?c.es+' sipariş Etsy’de “shipped”':'';}},
+  {id:'first',re:/ilk sipari[sş].*(takip|uçtan uca)/,f:function(c){return c.dlv>=1?c.dlv+' sipariş teslim edildi':'';}},
+  {id:'ck4',re:/4 hafta.*rapor/,f:function(c){return c.ck>=4?c.ck+' hafta üst üste haftalık rapor girildi':'';}}];
+var YD_NO=/riskli|marka|telif/;
+/* T: allTasks() biçimi [{key,m,l,t:{t}}], P: işaretler (görev → tarih), c: ydCalc. Dönen: tanınan işaretsiz görevler, müfredat sırasıyla */
+function ydFind(T,P,c){P=P||{};c=c||{};var F=[];
+  (T||[]).forEach(function(x){if(!x||!x.key||P[x.key])return;var nt=ydNorm(x.t&&x.t.t);
+    for(var i=0;i<YD_R.length;i++){var r=YD_R[i];if(!r.re.test(nt))continue;var why='';try{why=r.f(c)||'';}catch(e){}
+      if(why)F.push({key:x.key,t:String(x.t.t||''),m:x.m,l:x.l,why:why,r:r.id});break;}});
+  return F;}
+/* mağaza yayındaysa ilk bölümün doğrulanamayan, işaretsiz görevleri ("yaptıysan seç"); risk görevleri (marka, telif) önerilmez */
+function ydLikely(T,P,F,c){P=P||{};c=c||{};if(!(c.A>=1)||!T||!T.length||!T[0])return [];var m0=T[0].m,has={};(F||[]).forEach(function(f){has[f.key]=1;});
+  return T.filter(function(x){return !!x&&x.m===m0&&!P[x.key]&&!has[x.key]&&!YD_NO.test(ydNorm(x.t&&x.t.t));})
+    .map(function(x){return {key:x.key,t:String(x.t.t||''),m:x.m,l:x.l,why:'',r:'lk'};});}
+/* sıradaki adım: işaretsiz ve tanınmamış ilk görev */
+function ydNext(T,P,F){P=P||{};var has={};(F||[]).forEach(function(f){has[f.key]=1;});
+  for(var i=0;i<(T||[]).length;i++){var x=T[i];if(x&&!P[x.key]&&!has[x.key])return x;}return null;}
+/* seçim: daha önce dokunulmadıysa tanınanlar seçili, "yaptıysan seç" seçisiz */
+function ydSelOf(F,L,M){M=M||{};var o={};(F||[]).forEach(function(f){o[f.key]=M[f.key]!=null?!!M[f.key]:true;});(L||[]).forEach(function(f){o[f.key]=M[f.key]!=null?!!M[f.key]:false;});return o;}
+/* yazılacaklar: seçili, işaretsiz, tekrarsız; sıra korunur */
+function ydPlan(keys,P){P=P||{};var o=[];(keys||[]).forEach(function(k){if(k&&!P[k]&&o.indexOf(k)<0)o.push(k);});return o;}
+/* bu görevle dersin bütün görevleri işaretli olacaksa ders adı (sunucu mentöre "bir dersi bitirdi" yazar) */
+function ydLessonDone(x,P){P=P||{};if(!x||!x.l||!x.m)return '';var ks=(x.l.tasks||[]).map(function(z){return x.m.id+'.'+x.l.id+'.'+z.id;});
+  return ks.length&&ks.every(function(k){return k===x.key||!!P[k];})?String(x.l.title||''):'';}
+
+/* ---------- v89 tarayıcı ---------- */
+function ydStores(s){var L=[];[s&&s.store].concat((s&&s.stores)||[]).forEach(function(x){x=String(x||'').trim();if(x&&L.indexOf(x)<0)L.push(x);});return L;}
+/* öğrencinin kendi oturumunda katalog ve siparişler zaten ona göre süzülü gelir: mağaza alanı boş kayıt da onundur */
+function ydCtx(s){var st=ydStores(s),stu=S.role==='student',own=function(x){if(!x)return false;var v=String(x.store||'');return v?st.indexOf(v)>=0:stu;};
+  return ydCalc((S.cat||[]).filter(own),(S.orders||[]).filter(own),(s&&s.checkins)||[]);}
+function ydOf(s){if(!s)return {F:[],L:[],c:{}};var T=[];try{T=allTasks();}catch(e){}var P=s.progress||{},c=ydCtx(s),F=ydFind(T,P,c);return {F:F,L:ydLikely(T,P,F,c),c:c,T:T};}
+var __ydPO=progressOf;progressOf=function(s){var p=__ydPO.apply(this,arguments);
+  try{if(p&&s){var Y=ydOf(s);p.ready=Y.F.length;if(p.ready&&p.next){var nx=ydNext(Y.T,s.progress||{},Y.F);if(nx)p.next=nx;}}}catch(e){}
+  return p;};
+function ydLaterKey(s){return 'oh_yd_later_'+String((s&&s.id)||'');}
+function ydLater(s){var d='';try{d=String(store.get(ydLaterKey(s))||'');}catch(e){}if(!BG_DAY.test(d))return false;try{return szDiff(d,trToday())<7;}catch(e){return false;}}
+function ydLi(f,on){var where=((f.m&&f.m.icon)||'')+' '+((f.m&&f.m.title)||'')+' › '+((f.l&&f.l.title)||'');
+  return '<li><label><input type="checkbox" data-yd="'+esc(f.key)+'"'+(on?' checked':'')+'><span><b>'+esc(f.t)+'</b>'+(f.why?' <em>· '+esc(f.why)+'</em>':'')+'<small>'+esc(where.trim())+'</small></span></label></li>';}
+function ydAftTxt(a,b,n){return n?'Seçtiklerini işaretlersen yol haritan %'+a+' → %'+b+'.':'Yaptığın adımları seç. Yol haritan şu an %'+a+'.';}
+function ydCardHTML(s,admin){if(!s)return '';var Y=ydOf(s),F=Y.F,L=admin?[]:Y.L;if(!F.length&&!L.length)return '';
+  if(admin)return '<div class="card yd-card" id="yd_card"><b>✨ Öğrencinin mağaza verisine göre '+F.length+' adım yapılmış görünüyor</b>'
+    +'<div class="hint" style="margin-top:4px">'+esc(F.slice(0,3).map(function(f){return f.why;}).join(' · '))+'. Öğrenci yol haritasındaki “Zaten yaptıkların” kartından tek dokunuşla işaretler; aşağıda bu görevlerin yanında ✨ hazır yazar.</div></div>';
+  var p=__ydPO(s),tot=p.total||0,sel=ydSelOf(F,L,S.ydSel),ns=F.concat(L).filter(function(f){return sel[f.key];}).length,aft=tot?Math.round((p.done+ns)*100/tot):0;
+  var later=ydLater(s),open=S.ydOpen!=null?!!S.ydOpen:!later;
+  var h='<details class="card yd-card" id="yd_card"'+(open?' open':'')+'><summary><b>✨ Zaten yaptıkların</b><span class="hint">'
+    +[F.length?F.length+' adım mağaza verinden tanındı':'',L.length?L.length+' adımı sen seçebilirsin':''].filter(Boolean).join(' · ')+'</span></summary>';
+  h+='<div class="hint" id="yd_aft" style="margin-top:6px">'+ydAftTxt(p.pct,aft,ns)+'</div>'
+    +'<div class="yd-bar" role="img" aria-label="Yol haritası yüzde '+p.pct+', seçilenlerle yüzde '+aft+'"><i class="d" style="width:'+p.pct+'%"></i><i class="r" id="yd_r" style="width:'+Math.max(0,aft-p.pct)+'%"></i></div>';
+  if(F.length)h+='<div class="yd-h4">Mağaza verine göre yapılmış</div><ul class="yd-list">'+F.map(function(f){return ydLi(f,sel[f.key]);}).join('')+'</ul>';
+  if(L.length)h+='<div class="yd-h4">Doğrulayamadıklarım: yaptıysan seç</div><ul class="yd-list">'+L.map(function(f){return ydLi(f,sel[f.key]);}).join('')+'</ul>';
+  h+='<div class="yd-btns"><button type="button" class="pri" data-a="ydMark"'+(ns?'':' disabled')+'>✓ Seçilenleri işaretle ('+ns+')</button>'
+    +(later?'':'<button type="button" class="ghost" data-a="ydLater">Şimdi değil</button>')+'</div>'
+    +'<p class="hint" style="margin:8px 0 0">İşaretlediğin görevleri mentörün görür. Yanlışsa aşağıdaki listede görevin işaretini kaldırabilirsin.</p></details>';
+  return h;}
+/* seçim değişince yalnız düğme, yüzde ve şerit güncellenir (tam çizim yok) */
+document.addEventListener('change',function(e){var x=e.target;if(!x||!x.getAttribute||x.getAttribute('data-yd')==null)return;
+  try{S.ydSel=S.ydSel||{};S.ydSel[x.getAttribute('data-yd')]=!!x.checked;var s=me();if(!s)return;var Y=ydOf(s),sel=ydSelOf(Y.F,Y.L,S.ydSel),ns=Y.F.concat(Y.L).filter(function(f){return sel[f.key];}).length;
+    var p=__ydPO(s),aft=p.total?Math.round((p.done+ns)*100/p.total):0,b=document.querySelector('#yd_card [data-a="ydMark"]'),a=document.getElementById('yd_aft'),r=document.getElementById('yd_r');
+    if(b){b.disabled=!ns;b.textContent='✓ Seçilenleri işaretle ('+ns+')';}if(a)a.textContent=ydAftTxt(p.pct,aft,ns);if(r)r.style.width=Math.max(0,aft-p.pct)+'%';}catch(err){}},true);
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.id==='yd_card')S.ydOpen=!!d.open;},true);
+ACT.ydLater=function(){var s=me();if(!s)return;try{store.set(ydLaterKey(s),trToday());}catch(e){}S.ydOpen=false;toast('Tamam. Yol haritası sayfasında hep duruyor.');render();};
+ACT.ydOpen=function(){S.ydOpen=true;goView('sRoad');setTimeout(function(){var e=document.getElementById('yd_card');if(e)try{e.scrollIntoView({behavior:'smooth',block:'start'});}catch(z){}},350);};
+ACT.ydMark=async function(x){if(S.role!=='student'||S._ydBusy)return;var s=me();if(!s)return;
+  var Y=ydOf(s),sel=ydSelOf(Y.F,Y.L,S.ydSel),K=ydPlan(Y.F.concat(Y.L).filter(function(f){return sel[f.key];}).map(function(f){return f.key;}),s.progress);
+  if(!K.length){toast('Önce işaretlenecek adımı seç');return;}
+  var b=x&&x.tagName==='BUTTON'?x:null,n=0,T=Y.T||[];S._ydBusy=1;
+  try{for(var i=0;i<K.length;i++){var k=K[i],P=((me()||s).progress)||{};if(P[k])continue;var tk=T.filter(function(z){return z.key===k;})[0];if(!tk)continue;
+      if(b){b.disabled=true;b.textContent='İşaretleniyor '+(i+1)+'/'+K.length+'…';}
+      var ok=await mSave('progress.toggle',{sid:'',task:k,lessonDone:ydLessonDone(tk,P)});if(!ok)break;n++;}}
+  finally{S._ydBusy=0;}
+  S.ydSel=null;var p=progressOf(me()||s);
+  if(n){toast('✨ '+n+' adım işaretlendi · yol haritan %'+p.pct);try{if(typeof chime==='function')chime('mentor',true);}catch(e){}}
+  render();};
+
+/* yol haritası: başta kart, tanınan görevin yanında "✨ hazır"; öğrencide katalog yüklü değilse bir kez yüklenir */
+function ydCatOnce(views){if(S.role!=='student'||S.cat||S._catP||S._ydCat||typeof loadCatalog!=='function')return;S._ydCat=1;
+  loadCatalog().then(function(){try{if(views.indexOf(S.view)>=0&&!busy())render();}catch(e){}}).catch(function(){});}
+var __ydRH=roadHTML;roadHTML=function(s){var h=__ydRH.apply(this,arguments);
+  try{if(s&&typeof h==='string'){var Y=ydOf(s);
+    Y.F.forEach(function(f){var a='data-k="'+esc(f.key)+'" >',i=h.indexOf(a);if(i<0)return;var j=h.indexOf('</span>',i);if(j<0)return;j+=7;
+      h=h.slice(0,j)+'<em class="yd-chip" title="'+esc(f.why)+'">✨ hazır</em>'+h.slice(j);});
+    h=ydCardHTML(s,S.role!=='student')+h;ydCatOnce(['sRoad']);}}
+  catch(e){try{console.warn('Zaten yaptıkların',e);}catch(e2){}}
+  return h;};
+/* Panom: yol haritası sayısına "✨N hazır" */
+var __ydSH=sHome;sHome=function(s){var h=__ydSH.apply(this,arguments);
+  try{if(S.role==='student'&&s&&typeof h==='string'){ydCatOnce(['sHome','sRoad']);var n=progressOf(s).ready||0;
+    if(n)h=h.replace(/(<span class="l">Yol haritası · \d+\/\d+)(<\/span>)/,'$1 · ✨'+n+' hazır$2');}}catch(e){}
+  return h;};
+/* mentörün öğrenci sayfası: ilerleme satırına hazır adım sayısı */
+var __ydSD=studentDetailAdmin;studentDetailAdmin=function(s){var h=__ydSD.apply(this,arguments);
+  try{if(typeof h==='string'&&s){var n=progressOf(s).ready||0;if(n)h=h.replace(/(Yol haritası %\d+ · \d+\/\d+ görev)/,'$1 · ✨ '+n+' adım hazır');}}catch(e){}
+  return h;};
+/* Bugün kartı: "Şimdi değil" denmediyse tanınan adımlar bir iş olarak */
+var __ydBC=bgCtxStu;bgCtxStu=function(s){var c=__ydBC.apply(this,arguments);
+  try{if(c&&s&&!ydLater(s)){var Y=ydOf(s);if(Y.F.length)c.yd={n:Y.F.length,why:Y.F[0].why};}}catch(e){}return c;};
+var __ydBT=bgTasks;bgTasks=function(c){var T=__ydBT.apply(this,arguments);
+  try{if(c&&c.yd&&c.yd.n&&Array.isArray(T)){T.push({k:'yd',ic:'✨',t:'Yol haritanda '+c.yd.n+' adımı zaten yapmışsın',d:'Mağaza verine göre ('+c.yd.why+'). Tek dokunuşla işaretle, ilerlemen görünsün.',pri:5,a:'ydOpen',b:'Gözden geçir'});
+    T.sort(function(a,b){return a.pri-b.pri;});}}catch(e){}return T;};
+var __ydTL=bgTaskLi;bgTaskLi=function(o){if(o&&o.a==='ydOpen')return '<li><span class="e" aria-hidden="true">'+esc(o.ic)+'</span><span class="tx"><b>'+esc(o.t)+'</b><small>'+esc(o.d)+'</small></span><span class="bt"><button class="sm pri" data-a="ydOpen">'+esc(o.b)+'</button></span></li>';
+  return __ydTL.apply(this,arguments);};
+
+/* ---------- arama, harita, yenilikler ---------- */
+var __ydHR=hrItems;hrItems=function(){var L=__ydHR.apply(this,arguments);try{if(S.role==='student'&&L&&L[0]&&Array.isArray(L[0][1]))
+  L[0][1].push(['✨','Zaten yaptıkların','Koçluk › Yol haritası’nın başında: mağaza verine göre yaptığın adımlar (aktif ilan, sipariş, teslim, Etsy’de “shipped”) ve doğrulanamayan ilk adımlar; seç, tek dokunuşla işaretle.',function(){ACT.ydOpen();},'zaten yaptim yol haritasi hazir adim isaretle ilerleme atla']);}catch(e){}return L;};
+var __ydPP=palPages;palPages=function(){var r=__ydPP.apply(this,arguments);try{if(S.role==='student')r.push({k:'page',ic:ic('route'),label:'Zaten yaptıkların (yol haritası)',kw:'zaten yaptim hazir adim yol haritasi isaretle atla',run:function(){ACT.ydOpen();}});}catch(e){}return r;};
+if(typeof bgNewsOk==='function'){var __ydNO=bgNewsOk;bgNewsOk=function(n){if(n&&n[4]==='act:ydOpen')return S.role==='student';return __ydNO.apply(this,arguments);};}
+try{OH_NEWS.push([89,'✨','Yol haritan mağazanı tanıyor','Mağazanda zaten yaptığın adımlar (aktif ilan, sipariş, teslim, Etsy’de “shipped”) yol haritasında ✨ hazır olarak çıkıyor. Seç, tek dokunuşla işaretle; sıradaki adım artık gerçekten sıradaki iş.','act:ydOpen','s'],
+  [89,'✨','Yol haritası öğrencinin mağazasını tanıyor','Öğrencinin aktif ilan, sipariş, teslim ve Etsy’de “shipped” verisine göre yapılmış görünen yol haritası adımları ✨ hazır olarak çıkıyor; öğrenci tek dokunuşla işaretliyor. Sıradaki adım (Panom, Bugün kartı, öğrenci satırın) bu adımları atlıyor.','mentor','a']);}catch(e){}
 </script>
 </body>
 </html>
