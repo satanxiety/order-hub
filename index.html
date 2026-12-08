@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-gTR1MkVwNZwW5uHMIpF/sh2xOIUFw1m3YayUwQePRr4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-0nqiT6JEUiQ1Cdi+5A9UxgzouQryXwZ3uf/gnayl/0E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -15896,6 +15896,146 @@ try{if(typeof AK_BY!=='undefined'&&AK_BY.para&&Array.isArray(AK_BY.para.b)){var 
 var __ogPP84=palPages;palPages=function(){var r=__ogPP84.apply(this,arguments);
   try{r.forEach(function(x){if(x&&x.k==='page'&&/^Ödeme günleri/.test(String(x.label||''))&&String(x.kw||'').indexOf('para gelmiyor')<0)x.kw=String(x.kw||'')+' ödeme durdu odeme durdu para gelmiyor para yatmadı yatmadi askı askiya alindi hesap askıda bekletme hold';});}catch(e){}return r;};
 try{OH_NEWS.push([84,'🧭','Ödeme durduysa ne yapmalı?','Etsy bir mağazaya ödeme göndermeyi keserse Ödeme günleri uyarısının başlığında bekleyen tutar görünüyor; dokununca sırayla bakılacak yerler açılıyor: Shop Manager panosu, banka bilgisi (değişince 5 gün bekletme), kart, rezerv, Etsy Destek. Durma 14 günü geçtiyse Etsy’nin 180 gün kuralı ve tarihi de yazıyor. Akademi’deki “Paran ne zaman gelir?” dersine “Ödeme durursa” bölümü geldi.','odeme']);}catch(e){}
+/* ================= v85 (08.12.2026): 📏 Ödeme ücreti günlük planda da · 🔭 uzak günler kaba tahmin ================= */
+/* A) Lumiva deneyi (araştırma 20'de beklenen: "8 Aralık ödeme yok"). Lumiva 15:08'de eşitlendi: günlük planda 8 Aralık 12:02 UTC'de
+   çekilebilir 231,72 ₺'den "Deposit fee" 42 ₺ + 8,40 ₺ KDV düşüldü, 181,32 ₺ bankaya gönderildi. Etsy Yardım 360046998234 günlük planda
+   TRY 600 alt sınırı yazıyor ama Etsy göndermiş; aynı sayfaya göre ücret KDV'ye tabi ve ücret düşüldükten sonra kalan en az ödeme tutarını
+   (50 ₺) geçmeli. v80 bu durumda "o gün ödeme yok" diyordu ve ücreti KDV'siz (42 ₺) sayıyordu. Düzeltme: TRY'de (günlük planda da) ödeme
+   eşiği 50 ₺ + ücret, 600 ₺ altındaki ödemeden 42 ₺ + KDV düşer. "Ödeme durdu" uyarısı ihtiyatlı: yalnız 600 ₺ üstü bakiyeyle gelmeyen günler.
+   B) Kullanıcının şikâyeti: "yatacak dediği gün o kadar yatmadı". v81 karnesi bir gün önceki tahmini ölçüyor; liste ise 2–3 hafta sonrasını da
+   aynı kesinlikte "~tutar" diye gösteriyordu. Araştırma 25 (md/ilerleme/hub/arastirma/25-ucret-ve-ufuk.md), canlı veriyle ölçüm:
+   - Bir gün önceki tahmin ortalama %16 (342 ₺), üç gün önceki %24, bir hafta önceki %44 (1.650 ₺) şaştı (son 30 gün, 7–8 ödeme).
+   - 3 gün ve daha önceki 30 tahminin 29'u yatandan yüksek: tahmin anında bilinmeyen kesinti (reklam bütçesi artışı, toplu ilan) ödemeyi
+     hep aşağı çekiyor. Ölçümün çoğu Novelle'nin Kasım'ı; MiniBoutique'in tek ödemesinde 7 gün önceki tahmin bile %7 içinde.
+   - Düzeltme (MOS gibi geçmiş hatayla kaydırma) yapılmadı: örneklem küçük ve tek mağazadan, mağazaların harcama düzeni değişti.
+   - Belirsizliği açıkça söylemek kararları iyileştiriyor ve güveni artırıyor (Joslyn ve LeClerc 2012).
+   1) Ödeme günleri listesinde bugünden 3 gün ve sonrası "kaba tahmin": tutar soluk, ilk kaba günün önünde tek satırlık açıklama.
+   2) Sıradaki ödeme 3 gün ya da daha uzaktaysa kutudaki açıklamaya "kaba tahmin" eklenir.
+   3) Tahmin karnesinde yeterli veri varsa (1 ve 7 gün önce için en az 5'er ödeme) "Ne kadar önceden?" satırı.
+   Hesap değişmez; sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.og-row.rgh>summary .og-a{color:var(--mute)}
+.og-gap.og-rgh{border-top:1px dashed var(--line-3);margin-top:4px;padding-top:8px}
+.og-kr-h{margin:10px 0 8px}
+`;document.head.appendChild(st);})();
+
+/* ---------- v85 ödeme ücreti (saf) ---------- */
+/* günlük planda da ücret uygulanan (Etsy'nin yazdığı günlük alt sınırın uygulanmadığı) para birimleri: kendi defterimizle görüldü */
+var OG_DFEE_D={TRY:1};
+/* ücretin KDV oranı: Etsy'nin kendi ücret satırlarından (ilan, reklam, ödeme ücreti) vergi / ücret oranının ortancası; satır yoksa 0 */
+function ogFeeVat(data){var L=(data&&data.ledger)||[],v=[];
+  L.forEach(function(x){if(!x)return;var f=ogNum(x.fee),t=ogNum(x.tax);if(!(f<0&&t<0))return;var k=ogKind(x);
+    if(k==='lst'||k==='ads'||/deposit fee/i.test(String(x.t||'')))v.push(t/f);});
+  if(!v.length)return 0;v.sort(function(a,b){return a-b;});return Math.max(0,Math.min(0.5,Math.round(v[Math.floor(v.length/2)]*1000)/1000));}
+/* ücret tablosundaki para biriminde: ödeme eşiği en az tutar + ücret (KDV dahil), ücret eşiğinin altındaki ödemeden ücret düşer.
+   Geçmişte bu eşiğin üstünde bakiye varken gelmeyen gün "Etsy göndermedi" sayılır; "ödeme durdu" için yalnız Etsy'nin yazdığı günlük alt sınırın
+   (TRY 600) üstündekiler sayılır. Günlük alt sınırı kalan para birimlerinde (ücret tablosunda olup OG_DFEE_D'de olmayan) v80 kuralı geçerli. */
+var __ogB85=ogBack;
+ogBack=function(data){var b=__ogB85(data);
+  try{var c=b.cur$||ogCurOf(data),fe=OG_DFEE[c];if(!fe||(b.kind==='daily'&&!OG_DFEE_D[c]))return b;
+    var vat=ogFeeVat(data),fee=ogR2(fe[2]*(1+vat)),m0=b.min0!=null?b.min0:b.min,thr=ogR2(Math.max(ogNum(m0),fe[0])+fee),
+        all=(b.miss||[]).concat(b.low||[]).sort(function(x,y){return x.t-y.t;}),al=b.kind==='daily'?Math.max(ogNum(OG_DMIN[c]),thr):thr;
+    b.fee={min:thr,thr:fe[1],fee:fee,net:fe[2],vat:vat};b.dmin=0;b.min=thr;
+    b.low=all.filter(function(m){return m.av<thr;});b.miss=all.filter(function(m){return m.av>=thr;});
+    b.paused=b.miss.filter(function(m){return m.t>b.anchor&&m.av>=al;}).length>=(b.kind==='daily'?3:2);}
+  catch(e){}return b;};
+/* gün dökümü için: ücretin KDV'siz tutarı ve oranı ödeme satırına */
+var __ogP85=ogPlan;
+ogPlan=function(data,o){var P=__ogP85(data,o);
+  try{var fe=P&&P.bk&&P.bk.fee;if(fe&&fe.net!=null)(P.pay||[]).forEach(function(p){if(p.fee){p.feeNet=fe.net;p.feeVat=fe.vat;}});}catch(e){}return P;};
+/* kural cümlesi */
+var __ogRT85=ogRuleTxt;
+ogRuleTxt=function(cur,f){var fe=OG_DFEE[cur];if(!fe||!OG_DFEE_D[cur])return __ogRT85.apply(this,arguments);
+  return 'Etsy’nin ödeme kuralları: '+f(fe[1])+'’nin altındaki her ödemeden '+f(fe[2])+' + KDV ödeme ücreti kesilir (günlük planda da); ücret düşülünce '+f(fe[0])+'’den az kalıyorsa o gün ödeme yapılmaz, para birikir; hafta sonuna ya da tatile (1 Ocak) denk gelen ödeme sonraki iş gününe kayar. Etsy’nin sayfası günlük planda '+f(OG_DMIN[cur]||fe[1])+' alt sınır yazıyor ama 8 Aralık 2026’da günlük plandaki bir mağazaya 231 ₺’lik bakiye ücret kesilerek gönderildi.';};
+
+/* ---------- v85 yardımcılar (saf) ---------- */
+var OG_RGH=3,OG_KHN=5,
+    OG_RGH_TXT='Bundan sonrası kaba tahmin: arada reklam bütçesi ya da açılan ilan sayısı değişirse tutar değişir. Ödeme günü yaklaştıkça netleşir.';
+/* takvim günü farkı (yerel gece yarısından): 0 bugün, 1 yarın */
+function ogDd(t,now){var a=new Date(now||Date.now());a.setHours(0,0,0,0);var b=new Date(t);b.setHours(0,0,0,0);return Math.round((b-a)/864e5);}
+/* kaba tahmin: bugünden OG_RGH gün ve sonrası */
+function ogRough(t,now){return t>0&&ogDd(t,now)>=OG_RGH;}
+/* karne satırlarından özet. list: [{r: karne satırı, k: ortak birime çevirme katsayısı}]. Ödeme olmayan ve Etsy'nin göndermediği günler sayılmaz.
+   mae: ortalama fark (ortak birim), mre: ortalama sapma (fark / tahmin ile yatanın büyüğü), over: tahmin yatandan yüksek, under: düşük */
+function ogHzSum(list){var n=0,ad=0,ar=0,ov=0,un=0;
+  (list||[]).forEach(function(x){var r=x&&x.r,k=+(x&&x.k)||1;if(!r||r.st==='none'||r.st==='miss')return;var fc=+r.fc||0,act=+r.act||0,big=Math.max(fc,act);if(!(big>0))return;
+    n++;ad+=Math.abs(fc-act)*k;ar+=Math.abs(fc-act)/big;if(fc>act+0.5)ov++;else if(act>fc+0.5)un++;});
+  return {n:n,mae:n?Math.round(ad/n*100)/100:0,mre:n?ar/n:0,over:ov,under:un};}
+/* "Ne kadar önceden?" paragrafı (a: 1 gün önce, b: 7 gün önce); veri azsa boş */
+function ogHzText(a,b,FM){if(!a||!b||a.n<OG_KHN||b.n<OG_KHN)return '';var pc=function(x){return '%'+Math.round(x*100);};
+  var dir=b.over>=0.7*b.n?' Uzak tahminlerin çoğu yatandan yüksek kaldı: arada gelen reklam ve ilan ücreti ödemeyi aşağı çekti.':'';
+  return '<p class="og-kr-h"><b>Ne kadar önceden?</b> Bir gün önceki tahminler ortalama ~'+esc(FM(a.mae))+' ('+pc(a.mre)+'), bir hafta önceki tahminler ~'+esc(FM(b.mae))+' ('+pc(b.mre)+') şaştı.'
+    +dir+' Bu yüzden listede '+OG_RGH+' gün ve sonrası “kaba tahmin”.</p>';}
+
+/* ---------- v85: tahmin karnesine "Ne kadar önceden?" (tarayıcı) ---------- */
+var OG_KRC7=typeof WeakMap==='function'?new WeakMap():null;
+/* bir mağazanın bir hafta önceki veriyle karnesi; aynı Etsy verisi için bir kez hesaplanır */
+function ogKarne7Of(s){var key=null;try{var F=S.fin[s.store];key=F&&F.snapshot&&F.snapshot.data;}catch(e){key=null;}
+  if(!key||typeof key!=='object')key=null;
+  if(key&&OG_KRC7){var c=OG_KRC7.get(key);if(c)return c;}
+  var K=null;try{K=ogKarne(s.data,{h:7});}catch(e){K=null;}
+  if(K&&key&&OG_KRC7)OG_KRC7.set(key,K);return K;}
+var __ogKC85=ogKarneCard;
+ogKarneCard=function(L){var h=__ogKC85.apply(this,arguments);
+  try{if(typeof h!=='string'||!h||!Array.isArray(L)||h.indexOf('og-kr-h')>=0)return h;
+    var cs={};L.forEach(function(s){var K=ogKarneOf(s);if(K&&K.rows&&K.rows.length)cs[s.cur]=1;});
+    var ck=Object.keys(cs),one=ck.length===1?ck[0]:null,FM=one?ogF(one):function(v){return tl(v);},a=[],b=[];
+    L.forEach(function(s){var k=one?1:(s.cur==='TRY'?1:(s.k||1)),K1=ogKarneOf(s),K7=ogKarne7Of(s);
+      if(K1&&K1.rows)K1.rows.forEach(function(r){a.push({r:r,k:k});});
+      if(K7&&K7.rows)K7.rows.forEach(function(r){b.push({r:r,k:k});});});
+    var p=ogHzText(ogHzSum(a),ogHzSum(b),FM);if(!p)return h;
+    var i=h.indexOf('<details><summary><b>Gün gün</b>');
+    return i>=0?h.slice(0,i)+p+h.slice(i):h.replace(/<\/div>$/,p+'</div>');}
+  catch(e){return h;}};
+
+/* ---------- v85: Ödeme günleri listesinde kaba tahmin ---------- */
+var __ogV85=VIEW.odeme;
+VIEW.odeme=async function(){var h=await __ogV85.apply(this,arguments);
+  try{if(typeof h!=='string'||h.indexOf('class="og-list"')<0||S.role!=='admin'&&S.role!=='student')return h;
+    var SL=ogStoresFor(),sel=S.role==='student'?(SL.own[0]||''):(S.ogStore||'*'),names=S.role==='student'?SL.own:(sel==='*'?SL.own:[sel]);
+    var D=await ogLoad(names),L=(D&&D.list)||[];if(!L.length)return h;ogNorm(L,D.fx);
+    var now=Date.now(),G=ogGroup(L,now),T=document.createElement('template');T.innerHTML=h;
+    var R=T.content,list=R.querySelector('.og-list');if(!list||list.querySelector('.og-rgh'))return h;
+    var rows=[].slice.call(list.children).filter(function(el){return el.tagName==='DETAILS'&&el.classList.contains('og-row');}),first=null,n=0;
+    rows.forEach(function(el,i){var g=G[i],b=el.querySelector('summary .og-d b');if(!g||!b||(b.textContent||'')!==ogFD(g.t))return;
+      if(ogRough(g.t,now)){el.classList.add('rgh');n++;if(!first)first=el;}});
+    if(first){var d=document.createElement('div');d.className='og-gap og-rgh';d.textContent=OG_RGH_TXT;list.insertBefore(d,first);}
+    var nx=R.querySelector('.og-top .og-next');
+    if(nx&&G[0]&&ogRough(G[0].t,now)){var sm=[].slice.call(nx.querySelectorAll('small')).filter(function(x){return !x.classList.contains('og-last');})[0];
+      if(sm&&(sm.textContent||'').indexOf('kaba tahmin')<0){sm.textContent=(sm.textContent||'')+' · kaba tahmin';n++;}}
+    return n?T.innerHTML:h;}
+  catch(e){return h;}};
+
+/* ---------- v85: ödeme ücreti satırı ve "Nasıl hesaplanıyor?" (tarayıcı) ---------- */
+var __ogSB85=ogStoreBlock;
+ogStoreBlock=function(it,OM,first){var h=__ogSB85.apply(this,arguments);
+  try{var p=it&&it.p;if(p&&p.fee&&p.feeNet!=null&&p.feeVat>0&&h.indexOf('+ KDV;')<0)h=h.replace('<span>Etsy ödeme ücreti (','<span>Etsy ödeme ücreti ('+esc(ogF(it.cur)(p.feeNet))+' + KDV; ');}
+  catch(e){}return h;};
+var __ogHC85=ogHowCard;
+ogHowCard=function(L){var h=__ogHC85.apply(this,arguments);
+  try{var s=L&&L.length===1?L[0]:null,fe=s&&s.plan&&s.plan.bk&&s.plan.bk.fee,o=s&&OG_DFEE[s.cur];
+    if(fe&&o&&fe.min!==o[0])h=h.replace(', en az '+esc(fxM(fe.min,s.cur))+')',', en az '+esc(fxM(o[0],s.cur))+', ücret düşüldükten sonra)');}
+  catch(e){}return h;};
+
+/* ---------- Akademi: ödeme ücreti günlük planda da ---------- */
+try{if(typeof AK_BY!=='undefined'&&AK_BY.para&&Array.isArray(AK_BY.para.b)){var akP85f=AK_BY.para,
+    o80='Günlük planda Türk lirası hesabında bakiye 600 ₺’den azsa (dolar hesabında 25 $) o gün ödeme yapılmaz, para birikir. Haftalık, iki haftalık ya da aylık planda 50–600 ₺ arası ödemeden 42 ₺ ödeme ücreti kesilir.',
+    n85='Türk lirası hesabında 600 ₺’nin altındaki her ödemeden 42 ₺ + KDV (50,40 ₺) ödeme ücreti kesilir, günlük planda da; ücret düşülünce 50 ₺’den az kalıyorsa o gün ödeme yapılmaz. Küçük tutarları sık çekmek pahalıya gelir; Etsy daha seyrek ödeme planı öneriyor. Dolar hesabında günlük planda bakiye 25 $’dan azsa o gün ödeme yapılmaz.',
+    k80='Günlük planda 600 ₺’den az bakiye o gün yatmaz, birikir; seyrek planda 600 ₺ altı ödemeden 42 ₺ kesilir.',
+    k85='600 ₺’nin altındaki her ödemeden (günlük planda da) 42 ₺ + KDV ödeme ücreti kesilir; küçük tutarları sık çekmek pahalıya gelir.';
+  akP85f.b.forEach(function(x,i){if(String(x).indexOf(o80)>=0)akP85f.b[i]=String(x).replace(o80,n85);});
+  if(Array.isArray(akP85f.k))akP85f.k.forEach(function(x,i){if(x===k80)akP85f.k[i]=k85;});}}catch(e){}
+
+/* ---------- Akademi: uzak günler kaba ---------- */
+try{if(typeof AK_BY!=='undefined'&&AK_BY.para&&Array.isArray(AK_BY.para.b)){var akP85=AK_BY.para,ix85=-1;
+  akP85.b.forEach(function(x,i){if(ix85<0&&String(x).indexOf('“🎯 Tahminler ne kadar tuttu?” kartı')>=0)ix85=i;});
+  var akT85='• Listede '+OG_RGH+' gün ve sonrası “kaba tahmin” diye işaretli. O güne kadar reklam bütçen ya da açtığın ilan sayısı değişirse tutar da değişir; beklenmeyen kesinti ödemeyi hep aşağı çeker. Uzak bir günün tutarına güvenip harcama planlama; ödeme günü yaklaştıkça tahmin netleşir.';
+  if(akP85.b.indexOf(akT85)<0)akP85.b.splice(ix85>=0?ix85+1:akP85.b.length,0,akT85);}}catch(e){}
+
+/* ---------- arama, yenilikler ---------- */
+var __ogPP85=palPages;palPages=function(){var r=__ogPP85.apply(this,arguments);
+  try{r.forEach(function(x){if(x&&x.k==='page'&&/^Ödeme günleri/.test(String(x.label||''))&&String(x.kw||'').indexOf('kaba tahmin')<0)x.kw=String(x.kw||'')+' kaba tahmin uzak gun ne kadar onceden kesin mi odeme ucreti 50,40 kdv deposit fee gunluk plan kucuk odeme';});}catch(e){}return r;};
+try{OH_NEWS.push([85,'📏','Ödeme ücreti günlük planda da; uzak günler kaba','Etsy, 600 ₺’nin altındaki bakiyeyi günlük planda da gönderiyor ve 42 ₺ + KDV (50,40 ₺) ödeme ücreti kesiyor; hesap artık böyle yapıyor (önceden “o gün ödeme yok” diyordu). Ayrıca '+OG_RGH+' gün ve sonrasındaki ödeme günleri “kaba tahmin”: tutar soluk, listede kısa açıklama var. Tahmin karnesinde “Ne kadar önceden?” satırı.','odeme']);}catch(e){}
 </script>
 </body>
 </html>
