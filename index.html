@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-XgP1F09tFDN5NDilUFfv6euHr5iFnkY6s80xRxYt594='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-35BEVS94qUlQyDxEJ553efRiOxSvlG6x3Y3D40pxWYw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -15625,6 +15625,110 @@ var __ogPP4=palPages;palPages=function(){var r=__ogPP4.apply(this,arguments);
   try{r.forEach(function(x){if(x&&x.k==='page'&&/^Ödeme günleri/.test(String(x.label||''))&&String(x.kw||'').indexOf('tahmin karnesi')<0)x.kw=String(x.kw||'')+' tahmin karnesi isabet ne kadar tuttu dogru mu sapma fark neden tutmadi';});}catch(e){}return r;};
 if(typeof rbSug==='function'){var __ogRS4=rbSug;rbSug=function(){var L=__ogRS4.apply(this,arguments);try{if(S.view==='odeme'&&Array.isArray(L)){var q='Ödeme tahmini neden tutmadı?';if(L.indexOf(q)<0)L=L.slice(0,1).concat([q],L.slice(1)).slice(0,4);}}catch(e){}return L;};}
 try{OH_NEWS.push([81,'🎯','Tahminler ne kadar tuttu?','Ödeme günleri sayfası artık kendi isabetini gösteriyor: son 30 gündeki her ödeme gününü bir gün önceki veriyle tahmin edip Etsy’nin yatırdığıyla karşılaştırıyor. Fark çıkan günde sebebini yazıyor (reklam bütçesi değişti, çok ilan açıldı, iade…). Bakiye yettiği hâlde Etsy’nin göndermediği günler ayrıca sayılıyor.','odeme']);}catch(e){}
+/* ================= v82 (08.12.2026): 🛟 Etsy verisi yüklenemeyince ================= */
+/* Bulgu (v81 canlı duman testi, araştırma 21 ve 22): sunucu yoğunken bir mağazanın finans verisi "Sunucu yanıt vermedi" aldı.
+   fxLoad hatayı S.fin'e yazıp sayfa yenilenene kadar tutuyordu; Ödeme günleri, tahmin karnesi, Finans toplamları ve ana sayfa
+   kartı o mağazayı uyarısız düşürdü (Lumiva: karnede 30 yerine 18 "ödeme yok" günü).
+   - fxLoad: aynı mağaza için aynı anda giden istekler teke iner (bir sayfa açılışında 3–5 görünüm aynı veriyi istiyordu).
+     Hızlı düşen istek (ağ, sunucu hatası) 1,2 sn sonra bir kez daha denenir. 70 sn'lik zaman aşımı beklenip tekrarlanmaz;
+     hata 20 sn sonra eskimiş sayılır, bir sonraki çizimde kendiliğinden yeniden istenir. Oturum düşmüşse (AUTH) denenmez.
+     Bu arada Etsy'den gelen daha yeni veri, geç dönen eski yanıtla ya da hatayla ezilmez.
+   - Ödeme günleri, Finans (özet ve tek mağaza) ve ana sayfa kartı: yüklenemeyen mağazayı adıyla söyler, toplamlara
+     katılmadığını yazar, "Yeniden dene" düğmesi verir. Hepsi düşerse "senkron yer imine bas" yerine gerçek sebep yazılır.
+   - Yan bulgu: "box warn" kutuları .warn etiket kuralı yüzünden tek satırlık etikete dönüşüyordu (telefonda taşma);
+     .box.warn kutu düzenine döndürüldü.
+   Sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.box.warn{display:block;white-space:pre-wrap;min-height:0;font-size:inherit;font-weight:inherit;padding:var(--s3);border-radius:var(--r);background:var(--orange-bg);color:var(--ink);border:1px solid color-mix(in srgb,var(--orange) 35%,transparent)}
+.fin-fail{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;white-space:normal}
+.fin-fail>span{flex:1 1 240px;min-width:0;line-height:1.45}
+.fin-fail>button{flex:0 0 auto}
+`;document.head.appendChild(st);})();
+
+/* ---------- v82 finans yükleme (yeniden deneme, tekilleştirme) ---------- */
+var FIN_RT=20000,FIN_FAST=15000,FIN_GAP=1200,FIN_P={};
+/* veri yok, yalnız hata var */
+function finBad(F){return !!(F&&F.error&&!(F.snapshot&&F.snapshot.data));}
+function finFails(names){var o=[];(names||[]).forEach(function(st){if(S.fin&&finBad(S.fin[st])&&o.indexOf(st)<0)o.push(st);});return o;}
+/* hata metnini kullanıcının anlayacağı sebebe çevirir (sunucunun iç iletisi gösterilmez) */
+function finWhy(m){m=String(m||'');var to='';try{to=t('timeout');}catch(e){to='';}
+  if(m==='AUTH')return 'oturum kapanmış';
+  if((to&&m===to)||/zaman aşımı|timed? ?out|yanıt vermedi/i.test(m))return 'sunucu yanıt vermedi';
+  if(/Failed to fetch|NetworkError|Load failed|network|bağlantı/i.test(m))return 'bağlantı kurulamadı';
+  return 'sunucu hatası';}
+fxLoad=function(st){var fin=S.fin||(S.fin={}),F=fin[st];
+  if(finBad(F)&&Date.now()-(+F._at||0)>FIN_RT){delete fin[st];F=undefined;}
+  if(F)return Promise.resolve(F);
+  var q=FIN_P[st];if(q&&q.fin===fin)return q.p;
+  var t0=Date.now(),one=function(){return api('getFinance',S.pass,st);},first;
+  try{first=one();}catch(e){first=Promise.reject(e);}   /* taban gibi istek hemen başlar */
+  var p=Promise.resolve(first).catch(function(e){var m=String((e&&e.message)||e||'');
+      if(m==='AUTH'||S.fin!==fin||Date.now()-t0>FIN_FAST)throw e;
+      return new Promise(function(r){setTimeout(r,FIN_GAP);}).then(one);})
+    .then(function(r){return r;},function(e){return {error:String((e&&e.message)||e||'hata'),_at:Date.now()};})
+    .then(function(r){if(FIN_P[st]&&FIN_P[st].p===p)delete FIN_P[st];
+      var c=fin[st];
+      if(c&&c.snapshot&&c.snapshot.data){var ca=Date.parse(c.snapshot.savedAt||'')||0,ra=Date.parse((r&&r.snapshot&&r.snapshot.savedAt)||'')||0;
+        if(!r||r.error||!(r.snapshot&&r.snapshot.data)||ca>ra)return c;}
+      fin[st]=r;return r;});
+  FIN_P[st]={fin:fin,p:p};return p;};
+
+/* ---------- v82 uyarılar (tarayıcı) ---------- */
+function finFailBox(bad,ctx){if(!bad||!bad.length)return '';var F=S.fin[bad[0]]||{};
+  var who=bad.map(function(s){return '<b>'+esc(s)+'</b>';}).join(', ');
+  var tail=ctx==='odeme'?'Bu yüzden aşağıdaki tutarlara, takvime ve karneye katılmadı.':ctx==='fin'?'Bu yüzden üstteki toplamlara katılmadı.':'';
+  return '<div class="box note fin-fail" role="status" style="margin-bottom:12px"><span>⚠️ Etsy verisi şu an yüklenemedi: '+who+' ('+esc(finWhy(F.error))+'). '+tail+' Veri kaybolmadı, sunucuda duruyor.</span>'
+    +'<button type="button" class="sm" data-a="finRetry">'+ic('refresh')+' Yeniden dene</button></div>';}
+function finFailEmpty(bad){var F=S.fin[bad[0]]||{},w=finWhy(F.error);
+  return emptyBox('alert',(bad.length===1?esc(bad[0])+' için ':'')+'Etsy verisi şu an yüklenemedi',
+    esc(w==='oturum kapanmış'?'Oturumun kapanmış; yeniden giriş yapınca veri gelir.':'Sebep: '+w+'. Veri kaybolmadı, sunucuda duruyor. Birkaç saniye sonra yeniden dene; sürerse sayfayı yenile.'),
+    '<button type="button" class="pri" data-a="finRetry">'+ic('refresh')+' Yeniden dene</button>');}
+/* kutunun konacağı yer: sayfadaki ilk uyarı kutusu ya da işaretin önü */
+function finInsertAt(h,mark){var a=h.indexOf('<div class="box '),b=h.indexOf(mark);if(b<0)return -1;return a>=0&&a<b?a:b;}
+ACT.finRetry=function(x,e){try{if(e&&e.stopPropagation)e.stopPropagation();}catch(er){}
+  var st=x&&x.dataset&&x.dataset.s,ks=st?[st]:Object.keys(S.fin||{}),n=0;
+  ks.forEach(function(k){if(finBad(S.fin[k])){delete S.fin[k];n++;}});
+  S._ogHome=null;toast(n?'Etsy verisi yeniden isteniyor…':'Veri zaten yüklü');render();};
+
+/* Ödeme günleri */
+var __ogV82=VIEW.odeme;
+VIEW.odeme=async function(){var h=await __ogV82.apply(this,arguments);
+  try{if(typeof h!=='string'||S.role!=='admin'&&S.role!=='student')return h;
+    var SL=ogStoresFor(),sel=S.role==='student'?(SL.own[0]||''):(S.ogStore||'*'),names=S.role==='student'?SL.own:(sel==='*'?SL.own:[sel]);
+    var bad=finFails(names);if(!bad.length)return h;
+    if(h.indexOf('<div class="og-top">')<0){var i=h.lastIndexOf('<div class="empty">');return i>=0?h.slice(0,i)+finFailEmpty(bad):h+finFailBox(bad,'');}
+    var k=finInsertAt(h,'<div class="og-top">');return k>=0?h.slice(0,k)+finFailBox(bad,'odeme')+h.slice(k):h;}
+  catch(e){return h;}};
+
+/* Finans › Tüm mağazalar: satırda "veri yok, senkron yap" yerine gerçek sebep */
+var __fxO82=fxOverview;
+fxOverview=async function(head){var h=await __fxO82.apply(this,arguments);
+  try{if(typeof h!=='string')return h;var bad=finFails(S.stores);if(!bad.length)return h;
+    bad.forEach(function(st){var mk='<tr data-a="finpick" data-s="'+esc(st)+'">',i=h.indexOf(mk);if(i<0)return;
+      var tdm='<td colspan="9" style="color:var(--mute)">',a=h.indexOf(tdm,i),b=a>=0?h.indexOf('</td></tr>',a):-1;
+      if(a<0||b<0||h.slice(i+mk.length,a).indexOf('<tr')>=0)return;
+      h=h.slice(0,a)+'<td colspan="9" style="color:var(--orange)">⚠ Etsy verisi şu an yüklenemedi ('+esc(finWhy((S.fin[st]||{}).error))+'); toplamlara katılmadı · <button type="button" class="sm" data-a="finRetry" data-s="'+esc(st)+'">Yeniden dene</button>'+h.slice(b);});
+    var k=h.indexOf('<div class="fx-kpis">');if(k>=0)h=h.slice(0,k)+finFailBox(bad,'fin')+h.slice(k);}
+  catch(e){}return h;};
+/* Finans › tek mağaza ve öğrencinin Mağazam sayfası */
+var __fxP82=fxPanel;
+fxPanel=async function(stu){var h=await __fxP82.apply(this,arguments);
+  try{var st=S.finStore;if(typeof h!=='string'||!st||st==='*'||!S.fin||!finBad(S.fin[st]))return h;
+    var i=h.lastIndexOf('<div class="empty">');return i>=0?h.slice(0,i)+finFailEmpty([st]):h;}
+  catch(e){}return h;};
+
+/* yönetici ana sayfası: "Sıradaki Etsy ödemeleri" kartı */
+var __ogHF82=ogHomeFill;
+ogHomeFill=async function(){await __ogHF82.apply(this,arguments);
+  try{var c=S._ogHome;if(S.role!=='admin'||!c||!c.html||c.fail)return;
+    var bad=finFails(ogStoresFor().own);if(!bad.length)return;
+    c.fail=1;c.at=Date.now()-5*60e3+30e3;   /* 30 sn sonra kart yeniden hesaplanır */
+    var w='<div class="box note fin-fail" style="margin:6px 0 8px"><span>⚠️ '+esc(bad.join(', '))+': Etsy verisi yüklenemedi, bu kartta yok.</span><button type="button" class="sm" data-a="finRetry">Yeniden dene</button></div>';
+    c.html=c.html.indexOf('Finans verisi yok')>=0?w:w+c.html;
+    var el=document.getElementById('og_home');if(el&&S.view==='home')el.innerHTML='<h3>💸 Sıradaki Etsy ödemeleri</h3>'+c.html;}
+  catch(e){}};
+
+try{OH_NEWS.push([82,'🛟','Etsy verisi gelmezse söylüyor','Sunucu yoğunken bir mağazanın Etsy verisi gelmezse Ödeme günleri, Finans ve ana sayfa o mağazayı artık sessizce atlamıyor: adını yazıyor, toplamlara katılmadığını söylüyor ve “Yeniden dene” düğmesi veriyor. Hızlı düşen istek kendiliğinden bir kez daha deneniyor.','odeme']);}catch(e){}
 </script>
 </body>
 </html>
