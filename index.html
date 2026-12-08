@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-8VpYZXeHkpy9GCiw6Ft/7aAOfqyOA3WpGeq0QEPTtc8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-fQuYFkdn4mNEoGoysVCmX4HAzXMnDP+W8vZucb5XJ88='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -16746,6 +16746,287 @@ var __ydPP=palPages;palPages=function(){var r=__ydPP.apply(this,arguments);try{i
 if(typeof bgNewsOk==='function'){var __ydNO=bgNewsOk;bgNewsOk=function(n){if(n&&n[4]==='act:ydOpen')return S.role==='student';return __ydNO.apply(this,arguments);};}
 try{OH_NEWS.push([89,'✨','Yol haritan mağazanı tanıyor','Mağazanda zaten yaptığın adımlar (aktif ilan, sipariş, teslim, Etsy’de “shipped”) yol haritasında ✨ hazır olarak çıkıyor. Seç, tek dokunuşla işaretle; sıradaki adım artık gerçekten sıradaki iş.','act:ydOpen','s'],
   [89,'✨','Yol haritası öğrencinin mağazasını tanıyor','Öğrencinin aktif ilan, sipariş, teslim ve Etsy’de “shipped” verisine göre yapılmış görünen yol haritası adımları ✨ hazır olarak çıkıyor; öğrenci tek dokunuşla işaretliyor. Sıradaki adım (Panom, Bugün kartı, öğrenci satırın) bu adımları atlıyor.','mentor','a']);}catch(e){}
+
+/* ================= v90 (08.12.2026): 🧭 Kurulum: her öğrencinin başlangıç adımları tek ekranda (mentör) ================= */
+/* Araştırma 30 (md/ilerleme/hub/arastirma/30-kurulum-durumu.md). 08.12 gerçek veri (yalnız sayılar): 6 etkin öğrencinin 1'inin şifresi
+   yok (giriş yapamaz). 4'ü ilk girişte kendi şifresini seçmiş; bunlardan 2'si girişte açılan zorunlu hesap formunu (telefon ya da
+   e-posta, kimlik numarası) doldurmamış. Form kapatılamıyor, yani bu 2 öğrenci panele geçememiş olabilir. 3 öğrencinin mağaza verisi
+   hub'a hiç gelmemiş. Mentör bunları beş ayrı yerden (Kullanıcılar, Güvenlik, öğrenci sayfası, katalog, siparişler) topluyordu.
+   Stripe Connect hesap gereksinimleri: currently_due (şimdi gereken), past_due (süresi geçti, hesabı durdurur), disabled_reason (neden).
+   Müşteri kurulum araçları (Process Street, Rocketlane): müşteri başına durum, işin sahibi (biz ya da müşteri), takılan adım, uyarı.
+   1) kuReq (saf): öğrenci başına 10 adım: şifre, ilk giriş, zorunlu hesap formu, mağaza linki, mağaza verisi, son senkron, bildirim,
+      hub'da ilk iş, görüşme, başlangıç tarihi. Durum: ok / due (eksik) / past (⛔ durduruyor) / info. Sahibi: Sen / Öğrenci.
+      ⛔ yalnız öğrenciyi panelden uzak tutanlar: şifre yok, 7+ gündür giriş kanıtı yok, giriş yapıp zorunlu formda kalmış.
+      Kök sorun çözülmeden öğrencinin öteki işleri "bilgi" olarak bekler (önce giriş).
+   2) Mentörlük › 🧭 Kurulum: önce takılanlar; her adımda kanıt, ne yapılacağı, düğme. Öğrenciden beklenenler için mesaj taslağı
+      (Kopyala, WhatsApp, Mesajlar’a koy; gönderen mentör). Öğrenci kartında "🧭 N kurulum eksiği", öğrenci sayfasında aynı satır,
+      Ana sayfada takılan öğrenci varsa bir iş satırı.
+   3) Giriş kanıtı yalnız öğrencinin kendi yapabildikleri: güvenlik kaydındaki "<kullanıcı adı> · öğrenci kendi şifresini değiştirdi"
+      (ya da kullanıcı adını değiştirdi), hesap formu, bildirim, ödev, rapor, mesaj, çalışma dakikası, Akademi, randevu, mağaza
+      senkronu. Yol haritası işareti sayılmaz (mentör de işaretleyebiliyor). Güvenlik kaydı yalnız son 60 olayı tutar; görülen ilk
+      şifre değişikliği bu cihazda saklanır (oh_ku_own: öğrenci kimliği → gün), kayıt dolup eski olay düştüğünde kanıt kaybolmasın.
+   Sunucu değişmez, öğrenci verisine yazılmaz (güvenlik kaydı 10 dakikada bir okunur). */
+(function(){var st=document.createElement('style');st.textContent=`
+.ku-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+@media(max-width:700px){.ku-grid{grid-template-columns:minmax(0,1fr)}}
+.ku-card{min-width:0;border-left:4px solid var(--line);transition:box-shadow .3s}
+.ku-card.ku-r{border-left-color:var(--red)}
+.ku-card.ku-y{border-left-color:var(--amber-hi)}
+.ku-card.ku-g{border-left-color:var(--green)}
+.ku-card.ku-hi{box-shadow:0 0 0 3px var(--blue)}
+.ku-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ku-top>div{min-width:0}
+.ku-top b{overflow-wrap:anywhere}
+.ku-top .chip{flex:none;white-space:nowrap}
+.ku-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.ku-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 8px;align-items:start;padding:8px 10px;border-radius:var(--r);background:var(--surface-2)}
+.ku-row.st-past{background:var(--red-bg)}
+.ku-row .ku-ic{font-size:15px;line-height:1.35;text-align:center}
+.ku-row .ku-tx{min-width:0}
+.ku-row small{display:block;color:var(--ink-2);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}
+.ku-row small.ku-how{color:var(--ink)}
+.ku-who{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;background:var(--surface-3);color:var(--ink-2)}
+.ku-who.m{background:var(--blue-bg);color:var(--blue)}
+.ku-ok{margin-top:8px}
+.ku-ok>summary{cursor:pointer;color:var(--ink-2);font-size:13px;min-height:36px;display:flex;align-items:center}
+.ku-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ku-btns button{min-height:44px}
+.ku-msg{width:100%;font:inherit;font-size:14px;line-height:1.5}
+.ku-lnk{text-decoration:underline;cursor:pointer}
+`;document.head.appendChild(st);})();
+
+/* ---------- v90 kurulum (saf) ---------- */
+function kuDay(v){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(v==null?'':v).trim());if(!m)return '';var mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31)return '';return m[1]+'-'+m[2]+'-'+m[3];}
+/* Türkiye günü (UTC+3, yaz saati yok). ISO zaman Z ya da farkla gelir; farksız saat Türkiye saati sayılır; düz gün olduğu gibi; sayı = ms */
+function kuTr(v){var d;if(typeof v==='number'){if(!(isFinite(v)&&v>0))return '';d=new Date(v+108e5);return isNaN(d.getTime())?'':d.toISOString().slice(0,10);}
+  var s=String(v==null?'':v).trim();if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s))return kuDay(s);
+  if(/T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(s))s+='+03:00';d=new Date(s);if(isNaN(d.getTime()))return kuDay(s);
+  d=new Date(d.getTime()+108e5);return isNaN(d.getTime())?'':d.toISOString().slice(0,10);}
+/* b − a, gün */
+function kuDiff(a,b){a=kuDay(a);b=kuDay(b);if(!a||!b)return null;var p=a.split('-'),q=b.split('-');return Math.round((Date.UTC(+q[0],+q[1]-1,+q[2])-Date.UTC(+p[0],+p[1]-1,+p[2]))/864e5);}
+function kuDM(v){v=kuDay(v);return v?v.slice(8,10)+'.'+v.slice(5,7):'';}
+/* başlangıç: gelecekteyse program başlamadı; 2020'den eski ya da 2 yıldan uzak tarih hatalı. Gün sayısı başlangıçtan ya da hesabın
+   açılışından (hangisi geçse); tarih boş ya da hatalıysa hesabın açılışından */
+function kuStart(s,td){s=s||{};var raw=String(s.startDate||'').trim(),d=kuDay(raw),y=d?+d.slice(0,4):0,ty=+String(td||'').slice(0,4)||0,c=kuTr(s.createdAt);
+  var bad=!!raw&&(!d||y<2020||(!!ty&&y>ty+2)),fut=!bad&&!!d&&(kuDiff(td,d)||0)>0,base=fut?'':(!bad&&d?(c&&c>d?c:d):c),days=base?Math.max(0,kuDiff(base,td)||0):0;
+  return {d:bad?'':d,raw:raw,bad:bad,fut:fut,days:days,until:fut?kuDiff(td,d):0};}
+function kuLow(t){t=String(t==null?'':t);try{return t.toLocaleLowerCase('tr-TR');}catch(e){return t.toLowerCase();}}
+/* güvenlik kaydı: "<kullanıcı adı> · öğrenci kendi şifresini değiştirdi" ya da "… · öğrenci kullanıcı adını değiştirdi": ilk gün */
+function kuOwnPw(log,s){var u=kuLow(String((s&&s.user)||'').trim()),best='';if(!u)return '';
+  (Array.isArray(log)?log:[]).forEach(function(x){if(!x||x.kind!=='user-saved')return;if(kuLow(x.detail).indexOf(u+' · öğrenci ')!==0)return;
+    var d=kuTr(x.at);if(d&&(!best||d<best))best=d;});
+  return best;}
+/* kayıt 60 olayla dolu ve en eskisi hesaptan yeniyse öğrencinin ilk girişi kayıttan düşmüş olabilir */
+function kuLogFull(log,s){log=Array.isArray(log)?log:[];if(log.length<60)return false;var o='';log.forEach(function(x){var d=kuTr(x&&x.at);if(d&&(!o||d<o))o=d;});var c=kuTr(s&&s.createdAt);return !!o&&(!c||o>c);}
+/* sunucudaki kural (profileNeed_): telefon ya da e-posta ve kimlik numarası */
+function kuProf(s){s=s||{};return !!((s.contactPhone||s.contactEmail)&&s.idNo);}
+function kuActs(s,ak){s=s||{};var P=s.progress||{},S0=s.study||{},
+  m=Object.keys(P).filter(function(k){return !!P[k];}).length,hw=(s.homework||[]).filter(function(h){return h&&h.submittedAt;}).length,ck=(s.checkins||[]).length,
+  q=(s.questions||[]).length+(s.msgs||[]).filter(function(x){return x&&x.from==='s';}).length,st=Object.keys(S0).filter(function(d){return +S0[d]>0;}).length,
+  bk=(s.bookings||[]).length,a=Math.max(0,+ak||0),pn=hw+ck+q+st+bk+a;
+  return {marks:m,hw:hw,ck:ck,q:q,st:st,bk:bk,ak:a,pn:pn,n:pn+m};}
+/* giriş kanıtları: yalnız öğrencinin kendi yapabildikleri */
+function kuSeen(s,A,own,data){s=s||{};A=A||kuActs(s,0);var L=[];
+  if(own)L.push('Kendi şifresini seçti ('+kuDM(own)+')');
+  if(s.contactPhone||s.contactEmail||s.idNo||s.profileAt||s.consentAt)L.push('Hesap formuna yazdı');
+  if(s.topic)L.push('Bildirimleri açtı');
+  if(A.pn)L.push('Panelde '+A.pn+' iş');
+  if(data)L.push('Mağazasını senkronladı');
+  return L;}
+var KU_T={hesap:'Giriş şifresi',giris:'İlk giriş',profil:'Girişteki zorunlu form',link:'Etsy mağaza linki',veri:'Mağaza verisi',taze:'Son senkron',
+  bildirim:'Telefon bildirimi',ilk:'Hub’da ilk iş',gorusme:'Görüşme',basla:'Başlangıç tarihi'};
+/* c: {today, cat:{ok,err,n,act,last}, ord:{n}, A:kuActs, own, full, sec, ready} → adımlar {k,t,st,who,ev,how,sh,b} */
+function kuReq(s,c){s=s||{};c=c||{};var td=c.today,R=[],B=kuStart(s,td),A=c.A||kuActs(s,0),cat=c.cat||{ok:true,n:0,act:0,last:''},ord=c.ord||{n:0};
+  var add=function(k,st,who,ev,how,sh,b){R.push({k:k,t:KU_T[k],st:st,who:who,ev:ev||'',how:how||'',sh:sh||'',b:b||''});};
+  var data=!!(cat.n||ord.n),prof=kuProf(s),seen=kuSeen(s,A,c.own,data),logged=!!s.hasPass&&seen.length>0,
+      gate=logged&&!prof&&!A.pn&&!s.topic,      /* giriş yapmış, zorunlu formda kalmış */
+      wait=!logged||gate,                        /* öğrencinin panel işleri önce girişi bekler */
+      prog=B.days?' · '+B.days+' gündür programda':'',uname=String(s.user||s.store||'').trim();
+  /* 1 şifre */
+  if(!s.hasPass)add('hesap','past','m','Şifre tanımlı değil: öğrenci giriş yapamaz.','Bilgileri düzenle › Yeni şifre (🎲 ile üret); “İlk girişte kendi şifresini seçsin” işaretli kalsın. Sonra davet mesajını gönder, şifreyi ayrıca ilet.','','edit');
+  else add('hesap','ok','m','Şifre tanımlı');
+  /* 2 ilk giriş */
+  if(s.hasPass){
+    if(logged)add('giris','ok','s',seen.join(' · '));
+    else if(B.fut)add('giris','info','s','Program henüz başlamadı; giriş kanıtı yok.');
+    else if(!c.sec)add('giris','info','s','Giriş kaydı okunuyor…');
+    else if(c.full)add('giris','info','s','Giriş kanıtı yok; güvenlik kaydı yalnız son 60 olayı tutuyor, eski bir giriş düşmüş olabilir.');
+    else add('giris',B.days>=7?'past':'due','s','Giriş yaptığına dair kayıt yok'+prog,
+      'Davet mesajını yeniden gönder (panel linki ve kullanıcı adı), şifreyi ayrıca ilet.',
+      'Order Hub paneline bir kez gir'+(uname?' (kullanıcı adın: '+uname+')':'')+'. Şifreni ayrıca iletiyorum.','invite');}
+  /* 3 girişteki zorunlu hesap formu (kapatılamıyor) */
+  var shP='Panele girince açılan formda telefon ya da e-postanı ve kimlik numaranı yaz. Bu bilgileri yalnız sen ve ben görürüz; form doldurulmadan panel açılmıyor.',
+      shW='Girişte telefon ya da e-postanı ve kimlik numaranı isteyen bir form açılacak; bilgileri yalnız sen ve ben görürüz. Formu doldurunca panel açılır.';
+  if(prof)add('profil','ok','s','Telefon ya da e-posta ve kimlik numarası tamam');
+  else if(gate)add('profil','past','s','Giriş yapmış ama girişte açılan zorunlu formu doldurmamış. Form kapatılamıyor: doldurmadan panele geçemez.',
+    'Formda telefon ya da e-posta ve kimlik numarası isteniyor. Neden istendiğini anlat (bilgiyi yalnız sen görürsün); takıldıysa görüşmede birlikte doldurun.',shP,'msg');
+  else if(!logged)add('profil','info','s','İlk girişte istenir: telefon ya da e-posta ve kimlik numarası. Form kapatılamıyor; öğrenciye önceden söyle.','',shW);
+  else add('profil','due','s','Telefon, e-posta ya da kimlik numarası eksik; bir sonraki girişte form açılacak.','Formun neden istendiğini önceden anlat.',shP,'msg');
+  /* 4 mağaza linki */
+  if(String(s.shopUrl||'').trim())add('link','ok','m','Girilmiş');
+  else add('link','due','m','Etsy mağaza linki girilmemiş.','Bilgileri düzenle › Etsy mağaza linki.','','edit');
+  /* 5 mağaza verisi */
+  if(data)add('veri','ok','s',[cat.n?cat.n+' ilan ('+cat.act+' aktif)':'',ord.n?ord.n+' sipariş':''].filter(Boolean).join(' · '));
+  else if(!cat.ok)add('veri','info','s',cat.err?'Katalog okunamadı; Yenile’ye bas.':'Katalog okunuyor…');
+  else if(B.fut)add('veri','info','s','Program başlamadı; mağaza verisi henüz yok.');
+  else if(wait)add('veri','info','s','Hub’a mağaza verisi gelmedi; önce panele girmesi gerekiyor.');
+  else add('veri','due','s','Hub’a mağaza verisi gelmedi'+prog,
+    'Bilgisayardan Etsy’de Shop Manager’ı açıp senkron yer imine bir kez basmalı (Mağazam › Ürünlerim › Etsy’den otomatik). İlk kurulumu görüşmede ekran paylaşarak yapın.',
+    'Bilgisayardan Etsy’de Shop Manager’ı aç ve senkron yer imine bir kez bas (Mağazam › Ürünlerim › Etsy’den otomatik). İstersen görüşmede birlikte kuralım.','msg');
+  /* 6 son senkron */
+  if(cat.n&&kuDay(cat.last)){var age=kuDiff(cat.last,td);
+    if(age!=null&&age>7)add('taze','due','s','Son senkron '+age+' gün önce ('+kuDM(cat.last)+')','Etsy’de senkron yer imine yeniden basmalı; yeni ilan ve siparişler ancak böyle gelir.',
+      'Etsy’de senkron yer imine yeniden bas; yeni ilan ve siparişlerin ancak böyle gelir.','msg');
+    else add('taze','ok','s','Son senkron '+(age>0?age+' gün önce':'bugün'));}
+  /* 7 telefon bildirimi */
+  if(s.topic)add('bildirim','ok','s','Açık');
+  else if(wait)add('bildirim','info','s','Kapalı; panele girince sağ üstteki zilden açılır.');
+  else add('bildirim','due','s','Kapalı: ödev, mesaj ve sipariş haberlerini kaçırır.','Sağ üstteki zil › Bildirimleri aç.',
+    'Sağ üstteki zilden telefon bildirimlerini aç; ödev ve mesajları kaçırmazsın.','msg');
+  /* 8 hub'da ilk iş */
+  if(A.n)add('ilk','ok','s',[A.marks?A.marks+' yol adımı':'',A.hw?A.hw+' ödev':'',A.ck?A.ck+' rapor':'',A.q?A.q+' mesaj':'',A.st?A.st+' çalışma günü':'',A.ak?A.ak+' ders':'',A.bk?A.bk+' randevu':''].filter(Boolean).join(' · '));
+  else if(wait)add('ilk','info','s','Panele girince başlar'+(c.ready?' · yol haritasında ✨ '+c.ready+' adım hazır':'')+'.');
+  else add('ilk','due','s','Kayıtlı ilk işi yok'+(c.ready?' · yol haritasında ✨ '+c.ready+' adım hazır':''),
+    c.ready?'Koçluk › Yol haritası › ✨ Zaten yaptıkların: tek dokunuşla işaretler.':'Panom’daki Bugün kartından ilk işi yapmasını iste.',
+    c.ready?'Koçluk › Yol haritası’ndaki ✨ Zaten yaptıkların kartında mağazanda zaten yaptığın '+c.ready+' adım hazır; tek dokunuşla işaretle.':'Panom’daki Bugün kartından ilk işini yap.','msg');
+  /* 9 görüşme */
+  var ses=(s.sessions||[]).length,nc=kuDay(s.nextCall),ncF=!!nc&&(kuDiff(td,nc)||0)>=0;
+  if(ses)add('gorusme','ok','m',ses+' görüşme notu'+(ncF?' · sonraki '+kuDM(nc):''));
+  else if(ncF)add('gorusme','ok','m','Sonraki görüşme '+kuDM(nc));
+  else if(nc)add('gorusme','due','m','Görüşme tarihi geçti ('+kuDM(nc)+'), not girilmedi.','Görüşme olduysa öğrencinin Görüşmeler sekmesine kısa bir not ekle; olmadıysa yeni tarih gir.','','open');
+  else add('gorusme','due','m','Görüşme planlanmadı, notu yok.','Bilgileri düzenle › Sonraki görüşme.','','edit');
+  /* 10 başlangıç tarihi */
+  if(B.bad)add('basla','due','m','Başlangıç tarihi hatalı görünüyor ('+B.raw+').','Bilgileri düzenle › Başlangıç.','','edit');
+  else if(B.fut)add('basla','info','m','Program başlangıcı '+kuDM(B.d)+' ('+B.until+' gün sonra)');
+  else if(!B.d)add('basla','due','m','Başlangıç tarihi girilmemiş.','Bilgileri düzenle › Başlangıç.','','edit');
+  else add('basla','ok','m',kuDM(B.d)+' · programın '+(kuDiff(B.d,td)+1)+'. günü');
+  return R;}
+function kuSum(R){var o={past:0,due:0,info:0,ok:0,m:0,s:0};(R||[]).forEach(function(r){o[r.st]=(o[r.st]||0)+1;if(r.st==='past'||r.st==='due')o[r.who==='m'?'m':'s']++;});
+  o.open=o.past+o.due;o.c=o.past?'r':o.due?'y':'g';return o;}
+/* öğrenci panele giremiyorsa (giriş yok ya da formda kalmış) hub mesajını göremez: WhatsApp */
+function kuOut(R){return (R||[]).some(function(r){return (r.k==='giris'&&(r.st==='past'||r.st==='due'))||(r.k==='profil'&&r.st==='past');});}
+/* öğrenciye mesaj: yalnız öğrencinin yapacakları; girişi bekleyen öğrenciye formu önceden haber verir; gönderen mentör */
+function kuMsg(name,R,url){R=R||[];var g=R.some(function(r){return r.k==='giris'&&(r.st==='past'||r.st==='due');});
+  var L=R.filter(function(r){return r.who==='s'&&r.sh&&(r.st==='past'||r.st==='due'||(g&&r.k==='profil'&&r.st==='info'));});if(!L.length)return '';
+  var first=String(name||'').trim().split(/\s+/)[0]||'',T=[];
+  T.push('Merhaba'+(first?' '+first:'')+' 👋','','Order Hub panelini birlikte hazır hâle getirelim. Senden '+(L.length===1?'bir şey':L.length+' şey')+' rica ediyorum:');
+  L.forEach(function(r,i){T.push((i+1)+'. '+r.sh);});
+  if(g&&url)T.push('','Panel adresi: '+url);
+  T.push('','Takıldığın yer olursa yaz, görüşmede birlikte yaparız. 💪');return T.join('\n');}
+/* önce durdurulanlar, sonra eksiği çok olanlar, sonra ad */
+function kuSort(L){return (L||[]).slice().sort(function(p,q){return q.S.past-p.S.past||q.S.due-p.S.due||String((p.s&&p.s.name)||'').localeCompare(String((q.s&&q.s.name)||''),'tr');});}
+
+/* ---------- v90 tarayıcı ---------- */
+/* güvenlik kaydı (ilk giriş kanıtı) 10 dakikada bir okunur; bitince açık sayfa bir kez yeniden çizilir */
+function kuSecLoad(force){if(S.role!=='admin'||typeof api!=='function'||S._kuSecP)return;if(!force&&S.kuSec&&Date.now()-S.kuSec.at<6e5)return;
+  S._kuSecP=Promise.resolve().then(function(){return api('getSecurity',S.pass);}).then(function(d){S.kuSec={at:Date.now(),log:(d&&Array.isArray(d.log))?d.log:[]};},function(){S.kuSec={at:Date.now(),log:[],err:1};})
+    .then(function(){S._kuSecP=null;try{if((S.view==='mentor'||S.view==='home')&&!busy())render();}catch(e){}});}
+function kuCatOnce(){if(S.role!=='admin'||Array.isArray(S.cat)||S._kuCat||typeof loadCatalog!=='function')return;S._kuCat=1;
+  loadCatalog().then(function(){try{if((S.view==='mentor'||S.view==='home')&&!busy())render();}catch(e){}}).catch(function(){});}
+/* görülen ilk şifre değişikliği bu cihazda: öğrenci kimliği → gün */
+function kuOwnMem(sid,d){var o={};try{o=JSON.parse(localStorage.getItem('oh_ku_own')||'{}')||{};}catch(e){o={};}
+  if(sid&&d&&(!o[sid]||d<o[sid])){o[sid]=d;try{localStorage.setItem('oh_ku_own',JSON.stringify(o));}catch(e){}}
+  return (sid&&o[sid])||'';}
+function kuCtx(s){var st={};try{ydStores(s).forEach(function(x){st[x]=1;});}catch(e){[s.store].concat(s.stores||[]).forEach(function(x){x=String(x||'').trim();if(x)st[x]=1;});}
+  var ok=Array.isArray(S.cat),C=ok?S.cat.filter(function(x){return x&&st[String(x.store||'').trim()];}):[],O=(S.orders||[]).filter(function(o){return o&&st[String(o.store||'').trim()];});
+  var last='';C.forEach(function(x){var d=kuTr(x.updatedAt);if(d&&d>last)last=d;});
+  var ak=0;try{var a=S.akPeek&&S.akPeek[s.id],D=(a&&a.P&&a.P.d)||{};ak=Object.keys(D).filter(function(k){return !!D[k];}).length;}catch(e){}
+  var log=(S.kuSec&&S.kuSec.log)||[],own=kuOwnMem(s.id,kuOwnPw(log,s)),ready=0;try{ready=progressOf(s).ready||0;}catch(e){}
+  return {today:trToday(),cat:{ok:ok&&!(S.catErr&&!S.cat.length),err:!!S.catErr,n:C.length,act:C.filter(function(x){return !x.state||x.state==='active';}).length,last:last},
+    ord:{n:O.length},A:kuActs(s,ak),own:own,full:kuLogFull(log,s),sec:!!S.kuSec,ready:ready,url:(typeof HUB_URL!=='undefined'?HUB_URL:'')};}
+function kuOf(s){var c=kuCtx(s),R=kuReq(s,c);return {s:s,c:c,R:R,S:kuSum(R)};}
+function kuAll(){return ((S.mentor&&S.mentor.students)||[]).filter(function(s){return s&&(s.status||'active')==='active';}).map(kuOf);}
+var KU_IC={past:'⛔',due:'⚠️',info:'ℹ️',ok:'✓'};
+function kuRowHTML(r){return '<li class="ku-row st-'+r.st+'"><span class="ku-ic" aria-hidden="true">'+KU_IC[r.st]+'</span><span class="ku-tx"><b>'+esc(r.t)+'</b>'
+  +(r.ev?'<small>'+esc(r.ev)+'</small>':'')+((r.st==='past'||r.st==='due')&&r.how?'<small class="ku-how">'+esc(r.how)+'</small>':'')+'</span>'
+  +'<span class="ku-who '+(r.who==='m'?'m':'s')+'">'+(r.who==='m'?'Sen':'Öğrenci')+'</span></li>';}
+function kuCardHTML(o){var s=o.s,R=o.R,U=o.S,sid=esc(s.id),rank={past:0,due:1};
+  var act=R.filter(function(r){return r.st==='past'||r.st==='due';}).sort(function(a,b){return rank[a.st]-rank[b.st];}),
+      inf=R.filter(function(r){return r.st==='info';}),ok=R.filter(function(r){return r.st==='ok';});
+  var chip=U.past?'<span class="chip r">⛔ '+U.past+' durduruyor'+(U.due?' · '+U.due+' eksik':'')+'</span>':U.due?'<span class="chip y">⚠️ '+U.due+' eksik</span>':'<span class="chip g">✓ hazır</span>';
+  var on=function(k){return R.some(function(r){return r.b===k&&(r.st==='past'||r.st==='due');});},msg=!!kuMsg(s.name,R,'');
+  var h='<div class="card ku-card ku-'+U.c+'" data-ku="'+sid+'"><div class="ku-top"><div><b>'+esc(s.name||'Öğrenci')+'</b><div class="hint">'+esc(s.store||'')+(planName(s)?' · '+esc(planName(s)):'')+'</div></div>'+chip+'</div>';
+  h+=act.length?'<ul class="ku-list">'+act.map(kuRowHTML).join('')+'</ul>':'<div class="hint" style="margin-top:8px">Bekleyen kurulum işi yok.</div>';
+  if(inf.length||ok.length)h+='<details class="ku-ok"><summary>'+[inf.length?'ℹ️ '+inf.length+' bilgi':'',ok.length?'✓ '+ok.length+' adım tamam':''].filter(Boolean).join(' · ')+'</summary><ul class="ku-list">'+inf.concat(ok).map(kuRowHTML).join('')+'</ul></details>';
+  h+='<div class="ku-btns">'+(msg?'<button type="button" class="pri" data-a="kuMsg" data-sid="'+sid+'">✉️ Öğrenciye mesaj</button>':'')
+    +(on('invite')?'<button type="button" data-a="kuInvite" data-sid="'+sid+'">📤 Davet mesajı</button>':'')
+    +(on('edit')?'<button type="button" data-a="kuEdit" data-sid="'+sid+'">✏️ Bilgileri düzenle</button>':'')
+    +'<button type="button" data-a="kuOpen" data-sid="'+sid+'"'+(on('open')?' data-tab="ses">📝 Görüşmeler':'>Öğrenciyi aç')+'</button></div></div>';
+  return h;}
+function kuMentorHTML(){var L=kuAll();kuSecLoad(false);kuCatOnce();
+  var h='<div class="card"><b>🧭 Kurulum durumu</b><div class="hint" style="margin-top:4px">Her öğrencinin başlangıç adımları tek yerde: şifre, ilk giriş, girişteki zorunlu form, mağaza linki ve verisi, son senkron, bildirim, hub’da ilk iş, görüşme, başlangıç tarihi. ⛔ öğrenciyi panelden uzak tutuyor, ⚠️ eksik. Önce giriş: giriş çözülmeden öğrencinin öteki adımları “bilgi” olarak bekler. “Sen” yazan işler sende; “Öğrenci” yazanlar için mesaj taslağı var, gönderen sensin.</div>'
+    +(!S.kuSec?'<div class="hint" style="margin-top:6px">Giriş kaydı okunuyor…</div>':S.kuSec.err?'<div class="hint" style="margin-top:6px">Güvenlik kaydı okunamadı; giriş bilgisi eksik olabilir. Yenile’ye bas.</div>':'')
+    +'<div class="kv" style="margin-top:10px"><button type="button" data-a="kuRe">'+ic('refresh')+' Yenile</button></div></div>';
+  if(!L.length)return h+emptyBox('cap','Aktif öğrenci yok','');
+  var ready=L.filter(function(o){return !o.S.open;}).length,blk=L.filter(function(o){return o.S.past;}).length,m=0,sN=0;L.forEach(function(o){m+=o.S.m;sN+=o.S.s;});
+  h+='<div class="kpis"><div class="kpi '+(ready===L.length?'green':'teal')+'"><span class="v">'+ready+'/'+L.length+'</span><span class="l">Kurulumu tamam</span></div>'
+    +'<div class="kpi '+(blk?'red':'green')+'"><span class="v">'+blk+'</span><span class="l">Takılan öğrenci (⛔)</span></div>'
+    +'<div class="kpi '+(m?'orange':'')+'"><span class="v">'+m+'</span><span class="l">Senden bekleyen</span></div>'
+    +'<div class="kpi '+(sN?'blue':'')+'"><span class="v">'+sN+'</span><span class="l">Öğrenciden bekleyen</span></div></div>';
+  return h+'<div class="ku-grid">'+kuSort(L).map(kuCardHTML).join('')+'</div>';}
+
+/* ---------- eylemler ---------- */
+function kuStu(x){var sid=String((x&&x.dataset&&x.dataset.sid)||'');return ((S.mentor&&S.mentor.students)||[]).filter(function(z){return z&&z.id===sid;})[0]||null;}
+ACT.kuOpenP=function(x){var sid=String((x&&x.dataset&&x.dataset.sid)||'');S.mSid=null;S.mPanel='kur';goView('mentor');
+  if(sid)setTimeout(function(){try{var el=document.querySelector('.ku-card[data-ku="'+sid.replace(/["\\]/g,'')+'"]');if(!el)return;el.scrollIntoView({block:'center'});el.classList.add('ku-hi');setTimeout(function(){el.classList.remove('ku-hi');},1800);}catch(e){}},450);};
+ACT.kuOpen=function(x){var s=kuStu(x);if(!s)return;var tb=String((x&&x.dataset&&x.dataset.tab)||'gen');if(['gen','ses','road'].indexOf(tb)<0)tb='gen';S.view='mentor';S.mPanel=null;S.mSid=s.id;S.mTab=tb;S.sesEdit=null;S.cur=null;render();try{window.scrollTo(0,0);}catch(e){}};
+ACT.kuEdit=function(x){var s=kuStu(x);if(s&&S.role==='admin')studentForm(s);};
+ACT.kuInvite=function(x){var s=kuStu(x);if(s&&S.role==='admin')inviteText(s);};
+ACT.kuRe=function(){if(S.role!=='admin'||S._kuRe)return;S._kuRe=1;toast('Yenileniyor…');kuSecLoad(true);
+  Promise.all([loadMentor(true).catch(function(){}),loadCatalog(true).catch(function(){})]).then(function(){S._kuRe=0;try{if(S.view==='mentor'&&!busy())render();}catch(e){}});};
+ACT.kuMsg=function(x){var s=kuStu(x);if(!s||S.role!=='admin')return;var o=kuOf(s),txt=kuMsg(s.name,o.R,o.c.url);if(!txt){toast('Öğrenciden beklenen iş yok');return;}
+  var out=kuOut(o.R);
+  modal('<h2>✉️ Kurulum mesajı</h2><div class="hint">'+esc(s.name||'')+' · '+(out?'Öğrenci panele giremediği için hub mesajını göremez; kopyalayıp WhatsApp’tan gönder.':'Kurulum durumundan yazıldı, istediğin gibi düzenle. Gönderen sensin: kopyala ya da öğrencinin Mesajlar kutusuna koy, kontrol edip Gönder’e bas.')+'</div>'
+    +'<textarea id="ku_t" class="ku-msg" rows="12" style="margin-top:10px">'+esc(txt)+'</textarea>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button type="button" data-a="close">Kapat</button><button type="button" id="ku_c">'+ic('copy')+' Kopyala</button>'
+    +'<a class="wa" id="ku_w" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">WhatsApp</a>'+(out?'':'<button type="button" class="pri" id="ku_o">Mesajlar’a koy</button>')+'</div>');
+  var c=$('#ku_c'),op=$('#ku_o'),wa=$('#ku_w'),ta=$('#ku_t');
+  if(c)c.onclick=function(){copyText((ta||{}).value||'');};
+  if(ta&&wa)ta.oninput=function(){wa.href='https://wa.me/?text='+encodeURIComponent(ta.value||'');};
+  if(op)op.onclick=function(){var v=((ta||{}).value||'').trim();closeModal();if(!v)return;S.hfDraft={sid:s.id,t:v};S.view='mentor';S.mPanel=null;S.mSid=s.id;S.mTab='qa';S.cur=null;
+    Promise.resolve(render()).then(hfFill);try{window.scrollTo(0,0);}catch(e){}};};
+
+/* ---------- Mentörlük: sekme, öğrenci kartı, öğrenci sayfası; Ana sayfa ---------- */
+function kuTabBtn(on){return '<button class="'+(on?'on':'')+'" data-act="mPanel" data-p="kur">🧭 Kurulum</button>';}
+/* öğrenci kartlarına "🧭 N kurulum eksiği"; eksik varsa "her şey yolunda" kalkar */
+function kuListInj(h){var M={};kuAll().forEach(function(o){M[esc(o.s.id)]=o;});kuSecLoad(false);kuCatOnce();
+  var P=h.split('<div class="stu" data-sid="');
+  for(var x=1;x<P.length;x++){var q=P[x].indexOf('"');if(q<0)continue;var o=M[P[x].slice(0,q)];if(!o||!o.S.open)continue;
+    var a='<div class="kv" style="margin-top:8px">',j=P[x].indexOf(a);if(j<0)continue;j+=a.length;
+    var c='<span class="chip '+(o.S.past?'r':'y')+'" title="Mentörlük › 🧭 Kurulum">🧭 '+o.S.open+' kurulum eksiği'+(o.S.past?' · ⛔ '+o.S.past:'')+'</span>';
+    P[x]=P[x].slice(0,j)+c+P[x].slice(j).replace('<span class="chip g">her şey yolunda</span>','');}
+  return P.join('<div class="stu" data-sid="');}
+var __kuVM=VIEW.mentor;VIEW.mentor=async function(){
+  var mine=S.role==='admin'&&S.mPanel==='kur'&&!S.mSid,list=S.role==='admin'&&!S.mPanel&&!S.mSid,h=await __kuVM.apply(this,arguments);
+  try{if(S.role!=='admin'||S.mSid||typeof h!=='string')return h;var i=h.indexOf('<div class="subtabs">'),j=i>=0?h.indexOf('</div>',i):-1;if(j<0)return h;
+    /* Öğrenciler ve 🗓️ Haftalık'tan sonra */
+    var k=h.indexOf('</button>',i);k=k>=0&&k<j?k+9:j;var k2=h.indexOf('</button>',k);if(k<j&&k2>=0&&k2<j)k=k2+9;
+    if(mine)return h.slice(0,k)+kuTabBtn(true)+h.slice(k,j)+'</div>'+kuMentorHTML();
+    h=h.slice(0,k)+kuTabBtn(false)+h.slice(k);
+    return list?kuListInj(h):h;}catch(e){try{console.warn('Kurulum',e);}catch(e2){}return h;}};
+var __kuSD=studentDetailAdmin;studentDetailAdmin=function(s){var h=__kuSD.apply(this,arguments);
+  try{if(typeof h==='string'&&s&&S.role==='admin'&&(s.status||'active')==='active'){kuSecLoad(false);var o=kuOf(s);
+    if(o.S.open)h=h.replace(/(Yol haritası %\d+ · \d+\/\d+ görev)/,'$1 · <span class="ku-lnk" role="button" tabindex="0" data-a="kuOpenP" data-sid="'+esc(s.id)+'">🧭 '+o.S.open+' kurulum eksiği'+(o.S.past?' (⛔ '+o.S.past+')':'')+'</span>');}}catch(e){}
+  return h;};
+/* Ana sayfa: takılan öğrenci varsa "sıradaki işler"in başına bir satır */
+var KU_HL={hesap:'şifre yok',giris:'giriş yok',profil:'girişteki formda kaldı'};
+var __kuAH=adminHome;adminHome=function(){var h=__kuAH.apply(this,arguments);
+  try{if(typeof h==='string'&&S.role==='admin'&&S.mentor&&S.mentor.students){kuSecLoad(false);var L=kuAll().filter(function(o){return o.S.past;});
+    if(L.length){var cnt={};L.forEach(function(o){o.R.forEach(function(r){if(r.st==='past')cnt[r.k]=(cnt[r.k]||0)+1;});});
+      var sub=['hesap','giris','profil'].concat(Object.keys(cnt)).filter(function(k,i,a){return cnt[k]&&a.indexOf(k)===i;}).map(function(k){return cnt[k]+' '+(KU_HL[k]||KU_T[k]);}).join(' · ')+' · Mentörlük › 🧭 Kurulum';
+      var row=actRow('red','cap',L.length+' öğrencinin kurulumu takıldı',esc(sub),'data-a="kuOpenP"'),mk='<h3>'+esc(t('next_up'))+' <span class="hint">önem sırasıyla</span></h3>',i=h.indexOf(mk);
+      if(i>=0){var j=i+mk.length,ac='<div class="act" style="cursor:default"><span class="ai green">',end='<span></span></div>';
+        if(h.slice(j,j+ac.length)===ac){var e=h.indexOf(end,j);if(e>0)h=h.slice(0,j)+h.slice(e+end.length);}
+        h=h.slice(0,j)+row+h.slice(j);
+        if(/\d+ konu seni bekliyor/.test(h))h=h.replace(/(\d+) konu seni bekliyor/,function(m0,n){return (+n+1)+' konu seni bekliyor';});else h=h.replace('bekleyen iş yok','1 konu seni bekliyor');}}}}
+  catch(e){try{console.warn('Kurulum (ana sayfa)',e);}catch(e2){}}
+  return h;};
+
+/* ---------- arama, harita, yenilikler ---------- */
+var __kuHR=hrItems;hrItems=function(){var L=__kuHR.apply(this,arguments);try{if(S.role==='admin'&&L&&L[0]&&Array.isArray(L[0][1]))
+  L[0][1].push(['🧭','Kurulum durumu','Mentörlük › 🧭 Kurulum: her öğrencinin şifresi, ilk girişi, girişteki zorunlu formu, mağaza linki ve verisi, son senkronu, bildirimi, hub’daki ilk işi ve görüşmesi; önce takılanlar, öğrenciye hazır mesaj.',function(){ACT.kuOpenP();},'kurulum durum ogrenci sifre giris profil form senkron veri bildirim takildi davet']);}catch(e){}return L;};
+var __kuPP=palPages;palPages=function(){var r=__kuPP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('cap'),label:'Kurulum durumu (öğrenciler)',kw:'kurulum durum ogrenci sifre giris profil form senkron veri bildirim takildi davet',run:function(){ACT.kuOpenP();}});}catch(e){}return r;};
+try{OH_NEWS.push([90,'🧭','Öğrenci kurulum durumu','Mentörlük › 🧭 Kurulum: her öğrencinin başlangıç adımları tek ekranda (şifre, ilk giriş, girişteki zorunlu form, mağaza linki ve verisi, son senkron, bildirim, hub’da ilk iş, görüşme). Takılanlar önce; öğrenciden beklenenler için hazır mesaj. Takılan öğrenci varsa Ana sayfada da çıkar.','act:kuOpenP','a']);}catch(e){}
 </script>
 </body>
 </html>
