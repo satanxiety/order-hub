@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-EwuLc/yHSWzvm3fsqgS0SFAkIr+oeANrQ+WOV4fAvl4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-xcaba/4CSZ/dDxxkNWa/MJwSbWg7EmJ+i6rIBtfWXQ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -18314,6 +18314,169 @@ if(VIEW.muhasebe){var __yiM98=VIEW.muhasebe;
 var __nw98=ACT.nwgo;
 ACT.nwgo=function(x){try{if(x&&x.dataset&&x.dataset.v==='finance'&&S.role==='student'){closeModal();goView('sFin');return;}}catch(e){}return __nw98.apply(this,arguments);};
 try{OH_NEWS.push([98,'🧾','Finans ile Muhasebe aynı rakam','KDV’li mağazalarda Finans’taki brüt satış biraz düşük görünüyordu: Etsy satış ücretinin KDV’sini alıcı vergisiyle aynı alana yazıyor, Finans hepsini vergi sayıyordu. Artık KDV Etsy ücretlerine katılıyor; brüt satış Muhasebe’deki “Satış (vergi hariç)” ile aynı. Net kâr ve Etsy net değişmedi.','finance']);}catch(e){}
+/* ================= v99 (08.12.2026): 🏦 Banka dökümüyle eşleştirme: Etsy'nin yatırdıkları bankana geldi mi ================= */
+/* Araştırma (not 39): Etsy standart ödemenin bankada 1-5 iş gününde göründüğünü, 5 iş günü geçerse bankayla görüşülmesini,
+   kayıp ödemede iz sürmenin en az 21 iş günü sürebileceğini yazıyor. Muhasebe rehberleri yatanların banka dökümüyle tek tek
+   eşleştirilmesini öneriyor. Türk bankalarının internet şubesi dökümünde İşlem Tarihi, Açıklama, Tutar, Bakiye sütunları var; dosya çoğunlukla Excel.
+   1) Muhasebe › 🏦 Banka dökümüyle eşleştir: satırlar yapıştırılır ya da CSV/TXT seçilir. Her satırdan ilk tarih ve tutarlar okunur.
+      Etsy'nin gönderdiği her ödeme, tutarı kuruşu kuruşuna aynı ve tarihi 1 gün önce ile 9 gün sonrası arasında olan satırla eşleşir.
+   2) Sonuç: eşleşen (kaç gün sonra), bulunamayan, dökümün kenarında ya da dışında kalan; "Etsy" yazan ama defterde olmayan satırlar.
+   3) Metin yalnız tarayıcıda işlenir: sunucuya, robota gitmez, kaydedilmez. Bellekte yalnız tarih, tutarlar ve "Etsy geçiyor" bilgisi
+      kalır, sayfa yenilenince silinir. Muhasebe CSV'sine "Bankada görüldü" sütunu eklenir. Sunucu değişmedi. */
+(function(){var st=document.createElement('style');st.textContent=`
+.bk-in textarea{width:100%;min-height:104px;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+.bk-tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.bk-ok{color:var(--green);font-weight:700}.bk-no{color:var(--red);font-weight:700}.bk-out{color:var(--mute)}
+.bk-tb{max-height:340px;overflow:auto;margin-top:8px}.bk-tb td{white-space:nowrap}.bk-tb .ft th:last-child{text-align:left}
+`;document.head.appendChild(st);})();
+
+/* ---------- v99 banka eşleştirme (saf) ---------- */
+var BK_DAY=864e5,BK_LO=1,BK_HI=9,BK_MAXL=20000;
+/* Türkiye takvim gününün başlangıcı (ms, UTC+3) */
+function bkDay(y,m,d){return Date.UTC(y,m-1,d)-3*36e5;}
+/* Etsy saniyesinin Türkiye günü */
+function bkDayOf(sec){var d=new Date(yiN(sec)*1000+3*36e5);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-3*36e5;}
+function bkDmy(day){if(!day)return '';var d=new Date(day+3*36e5);return ('0'+d.getUTCDate()).slice(-2)+'.'+('0'+(d.getUTCMonth()+1)).slice(-2)+'.'+d.getUTCFullYear();}
+/* satırdaki geçerli tarihler: 08.12.2026, 8/12/2026, 08-12-2026, 2026-12-08 */
+function bkDates(s){s=String(s||'');var out=[],re=/(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)|(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})(?!\d)/g,m;
+  while((m=re.exec(s))){if(m.index>0&&/\d/.test(s.charAt(m.index-1)))continue;
+    var y,mo,d;if(m[1]){y=+m[1];mo=+m[2];d=+m[3];}else{d=+m[4];mo=+m[5];y=+m[6];if(mo>12&&d<=12){var sw=d;d=mo;mo=sw;}}   /* 10/27/2026 gibi ay/gün */
+    if(y<2000||y>2100||mo<1||mo>12||d<1||d>31)continue;
+    var day=bkDay(y,mo,d);if(new Date(day+3*36e5).getUTCDate()!==d)continue;   /* 31.02 gibi */
+    out.push({i:m.index,len:m[0].length,day:day});}
+  return out;}
+/* tutar parçası → sayı: son ayraç ondalık (1.234,56 · 1,234.56 · 1234,56); başta - ya da − eksi */
+function bkNum(tok){tok=String(tok||'').replace(/\s/g,'');var neg=/^[-−]/.test(tok);tok=tok.replace(/^[-−+]/,'');
+  var i=Math.max(tok.lastIndexOf('.'),tok.lastIndexOf(','));if(i<0)return NaN;
+  var v=+(tok.slice(0,i).replace(/[.,]/g,'')+'.'+tok.slice(i+1));return isFinite(v)?(neg?-v:v):NaN;}
+/* alandaki iki ondalıklı tutarlar (sonda - varsa eksi); başka bir sayının devamı olan parça alınmaz */
+function bkAmts(s){s=String(s||'');var out=[],re=/[-−+]?(?:\d{1,3}(?:[.,]\d{3})+|\d+)[.,]\d{2}(?!\d)/g,m;
+  while((m=re.exec(s))){var p=m.index>0?s.charAt(m.index-1):'',pp=m.index>1?s.charAt(m.index-2):'';
+    if(/\d/.test(p)||(/[.,]/.test(p)&&/\d/.test(pp)))continue;
+    var v=bkNum(m[0]);if(s.charAt(m.index+m[0].length)==='-'&&v>0)v=-v;
+    if(isFinite(v)&&Math.abs(v)>=0.01&&Math.abs(v)<1e9)out.push(Math.round(v*100)/100);}
+  return out;}
+/* satırı alanlara böl: sekme, noktalı virgül, tırnaklı CSV, noktalı ondalıklı virgüllü CSV; yoksa tek alan */
+function bkFields(s){if(s.indexOf('\t')>=0)return s.split('\t');if(s.indexOf(';')>=0)return s.split(';');
+  if(/"/.test(s)&&/",|,"/.test(s)){var out=[],cur='',q=false;for(var i=0;i<s.length;i++){var c=s.charAt(i);
+      if(c==='"'){if(q&&s.charAt(i+1)==='"'){cur+='"';i++;}else q=!q;}else if(c===','&&!q){out.push(cur);cur='';}else cur+=c;}
+    out.push(cur);return out;}
+  if(/\d\.\d{2}(?!\d)/.test(s)&&!/\d,\d{2}(?!\d)/.test(s))return s.split(',');
+  return [s];}
+/* tarihleri ve saatleri boşlukla değiştir (tutar sanılmasın) */
+function bkStrip(s,D){for(var k=D.length-1;k>=0;k--)s=s.slice(0,D[k].i)+' '+s.slice(D[k].i+D[k].len);return s.replace(/\d{1,2}:\d{2}(?::\d{2})?/g,' ');}
+function bkLineAmts(s,D){var out=[];bkFields(bkStrip(s,D)).forEach(function(f){out=out.concat(bkAmts(f));});return out;}
+/* bir satır: {day, amts, etsy} ya da null */
+function bkLine(s){s=String(s||'');if(s.length>2000)s=s.slice(0,2000);var D=bkDates(s);if(!D.length)return null;
+  var A=bkLineAmts(s,D);if(!A.length)return null;return {day:D[0].day,amts:A,etsy:/etsy/i.test(s)};}
+/* hücreleri alt alta yapıştırılmış dökümler: her tarih yeni kayıt başlatır, sonraki tutarlar ona eklenir */
+function bkStream(L){var rows=[],cur=null;
+  L.forEach(function(s){s=String(s||'').slice(0,2000);var D=bkDates(s);
+    if(D.length){if(cur&&cur.amts.length)rows.push(cur);cur={day:D[0].day,amts:[],etsy:false};}
+    if(!cur)return;cur.amts=cur.amts.concat(bkLineAmts(s,D));if(/etsy/i.test(s))cur.etsy=true;});
+  if(cur&&cur.amts.length)rows.push(cur);return rows;}
+/* metin → satırlar; satır satır okunamazsa alt alta yapıştırılmış sayılır */
+function bkParse(txt){var L=String(txt||'').split(/\r\n|\n|\r/),cut=L.length>BK_MAXL;if(cut)L=L.slice(0,BK_MAXL);
+  var rows=[],n=0;L.forEach(function(s){if(!s.trim())return;n++;var r=bkLine(s);if(r)rows.push(r);});
+  var mode='satır';if(!rows.length){rows=bkStream(L);mode='alt alta';}
+  return {rows:rows,n:n,cut:cut,mode:mode};}
+/* önceki satırlarla birleştir; aynı gün ve aynı tutarlar bir kez sayılır */
+function bkMerge(a,b){var seen={},out=[];(a||[]).concat(b||[]).forEach(function(r){var k=r.day+'|'+r.amts.join('|');if(seen[k])return;seen[k]=1;out.push(r);});
+  return out.sort(function(p,q){return p.day-q.day;});}
+/* Etsy ödemeleri (deps: {d sn, amt}) ↔ banka satırları. Her banka satırı bir kez kullanılır; en yakın gün, eşitlikte "Etsy" geçen satır.
+   Durum: ok, no (döküm içinde, bulunamadı), edge (dökümün başına ya da sonuna 5 günden yakın), out (döküm dışında). Sonuç deps sırasında. */
+function bkMatch(deps,rows,o){o=o||{};deps=deps||[];rows=rows||[];var lo=o.lo==null?BK_LO:o.lo,hi=o.hi==null?BK_HI:o.hi,used={},min=Infinity,max=-Infinity;
+  rows.forEach(function(r){if(r.day<min)min=r.day;if(r.day>max)max=r.day;});
+  var res=new Array(deps.length),ord=deps.map(function(x,i){return i;}).sort(function(a,b){return yiN(deps[a].d)-yiN(deps[b].d)||a-b;});
+  ord.forEach(function(k){var dp=deps[k],dd=bkDayOf(dp.d),amt=yiR2(dp.amt),best=-1,bs=1e9;
+    rows.forEach(function(r,i){if(used[i])return;var df=Math.round((r.day-dd)/BK_DAY);if(df<-lo||df>hi)return;
+      if(!r.amts.some(function(a){return Math.abs(a-amt)<0.005;}))return;
+      var sc=(df<0?0.5-df:df)-(r.etsy?0.25:0);if(sc<bs){bs=sc;best=i;}});
+    if(best>=0){used[best]=1;var r=rows[best];res[k]={d:dp.d,amt:amt,st:'ok',day:r.day,lag:Math.round((r.day-dd)/BK_DAY),etsy:!!r.etsy};return;}
+    var st=!rows.length||dd>max||dd+hi*BK_DAY<min?'out':(dd<min||dd+5*BK_DAY>max)?'edge':'no';
+    res[k]={d:dp.d,amt:amt,st:st};});
+  var extra=[];rows.forEach(function(r,i){if(used[i]||!r.etsy)return;var a=r.amts.filter(function(x){return x>0;})[0];if(a)extra.push({day:r.day,amt:a});});
+  var ok=res.filter(function(x){return x.st==='ok';}),lags=ok.map(function(x){return x.lag;}).sort(function(a,b){return a-b;}),
+      cnt=function(s){return res.filter(function(x){return x.st===s;}).length;};
+  return {res:res,ok:ok.length,no:cnt('no'),edge:cnt('edge'),out:cnt('out'),okSum:yiR2(ok.reduce(function(a,x){return a+x.amt;},0)),
+    lag:lags.length?lags[Math.floor(lags.length/2)]:null,min:rows.length?min:0,max:rows.length?max:0,rows:rows.length,extra:extra};}
+function bkLag(n){return n===0?'aynı gün':n>0?n+' gün sonra':(-n)+' gün önce';}
+/* CSV sütunu için durum */
+function bkCsvCell(x){return !x?'':x.st==='ok'?bkDmy(x.day):x.st==='no'?'bulunamadı':x.st==='edge'?'dökümün kenarında':'döküm dışında';}
+
+/* ---------- v99 Muhasebe kartı (tarayıcı) ---------- */
+function bkCard(R,cur){var f=function(n){return fxM(n,cur);},B=S._yiBank,has=!!(B&&B.rows&&B.rows.length);
+  var h='<div class="card" id="yiBank"><h3>🏦 Banka dökümüyle eşleştir <span class="hint">'+esc(R.year)+'</span></h3>'
+    +'<p class="hint">Etsy’nin gönderdiği her ödeme bankana geldi mi? İnternet şubesinde hesap hareketlerini aç, tarih aralığını seç, satırları seçip kopyala ve buraya yapıştır. Excel’e indirdiysen Excel’de satırları seçip kopyala. CSV ya da TXT dosyası da seçebilirsin. Parça parça yapıştırırsan satırlar birleşir.</p>'
+    +'<div class="bk-in"><textarea id="yiBkT" rows="5" placeholder="08.12.2026   ETSY …   3.954,12   45.678,90" aria-label="Banka hesap hareketleri"></textarea>'
+    +'<div class="bk-tool"><button type="button" class="pri" data-a="yiBankGo">Eşleştir</button>'
+    +'<label class="linkbtn ft-pick">📄 CSV ya da TXT seç<input type="file" accept=".csv,.txt,text/csv,text/plain" data-c="yiBankFile" aria-label="Banka dökümü dosyası (CSV ya da TXT)"></label>'
+    +(has?'<button type="button" class="sm" data-a="yiBankClear">Eşleştirmeyi sil</button>':'')+'</div>'
+    +'<p class="hint" style="margin-top:6px">🔒 Metin yalnız bu tarayıcıda okunur: sunucuya, robota ya da Etsy’ye gitmez, kaydedilmez. Bellekte yalnız tarih ve tutarlar kalır; sayfayı yenileyince silinir.</p></div>';
+  var why='<details style="margin-top:10px"><summary><b>Nasıl eşleşiyor?</b></summary><ul class="og-why">'
+    +'<li>Her satırdan ilk tarih (08.12.2026 gibi) ve kuruşlu tutarlar (1.234,56 gibi) okunur; açıklama okunmaz, yalnız “Etsy” geçip geçmediğine bakılır.</li>'
+    +'<li>Etsy’nin gönderdiği ödeme, tutarı kuruşu kuruşuna aynı ve tarihi 1 gün önce ile 9 gün sonrası arasında olan banka satırıyla eşleşir. Etsy standart ödemenin bankada 1-5 iş gününde göründüğünü söylüyor.</li>'
+    +'<li>“Dökümün kenarında”: ödeme yapıştırdığın aralığın başına ya da sonuna çok yakın; aralığı birkaç gün genişletip yeniden yapıştır.</li>'
+    +'<li>Bulunamayan ödeme: önce Etsy › Finances › Payment account › Deposits sayfasında durumuna bak. 5 iş günü geçtiyse bankanla görüş; Etsy’nin iz sürmesi 21 iş günü sürebilir.</li></ul></details>';
+  if(!has)return h+why+'</div>';
+  if(!R.deps.length)return h+'<div class="box note" style="margin-top:10px">'+esc(R.year)+' yılında bu mağazaya Etsy’den yatan ödeme yok.</div>'+why+'</div>';
+  var M=bkMatch(R.deps,B.rows);
+  var chips='<div class="tool" style="margin-top:10px"><span class="chip">Döküm '+esc(bkDmy(M.min))+' – '+esc(bkDmy(M.max))+' · '+M.rows+' satır</span>'
+    +'<span class="chip">✓ '+M.ok+' / '+R.deps.length+' eşleşti</span>'
+    +(M.no?'<span class="chip r">✗ '+M.no+' bulunamadı</span>':'')+(M.edge?'<span class="chip">⏳ '+M.edge+' kenarda</span>':'')+(M.out?'<span class="chip">'+M.out+' döküm dışında</span>':'')
+    +(M.lag!=null?'<span class="chip">Bankada genelde '+esc(bkLag(M.lag))+'</span>':'')+'</div>';
+  var sum=M.no?'<div class="box note" style="margin-top:10px">'+M.no+' ödeme döküm aralığında olduğu hâlde bankada bulunamadı. Tutar bankada farklı görünebilir (kesinti ya da kur): aynı günlerdeki gelen paralara bak. Etsy’de ödemenin durumunu kontrol et; 5 iş günü geçtiyse bankanla görüş.</div>'
+    :M.ok?'<div class="box info" style="margin-top:10px">✓ Döküm aralığındaki Etsy ödemelerinin hepsi bankana gelmiş ('+esc(f(M.okSum))+').'+(M.edge+M.out?' Aralığın dışında kalanlar için dökümü genişlet.':'')+'</div>'
+    :'<div class="box note" style="margin-top:10px">Bu yılın Etsy ödemeleri yapıştırdığın döküm aralığında değil. '+esc(R.year)+' yılının tarihlerini kapsayan dökümü yapıştır.</div>';
+  var st=function(x){return x.st==='ok'?'<span class="bk-ok">✓ '+esc(bkDmy(x.day))+'</span> <small class="hint">'+esc(bkLag(x.lag))+'</small>'
+    :x.st==='no'?'<span class="bk-no">✗ bulunamadı</span>':x.st==='edge'?'<span class="bk-out">⏳ dökümün kenarında</span>':'<span class="bk-out">döküm dışında</span>';};
+  var tb='<div class="tscroll bk-tb"><table class="ft fxp"><thead><tr><th>Etsy’nin gönderdiği gün</th><th>Tutar</th><th>Bankada</th></tr></thead><tbody>'
+    +M.res.map(function(x){return '<tr><td>'+esc(yiDmy(x.d))+'</td><td class="num">'+esc(f(x.amt))+'</td><td>'+st(x)+'</td></tr>';}).join('')+'</tbody></table></div>';
+  var ex=M.extra.length?'<details style="margin-top:10px"><summary>“Etsy” yazan ama bu mağazanın '+esc(R.year)+' ödemeleriyle eşleşmeyen '+M.extra.length+' banka satırı</summary>'
+    +'<p class="hint">Başka bir mağazanın ya da başka yılın ödemesi olabilir. Yalnız tarih ve tutar gösterilir.</p><div class="tscroll bk-tb"><table class="ft fxp"><tbody>'
+    +M.extra.slice(0,60).map(function(x){return '<tr><td>'+esc(bkDmy(x.day))+'</td><td class="num">'+esc(f(x.amt))+'</td></tr>';}).join('')+'</tbody></table></div></details>':'';
+  return h+chips+sum+tb+ex+why+'</div>';}
+function bkUse(P){if(!P||!P.rows||!P.rows.length){oops('Tarih ve tutar bulunamadı. Satırlarda 08.12.2026 gibi bir tarih ve 1.234,56 gibi kuruşlu bir tutar olmalı.');return false;}
+  var old=(S._yiBank&&S._yiBank.rows)||[],rows=bkMerge(old,P.rows),add=rows.length-old.length;
+  S._yiBank={rows:rows,at:Date.now()};render();
+  toast('🏦 '+P.rows.length+' banka satırı okundu'+(old.length?' · '+add+' yeni, toplam '+rows.length:'')+(P.cut?' (ilk '+BK_MAXL+' satır)':''));return true;}
+ACT.yiBankGo=function(){var el=document.getElementById('yiBkT'),txt=el?String(el.value||''):'';
+  if(!txt.trim()){oops('Önce banka hareketlerini kutuya yapıştır');return;}
+  var P=bkParse(txt);if(el)el.value='';bkUse(P);};
+CHG.yiBankFile=function(x){var file=x&&x.files&&x.files[0];if(!file)return;var nm=String(file.name||'').toLowerCase();try{x.value='';}catch(e){}
+  if(/\.(xlsx|xlsm|xls|ods|numbers|pdf)$/.test(nm)){oops('Excel ya da PDF dosyası doğrudan okunamıyor. Excel’de satırları seçip kopyala ve kutuya yapıştır ya da Farklı Kaydet › CSV ile kaydedip onu seç.');return;}
+  if(file.size>5*1024*1024){oops('Dosya çok büyük (en çok 5 MB). Tarih aralığını daralt.');return;}
+  var rd=new FileReader();rd.onload=function(){var t=String(rd.result||'');
+    if(t.slice(0,2)==='PK'||t.slice(0,5)==='%PDF-'){oops('Bu dosya Excel ya da PDF gibi görünüyor. Excel’de satırları seçip kopyala ve kutuya yapıştır.');return;}
+    bkUse(bkParse(t));};
+  rd.onerror=function(){oops('Dosya okunamadı');};rd.readAsText(file);};
+ACT.yiBankClear=function(){S._yiBank=null;render();toast('Eşleştirme silindi');};
+/* Muhasebe sayfası: kart "Muhasebecine ver"in üstüne */
+if(VIEW.muhasebe){var __yiM99=VIEW.muhasebe;
+  VIEW.muhasebe=async function(){var h=await __yiM99.apply(this,arguments);
+    try{var mk='<div class="card"><h3>Muhasebecine ver</h3>',i=typeof h==='string'?h.indexOf(mk):-1,c=S._yiCur||{};
+      if(i<0||!c.store)return h;var F=S.fin&&S.fin[c.store],data=F&&F.snapshot&&F.snapshot.data;if(!data||!(data.ledger||[]).length)return h;
+      h=h.slice(0,i)+bkCard(yiCalc(data.ledger,c.year),fxCurOf(data))+h.slice(i);
+      h=h.replace('Bankanda 1-3 iş günü sonra görünür. Banka dökümünle tek tek eşleştirebilirsin.','Bankanda genelde 1-5 iş günü sonra görünür. Aşağıdaki 🏦 kartta banka dökümünle eşleştirebilirsin.');}catch(e){}
+    return h;};}
+/* Muhasebe CSV'si: eşleştirme yapıldıysa yatanlara "Bankada görüldü" sütunu ve bir not */
+var __yiCsv99=yiCsv;
+yiCsv=function(store,R,cur,o){var s=__yiCsv99.apply(this,arguments);
+  try{var B=S._yiBank;if(!B||!B.rows||!B.rows.length||!R||!R.deps||!R.deps.length)return s;
+    var M=bkMatch(R.deps,B.rows),L=s.split('\r\n'),hd=['Tarih','Tutar','Para birimi'].map(yiCell).join(';'),i=L.indexOf(hd);if(i<0)return s;
+    for(var k=0;k<R.deps.length;k++){if(String(L[i+1+k]||'').indexOf(yiCell(yiDmy(R.deps[k].d))+';')!==0)return s;}
+    L[i]=hd+';'+yiCell('Bankada görüldü');
+    for(k=0;k<R.deps.length;k++)L[i+1+k]+=';'+yiCell(bkCsvCell(M.res[k]));
+    var nt='Bankada görüldü: Order Hub’a yapıştırılan banka dökümünde tutarı aynı, tarihi Etsy’nin gönderdiği günden 1 gün önce ile 9 gün sonrası arasında olan satırın tarihi ('+M.ok+' / '+R.deps.length+' eşleşti; döküm '+bkDmy(M.min)+' – '+bkDmy(M.max)+').';
+    var j=L.length&&L[L.length-1]===''?L.length-1:L.length;L.splice(j,0,yiCell(nt));
+    return L.join('\r\n');}catch(e){return s;}};
+
+/* ---------- menü, arama, harita, yenilik ---------- */
+var __bkPP=palPages;palPages=function(){var r=__bkPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('chart'),label:'Banka dökümüyle eşleştir (Etsy’nin yatırdıkları bankana geldi mi)',
+  kw:'banka eslestir eslestirme dokum ekstre hesap hareketleri mutabakat yatan gelmedi odeme gelmedi deposit',run:function(){goView('muhasebe');}});}catch(e){}return r;};
+var __bkHR=hrItems;hrItems=function(){var L=__bkHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Para'&&Array.isArray(x[1]);})[0]||L[0];
+  if(g&&Array.isArray(g[1]))g[1].push(['🏦','Banka eşleştirme','Etsy’nin yatırdığı her ödeme bankana geldi mi: internet şubesinden hesap hareketlerini kopyalayıp Muhasebe sayfasına yapıştır, tutar ve tarihle eşleşsin.',function(){goView('muhasebe');},'banka eslestir dokum ekstre hesap hareketleri mutabakat']);}}catch(e){}return L;};
+try{OH_NEWS.push([99,'🏦','Banka dökümüyle eşleştir','Muhasebe sayfasında Etsy’nin gönderdiği her ödemenin bankana gelip gelmediğini kontrol et: internet şubesinden hesap hareketlerini kopyalayıp yapıştır. Tutar ve tarihle eşleşir; gelmeyenler ayrı görünür, muhasebe CSV’sine “Bankada görüldü” sütunu eklenir. Metin tarayıcıdan çıkmaz, kaydedilmez.','muhasebe']);}catch(e){}
 </script>
 </body>
 </html>
