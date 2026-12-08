@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-8KgaU1IV2QlqSaD/0QIUHbiH/AQZ7pc9/BF5U2FbP74='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-MaMBan7kZV2HqxJZqq4SRvFittc8WuRPxNrT5FwKuDI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -17475,7 +17475,7 @@ async function pt2View(stu){
   if(stu)S.ptStore=S.stores[0]||'';else if(!S.ptStore||!S.stores.includes(S.ptStore))S.ptStore=S.stores[0]||'';
   var st=S.ptStore,d=null;try{d=await ptLoad(st);}catch(e){d=null;}
   if(!d||!(d.partners||[]).length)return ptView(stu);   /* kurulum ve hata ekranı eskisi gibi */
-  var P=d.partners,E=d.entries||[],R=d.recur||[],N=p2Net(d),C=ptCalc(d),today=p2Today(),rx={};R.forEach(function(r){rx[r.id]=1;});
+  var P=d.partners,E=d.entries||[],R=d.recur||[],N=p2Net(d),C=ptCalc(d),today=p2Today(),rx={},one=P.length<2;if(one&&S.p2K==='transfer')S.p2K='gider';R.forEach(function(r){rx[r.id]=1;});
   var hold=S.p2H[st]&&P.some(function(p){return p.id===S.p2H[st];})?S.p2H[st]:P[0].id;
   S._p2={st:st,P:P,bal:N.bal,d0:N.debts[0]||null};
   var sel=stu?'':'<select data-c="ptstore" aria-label="Mağaza">'+S.stores.map(function(s){return '<option'+(s===st?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select>';
@@ -17494,7 +17494,7 @@ async function pt2View(stu){
   /* 2) yeni kayıt */
   var k=S.p2K,dd=N.debts[0],w0=k==='transfer'&&dd?dd.from:P[0].id,t0=k==='transfer'&&dd?dd.to:(P[1]||P[0]).id;
   var form='<div class="card"><h3>Yeni kayıt</h3><div class="p2-seg" role="group" aria-label="Kayıt türü">'
-    +[['gider','💸 Gider ödedi'],['aldi','💰 Etsy parası / gelir aldı'],['transfer','🤝 Ortağına ödedi']].map(function(o){return '<button type="button" data-a="p2K" data-k="'+o[0]+'" aria-pressed="'+(o[0]===k)+'">'+o[1]+'</button>';}).join('')+'</div>'
+    +[['gider','💸 Gider ödedi'],['aldi','💰 Etsy parası / gelir aldı'],['transfer','🤝 Ortağına ödedi']].filter(function(o){return !one||o[0]!=='transfer';}).map(function(o){return '<button type="button" data-a="p2K" data-k="'+o[0]+'" aria-pressed="'+(o[0]===k)+'">'+o[1]+'</button>';}).join('')+'</div>'
     +'<div class="pt-form">'
     +'<label class="f"><span id="p2_wl">'+(k==='aldi'?'Kimin hesabına geçti':'Kim ödedi')+'</span><select id="p2_who" data-c="p2pv">'+p2Opt(P,w0)+'</select></label>'
     +'<label class="f" data-p2k="gider"'+(k!=='gider'?' hidden':'')+'>Ne için<select id="p2_cat" data-c="p2pv">'+p2OptL(PT_CATS,'Kargo')+'</select></label>'
@@ -17510,7 +17510,7 @@ async function pt2View(stu){
     +'<button class="pri p2-save" data-a="p2Save">Kaydet</button>'
     +'<p class="hint" style="margin-top:8px">Dolar ve euro o günün kuruyla TL’ye çevrilip saklanır; kur sonradan değişse de hesap oynamaz.</p></div>';
   /* 3) Etsy parasının bölüşümü */
-  var nx=null;try{nx=await Promise.race([p2Next(st),new Promise(function(r){setTimeout(function(){r(null);},4500);})]);}catch(e){nx=null;}
+  var nx=null;if(!one)try{nx=await Promise.race([p2Next(st),new Promise(function(r){setTimeout(function(){r(null);},4500);})]);}catch(e){nx=null;}
   var M0=nx&&nx.amt>0?Math.round(nx.amt):'';
   var etsy='<div class="card"><h3>💰 Etsy parası nasıl bölünür?</h3><p class="hint">Etsy’nin yatırdığı para ortakların payına bölünür; açık borçlar bu paydan düşülür.</p>'
     +'<div class="pt-form"><label class="f">Tutar (₺)<input id="p2_em" type="number" inputmode="decimal" min="0" step="1" value="'+M0+'" placeholder="45000" data-i="p2sp"></label>'
@@ -17546,6 +17546,7 @@ async function pt2View(stu){
     +'<li>Ortaklar arası ödeme (elden nakit, havale, kart) borcu kapatır. Ödemeler en eski borçtan başlayarak kapanır.</li>'
     +'<li>Karşılıklı borçlar birbirinden düşülür (mahsup): borçlu ortak da bir gider öderse, diğerinin payı onun borcundan düşer.</li>'
     +'<li>Düzeltme yeni kaydı yazar, eskisini siler. Silinen kayıt geri gelmez.</li></ul></div></details>';
+  if(one)return head+'<div class="p2">'+p2OneHTML(P,stu)+form+list+rec+extra+setup.replace('<details class="p2-sec">','<details class="p2-sec" open>')+how+'</div>';
   return head+'<div class="p2">'+hero+'<div class="dc-grid"><div class="dc-6">'+form+'</div><div class="dc-6">'+etsy+'</div></div>'+list+rec+extra+setup+how+'</div>';}
 VIEW.ortak=function(){return pt2View(false);};VIEW.sOrtak=function(){return pt2View(true);};
 
@@ -17646,6 +17647,71 @@ CHG.p2m=function(x){S.p2M=x.value;render();};
 /* ---------- yenilikler, harita ---------- */
 try{OH_NEWS.push([92,'🤝','Ortaklık defteri yenilendi','Üstte kim kime ne kadar borçlu; “💵 Ödendi” ile elden nakit, havale ya da kart ödemesi tek dokunuşla. Kayıt artık tek seferlik, “Her ay tekrarla” yalnız istersen. Her satırda ortakların payı ve borcun kapanıp kapanmadığı; ✏️ ile düzelt. Etsy parası açık borca göre bölünür.','ortak']);}catch(e){}
 try{OH_NEWS.push([92,'🤝','Ortaklık defteri yenilendi','Üstte kim kime ne kadar borçlu; “💵 Ödendi” ile elden nakit, havale ya da kart ödemesi tek dokunuşla. Kayıt artık tek seferlik, “Her ay tekrarla” yalnız istersen. Her satırda ortakların payı ve borcun kapanıp kapanmadığı; ✏️ ile düzelt. Etsy parası açık borca göre bölünür.','sOrtak']);}catch(e){}
+/* ================= v93 (08.12.2026): 💡 fikir defteri hesaba özel, önizlemede salt okunur · 🤝 tek ortaklı mağaza ================= */
+/* Bulgu (v38'den beri): fikirler tarayıcıda tek anahtarda (oh_ideas, silinenler oh_ideas_del) duruyordu ve her açılışta bu
+   liste, oturumu açan hesabın sunucu defterine birleştirilip yazılıyordu (fkPull → fkPush). Aynı tarayıcıda başka bir hesap
+   açılınca ya da yönetici "öğrenci gözünden bak" deyince (sunucu önizleme anahtarıyla yazmayı engellemiyor), bir hesabın
+   fikirleri, tedarikçi linkleri ve maliyetleriyle birlikte, ötekinin defterine geçerdi.
+   08.12 denetimi (yalnız sayılar): önizleme yalnız 3 Aralık'ta 3 kez kullanılmış, fikir defteri 7 Aralık'ta geldi; yönetici
+   defterinde 0 fikir. Sızıntı yaşanmamış; bu sürüm önleyici.
+   1) Yerel anahtar hesaba özel: oh_ideas@admin, oh_ideas@s_<öğrenci kimliği>. Ajan ve öteki roller kendi anahtarında kalır,
+      eşitlenmez. Hesap henüz belli değilse (öğrenci verisi yüklenmeden) liste yalnız bellekte tutulur.
+   2) Önizlemede öğrencinin fikirleri sunucudan yalnız okunur ve bellekte tutulur; değişiklik ne sunucuya ne tarayıcıya yazılır.
+   3) Eski ortak anahtar hiçbir hesaba birleştirilmez. Açılan hesabın listesinde (ya da silinenlerinde) eski anahtarın bütün
+      fikirleri varsa eski anahtar o hesabındır, sunucuda da durduğu için silinir; yoksa dokunulmaz.
+   Ortaklık (v92 ardından): mağazada tek ortak varsa (%100) borç durumu, "Ortağına ödedi" ve Etsy bölüşümü anlamsız; yerlerine
+   ortak ekleme yolu çıkar (yama.json), sayfa gider defteri olarak kalır.
+   Sunucu değişmedi. */
+
+/* ---------- v93 fikir defteri (saf) ---------- */
+/* hesap kimliği: önizleme 'pv_', yönetici 'admin', öğrenci 's_', öteki roller 'r_'; belli değilse '' */
+function fkAcctOf(role,pv,id){id=String(id||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);
+  if(pv)return 'pv_'+(id||'x');
+  if(role==='admin')return 'admin';
+  if(role==='student')return id?'s_'+id:'';
+  return role?'r_'+String(role).replace(/[^A-Za-z]/g,'').slice(0,12):'';}
+/* bellekte tutulacak hesap: önizleme ya da belli olmayan hesap */
+function fkMemAcct(a){return !a||a.indexOf('pv_')===0;}
+/* eski ortak listenin bütün fikirleri bu hesabın listesinde ya da silinenlerinde mi? (bozuk ya da boş liste: evet) */
+function fkLegacyMine(legacy,mine,del){var have={};(mine||[]).forEach(function(x){if(x&&x.id)have[x.id]=1;});del=del||{};
+  return (Array.isArray(legacy)?legacy:[]).every(function(x){return !x||!x.id||!!have[x.id]||!!del[x.id];});}
+
+/* ---------- v93 fikir defteri (tarayıcı) ---------- */
+var FK93={raw:{g:store.get,s:store.set,d:store.del},mem:{},keys:['oh_ideas','oh_ideas_del']};
+function fkAcct(){var m=null;try{m=me();}catch(e){}return fkAcctOf(S.role,!!S._pv,m&&m.id);}
+store.get=function(k){if(FK93.keys.indexOf(k)<0)return FK93.raw.g(k);var a=fkAcct(),mk=k+'@'+a;
+  if(fkMemAcct(a))return Object.prototype.hasOwnProperty.call(FK93.mem,mk)?FK93.mem[mk]:null;return FK93.raw.g(mk);};
+store.set=function(k,v){if(FK93.keys.indexOf(k)<0)return FK93.raw.s(k,v);var a=fkAcct(),mk=k+'@'+a;
+  if(fkMemAcct(a)){FK93.mem[mk]=String(v);return;}return FK93.raw.s(mk,v);};
+store.del=function(k){if(FK93.keys.indexOf(k)<0)return FK93.raw.d(k);var a=fkAcct(),mk=k+'@'+a;
+  if(fkMemAcct(a)){delete FK93.mem[mk];return;}return FK93.raw.d(mk);};
+/* eşitleme yalnız kendi hesabında; önizlemede ve hesap belli değilken yok */
+var __fk93S=fkSrv;fkSrv=function(){return !S._pv&&!!fkAcct()&&__fk93S();};
+function fkLegacy(){var raw=FK93.raw.g('oh_ideas'),rawD=FK93.raw.g('oh_ideas_del');if(raw==null&&rawD==null)return 'yok';
+  var L=[];try{L=JSON.parse(raw||'[]');}catch(e){L=[];}
+  if(!fkLegacyMine(L,fkAll(),kgLocal('oh_ideas_del')))return 'başka';
+  FK93.raw.d('oh_ideas');FK93.raw.d('oh_ideas_del');return 'silindi';}
+var __fk93P=fkPull;
+fkPull=async function(){var a=fkAcct();S._fkA=a;if(!a)return false;
+  if(S._pv){if(!((+S.ek||0)>=1||(+S.srvV||0)>=38))return false;
+    try{var r=await api('ideasLoad',S.pass),D={};if(fkAcct()!==a)return false;   /* bu arada hesap değiştiyse yazma */
+      ((r&&r.del)||[]).forEach(function(id){D[id]=1;});
+      store.set('oh_ideas_del',JSON.stringify(D));store.set('oh_ideas',JSON.stringify(((r&&r.ideas)||[]).slice(0,1500)));return true;}catch(e){return false;}}
+  var ch=await __fk93P.apply(this,arguments);
+  if(fkAcct()===a){try{fkLegacy();}catch(e){}}
+  return ch;};
+var __fk93V=VIEW.fikir;
+VIEW.fikir=async function(){if(S._fkA!==fkAcct())S._fkPulled=0;
+  var h=await __fk93V.apply(this,arguments);
+  if(S._pv&&typeof h==='string')h+='<div class="box note" style="margin-top:14px">👁 Önizlemedesin: öğrencinin fikirleri yalnız gösteriliyor. Burada yaptığın değişiklik öğrencinin defterine yazılmaz, önizlemeden çıkınca kaybolur.</div>';
+  return h;};
+
+/* ---------- v93 Ortaklık: tek ortaklı mağaza (yama.json pt2View'a bağlar) ---------- */
+function p2OneHTML(P,stu){var p=(P||[])[0]||{};
+  return '<div class="card p2-hero"><h3>🤝 Tek ortak</h3><p style="margin:6px 0 0">'+(stu?'Mağazanda':'Bu mağazada')+' tek ortak tanımlı: <b>'+esc(p.name||'?')+'</b> (%100). “Kim kime borçlu” ve “Etsy parası nasıl bölünür” iki ya da daha çok ortakla çalışır.</p>'
+    +'<p class="hint" style="margin:6px 0 0">Ortağın varsa aşağıdaki <b>👥 Ortaklar ve paylar</b> bölümünden ekle. Yoksa bu sayfa mağazanın gider defteri olarak kullanılır.</p></div>';}
+
+try{OH_NEWS.push([93,'💡','Fikir defterin hesabına özel','Fikirlerin bu tarayıcıda artık hesabına özel tutuluyor. Aynı bilgisayarda başka biri giriş yapsa da fikirlerin, tedarikçi linklerin ve maliyetlerin onun defterine geçmez.','fikir']);}catch(e){}
 </script>
 </body>
 </html>
