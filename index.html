@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-VKJQu9cotl2w8Dwu3r/JUxT+nQ3j7BhFhkbNYQVl3EM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-/5NQvR2Qquiw8BnW13g2jdMkPNtv/6t6UW29dk7P7lI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -5344,7 +5344,7 @@ function trafficCard(data){
     <div class="dc-kpi" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><span>Ziyaret</span><b>${vis.toLocaleString('tr-TR')}</b>${chg!==null?`<small class="${chg>=0?'dc-pos':'dc-neg'}">${chg>=0?'+':''}${chg}% son 15 gün</small>`:''}</div><div><span>Sipariş</span><b>${ord==null?'—':ord}</b></div><div><span>Dönüşüm</span><b>${conv==null?'—':'%'+conv.toFixed(1).replace('.',',')}</b></div><div><span>Ort. sepet</span><b>${esc(String(raw('average_order_value')).replace('US$','$'))}</b></div></div>
     ${e.length>2?`<svg viewBox="0 0 600 62" style="width:100%;height:auto;margin-top:10px"><polyline fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-linejoin="round" points="${pts}"/></svg><div class="hint">Günlük ziyaret</div>`:''}
     ${tr.length?`<h3 style="margin-top:12px">Ziyaret nereden geliyor</h3>${tr.map(x=>`<div class="kvrow"><span>${esc(SRC[x[0]]||String(x[0]).replace(/_/g,' '))}</span><b>${(+x[1]).toLocaleString('tr-TR')} <span class="hint">%${Math.round(x[1]/tsum*100)}</span></b></div>`).join('')}`:''}
-    <div class="box ${conv!==null&&conv<1?'note':'info'}" style="margin-top:10px">${conv===null?'Dönüşüm hesaplanamadı.':conv<1?`Her 100 ziyaretten ${conv.toFixed(1).replace('.',',')} sipariş çıkıyor; Etsy ortalaması %1–3. Kapak fotoğrafı, fiyat ve ilk yorumlar dönüşümü en çok etkileyenler.`:`Dönüşüm %${conv.toFixed(1).replace('.',',')}: Etsy ortalamasında ya da üstünde. Trafiği artırmak (reklam, yeni ilan) doğrudan siparişe döner.`}</div></div>`;
+    <div class="box ${conv!==null&&conv<1?'note':'info'}" style="margin-top:10px">${conv===null?'Dönüşüm hesaplanamadı.':conv<1?`Her 100 ziyaretten ${conv.toFixed(1).replace('.',',')} sipariş çıkıyor; Etsy’nin kendi rehberine göre birçok mağazada %1–5; yeni mağazada daha düşük olabilir. Kapak fotoğrafı, fiyat ve ilk yorumlar dönüşümü en çok etkileyenler.`:`Dönüşüm %${conv.toFixed(1).replace('.',',')}: Etsy ortalamasında ya da üstünde. Trafiği artırmak (reklam, yeni ilan) doğrudan siparişe döner.`}</div></div>`;
 }
 /* ---- 📦 stok uyarısı (Etsy'deki adet; yeni senkron yer imiyle gelir) ---- */
 function stockCard(C){
@@ -10664,6 +10664,233 @@ var __khHR=hrItems;hrItems=function(){var L=__khHR.apply(this,arguments);try{if(
   if(S.role==='admin')L[0][1].push(['🎌','Öğrenci kahramanları','Mentörlük’te her öğrenci kartında kahramanı ve seviyesi. XP öğrencinin gerçek işlerinden gelir; sıralama yok.',function(){S.mSid=null;S.mPanel=null;goView('mentor');},'ogrenci kahraman seviye xp ilerleme']);}}catch(e){}return L;};
 try{OH_NEWS.push([65,'🎌','Kahramanın','Panom’da artık kendi anime kahramanın var. Siparişlerin, geçtiğin dersler, yol haritası adımları, ödevler, haftalık raporlar ve iş yaptığın her gün XP kazandırır; Yumurta’dan Efsane’ye 6 evre. Renk, şapka ve aksesuarlar kilometre taşlarıyla açılır.','sHome']);
   OH_NEWS.push([65,'🎌','Öğrenci kahramanları','Her öğrencinin kendi gerçek işleriyle büyüyen anime kahramanı var; seviyesi Mentörlük’te öğrenci kartında görünür. Sıralama tablosu yok: öğrenci yalnız kendi ilerlemesini görür.','mentor']);}catch(e){}
+/* ================= v66 (08.12.2026): 🗓️ Haftalık özet: mentorun haftalık kontrolü, öğrenci karnesi ve mesaj taslağı ================= */
+/* Araştırma 06 (md/ilerleme/hub/arastirma/06-mentor-haftalik-kontrol.md): koçluk araçları haftalık kontrolü form + hatırlatma +
+   koçun gözden geçirme ekranı olarak kurar (HubFit, GroupCoaching Genie); haftalık özetler ilerlemeyi ve kazanımları öne çıkarır.
+   Araştırma 01: mentörlükte en çok sevilen haftalık kontrol ve somut görev; en büyük şikâyet takip edilmeyen, ölçülemeyen ilerleme.
+   Veri hub'da zaten var; eksik olan haftayı tek ekranda okumak ve "bu hafta öğrenciye ne yazayım".
+   - Mentörlük › 🗓️ Haftalık: bu hafta (bugüne kadar) ya da geçen hafta; ISO hafta (Pazartesi başlar), Türkiye günü.
+   - Öğrenci başına: etkin gün, seri, sipariş (önceki haftayla), geçilen ders, yol haritası adımı, ödev, haftalık rapor (dönüşüm
+     raporun kendi ziyaret ve sipariş rakamından), çalışma süresi, kahraman XP'si ve seviye değişimi (yaklaşık: sipariş XP'si bugünkü durumla).
+   - Öne çıkanlar, dikkat, gelecek haftanın 3 hedefi; mesaj taslağı (kopyala ya da öğrencinin Mesajlar kutusuna koy; gönderen mentor).
+   - Sunucu değişmedi. yama.json: eski trafik kartındaki "Etsy ortalaması %1–3" → Etsy'nin kendi rehberindeki %1–5. */
+(function(){var st=document.createElement('style');st.textContent=`
+.hf-head .hf-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.hf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:var(--s3);margin-top:var(--s3)}
+.hf-card{display:flex;flex-direction:column;min-width:0}
+.hf-h{display:flex;gap:10px;align-items:center;min-width:0}
+.hf-h b{overflow-wrap:anywhere}
+.hf-av{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);flex:none;overflow:hidden}
+.hf-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin-top:12px}
+.hf-nums div{background:var(--surface-2);border-radius:10px;padding:6px 8px;min-width:0}
+.hf-nums span{display:block;font-size:11px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hf-nums b{font-size:15px;white-space:nowrap}
+.hf-nums small{font-size:11px;font-weight:700;margin-left:3px}
+.hf-up{color:var(--green)}.hf-dn{color:var(--red)}
+.hf-l{margin-top:10px}.hf-l h4{margin:0 0 4px;font-size:12.5px;color:var(--ink-2)}
+.hf-l ul,.hf-l ol{margin:0;padding-left:20px;font-size:13px;line-height:1.5}
+.hf-l li{overflow-wrap:anywhere}
+.hf-l.c h4{color:var(--orange)}
+.hf-msg{width:100%;min-height:240px;font:inherit;font-size:13.5px;line-height:1.5}
+`;document.head.appendChild(st);})();
+
+/* ---------- haftalık hesaplar (saf) ---------- */
+var HF_ACT=3,HF_MON=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+/* t: bugün (TR günü). w: 0 bu hafta (Pazartesi → bugün), 1 geçen hafta (Pazartesi → Pazar).
+   pa..pb: önceki haftanın aynı günleri (Salı açılan "bu hafta" 2 günü, önceki haftanın Pazartesi-Salı'sıyla kıyaslanır) */
+function hfRange(t,w){w=w?1:0;var dow=new Date(t+'T12:00:00').getDay(),a=szAdd(t,-((dow+6)%7)-7*w),end=szAdd(a,6),b=w?end:t,span=szDiff(a,b)+1;
+  return {a:a,b:b,end:end,pa:szAdd(a,-7),pb:szAdd(a,span-8),wk:bgWeek(a),w:w,t:t,dow:dow,span:span};}
+/* kıyas etiketi: yarım haftada "geçen hafta aynı günlerde" */
+function hfPrevL(R){return R&&R.span<7?'geçen hafta aynı günlerde':'önceki hafta';}
+/* Pazartesi ve Salı geçen haftayı aç (yeni hafta henüz boş), diğer günler bu haftayı */
+function hfDefW(t){var d=new Date(t+'T12:00:00').getDay();return d===1||d===2?1:0;}
+function hfIn(d,a,b){return typeof d==='string'&&d.length===10&&d>=a&&d<=b;}
+/* siparişin Türkiye günü */
+function hfDay(o){var c=String((o&&o.created)||''),d=bgTR(c);if(d)return d;var ms=Date.parse(c);if(!ms)return '';
+  try{return new Date(ms).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});}catch(e){return '';}}
+function hfLabel(R){var a=R.a,e=R.end,da=+a.slice(8,10),ma=+a.slice(5,7),de=+e.slice(8,10),me=+e.slice(5,7);
+  return ma===me?da+'–'+de+' '+HF_MON[me-1]:da+' '+HF_MON[ma-1]+' – '+de+' '+HF_MON[me-1];}
+function hfPct(v){return String(Math.round(v*10)/10).replace('.',',');}
+/* rapordaki elle yazılmış sayı: "1.250" binlik, "12,5" ondalık */
+function hfNum(v){var s=String(v==null?'':v).replace(/[^\d.,-]/g,'');if(!s)return null;
+  if(/^\d{1,3}([.,]\d{3})+$/.test(s))s=s.replace(/[.,]/g,'');else s=s.replace(',','.');var n=+s;return isFinite(n)?n:null;}
+function hfMin(m){m=Math.round(+m||0);var h=Math.floor(m/60),r=m%60;return h?h+' sa'+(r?' '+r+' dk':''):r+' dk';}
+/* kahramanın o gün sonundaki hâli (gün dahil); tarihi bilinmeyen kayıt eski sayılır */
+function hfCut(s,akP,mk,orders,day){s=s||{};
+  var O=(orders||[]).filter(function(o){var d=hfDay(o);return !d||d<=day;});
+  var ak={xp:0,done:0};if(akP&&akP.d){var P2={d:{}};Object.keys(akP.d).forEach(function(id){var r=akP.d[id];if(r&&(!r.at||r.at<=day))P2.d[id]=r;});
+    try{ak.xp=akXp(P2);ak.done=akStats(P2).done;}catch(e){}}
+  var old=function(v){var d=bgTR(String(v));return !d||d<=day;};
+  var P=s.progress||{},rp=Object.keys(P).filter(function(k){return !!P[k]&&old(P[k]);}).length;
+  var hw=(s.homework||[]).filter(function(h){return h&&h.submittedAt&&old(h.submittedAt);}).length;
+  var ck=(s.checkins||[]).filter(function(c){return c&&c.at&&old(c.at);}).length;
+  var D0=bgActs(s,akP,mk),D={};Object.keys(D0).forEach(function(d){if(d<=day)D[d]=D0[d];});
+  return khCalc({orders:O,ak:ak,rp:rp,hw:hw,ck:ck,D:D,mon:+day.slice(5,7)||0});}
+/* c: {s, akP, mk ('yol' planındaki işaretler), orders (öğrencinin), R (hfRange)} */
+function hfStu(c){var s=c.s||{},R=c.R,akP=c.akP||null,mk=c.mk||{},O=(c.orders||[]).filter(function(o){return o&&o.status!=='cancelled';});
+  var D=bgActs(s,akP,mk),days=Object.keys(D).filter(function(d){return hfIn(d,R.a,R.b);}).sort();
+  var oW=O.filter(function(o){return hfIn(hfDay(o),R.a,R.b);}),oP=O.filter(function(o){return hfIn(hfDay(o),R.pa,R.pb);}),usd=0;
+  oW.forEach(function(o){try{usd+=oyUsd(o);}catch(e){}});
+  var A=(akP&&akP.d)||{},akW=Object.keys(A).filter(function(id){var r=A[id];return r&&r.p&&hfIn(r.at,R.a,R.b);}),
+      akT=Object.keys(A).filter(function(id){var r=A[id];return r&&!r.p&&hfIn(r.at,R.a,R.b);});
+  var P=s.progress||{},rpW=Object.keys(P).filter(function(k){return !!P[k]&&hfIn(bgTR(String(P[k])),R.a,R.b);});
+  var H=s.homework||[],hwW=H.filter(function(h){return h&&h.submittedAt&&hfIn(bgTR(String(h.submittedAt)),R.a,R.b);});
+  var hwLate=H.filter(function(h){var du=String((h&&h.due)||'').slice(0,10);return h&&(h.status==='open'||h.status==='revise')&&BG_DAY.test(du)&&du<R.t;})
+    .map(function(h){return String(h.title||'Ödev');});
+  var ck=(s.checkins||[]).filter(function(z){return z&&z.week===R.wk;}).slice(-1)[0]||null,rep=null;
+  if(ck){var vis=hfNum(ck.visits),od=hfNum(ck.orders);rep={vis:vis,ord:od,rev:hfNum(ck.revenue),conv:vis&&vis>0&&od!=null?od*100/vis:null};}
+  var stM=0,SD=s.study||{};Object.keys(SD).forEach(function(d){if(hfIn(d,R.a,R.b))stM+=+SD[d]||0;});
+  var x0=hfCut(s,akP,mk,O,szAdd(R.a,-1)),x1=hfCut(s,akP,mk,O,R.b),K=bgStreak(D,R.b);
+  return {R:R,days:days.length,span:R.span,streak:K.n,ord:oW.length,ordP:oP.length,usd:usd,akP:akW.length,akT:akT.length,rp:rpW.length,hw:hwW.length,
+    hwLate:hwLate,rep:rep,study:stM,xp:Math.max(0,x1.xp-x0.xp),lv0:x0.lv,lv1:x1.lv,st0:x0.stage,st1:x1.stage};}
+function hfState(x){return !x.days?{k:'q',ic:'💤',n:'Sessiz',c:'r'}:x.days<HF_ACT?{k:'l',ic:'🙂',n:'Az',c:'y'}:{k:'a',ic:'🔥',n:'Etkin',c:'g'};}
+/* öne çıkanlar (w) ve dikkat (c); e: {late, ne} şimdiki kargo işleri. Metinler hem mentor ekranında hem öğrenciye mesajda okunur. */
+function hfNotes(x,e){var W=[],C=[],R=x.R||{};e=e||{};
+  if(x.ord)W.push(['🛒',x.ord+' sipariş'+(x.usd>=1?' · $'+Math.round(x.usd):'')+(x.ordP!==x.ord?' ('+hfPrevL(R)+' '+x.ordP+')':'')]);
+  if(x.akP)W.push(['🎓',x.akP+' akademi dersi geçildi']);
+  if(x.rp)W.push(['🗺️',x.rp+' yol haritası adımı']);
+  if(x.hw)W.push(['📝',x.hw+' ödev teslim edildi']);
+  if(x.rep)W.push(['📈','Haftalık rapor gönderildi'+(x.rep.conv!=null?' · dönüşüm %'+hfPct(x.rep.conv):'')]);
+  if(x.days>=HF_ACT)W.push(['🔥',x.days+' gün etkin'+(x.streak>=7?' · '+x.streak+' gün seri':'')]);
+  if(x.study>=30)W.push(['⏱',hfMin(x.study)+' çalışma']);
+  if(x.lv1>x.lv0)W.push(['🎌','Kahraman Lv '+x.lv0+' → '+x.lv1+(x.st1>x.st0&&typeof OY_STAGES!=='undefined'&&OY_STAGES[x.st1]?' · evrim: '+OY_STAGES[x.st1].n:'')]);
+  if(!x.days)C.push(['💤',R.w?'Hafta boyunca hub’da kayıtlı iş yok':'Bu hafta henüz hub’da kayıtlı iş yok']);
+  else if(x.days<HF_ACT)C.push(['🙂','Yalnız '+x.days+' gün etkin (hedef haftada '+HF_ACT+')']);
+  if(x.hwLate.length)C.push(['⏰',x.hwLate.length+' ödevin tarihi geçti']);
+  if(!x.rep){if(R.w)C.push(['📈','Haftalık rapor gelmedi']);else if(R.dow===0||R.dow>=5)C.push(['📈','Bu haftanın raporu henüz yok']);}
+  if(e.late)C.push(['🔴',e.late+' sipariş gönderim tarihini geçti']);
+  if(e.ne)C.push(['🚚',e.ne+' sipariş kargoda ama Etsy’de “shipped” değil']);
+  if(x.rep&&x.rep.conv!=null&&x.rep.vis>=100&&x.rep.conv<1)C.push(['📉','Dönüşüm %'+hfPct(x.rep.conv)+' (Etsy’de birçok mağaza %1–5)']);
+  if(x.ordP>=3&&x.ord*2<=x.ordP)C.push(['↘️','Sipariş '+(R.span<7?'geçen haftanın aynı günlerinden':'önceki haftadan')+' az ('+x.ordP+' → '+x.ord+')']);
+  return {w:W,c:C};}
+/* gelecek haftanın en çok 3 hedefi; e: {late, ne, hs (mağaza sağlığının en büyük eksiği), ak (sıradaki ders), rp (yol haritasında sıradaki adım)} */
+function hfGoals(x,e){var G=[];e=e||{};
+  if(x.hwLate.length)G.push('Geciken ödevi bitir: '+x.hwLate[0]);
+  if(e.ne)G.push(e.ne+' siparişi Etsy’de “Mark as shipped” yap (takip numarasıyla)');
+  if(e.late)G.push('Gönderim tarihi geçen '+e.late+' siparişe bak; gecikecekse alıcıya kısa bilgi ver');
+  if(!x.rep)G.push('Haftalık raporu hafta sonu gönder: ciro, sipariş, ziyaret ve haftanın engeli');
+  if(e.hs)G.push(e.hs);
+  if(e.ak)G.push('Akademi: '+e.ak);
+  if(e.rp)G.push('Yol haritası: '+e.rp);
+  if(x.days<HF_ACT)G.push('Haftada en az '+HF_ACT+' gün Panom’daki Bugün kartından bir iş yap');
+  return G.slice(0,3);}
+/* öğrenciye mesaj taslağı (düz metin; gönderen mentor) */
+function hfMsg(name,x,N,G,R){var first=String(name||'').trim().split(/\s+/)[0]||'',L=[];
+  L.push('Merhaba'+(first?' '+first:'')+' 👋','',(R.w?'Geçen hafta':'Bu hafta')+' ('+hfLabel(R)+(R.w?'':', bugüne kadar')+') kısa özetin:');
+  /* iş yoksa özet satırı bunu söyler; "Dikkat"te aynı cümle tekrarlanmaz */
+  var C=N.w.length?N.c:N.c.filter(function(c){return c[0]!=='💤';});
+  if(N.w.length)N.w.forEach(function(w){L.push('• '+w[0]+' '+w[1]);});else L.push(R.w?'• Hub’da kayıtlı bir iş görünmedi; her şey yolunda mı?':'• Henüz hub’da kayıtlı bir iş görünmüyor; her şey yolunda mı?');
+  if(C.length){L.push('','Dikkat:');C.forEach(function(c){L.push('• '+c[0]+' '+c[1]);});}
+  if(G.length){L.push('',(R.w?'Bu hafta':'Önümüzdeki günler')+' için hedeflerin:');G.forEach(function(g,i){L.push((i+1)+'. '+g);});}
+  L.push('',N.w.length&&!N.c.length?'Böyle devam! Takıldığın yer olursa buradan yaz. 💪':'Takıldığın yer olursa buradan yaz, birlikte bakalım. 💪');
+  return L.join('\n');}
+/* önce ilgi isteyenler: çok dikkat, az etkin gün */
+function hfSort(L){return L.slice().sort(function(p,q){return q.N.c.length-p.N.c.length||p.x.days-q.x.days||String(p.s.name||'').localeCompare(String(q.s.name||''),'tr');});}
+
+/* ---------- bağlam (yönetici) ---------- */
+/* mağaza sağlığı eksiği haftalık hedefe: "Bugün 3 ilan başlığını düzelt" → "Bu hafta her gün 3 ilan başlığını düzelt" */
+function hfHsGoal(t){t=String(t||'');return /^Bugün /.test(t)?'Bu hafta her gün '+t.slice(6):t;}
+function hfCtxOf(s){var a=S.akPeek&&S.akPeek[s.id],y=S.hsPeek&&S.hsPeek[s.id],Y=(y&&y.P)||{},O=(S.orders||[]).filter(function(o){return o.store===s.store;});
+  var late=0,ne=0;O.forEach(function(o){var u='';try{u=urg(o);}catch(e){}if(u==='late')late++;try{if(VIEWS.shippedDs(o))ne++;}catch(e){}});
+  var hs='';try{var HR=hsCalc(hsCtxAdminStu(s)),i=HR.issues.filter(function(z){return z.w>0&&(z.p==='vitrin'||z.p==='star');})[0];if(i)hs=hfHsGoal(bgHsAct(i).t);}catch(e){}
+  var ak='';try{if(a&&a.P){var an=akNext(a.P);if(an)ak=an.ic+' '+an.t;}}catch(e){}
+  var rp='';try{var nx=progressOf(s).next;if(nx)rp=String(nx.t.t||'');}catch(e){}
+  var mk={};try{mk=bgNorm(Y.bg);}catch(e){}
+  return {akP:(a&&a.P)||null,mk:mk,orders:O,e:{late:late,ne:ne,hs:hs,ak:ak,rp:rp},peek:!!a&&!!y};}
+function hfBuild(s,R){var c=hfCtxOf(s),x=hfStu({s:s,akP:c.akP,mk:c.mk,orders:c.orders,R:R});return {s:s,c:c,x:x,N:hfNotes(x,c.e),G:hfGoals(x,c.e)};}
+function hfNowR(){var t=trToday();return hfRange(t,S.hfW==null?hfDefW(t):S.hfW);}
+
+/* ---------- öğrenci okumaları: aynı anda 3 istek, tek uçuş ----------
+   v60 akPeekAll ve v61 hsPeekAll öğrencileri tek tek okuyordu (6 öğrenci × 2 okuma ≈ 30 sn).
+   Şimdi her aile aynı anda en çok 3 istek atar, iki aile birlikte çalışır.
+   Okuma sürerken gelen hsPeekBoth çağrısı (ör. Öğrenciler'den Haftalık ya da Sağlık sekmesine geçiş) aynı okumayı bekler ve sonucunu alır;
+   eskiden meşgul bayrağı yüzünden hemen "değişiklik yok" dönüyor, panel veriler gelince yenilenmiyordu.
+   Akademi sekmesinin kendi başlattığı okuma sürüyorsa o da beklenir. */
+var HF_PEEK_N=3,__hfPBp=null,__hfPBq=null;
+async function hfPool(L,n,fn){var i=0,W=[];
+  async function run(){while(i<L.length){var k=i++;try{await fn(L[k],k);}catch(e){}}}
+  for(var j=0;j<Math.min(Math.max(1,n|0),L.length);j++)W.push(run());await Promise.all(W);}
+function hfPeekTodo(M,force){var now=Date.now();return ((S.mentor&&S.mentor.students)||[]).filter(function(s){var c=M[s.id];return (s.status||'active')==='active'&&s.id&&(force||!c||now-c.t>300000);});}
+function hfPeekErr(e){return {t:Date.now(),P:null,err:String((e&&e.message)||e).slice(0,80)};}
+function hfAkSig(){var A=S.akPeek||{};return JSON.stringify(Object.keys(A).map(function(k){return A[k].t;}));}
+akPeekAll=async function(force){if(S.role!=='admin'||(+S.ek||0)<7||S._akPeekBusy)return;S.akPeek=S.akPeek||{};var todo=hfPeekTodo(S.akPeek,force);if(!todo.length)return;S._akPeekBusy=1;
+  try{await hfPool(todo,HF_PEEK_N,async function(s){try{var r=await api('planPeek',S.pass,'akademi',s.id);S.akPeek[s.id]={t:Date.now(),P:akNorm(r&&r.data),at:String((r&&r.at)||'')};}catch(e){S.akPeek[s.id]=hfPeekErr(e);}});}
+  finally{S._akPeekBusy=0;}
+  if(S.view==='mentor'&&S.mPanel==='aka'&&!S.mSid)render();};
+hsPeekAll=async function(force){if(S.role!=='admin'||(+S.ek||0)<7||S._hsPeekBusy)return;S.hsPeek=S.hsPeek||{};var todo=hfPeekTodo(S.hsPeek,force);if(!todo.length)return false;S._hsPeekBusy=1;
+  try{await hfPool(todo,HF_PEEK_N,async function(s){try{var r=await api('planPeek',S.pass,'yol',s.id);S.hsPeek[s.id]={t:Date.now(),P:hsNormY(r&&r.data)};}catch(e){S.hsPeek[s.id]=hfPeekErr(e);}});}
+  finally{S._hsPeekBusy=0;}return true;};
+hsPeekBoth=function(force){
+  if(__hfPBp){if(!force)return __hfPBp;if(!__hfPBq)__hfPBq=__hfPBp.then(function(){__hfPBq=null;return hsPeekBoth(true);});return __hfPBq;}
+  var p=(async function(){var c=false;
+    try{if(!S.cat&&typeof loadCatalog==='function'){await loadCatalog();c=!!S.cat;}}catch(e){}
+    var c0=hfAkSig(),r=await Promise.all([Promise.resolve().then(function(){return akPeekAll(force);}).catch(function(){}),
+      Promise.resolve().then(function(){return hsPeekAll(force);}).catch(function(){return false;})]);
+    for(var i=0;i<240&&(S._akPeekBusy||S._hsPeekBusy);i++)await new Promise(function(z){setTimeout(z,250);});
+    return c0!==hfAkSig()||!!r[1]||c;})();
+  __hfPBp=p.then(function(v){__hfPBp=null;return v;},function(){__hfPBp=null;return false;});
+  return __hfPBp;};
+
+/* ---------- çizim ---------- */
+function hfDelta(n,p,l){if(n===p)return '';return '<small class="'+(n>p?'hf-up':'hf-dn')+'" title="'+esc((l||'önceki hafta')+' '+p)+'">'+(n>p?'▲':'▼')+Math.abs(n-p)+'</small>';}
+function hfList(t,cls,L){if(!L.length)return '';return '<div class="hf-l '+cls+'"><h4>'+esc(t)+'</h4><ul>'+L.map(function(w){return '<li>'+esc(w[0]+' '+w[1])+'</li>';}).join('')+'</ul></div>';}
+function hfCardHTML(o){var s=o.s,x=o.x,st=hfState(x),r=null;try{r=khOf(s);}catch(e){}
+  var nums=[['Etkin gün',x.days+'/'+x.span],['Sipariş',x.ord+hfDelta(x.ord,x.ordP,hfPrevL(x.R))],['Ders',String(x.akP)],['Yol adımı',String(x.rp)],['Ödev',String(x.hw)],['Rapor',x.rep?'✓':'—'],['XP','+'+khFmt(x.xp)]];
+  return '<div class="card hf-card"><div class="hf-h"><div class="hf-av" aria-hidden="true">'+(r?khSvg(r.m,r.K,46):'')+'</div><div style="min-width:0;flex:1"><b>'+esc(s.name||'')+'</b>'
+      +'<div class="hint">'+esc(s.store||'')+(r?' · 🎌 Lv '+r.m.lv:'')+'</div></div><span class="chip '+st.c+'">'+st.ic+' '+esc(st.n)+'</span></div>'
+    +'<div class="hf-nums">'+nums.map(function(n){return '<div><span>'+esc(n[0])+'</span><b>'+n[1]+'</b></div>';}).join('')+'</div>'
+    +hfList('Öne çıkanlar','',o.N.w)+hfList('Dikkat','c',o.N.c)
+    +(o.G.length?'<div class="hf-l"><h4>'+(x.R&&x.R.w?'Bu hafta için hedefler':'Önümüzdeki günler için hedefler')+'</h4><ol>'+o.G.map(function(g){return '<li>'+esc(g)+'</li>';}).join('')+'</ol></div>':'')
+    +(o.c.peek||(+S.ek||0)<7?'':'<div class="hint" style="margin-top:8px">Akademi ve plan verisi okunuyor…</div>')
+    +'<div class="kv" style="margin-top:auto;padding-top:12px;flex-wrap:wrap"><button type="button" class="sm pri" data-a="hfMsg" data-sid="'+esc(s.id)+'">✉️ Mesaj taslağı</button><button type="button" class="sm" data-a="hsStu" data-sid="'+esc(s.id)+'">Öğrenciyi aç</button></div></div>';}
+function hfMentorHTML(){var all=((S.mentor&&S.mentor.students)||[]).filter(function(s){return (s.status||'active')==='active';}),R=hfNowR(),w=R.w;
+  var h='<div class="card hf-head"><div class="hf-top"><div style="min-width:0"><b>🗓️ Haftalık özet</b><div class="hint">'+esc(hfLabel(R))+(w?'':' · bugüne kadar')+' · '+esc(R.wk)+'</div></div>'
+    +'<div class="seg" role="group" aria-label="Hafta seçimi">'+[[0,'Bu hafta'],[1,'Geçen hafta']].map(function(o){return '<button type="button" class="'+(o[0]===w?'on':'')+'" data-a="hfW" data-w="'+o[0]+'" aria-pressed="'+(o[0]===w?'true':'false')+'">'+o[1]+'</button>';}).join('')+'</div></div>'
+    +'<div class="hint" style="margin-top:8px">Her öğrencinin haftası hub’daki kendi kayıtlarından: etkin gün, sipariş, ders, yol haritası, ödev, haftalık rapor, kahraman XP’si. Önce ilgi isteyenler sıralanır. Mesaj taslağını sen gözden geçirip gönderirsin.</div>'
+    +'<div class="kv" style="margin-top:10px"><button type="button" data-a="hfRe">'+ic('refresh')+' Yenile</button></div></div>';
+  if(!all.length)return h+emptyBox('cap','Aktif öğrenci yok','');
+  if((+S.ek||0)<7)h+='<div class="card"><div class="hint">Akademi ve plan okumaları için sunucu eki v7 gerekiyor; karnelerde yalnız sipariş, ödev, rapor ve yol haritası var.</div></div>';
+  setTimeout(async function(){var ch=false;try{ch=await hsPeekBoth(false);}catch(e){}if(ch&&S.view==='mentor'&&!S.mSid&&S.mPanel==='hafta')render();},40);
+  var L=hfSort(all.map(function(s){return hfBuild(s,R);})),act=L.filter(function(o){return o.x.days>0;}).length,ord=0,ordP=0,ak=0,rep=0;
+  L.forEach(function(o){ord+=o.x.ord;ordP+=o.x.ordP;ak+=o.x.akP;if(o.x.rep)rep++;});
+  h+='<div class="kpis"><div class="kpi '+(act===L.length?'green':act?'teal':'red')+'"><span class="v">'+act+'/'+L.length+'</span><span class="l">Etkin öğrenci</span></div>'
+    +'<div class="kpi blue"><span class="v">'+ord+'</span><span class="l">Sipariş · '+hfPrevL(R)+' '+ordP+'</span></div>'
+    +'<div class="kpi"><span class="v">'+ak+'</span><span class="l">Geçilen ders</span></div>'
+    +'<div class="kpi '+(rep===L.length?'green':'orange')+'"><span class="v">'+rep+'/'+L.length+'</span><span class="l">Gelen rapor</span></div></div>';
+  return h+'<div class="hf-grid">'+L.map(hfCardHTML).join('')+'</div>';}
+
+/* ---------- eylemler ---------- */
+ACT.hfOpen=function(){S.mSid=null;S.mPanel='hafta';goView('mentor');};
+ACT.hfW=function(x){S.hfW=+((x&&x.dataset&&x.dataset.w)||0)?1:0;render();};
+ACT.hfRe=function(){toast('Yenileniyor…');Promise.resolve(hsPeekBoth(true)).then(function(){if(S.view==='mentor'&&S.mPanel==='hafta'&&!S.mSid)render();});};
+ACT.hfMsg=function(x){if(S.role!=='admin')return;var sid=String((x&&x.dataset&&x.dataset.sid)||''),s=((S.mentor&&S.mentor.students)||[]).filter(function(z){return z.id===sid;})[0];if(!s)return;
+  var R=hfNowR(),o=hfBuild(s,R),txt=hfMsg(s.name,o.x,o.N,o.G,R);
+  modal('<h2>✉️ Mesaj taslağı</h2><div class="hint">'+esc(s.name||'')+' · '+esc(hfLabel(R))+'. Hub’daki kayıtlardan yazıldı, istediğin gibi düzenle. Gönderen sensin: kopyala ya da öğrencinin Mesajlar kutusuna koy, kontrol edip Gönder’e bas.</div>'
+    +'<textarea id="hf_t" class="hf-msg" rows="14" style="margin-top:10px">'+esc(txt)+'</textarea>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button type="button" data-a="close">Kapat</button><button type="button" id="hf_c">'+ic('copy')+' Kopyala</button><button type="button" class="pri" id="hf_o">Mesajlar’a koy</button></div>');
+  var c=$('#hf_c'),op=$('#hf_o');
+  if(c)c.onclick=function(){copyText(($('#hf_t')||{}).value||'');};
+  if(op)op.onclick=function(){var v=(($('#hf_t')||{}).value||'').trim();closeModal();if(!v)return;S.hfDraft={sid:sid,t:v};S.view='mentor';S.mPanel=null;S.mSid=sid;S.mTab='qa';S.cur=null;
+    Promise.resolve(render()).then(hfFill);try{window.scrollTo(0,0);}catch(e){}};};
+/* taslağı öğrencinin Mesajlar sekmesindeki kutuya koyar; göndermez */
+function hfFill(){var d=S.hfDraft;if(!d)return;var el=document.getElementById('ch_t');if(!el||S.mSid!==d.sid||S.mTab!=='qa')return;
+  el.value=d.t;el.rows=Math.min(14,Math.max(4,d.t.split('\n').length));S.hfDraft=null;try{el.focus();el.scrollIntoView({block:'center'});}catch(e){}
+  toast('Taslak kutuda: kontrol et, sonra Gönder’e bas');}
+
+/* ---------- Mentörlük sekmesi: Öğrenciler'in hemen yanında ---------- */
+function hfTabBtn(on){return '<button class="'+(on?'on':'')+'" data-act="mPanel" data-p="hafta">🗓️ Haftalık</button>';}
+var __hfVM=VIEW.mentor;VIEW.mentor=async function(){
+  var mine=S.role==='admin'&&S.mPanel==='hafta'&&!S.mSid,h=await __hfVM.apply(this,arguments);
+  try{if(S.role!=='admin'||S.mSid||typeof h!=='string')return h;var i=h.indexOf('<div class="subtabs">'),j=i>=0?h.indexOf('</div>',i):-1;if(j<0)return h;
+    var k=h.indexOf('</button>',i);k=k>=0&&k<j?k+9:j;
+    if(mine)return h.slice(0,k)+hfTabBtn(true)+h.slice(k,j)+'</div>'+hfMentorHTML();
+    return h.slice(0,k)+hfTabBtn(false)+h.slice(k);}catch(e){try{console.warn('Haftalık özet',e);}catch(e2){}return h;}};
+
+/* ---------- arama, harita, yenilikler ---------- */
+var __hfPP=palPages;palPages=function(){var r=__hfPP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('calendar'),label:'Haftalık özet (öğrenci karneleri, mesaj taslağı)',kw:'haftalik ozet karne ogrenci mentor kontrol check-in mesaj taslagi rapor hafta',run:function(){ACT.hfOpen();}});}catch(e){}return r;};
+var __hfHR=hrItems;hrItems=function(){var L=__hfHR.apply(this,arguments);try{if(S.role==='admin'&&L&&L[0]&&Array.isArray(L[0][1]))
+  L[0][1].push(['🗓️','Haftalık özet','Mentörlük › 🗓️ Haftalık: her öğrencinin haftası tek kartta (etkin gün, sipariş, ders, ödev, rapor, kahraman XP’si), dikkat edilecekler, gelecek haftanın hedefleri ve hazır mesaj taslağı.',function(){ACT.hfOpen();},'haftalik ozet karne ogrenci mesaj taslagi']);}catch(e){}return L;};
+try{OH_NEWS.push([66,'🗓️','Haftalık özet','Mentörlük › 🗓️ Haftalık: her öğrencinin haftası tek kartta (etkin gün, sipariş, ders, yol haritası, ödev, rapor, kahraman XP’si), önce ilgi isteyenler, gelecek haftanın 3 hedefi ve verilerden yazılmış mesaj taslağı.','act:hfOpen']);}catch(e){}
 </script>
 </body>
 </html>
