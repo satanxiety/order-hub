@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-d3EZ4G9q9136UuxZDr7BEb4b+hl/z0YJ0LdOJTb8bPY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-5030Kyzy2+2IexsY3a0FSa30XIF3GcwGFE9DyDcOcbE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -16240,6 +16240,229 @@ try{if(typeof AK_BY!=='undefined'&&AK_BY.para&&Array.isArray(AK_BY.para.b)){var 
 var __osPP86=palPages;palPages=function(){var r=__osPP86.apply(this,arguments);
   try{r.forEach(function(x){if(x&&x.k==='page'&&/^Ödeme günleri/.test(String(x.label||''))&&String(x.kw||'').indexOf('tahmini odeme')<0)x.kw=String(x.kw||'')+' tahmini odeme ilk odeme yeni satici 14 gun pazartesi param ne zaman gelir ornek hesap rezerv bekleme';});}catch(e){}return r;};
 try{OH_NEWS.push([86,'🧪','Etsy verin yokken de ödeme günleri','Etsy finans verisi bağlı olmayan mağazada Ödeme günleri artık boş değil: Order Hub’daki siparişlerden ve Etsy’nin yeni satıcı kurallarından (satıştan 14 gün sonra çekilebilir, %30 rezerv ~45 gün, her pazartesi ödeme, 600 ₺ altı ücret) tahmini bir liste çıkarıyor. Bir öğrencinin gerçek Etsy kaydıyla sınandı: ödeme planı ve reklam bütçesi girilince ödeme günleri aynı, 30 günlük toplam %8 içinde. Siparişi olmayan için “bugün 25 dolarlık satış yapsan” örneği, ayar kartı ve Etsy’nin kuralları kartı var.','odeme']);}catch(e){}
+
+/* ================= v87 (08.12.2026): 🤖 Robot hep cevap verir: hazır cevap modu ================= */
+/* Araştırma 27 (md/ilerleme/hub/arastirma/27-robot-hazir-cevap.md). Claude anahtarı henüz girilmedi: öğrenci 🤖'ı açınca
+   yalnız "Robot yakında" görüyordu, yazı kutusu kapalıydı. Anahtar girilse de günlük sınır (öğrenci 30), bağlantı kopması
+   ya da Anthropic yoğunluğu robotu susturuyordu. Yardım robotlarının ortak kalıbı (Intercom Fin, Help Scout Beacon):
+   cevabı bilgi tabanından kurar ve kaynağını gösterir, bulamazsa insana devreder; LLM servisi düşünce "hazır cevap"
+   moduna geçip bunu açıkça söylemek önerilen yol.
+   1) Mod: Claude (anahtar var, bağlantı var, sınır dolmadı) ya da hazır cevaplar (anahtar yok, internet yok, sunucu
+      cevap vermiyor, günlük sınır doldu, Claude hata verdi). Hazır cevap modunda yazı kutusu açık, sebep yazılı.
+   2) Hazır cevap: mentörün soru bankası (v75 araması, Türkçe ek toleranslı), Akademi dersleri, Order Hub sayfaları
+      ("Ne nerede?" listesi). Kaynaklar arası eşik: en iyi sonucun yarısı (en az 3); banka cevabı en iyi sonucun %80'ine
+      ulaşmıyorsa "Benzer sorular" diye kapalı ve en sonda durur.
+   3) Bulamazsa öğrenciye "✉️ Mentörüne sor" (soru Mesajlar kutusuna konur, gönderilmez); yöneticiye "Bankaya cevap ekle"
+      (form soruyla açılır). Bankada karşılığı olmayan öğrenci sorusu v75 gibi kendi planına "sonuçsuz arama" olarak yazılır
+      (ilk 80 harf, e-posta ve telefon maskeli); mentör Eksik cevaplar'da adsız görür.
+   4) Claude modunda soru bankasının en yakın 2 cevabı Claude'un bağlamına girer (mentörün kendi cevabıyla çelişmesin).
+   5) Sohbet başlayınca öneri soruları tek satıra iner (yana kaydırılır), okuma alanı büyür; sunucuya ulaşılamıyorsa
+      cevabın içinde "↻ Yeniden dene".
+   Sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.rb-m.a.rb-loc{max-width:100%;width:100%;box-sizing:border-box}
+.rb-src{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);margin:12px 0 5px}
+.rb-loc>.rb-src:first-child{margin-top:0}
+.rb-why{font-size:12.5px;color:var(--ink-2);margin:0 0 8px!important;padding:6px 9px;border-radius:9px;background:var(--surface-3)}
+.rb-why button{min-height:32px;padding:2px 10px;margin-left:4px;border-radius:9px;font-size:12px}
+.rb-sug.rb-sug-row{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:8px}
+.rb-sug.rb-sug-row button{flex:0 0 auto;white-space:nowrap}
+.rb-ans .rb-qq{font-weight:700;margin:0 0 4px!important}
+.rb-ans ul{margin:4px 0 6px;padding-left:20px}
+.rb-more{border-top:1px solid var(--line);margin-top:8px;padding-top:4px}
+.rb-more>summary{cursor:pointer;font-weight:600;min-height:34px;display:flex;align-items:center;line-height:1.35}
+.rb-btns{display:flex;flex-direction:column;gap:6px}
+.rb-btns button{min-height:38px;padding:6px 11px;border-radius:10px;text-align:left;white-space:normal;line-height:1.35;font-size:13px}
+.rb-btns small{color:var(--ink-2);font-weight:400}
+.rb-pg{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}
+.rb-src+.rb-pg{border-top:0;padding-top:0}
+.rb-pg>span{min-width:0;flex:1 1 auto;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.rb-pg>span small{display:block;color:var(--ink-2);font-size:12px;margin-top:1px}
+.rb-pg button{flex:0 0 auto;min-height:36px;padding:4px 14px;border-radius:10px}
+.rb-hand{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:12px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink-2)}
+.rb-hand>span{flex:1 1 170px;min-width:0}
+.rb-hand button{min-height:36px;padding:4px 12px;border-radius:10px;font-size:12.5px}
+`;document.head.appendChild(st);})();
+
+/* ---------- v87 hazır cevaplar (saf) ---------- */
+/* Akademi derslerinin arama kelimeleri (öğrencinin soracağı biçimde; Türkçe harfsiz, sbFold ile aynı) */
+var RB_AKK={ilk30:'baslangic yeni magaza ilk ay ilk satis plan adim acilis yol haritasi',
+  ucret:'ucret kesinti komisyon islem ucreti odeme isleme ilan ucreti listing fee keser kesiyor',
+  yaratici:'kural yasak dropshipping hazir urun tedarik tedarikci uretim ortagi who made el yapimi handmade satabilir',
+  indirim:'indirim kupon kampanya sale ustu cizili fiyat kod',
+  ilan:'baslik etiket tag seo arama anahtar kelime ozellik title aciklama',
+  foto:'foto fotograf gorsel resim kapak cekim video',
+  star:'star seller rozet yildiz musteri hizmeti puan yanit',
+  kargo:'kargo gonderim takip islem suresi gecikme vergi gumruk teslim zamaninda',
+  mesaj:'mesaj yorum degerlendirme kotu iade vaka sorun alici sikayet',
+  reklam:'reklam ads offsite butce roas tanitim',
+  trafik:'pinterest instagram sosyal medya trafik ziyaretci paylasim tiktok pin',
+  para:'odeme para gelir yatar yatmadi rezerv bakiye banka deposit payout odeme plani haftalik pazartesi'};
+var RB_TH=0.5,RB_STRONG=0.8;
+/* bank: soru bankası cevapları, lessons: Akademi dersleri, pages: "Ne nerede?" satırları [ikon, ad, açıklama, işlev, kelimeler].
+   Her kaynak v75 aramasıyla (o.min 3: en az bir kelime soruda ya da eş anlamlıda) puanlanır; kaynaklar arası eşik en iyi puanın yarısı, en az 3.
+   strong: bankanın en iyi cevabı en iyi sonucun %80'ine ulaşıyor. Ulaşmıyorsa banka cevapları "Benzer sorular" diye kapalı ve en sonda durur
+   ("Param ne zaman gelir?" sorusunda "İlk satışım ne zaman gelir?" yalnız "gelir" kelimesiyle tutuyordu). */
+function rbFindIn(bank,lessons,pages,q){
+  /* derste yalnız başlık, anahtar kelime ve özet aranır: uzun ders metninde "ilk", "satış" gibi kelimeler her derste geçip puanı düzleştiriyordu */
+  var L=(Array.isArray(lessons)?lessons:[]).map(function(l){return l&&l.id&&l.t?{id:String(l.id),q:String(l.t),k:RB_AKK[l.id]||'',a:String(l.o||''),c:'diger',_l:l}:null;}).filter(Boolean);
+  var P=(Array.isArray(pages)?pages:[]).map(function(p,i){return Array.isArray(p)&&p[1]?{id:'p'+i,q:String(p[1]),k:String(p[4]||''),a:String(p[2]||''),c:'diger',_p:p}:null;}).filter(Boolean);
+  var B=sbSearch(Array.isArray(bank)?bank:[],q,{min:3,max:6}),A=sbSearch(L,q,{min:3,max:6}),G=sbSearch(P,q,{min:3,max:6}),best=0;
+  [B,A,G].forEach(function(R){R.forEach(function(r){if(r.sc>best)best=r.sc;});});
+  var th=Math.max(3,best*RB_TH),ok=function(r){return r.sc>=th;},Bk=B.filter(ok).slice(0,3);
+  return {bank:Bk.map(function(r){return r.it;}),ak:A.filter(ok).slice(0,2).map(function(r){return r.it._l;}),
+    pg:G.filter(ok).slice(0,2).map(function(r){return r.it._p;}),best:Math.round(best*10)/10,strong:!!Bk.length&&Bk[0].sc>=best*RB_STRONG};}
+/* kopyalanacak düz metin */
+function rbLocTextOf(R,q,dflt){var o=['Soru: '+sbLine(q,300)];R=R||{bank:[],ak:[],pg:[]};
+  if(R.bank.length&&R.strong){o.push('','📚 '+(dflt?'Soru bankası':'Mentörünün cevabı')+': '+R.bank[0].q,R.bank[0].a);if(R.bank[0].l)o.push(R.bank[0].l);
+    R.bank.slice(1).forEach(function(b){o.push('','📚 '+b.q,b.a);});}
+  if(R.ak.length)o.push('','🎓 Akademi: '+R.ak.map(function(l){return l.t;}).join(' · '));
+  if(R.pg.length)o.push('','🧭 Order Hub: '+R.pg.map(function(p){return p[1]+' ('+p[2]+')';}).join(' · '));
+  if(R.bank.length&&!R.strong)R.bank.forEach(function(b){o.push('','📚 Benzer soru: '+b.q,b.a);});
+  if(!R.bank.length&&!R.ak.length&&!R.pg.length)o.push('','Hazır cevaplarda bulunamadı.');
+  return o.join('\n');}
+/* hazır cevap modunda öneri düğmeleri yalnız bankadaki sorulardır (dokununca birebir o cevap gelir):
+   önce sayfanın ilk iki önerisine en yakın banka sorusu, sonra sabitlenenler, sonra sıradakiler */
+function rbSugOf(base,bank){var o=[],B=Array.isArray(bank)?bank:[],add=function(q){if(q&&o.length<4&&o.indexOf(q)<0)o.push(q);};
+  (Array.isArray(base)?base:[]).slice(0,2).forEach(function(q){sbSearch(B,q,{min:3,max:1}).forEach(function(r){add(r.it.q);});});
+  B.forEach(function(it){if(it.p)add(it.q);});B.forEach(function(it){add(it.q);});return o;}
+/* Claude modunda bağlama giren banka cevapları (en çok 2, 1400 harf) */
+function rbBankCtxOf(items,q,dflt){var R=sbSearch(Array.isArray(items)?items:[],q,{min:3,max:2});if(!R.length)return '';
+  var h='Soru bankası ('+(dflt?'Order Hub’ın başlangıç cevapları':'mentörün kendi hazır cevapları')+'): bu soruya en yakın cevaplar aşağıda. Yanıtın bunlarla çelişmesin; uygunsa bunlara dayan.';
+  R.forEach(function(r){h+='\nS: '+sbLine(r.it.q,200)+'\nC: '+sbLine(r.it.a,600);});return h.slice(0,1400);}
+/* mod: wait (durum yükleniyor), ai (Claude), loc (anahtar yok), net (sunucu cevap vermedi), off (internet yok), lim (günlük sınır doldu) */
+function rbModeOf(st,online){if(!st)return 'wait';if(online===false)return 'off';if(!st.key)return st.err?'net':'loc';
+  if((+st.limit||0)>0&&(+st.used||0)>=(+st.limit||0))return 'lim';return 'ai';}
+
+/* ---------- v87 robot: hazır cevap modu (tarayıcı) ---------- */
+var RB_WHY={net:'Sunucuya şu an ulaşılamıyor; bu cihazdaki hazır cevaplardan yanıtlıyorum.',off:'İnternet bağlantısı yok; bu cihazdaki hazır cevaplardan yanıtlıyorum.',
+  lim:'Bugünkü Claude soru sınırın doldu, yarın yeniden açılır. Şimdilik hazır cevaplardan yanıtlıyorum.',err:'Claude şu an cevap veremedi; hazır cevaplardan bulduklarım:'};
+RB.fx=[];
+function rbMode(){return rbModeOf(RB.st,typeof navigator!=='undefined'?navigator.onLine:true);}
+function rbPagesNow(){var o=[];try{(hrItems()||[]).forEach(function(g){(g&&Array.isArray(g[1])?g[1]:[]).forEach(function(it){
+  if(Array.isArray(it)&&it[1]&&typeof it[3]==='function'&&it[0]!=='🤖')o.push(it);});});}catch(e){}return o;}
+function rbBankNow(){try{var B=sbBank();return {items:B.items||[],dflt:!!B.dflt};}catch(e){return {items:[],dflt:true};}}
+function rbAkNow(){try{return Array.isArray(AK)?AK:[];}catch(e){return [];}}
+function rbFind(q){var B=rbBankNow(),R=rbFindIn(B.items,rbAkNow(),rbPagesNow(),q);R.dflt=B.dflt;return R;}
+function rbLocHTML(m,i){var R=rbFind(m.q),stu=S.role==='student',any=R.bank.length||R.ak.length||R.pg.length,h='';
+  if(RB_WHY[m.why])h+='<p class="rb-why">'+RB_WHY[m.why]+(m.why==='net'&&rbMode()==='net'?' <button type="button" data-rb="retry">↻ Yeniden dene</button>':'')+'</p>';
+  var more=function(b){return '<details class="rb-more"><summary>📚 '+esc(b.q)+'</summary><div class="rb-ans">'+md(b.a)
+    +(b.l?'<p style="margin:6px 0 0"><a href="'+su(b.l)+'" target="_blank" rel="noopener">Kaynağı aç ↗</a></p>':'')+'</div></details>';};
+  if(R.bank.length&&R.strong){var a=R.bank[0];
+    h+='<div class="rb-src">📚 '+(R.dflt?'Soru bankası':'Mentörünün cevabı')+'</div><div class="rb-ans"><p class="rb-qq">'+esc(a.q)+'</p>'+md(a.a)
+      +(a.l?'<p style="margin:6px 0 0"><a href="'+su(a.l)+'" target="_blank" rel="noopener">Kaynağı aç ↗</a></p>':'')+'</div>';
+    h+=R.bank.slice(1).map(more).join('');}
+  if(R.ak.length)h+='<div class="rb-src">🎓 Akademi’de</div><div class="rb-btns">'+R.ak.map(function(l){
+    return '<button type="button" data-rb="ak" data-id="'+esc(l.id)+'">'+esc(l.ic||'🎓')+' '+esc(l.t)+'<small> · '+(+l.dk||3)+' dk ders</small></button>';}).join('')+'</div>';
+  if(R.pg.length)h+='<div class="rb-src">🧭 Order Hub’da</div>'+R.pg.map(function(p){var k=RB.fx.push(p[3])-1;
+    return '<div class="rb-pg"><span><b>'+esc(p[0])+' '+esc(p[1])+'</b><small>'+esc(p[2])+'</small></span><button type="button" data-rb="fx" data-i="'+k+'">Aç</button></div>';}).join('');
+  if(R.bank.length&&!R.strong)h+='<div class="rb-src">📚 Benzer sorular</div>'+R.bank.map(more).join('');
+  if(!any)h+='<p style="margin:0"><b>Hazır cevaplarda bunu bulamadım.</b></p>';
+  if(stu)h+='<div class="rb-hand"><span>'+(any?'Aradığın bu değil mi?':'Sorunu mentörüne sorman için Mesajlar’daki kutuya koyayım; göndermek senin elinde.')+'</span>'
+    +'<button type="button"'+(any?'':' class="pri"')+' data-rb="mq" data-i="'+i+'">✉️ Mentörüne sor</button>'+(any?'':'<button type="button" data-rb="sb">📚 Soru bankası</button>')+'</div>';
+  else if(S.role==='admin')h+='<div class="rb-hand"><span>'+(R.strong?'Bu cevabı öğrencilerin de görüyor.':'Soru bankasında bu sorunun cevabı yok.')+'</span>'
+    +'<button type="button" data-rb="sbn" data-i="'+i+'">📚 '+(R.strong?'Soru bankasını aç':'Bankaya cevap ekle')+'</button>'
+    +(rbMode()==='loc'?'<button type="button" data-rb="go" data-to="security">🤖 Claude’u kur</button>':'')+'</div>';
+  return h;}
+function rbLocSug(){try{return rbSugOf(rbSug(),rbBankNow().items);}catch(e){return [];}}
+/* öğrencide banka henüz yüklenmediyse en çok 4 sn bekle (yüklenemezse başlangıç seti) */
+async function rbLocPrep(){if(S.role!=='student'||(S.mentor&&Array.isArray(S.mentor.resources)))return;
+  try{await Promise.race([loadMentor(),new Promise(function(r){setTimeout(r,4000);})]);}catch(e){}}
+/* bankada karşılığı olmayan öğrenci sorusu: v75'teki gibi sonuçsuz arama olarak kendi planına (ilk 80 harf, maskeli) */
+function rbLocMiss(q){if(S.role!=='student')return;try{if(sbSearch(rbBankNow().items,q,{min:3}).length)return;sbPutP(sbMiss(sbGetP(),rbScrub(q),trToday()));}catch(e){}}
+function rbTrim(){if(RB.msgs.length>40)RB.msgs=RB.msgs.slice(-40);}
+function rbMentorAsk(q){if(S.role!=='student')return;rbClose();
+  S.sbDraft=('Robotun hazır cevapları sorumu karşılamadı. Sorum: '+sbLine(q,500)).slice(0,600);S.view='sQa';S.cur=null;
+  Promise.resolve(render()).then(function(){try{sbFill();}catch(e){}});try{window.scrollTo(0,0);}catch(e){}}
+function rbBankAdd(q){if(S.role!=='admin')return;var R=q?rbFind(q):null;rbClose();
+  S.mSid=null;S.mPanel='sss';S.view='mentor';S.cur=null;
+  if(!(R&&R.strong)&&q)S.sbForm={id:'',q:sbLine(q,SB_MAXQ),a:'',c:'basla',k:'',l:'',p:false};
+  Promise.resolve(render()).then(function(){if(S.sbForm)sbScrollTo('sb_form','sb_fa');});try{window.scrollTo(0,0);}catch(e){}}
+function rbLocClick(e){var b=e.target.closest('[data-rb]');if(!b)return;var k=b.dataset.rb,i=+b.dataset.i;
+  if(k==='ak'){var id=String(b.dataset.id||'');rbClose();try{ACT.akGo({dataset:{id:id}});}catch(x){}}
+  else if(k==='fx'){var f=RB.fx[i];rbClose();if(typeof f==='function')try{f();}catch(x){}}
+  else if(k==='sb'){rbClose();try{if(S.role==='student')sbOpen('');else ACT.sbOpen();}catch(x){}}
+  else if(k==='mq'){var m=RB.msgs[i];rbMentorAsk(m&&m.q);}
+  else if(k==='sbn'){var m2=RB.msgs[i];rbBankAdd(m2&&m2.q);}
+  else if(k==='lcopy'){var m3=RB.msgs[i];if(m3&&m3.loc&&m3.q){var R=rbFind(m3.q);copyText(rbLocTextOf(R,m3.q,R.dflt));}}
+  else if(k==='retry'){RB.st=null;RB.stAt=0;rbDraw();rbStatus(true);}}
+var __rbB87=rbBuild;rbBuild=function(){var had=!!document.getElementById('rb_dr'),r=__rbB87.apply(this,arguments);
+  if(!had){var d=document.getElementById('rb_dr');if(d)d.addEventListener('click',rbLocClick);}return r;};
+/* durum 6 sn'de gelmezse hazır cevap moduna geç (gelince Claude'a döner) */
+var __rbSt87=rbStatus;rbStatus=async function(force){var tm=null;
+  if(!RB.st)tm=setTimeout(function(){if(!RB.st){RB.st={key:false,used:0,limit:0,err:'zaman aşımı'};rbDraw();}},6000);
+  try{return await __rbSt87.apply(this,arguments);}finally{if(tm)clearTimeout(tm);}};
+window.addEventListener('online',function(){if(!RB.open)return;if(RB.st&&RB.st.err){RB.st=null;RB.stAt=0;rbStatus(true);}rbDraw();});
+window.addEventListener('offline',function(){if(RB.open)rbDraw();});
+var __rbE87=rbEmpty;rbEmpty=function(){var md0=rbMode();if(md0==='wait'||md0==='ai')return __rbE87.apply(this,arguments);
+  var adm=S.role==='admin',map=validView('harita')?'<button type="button" data-rb="go" data-to="harita">🧭 Ne nerede?</button>':'',
+    why=RB_WHY[md0]?'<p class="rb-why">'+RB_WHY[md0]+'</p>':'',re=md0==='net'?'<button type="button" data-rb="retry">↻ Yeniden dene</button>':'';
+  if(adm&&md0==='loc')return '<div class="rb-empty"><h4>Robot şimdilik hazır cevaplarla çalışıyor</h4><p>Claude’un yanıt vermesi için bir Anthropic API anahtarı gerekiyor; anahtarı Ayarlar › Güvenlik › <b>Claude robotu</b> kartına sen girersin. O zamana kadar soruyu soru bankasında, Akademi’de ve Order Hub sayfalarında ararım.</p>'
+    +'<div class="kv"><button type="button" class="pri" data-rb="go" data-to="security">Kuruluma git</button>'+map+'</div></div>';
+  return '<div class="rb-empty"><h4>Merhaba! 👋</h4>'+why+'<p>Sorunu yaz: '+(adm?'soru bankasında':'mentörünün hazır cevaplarında')+', Akademi derslerinde ve Order Hub sayfalarında arayayım. Aşağıdaki sorulardan birine de dokunabilirsin.</p>'
+    +(adm?'':'<p class="hint" style="margin:0">Bulamazsam sorunu Mesajlar’daki kutuya koyarım; göndermek senin elinde.</p>')+(re||'')+'</div>';};
+rbDraw=function(){
+  var body=document.getElementById('rb_body');if(!body)return;
+  var st=RB.st,mo=rbMode(),ai=mo==='ai',h='';RB.fx=[];
+  if(!RB.msgs.length||!st)h=rbEmpty();
+  if(st)h+=RB.msgs.map(function(m,i){
+    if(m.role==='user')return '<div class="rb-m u">'+esc(m.content)+'</div>';
+    if(m.err)return '<div class="rb-m e">'+esc(m.content)+'</div>';
+    if(m.loc)return '<div class="rb-m a rb-loc">'+rbLocHTML(m,i)+'<div class="rb-tools"><button type="button" data-rb="lcopy" data-i="'+i+'">Kopyala</button></div></div>';
+    return '<div class="rb-m a">'+rbMd(m.content)+'<div class="rb-tools"><button type="button" data-rb="copy" data-i="'+i+'">Kopyala</button></div></div>';
+  }).join('');
+  if(RB.busy)h+='<div class="rb-wait" role="status" aria-label="Robot düşünüyor"><i></i><i></i><i></i></div>';
+  body.innerHTML=h;body.scrollTop=body.scrollHeight;
+  var sg=document.getElementById('rb_sug');
+  if(sg){var L=(RB.busy||!st)?[]:ai?rbSug():rbLocSug();sg.innerHTML=L.map(function(q){return '<button type="button" data-rb="ask" data-q="'+esc(q)+'">'+esc(q)+'</button>';}).join('');
+    sg.classList.toggle('rb-sug-row',!!(st&&RB.msgs.length));}
+  var sub=document.getElementById('rb_sub');
+  if(sub)sub.textContent=!st?'Claude':ai?('Claude · bugün '+(st.used||0)+'/'+(st.limit||0)+' soru')
+    :({lim:'Claude sınırı doldu · hazır cevaplar',off:'Bağlantı yok · hazır cevaplar',net:'Sunucuya ulaşılamadı · hazır cevaplar'}[mo]||(S.role==='admin'?'Hazır cevaplar · Claude kurulmadı':'Hazır cevaplar'));
+  var ft=document.getElementById('rb_ft');
+  if(ft)ft.textContent=ai?'Yanıtlar hata içerebilir. Robot yalnız sayfa adını, özet sayıları ve soru bankasındaki ilgili cevabı görür; alıcı adı, adresi, e-postası yazma (e-posta ve telefon maskelenir).'
+    :'Hazır cevaplar soru bankasından, Akademi’den ve Order Hub sayfalarından gelir; soru Claude’a gitmez.'+(S.role==='student'?' Cevabı bankada olmayan sorunun ilk 80 harfi kendi planında saklanır; mentörün eksik cevapları bulmak için onu adın olmadan görür.':'');
+  var f=document.getElementById('rb_form');
+  if(f){var ta=f.querySelector('textarea');ta.disabled=!st;ta.placeholder=ai?'Sorunu yaz… (alıcı adı ve adresi yazma)':'Sorunu yaz; hazır cevaplarda arayayım…';
+    f.querySelector('button').disabled=!st||!!RB.busy;}
+};
+rbSend=async function(q){
+  q=rbScrub(String(q==null?'':q)).trim().slice(0,2000);
+  if(!q||RB.busy)return;
+  var mo=rbMode();if(mo==='wait'){toast('Robot hazırlanıyor, bir saniye…');return;}
+  if(mo!=='ai'){
+    RB.msgs.push({role:'user',content:q,loc:1});RB.busy=1;rbSave();rbDraw();
+    await rbLocPrep();
+    RB.msgs.push({role:'assistant',content:'',loc:1,q:q,why:mo==='loc'?'':mo});
+    RB.busy=0;rbLocMiss(q);rbTrim();rbSave();rbDraw();return;}
+  RB.msgs.push({role:'user',content:q});RB.busy=1;rbSave();rbDraw();
+  var hist=RB.msgs.filter(function(m){return !m.err&&!m.loc;}).slice(-12).map(function(m){return {role:m.role,content:m.content};});
+  try{
+    var r=await api('aiChat',S.pass,hist,rbCtx());
+    RB.msgs.push({role:'assistant',content:String((r&&r.text)||'')});
+    if(r&&RB.st){RB.st.used=r.used;RB.st.limit=r.limit;}
+  }catch(e){
+    var m=String((e&&e.message)||e),auth=m==='AUTH';
+    if(m==='AI_KEY_YOK'){m='Robot henüz kurulmadı.';if(RB.st)RB.st.key=false;}
+    else if(auth)m='Oturum kapanmış; yeniden giriş yap.';
+    RB.msgs.push({role:'assistant',content:'⚠ '+m,err:1});
+    if(!auth){await rbLocPrep();RB.msgs.push({role:'assistant',content:'',loc:1,q:q,why:'err'});}
+  }
+  RB.busy=0;rbTrim();rbSave();rbDraw();
+};
+/* Claude modunda soru bankasının en yakın cevapları bağlama (sunucu bağlamı 3000 harfte keser) */
+var __rbCtx87=rbCtx;rbCtx=function(){var c=__rbCtx87.apply(this,arguments);
+  try{var q='';for(var i=RB.msgs.length-1;i>=0;i--){var m=RB.msgs[i];if(m&&m.role==='user'&&!m.loc){q=m.content;break;}}
+    var B=rbBankNow(),b=q?rbBankCtxOf(B.items,q,B.dflt):'';if(b)c=(c+'\n'+rbScrub(b)).slice(0,3000);}catch(e){}
+  return c;};
+
+/* ---------- harita, Verilerim, yenilikler ---------- */
+var __rbHR87=hrItems;hrItems=function(){var L=__rbHR87.apply(this,arguments);try{(L||[]).forEach(function(g){(g&&Array.isArray(g[1])?g[1]:[]).forEach(function(it){
+  if(Array.isArray(it)&&it[0]==='🤖')it[2]='Etsy, ilan, fiyat, kargo ve Order Hub sorularını sor. Claude kurulu değilse, bağlantı yoksa ya da günlük sınır dolduysa soru bankasından, Akademi’den ve sayfalardan hazır cevap verir.';});});}catch(e){}return L;};
+try{if(typeof KV_PARTS!=='undefined')KV_PARTS.forEach(function(x){if(x&&x[0]==='sb')x[2]='Soru bankası işaretlerin, sonuçsuz aramaların ve robotun hazır cevaplarda bulamadığı soruların (ilk 80 harf)';});}catch(e){}
+if(typeof bgNewsOk==='function'){var __rbNO87=bgNewsOk;bgNewsOk=function(n){if(n&&n[5]==='a')return S.role==='admin';return __rbNO87.apply(this,arguments);};}
+try{OH_NEWS.push([87,'🤖','Robot artık hep cevap veriyor','Sağ alttaki 🤖’a sorunu yaz: mentörünün hazır cevaplarından, Akademi derslerinden ve Order Hub sayfalarından cevap bulur. Bulamazsa sorunu tek dokunuşla Mesajlar’a koyar; göndermek senin elinde.','act:aiOpen','s'],
+  [87,'🤖','Robot anahtarsız da cevap veriyor','Claude anahtarı yokken, internet kopukken ya da günlük sınır dolunca 🤖 soru bankasından, Akademi’den ve sayfalardan hazır cevap verir ve bunu açıkça yazar. Claude kurulunca bankadaki en yakın cevabın Claude’un bağlamına da girer. Öğrencinin robotta bulamadığı sorular Mentörlük › 📚 Soru bankası › Eksik cevaplar’a adsız düşer.','act:aiOpen','a']);}catch(e){}
 </script>
 </body>
 </html>
