@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-CA82LbOLbh0CA4aQ85GKGoDY4IgqrpUtG7x6y+jBKTQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-pmVUnpznAXsfKbqpvV9MiRL1QxSsegBp91wgzlXhcZk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -17951,6 +17951,111 @@ function ohErrGroupHTML(errs){var G=ohErrGroup(errs,Date.now());
         +(c.iz?'<div class="oh-ez">↳ '+esc(c.iz)+'</div>':'')+(c.yigin?'<code>'+esc(c.yigin.slice(0,240))+'</code>':'')+'</div>';}).join('');}
 
 try{OH_NEWS.push([95,'🧯','Görünmeyen hatalar da kaydediliyor','Bir sayfa açılamayınca ya da bir düğme hata verince artık Ayarlar › Güvenlik’teki hata listesine düşer; hatadan önceki son adımlar (sayfa ve düğme adları, veri yok) da yazılır. Aynı hata tek satırda toplanır.','security']);}catch(e){}
+/* ================= v96 (08.12.2026): 🧯 Yeni hata uyarısı: ana sayfada satır, "yeni" ve "tekrar çıktı" işaretleri, ✓ Çözüldü ================= */
+/* Araştırma (not 36): hata izleme araçları üç durumda uyarır: yeni sorun, çözüldükten sonra yeniden görülen sorun (regression)
+   ve artan sorun. Aynı sorun için tek bildirim verir; "yeni"yi tanımlarken gürültüden kaçınır.
+   v95 ile çizim ve düğme hataları kayda düşüyor, ama yönetici ancak Ayarlar › Güvenlik'i açınca görüyordu.
+   1) Ana sayfa "Sıradaki işler": son bakıştan beri yeni hata varsa tek satır (kaç farklı hata, kaçı tekrar çıktı, en çok görülen,
+      ne zaman). Dokununca Güvenlik'teki listeye gider ve listeye kayar. Liste en çok 10 dakikada bir okunur; ana sayfa beklemez,
+      sayı değişince ana sayfa yeniden çizilir. Hiç bakılmadıysa son 7 gün sayılır.
+   2) Güvenlik listesi: "yeni" ve "↺ tekrar çıktı" işaretleri, her grupta "✓ Çözüldü". Çözülenler altta kapalı bölümde ("Geri al");
+      çözülen hata yeniden görülürse listeye ve ana sayfaya geri döner.
+   3) Son bakış (oh_errseen_at) ve çözüldü işaretleri (oh_err_ok; ileti özeti, 60 gün, en çok 200) yalnız bu cihazda tutulur.
+      Sunucu değişmedi (plan anahtarları sabit; yeni anahtar Ek.gs değişikliği ister). */
+(function(){var st=document.createElement('style');st.textContent=`
+.oh-et{display:flex;align-items:flex-start;gap:8px}.oh-et>b{flex:1;min-width:0}
+.oh-et .sm{flex:none;padding:2px 9px;font-size:12px;white-space:nowrap}
+.oh-tag{display:inline-block;padding:0 7px;border-radius:99px;font-size:11.5px;font-weight:700;margin-left:4px}
+.oh-tag.new{background:var(--blue-bg);color:var(--blue)}.oh-tag.back{background:var(--red-bg);color:var(--red)}
+.oh-ed{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.oh-ed summary{cursor:pointer;font-size:12.5px;color:var(--ink-2);padding:4px 0}
+.oh-ed .oh-eg{opacity:.78}
+`;document.head.appendChild(st);})();
+
+/* ---------- v96 yeni hata (saf) ---------- */
+/* iletinin kısa özeti (FNV-1a, 8 onaltılık): çözüldü işaretinin anahtarı */
+function ohErrH(m){m=String(m||'');var h=0x811c9dc5;for(var i=0;i<m.length;i++){h^=m.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return ('0000000'+h.toString(16)).slice(-8);}
+/* son bakıştan sonraki kayıtlar; çözülmüş ve sonra görülmemiş grup sayılmaz; çözülüp yeniden görülen "back" */
+function ohErrNew(list,seenAt,ok,now){now=+now||Date.now();var s=Date.parse(seenAt||'')||0;if(!s)s=now-7*864e5;var G={},n=0;
+  (list||[]).forEach(function(x){if(!x||!x.m)return;var t=Date.parse(x.at)||0;if(t<=s)return;
+    var h=ohErrH(x.m),r=ok&&ok[h]?(Date.parse(ok[h])||0):0;if(r&&t<=r)return;
+    var c=Math.max(1,+x.n||1);n+=c;var g=G[h]||(G[h]={h:h,m:x.m,n:0,t:0,back:!!r});g.n+=c;if(t>g.t)g.t=t;});
+  var L=Object.keys(G).map(function(k){return G[k];}).sort(function(a,b){return b.n-a.n||b.t-a.t;});
+  return {n:n,groups:L.length,back:L.filter(function(g){return g.back;}).length,top:L[0]||null,last:L.reduce(function(m,g){return Math.max(m,g.t);},0)};}
+/* en yeni kaydın zamanı (son bakış olarak yazılır) */
+function ohErrLatest(list){var m=0,a='';(list||[]).forEach(function(x){var t=(x&&Date.parse(x.at))||0;if(t>m){m=t;a=String(x.at);}});return a;}
+/* çözüldü işaretleri: geçersiz anahtar, 60 günden eski ve 200'den fazlası düşer */
+function ohErrOkPrune(ok,now){now=+now||Date.now();
+  var L=Object.keys(ok||{}).map(function(k){return [k,String(ok[k]),Date.parse(ok[k])||0];})
+    .filter(function(x){return /^[0-9a-f]{8}$/.test(x[0])&&x[2]>0&&now-x[2]<=60*864e5;}).sort(function(a,b){return b[2]-a[2];}).slice(0,200);
+  var o={};L.forEach(function(x){o[x[0]]=x[1];});return o;}
+/* ana sayfa satırının başlığı ve alt yazısı */
+function ohErrRowText(r,ago){if(!r||!r.n)return null;
+  var title=r.groups>1?r.groups+' farklı yeni tarayıcı hatası'+(r.back?' (tekrar çıkan: '+r.back+')':''):(r.back?'Çözülen bir hata tekrar çıktı':'Yeni tarayıcı hatası');
+  var top=r.top?String(r.top.m).slice(0,70)+(r.top.n>1?' ×'+r.top.n:''):'';
+  return {title:title,sub:[top,ago?'son '+ago:'','Ayarlar › Güvenlik'].filter(Boolean).join(' · ')};}
+/* "5 dk önce", "3 sa önce", 2 günden eskiyse "4 gün önce" */
+function ohErrAgo(ts,now){now=+now||Date.now();if(!ts)return '';var s=Math.max(0,Math.round((now-ts)/1000));
+  return s<60?'az önce':s<3600?Math.round(s/60)+' dk önce':s<172800?Math.round(s/3600)+' sa önce':Math.round(s/86400)+' gün önce';}
+
+/* ---------- v96 yeni hata (tarayıcı) ---------- */
+function ohErrOkGet(){try{var o=JSON.parse(store.get('oh_err_ok')||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return {};}}
+function ohErrOkPut(o){var p=ohErrOkPrune(o,Date.now());if(Object.keys(p).length)store.set('oh_err_ok',JSON.stringify(p));else store.del('oh_err_ok');}
+function ohErrSeenGet(){return store.get('oh_errseen_at')||'';}
+function ohErrSeenSet(list){var la=ohErrLatest(list);if(la&&(Date.parse(la)||0)>(Date.parse(ohErrSeenGet())||0))store.set('oh_errseen_at',la);}
+function ohErrCanList(){return S.role==='admin'&&!!S.pass&&(+S.ek||0)>=7&&!S._authDead;}
+function ohErrHomeRes(){var c=S._ecL;return c?ohErrNew(c.list,ohErrSeenGet(),ohErrOkGet(),Date.now()):null;}
+function ohErrHomeKey(){var r=ohErrHomeRes();return r?r.n+':'+r.groups+':'+r.back:'';}
+/* liste en çok 10 dakikada bir; sayı değişirse ana sayfa yeniden çizilir */
+function ohErrPeek(force){if(!ohErrCanList()||S._ecBusy)return false;var c=S._ecL;if(!force&&c&&Date.now()-c.t<6e5)return false;
+  S._ecBusy=1;var before=ohErrHomeKey();
+  Promise.resolve().then(function(){return api('clientErrList',S.pass);}).then(function(r){S._ecL={t:Date.now(),list:(r&&r.list)||[]};
+      if(S.view==='home'&&ohErrHomeKey()!==before&&(typeof busy!=='function'||!busy())){try{render();}catch(e){}}},
+    function(){S._ecL={t:Date.now(),list:(c&&c.list)||[]};})
+    .then(function(){S._ecBusy=0;},function(){S._ecBusy=0;});
+  return true;}
+/* ana sayfa: "Sıradaki işler" listesinin sonuna tek satır (v90 kurulum satırıyla aynı yol) */
+function ohErrHomeInj(h){if(typeof h!=='string'||S.role!=='admin')return h;
+  var r=ohErrHomeRes(),x=ohErrRowText(r,r&&r.last?ohErrAgo(r.last):'');if(!x)return h;
+  var row=actRow('red','alert',esc(x.title),esc(x.sub),'data-a="ohErrOpen"'),mk='<h3>'+esc(t('next_up'))+' <span class="hint">önem sırasıyla</span></h3>',i=h.indexOf(mk);
+  if(i<0)return h;var j=i+mk.length,ac='<div class="act" style="cursor:default"><span class="ai green">',end='<span></span></div>';
+  if(h.slice(j,j+ac.length)===ac){var e=h.indexOf(end,j);if(e>0)h=h.slice(0,j)+h.slice(e+end.length);}
+  var m2=h.indexOf('<div class="card"><h3>Mağazalar',j),k=m2>0?h.lastIndexOf('</div>',m2):-1;
+  h=k>j?h.slice(0,k)+row+h.slice(k):h.slice(0,j)+row+h.slice(j);
+  if(/\d+ konu seni bekliyor/.test(h))h=h.replace(/(\d+) konu seni bekliyor/,function(m0,n){return (+n+1)+' konu seni bekliyor';});else h=h.replace('bekleyen iş yok','1 konu seni bekliyor');
+  return h;}
+var __e96AH=adminHome;adminHome=function(){var h=__e96AH.apply(this,arguments);
+  try{if(S.role==='admin'){ohErrPeek(false);h=ohErrHomeInj(h);}}catch(e){try{console.warn('Hata uyarısı (ana sayfa)',e);}catch(e2){}}
+  return h;};
+/* Güvenlik listesi: yeni, tekrar çıktı, çözüldü (v95 listesinin yerine; hata olursa v95 listesi) */
+function ohErrPrev(){var p=S._errPrev;if(!p||Date.now()-p.at>18e5)p=S._errPrev={v:ohErrSeenGet(),at:Date.now()};return p.v;}
+function ohErrScroll(n){setTimeout(function(){var c=document.querySelector('.oh-es');
+  if(c){var k=c.closest('.card')||c;try{k.scrollIntoView({block:'start',behavior:'smooth'});}catch(e){try{k.scrollIntoView();}catch(e2){}}}
+  else if(n<15)ohErrScroll(n+1);},120);}
+var __e96G=ohErrGroupHTML;
+ohErrGroupHTML=function(errs){
+  try{var pv=Date.parse(ohErrPrev()||'')||(Date.now()-7*864e5),ok=ohErrOkGet(),G=ohErrGroup(errs,Date.now()),act=[],done=[],nNew=0;
+    G.groups.forEach(function(g){var h=ohErrH(g.m),r=ok[h]?(Date.parse(ok[h])||0):0;g.h=h;g.back=!!r&&g.t>r;g.ok=!!r&&!g.back;g.isNew=!g.ok&&g.t>pv;if(g.isNew)nNew++;(g.ok?done:act).push(g);});
+    var row=function(g,okd){var c=ohCrumbOf(g.s);
+      return '<div class="oh-eg"><div class="oh-et"><b>'+esc(g.m)+(g.n>1?'<span class="oh-eb">×'+g.n+'</span>':'')
+          +(g.back?'<span class="oh-tag back">↺ tekrar çıktı</span>':g.isNew?'<span class="oh-tag new">yeni</span>':'')+'</b>'
+          +(okd?'<button type="button" class="sm" data-a="ohErrUnok" data-h="'+g.h+'">Geri al</button>'
+               :'<button type="button" class="sm" data-a="ohErrOk" data-h="'+g.h+'" title="Bu cihazda çözüldü olarak işaretle; yeniden görülürse listeye döner">✓ Çözüldü</button>')+'</div>'
+        +'<div class="hint">'+esc(['son '+fmtDT(g.at),g.r.join(', '),g.p.join(', '),g.v.join(', '),g.k>1?g.k+' kayıt':''].filter(Boolean).join(' · '))+'</div>'
+        +(c.iz?'<div class="oh-ez">↳ '+esc(c.iz)+'</div>':'')+(c.yigin?'<code>'+esc(c.yigin.slice(0,240))+'</code>':'')+'</div>';};
+    var html='<div class="oh-es"><span>Son 24 saat: <b>'+G.d1+'</b></span><span>7 gün: <b>'+G.d7+'</b></span><span>Farklı hata: <b>'+G.distinct+'</b></span>'
+        +(nNew?'<span>Yeni: <b>'+nNew+'</b></span>':'')+(done.length?'<span>Çözülen: <b>'+done.length+'</b></span>':'')+'</div>'
+      +(act.length?act.slice(0,30).map(function(g){return row(g,false);}).join(''):'<div class="dc-ok">✓ Açık hata yok; listedekilerin hepsi çözüldü olarak işaretli.</div>')
+      +(done.length?'<details class="oh-ed"><summary>✓ Çözülenler ('+done.length+') · bu cihazda işaretli</summary>'+done.slice(0,30).map(function(g){return row(g,true);}).join('')+'</details>':'');
+    ohErrSeenSet(errs);S._ecL={t:Date.now(),list:errs||[]};
+    if(S._errScroll){S._errScroll=0;ohErrScroll(0);}
+    return html;}
+  catch(e){try{console.warn('Hata listesi (v96)',e);}catch(e2){}return __e96G.apply(this,arguments);}};
+ACT.ohErrOpen=function(){S._errScroll=1;S._errPrev=null;setTimeout(function(){S._errScroll=0;},8000);goView('security');};
+ACT.ohErrOk=function(x){var h=x&&x.dataset&&x.dataset.h;if(!/^[0-9a-f]{8}$/.test(h||''))return;var o=ohErrOkGet();o[h]=new Date().toISOString();ohErrOkPut(o);
+  toast('Çözüldü olarak işaretlendi; yeniden görülürse listeye döner.');render();};
+ACT.ohErrUnok=function(x){var h=x&&x.dataset&&x.dataset.h;var o=ohErrOkGet();if(h&&o[h]){delete o[h];ohErrOkPut(o);}render();};
+
+try{OH_NEWS.push([96,'🧯','Yeni hata uyarısı','Bir ekranda hata olunca ana sayfadaki “Sıradaki işler”de tek satır çıkar: kaç yeni hata, en çok hangisi, ne zaman. Güvenlik’teki listede yeni ve tekrar çıkan hatalar işaretli; çözdüğünü “✓ Çözüldü” ile kapatırsın, yeniden görülürse geri gelir.','act:ohErrOpen','a']);}catch(e){}
 </script>
 </body>
 </html>
