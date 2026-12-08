@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-pmVUnpznAXsfKbqpvV9MiRL1QxSsegBp91wgzlXhcZk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-ZJ6B2AeuNHGXZSbtqrldIIbFEgcD21FcNY9UInd3hnE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -18056,6 +18056,213 @@ ACT.ohErrOk=function(x){var h=x&&x.dataset&&x.dataset.h;if(!/^[0-9a-f]{8}$/.test
 ACT.ohErrUnok=function(x){var h=x&&x.dataset&&x.dataset.h;var o=ohErrOkGet();if(h&&o[h]){delete o[h];ohErrOkPut(o);}render();};
 
 try{OH_NEWS.push([96,'🧯','Yeni hata uyarısı','Bir ekranda hata olunca ana sayfadaki “Sıradaki işler”de tek satır çıkar: kaç yeni hata, en çok hangisi, ne zaman. Güvenlik’teki listede yeni ve tekrar çıkan hatalar işaretli; çözdüğünü “✓ Çözüldü” ile kapatırsın, yeniden görülürse geri gelir.','act:ohErrOpen','a']);}catch(e){}
+/* ================= v97 (08.12.2026): 📒 Muhasebe dosyası: yıl özeti, bankaya yatanla satış farkı, muhasebeciye CSV ================= */
+/* Araştırma (not 37): muhasebeci yıl sonunda brüt satışı, Etsy'nin kestiği ücretleri, Etsy'nin alıcıdan topladığı vergiyi
+   ve bankaya yatanları ister. Bankaya gelen tutarla brüt satış arasındaki fark açıklanabilmelidir. Sık yapılan hata, satış yerine
+   yalnız bankaya geçen net tutarı yazmaktır. Etsy'nin resmî kaydı her ay için ayrı indirilen aylık hesap özeti CSV'sidir.
+   Etsy defterinde (senkron yer iminin okuduğu) her satırda net = tutar + ücret + vergi; tüm satırların toplamı Etsy bakiyesine
+   eşit (10 mağazada denendi, fark 0). Ücretlere KDV eklenen mağazalarda ilan ve reklam satırında KDV "vergi" alanında ayrı yazılıyor;
+   satış satırında ise alıcı vergisiyle satış ücretinin KDV'si aynı alanda geliyor (vergisiz satışlarda oran tam %20).
+   1) Finans › 📒 Muhasebe (öğrencide Mağazam › 📒 Muhasebe): mağaza ve yıl seçilir; dört özet, "Bankana gelen neden satıştan az?"
+      köprüsü, aylık tablo, bankaya yatanlar listesi.
+   2) CSV (Türkçe Excel için ; ayraç, ondalık virgül): aylık satırlar, toplam, yıl başı ve sonu bakiyesi, yatanlar, notlar.
+   3) Kontrol: defter toplamı Etsy bakiyesini tutmuyorsa ya da veri bir günden eskiyse uyarı. Sunucu değişmedi. */
+(function(){var st=document.createElement('style');st.textContent=`
+.yi-br{margin:4px 0 2px}
+.yi-r{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.yi-r .s{color:var(--mute);font-weight:700;text-align:center}
+.yi-r .l small{display:block;color:var(--mute);font-size:12px;line-height:1.35;margin-top:1px}
+.yi-r .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.yi-r.t{border-bottom:1px solid var(--line)}.yi-r.t .l,.yi-r.t .v{font-weight:800}
+.yi-ol{margin:6px 0 10px;padding-left:20px;line-height:1.55}.yi-ol li{margin:6px 0}
+.yi-tb td.num,.yi-tb th{white-space:nowrap}.yi-tb tfoot td{font-weight:800;border-top:2px solid var(--line)}
+.yi-dep{max-height:340px;overflow:auto;margin-top:8px}
+`;document.head.appendChild(st);})();
+
+/* ---------- v97 muhasebe (saf) ---------- */
+var YI_TZ=3*36e5,YI_AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+var YI_SUM=['n','amt','btax','sales','sfee','lst','oth','ads','vat','rAmt','rBack','etsy','pay','dep','misc','delta'];
+function yiN(v){v=+v;return isFinite(v)?v:0;}
+function yiR2(v){return Math.round(yiN(v)*100)/100;}
+/* Etsy saniyesi → Türkiye saatine göre ay ("2026-10"), yıl ve gün */
+function yiYm(sec){var d=new Date(yiN(sec)*1000+YI_TZ);return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2);}
+function yiYear(sec){return +yiYm(sec).slice(0,4);}
+function yiDmy(sec){var d=new Date(yiN(sec)*1000+YI_TZ);return ('0'+d.getUTCDate()).slice(-2)+'.'+('0'+(d.getUTCMonth()+1)).slice(-2)+'.'+d.getUTCFullYear();}
+function yiMon(ym,withYear){ym=String(ym||'');var m=YI_AY[+ym.slice(5,7)-1]||ym;return withYear?m+' '+ym.slice(0,4):m;}
+/* ücret satırı: ilan ücreti mi, başka ücret mi */
+function yiFeeKind(t){t=String(t||'').replace(/İ/g,'i').toLowerCase();return /offsite/.test(t)?'oth':/listing|renew|ilan|listeleme|yenileme/.test(t)?'lst':'oth';}
+/* Etsy'nin ücretlere eklediği KDV oranı: ilan ve reklam satırlarındaki vergi ÷ ücret; yoksa 0 */
+function yiVatRate(L){var f=0,t=0;(L||[]).forEach(function(x){if(x&&(x.cat==='fee'||x.cat==='marketing')){f+=yiN(x.amt)+yiN(x.fee);t+=yiN(x.tax);}});
+  if(!(f<-0.5)||!(t<0))return 0;var r=Math.round(t/f*100)/100;return r>=0.05&&r<=0.3?r:0;}
+/* defterdeki yıllar, yeniden eskiye */
+function yiYears(L){var o={};(L||[]).forEach(function(x){if(x&&yiN(x.d)>0)o[yiYear(x.d)]=1;});return Object.keys(o).map(Number).sort(function(a,b){return b-a;});}
+/* varsayılan yıl: ocak-mart arası geçen yıl (verisi varsa), sonra bu yıl, yoksa en yeni */
+function yiDefYear(ys,now){var d=new Date((+now||Date.now())+YI_TZ),y=d.getUTCFullYear(),m=d.getUTCMonth();if(!ys||!ys.length)return y;
+  if(m<3&&ys.indexOf(y-1)>=0)return y-1;if(ys.indexOf(y)>=0)return y;return ys[0];}
+function yiZero(ym){var o={ym:ym};YI_SUM.forEach(function(k){o[k]=0;});return o;}
+/* bir yılın aylık dökümü. Satış satırında vergi alanı = alıcı vergisi + satış ücretinin KDV'si; KDV oranla ayrılır,
+   alıcı vergisi hiçbir zaman artı olmaz. Her ayın "delta"sı o ayın tüm net hareketleri (bakiye değişimi). */
+function yiCalc(L,year,o){o=o||{};year=+year;var r=o.vat!=null?yiN(o.vat):yiVatRate(L),M={},deps=[],open=0,first=0,last=0,cnt=0;
+  (L||[]).forEach(function(x){if(!x)return;var d=yiN(x.d);if(!(d>0))return;var net=yiN(x.net),y=yiYear(d);
+    if(y<year){open+=net;return;}if(y>year)return;
+    cnt++;if(!first||d<first)first=d;if(d>last)last=d;
+    var ym=yiYm(d),m=M[ym]||(M[ym]=yiZero(ym)),a=yiN(x.amt),f=yiN(x.fee),t=yiN(x.tax),c=String(x.cat||'');
+    if(c==='sale'){m.n++;var bt=t-(r?r*f:0);if(bt>0)bt=0;m.amt+=a;m.btax+=bt;m.sfee+=f;m.vat+=t-bt;}
+    else if(c==='fee'){if(yiFeeKind(x.t)==='lst')m.lst+=a+f;else m.oth+=a+f;m.vat+=t;}
+    else if(c==='marketing'){m.ads+=a+f;m.vat+=t;}
+    else if(c==='refund'){m.rAmt+=a;m.rBack+=f+t;}
+    else if(c==='payment')m.pay+=net;
+    else if(c==='deposit'){m.dep+=net;deps.push({d:d,amt:yiR2(-net)});}
+    else m.misc+=net;
+    m.delta+=net;});
+  var keys=Object.keys(M).sort(),months=[];
+  if(keys.length){var y0=+keys[0].slice(0,4),m0=+keys[0].slice(5),y1=+keys[keys.length-1].slice(0,4),m1=+keys[keys.length-1].slice(5);
+    for(var yy=y0,mm=m0;yy<y1||(yy===y1&&mm<=m1);){var k=yy+'-'+('0'+mm).slice(-2);months.push(M[k]||yiZero(k));mm++;if(mm>12){mm=1;yy++;}}}
+  var tot=yiZero('tot');
+  months.forEach(function(m){m.sales=m.amt+m.btax;m.etsy=m.sales+m.sfee+m.lst+m.oth+m.ads+m.vat+m.rAmt+m.rBack;
+    YI_SUM.forEach(function(k){m[k]=k==='n'?m[k]:yiR2(m[k]);tot[k]+=m[k];});});
+  YI_SUM.forEach(function(k){tot[k]=k==='n'?tot[k]:yiR2(tot[k]);});
+  deps.sort(function(a,b){return a.d-b.d;});
+  return {year:year,vat:r,months:months,tot:tot,deps:deps,open:yiR2(open),close:yiR2(open+tot.delta),first:first,last:last,cnt:cnt};}
+/* Etsy kesintileri toplamı (eksi): satış ücreti, ilan, diğer ücret, reklam, KDV */
+function yiCut(m){return yiR2(yiN(m&&m.sfee)+yiN(m&&m.lst)+yiN(m&&m.oth)+yiN(m&&m.ads)+yiN(m&&m.vat));}
+/* defterin tamamı Etsy bakiyesini tutuyor mu */
+function yiCheck(L,bal){var s=0;(L||[]).forEach(function(x){if(x)s+=yiN(x.net);});var b=bal&&bal.total;
+  if(b==null||!isFinite(+b))return {has:false,ok:true,diff:0};var df=yiR2(s-(+b));return {has:true,ok:Math.abs(df)<1,diff:df};}
+/* CSV hücresi: sayı ondalık virgülle; yazı = + - @ ile başlıyorsa formül sayılmasın diye ' alır */
+function yiCell(v){if(typeof v==='number')return (Math.round((isFinite(v)?v:0)*100)/100).toFixed(2).replace('.',',');
+  var s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[;"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+var YI_COLS=[['n','Satış adedi'],['amt','Alıcıların ödediği'],['btax','Alıcıdan alınan vergi'],['sales','Satış (vergi hariç)'],['sfee','Satış ücretleri'],
+  ['lst','İlan ücretleri'],['oth','Diğer Etsy ücretleri'],['ads','Reklam'],['vat','Etsy ücretlerinin KDV’si'],['rAmt','İade: alıcıya dönen'],
+  ['rBack','İade: geri gelen vergi ve ücret'],['etsy','Etsy’de kalan'],['pay','Karttan çekilen'],['dep','Bankaya yatan'],['misc','Diğer hareketler'],['delta','Etsy bakiyesindeki değişim']];
+function yiNotes(R,cur,o){o=o||{};var N=['Tutarlar Etsy ödeme hesabının para biriminde ('+cur+'). Eksi tutarlar Etsy’nin kestiği ya da hesaptan çıkan paradır.',
+  'Alıcıların ödediği tutara alıcıdan alınan vergi dahildir; bu vergiyi Etsy alıcı adına öder, satıcının geliri değildir.',
+  'Ay sınırı Türkiye saatine göredir; Etsy’nin aylık hesap özetiyle ay başındaki ve sonundaki birkaç işlemde fark olabilir.'];
+  if(R&&R.vat)N.push('Etsy bu mağazada ücretlere %'+Math.round(R.vat*100)+' KDV ekliyor. Satış ücretlerinin KDV’si Etsy kaydında alıcı vergisiyle aynı alanda geliyor; bu oranla ayrıldı (tahmini).');
+  N.push('Bankaya yatan tarih Etsy’nin parayı gönderdiği gündür; bankada 1-3 iş günü sonra görünür.');
+  N.push('Kaynak: Etsy ödeme defteri (Order Hub senkronu)'+(o.saved?', son güncelleme '+o.saved:'')+'. Resmî kayıt için Etsy › Shop Manager › Finances › Monthly statements CSV dosyalarını da ver.');
+  if(o.check&&o.check.has&&!o.check.ok)N.push('Uyarı: defterin toplamı Etsy bakiyesini tutmuyor (fark '+String(o.check.diff).replace('.',',')+'); bazı satırlar eksik olabilir.');
+  N.push('Bu dosya vergi danışmanlığı değildir; gelir, gider ve fatura yükümlülüğüne muhasebecin karar verir.');return N;}
+function yiCsv(store,R,cur,o){o=o||{};var rows=[['Order Hub muhasebe özeti',String(store||''),String(R.year),'Para birimi '+cur]];
+  rows.push([]);rows.push(['Ay'].concat(YI_COLS.map(function(c){return c[1];})));
+  R.months.forEach(function(m){rows.push([yiMon(m.ym,true)].concat(YI_COLS.map(function(c){return c[0]==='n'?String(m.n):m[c[0]];})));});
+  rows.push(['Toplam'].concat(YI_COLS.map(function(c){return c[0]==='n'?String(R.tot.n):R.tot[c[0]];})));
+  rows.push([]);rows.push(['Yıl başı Etsy bakiyesi',R.open]);rows.push([o.cur?'Bugünkü Etsy bakiyesi':'Yıl sonu Etsy bakiyesi',R.close]);
+  rows.push([]);rows.push(['Bankaya yatanlar ('+R.deps.length+')']);rows.push(['Tarih','Tutar','Para birimi']);
+  R.deps.forEach(function(d){rows.push([yiDmy(d.d),d.amt,cur]);});
+  rows.push([]);rows.push(['Notlar']);yiNotes(R,cur,o).forEach(function(s){rows.push([s]);});
+  return '﻿'+rows.map(function(r){return r.map(yiCell).join(';');}).join('\r\n')+'\r\n';}
+function yiCsvName(st,year,today){var s=String(st||'').toLowerCase().replace(/ı/g,'i');try{s=s.normalize('NFD').replace(/[̀-ͯ]/g,'');}catch(e){}
+  s=s.replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'magaza';return 'muhasebe-'+s+'-'+(+year||'')+'-'+String(today||'').slice(0,10)+'.csv';}
+/* köprü satırları: [işaret, başlık, tutar, açıklama, toplam mı]; sıfır olan isteğe bağlı satırlar düşer */
+function yiBridge(R,o){o=o||{};var T=R.tot,L=[];var add=function(s,l,v,h,t,keep){if(keep||t||Math.abs(yiN(v))>=0.005)L.push([s,l,yiR2(v),h||'',!!t]);};
+  add('+','Alıcıların ödediği',T.amt,'ürün, kargo ve alıcıdan alınan vergi',0,1);
+  add('−','Alıcıdan alınan vergi',T.btax,'Etsy bu vergiyi alıcı adına öder; senin gelirin değil');
+  add('=','Satış (vergi hariç)',T.sales,T.n+' satış',1);
+  add('−','Satış ücretleri',T.sfee,'işlem ücreti ve ödeme işleme ücreti');
+  add('−','İlan ücretleri',T.lst,'yeni ilan ve satılan ilanın yenilenmesi');
+  add('−','Diğer Etsy ücretleri',T.oth,'mağaza açılışı, para transferi ve benzeri');
+  add('−','Reklam',T.ads,'Etsy Ads ve Offsite Ads');
+  add('−','Etsy ücretlerinin KDV’si',T.vat,R.vat?'Etsy ücretlere %'+Math.round(R.vat*100)+' KDV ekliyor; satış ücretlerininki tahmini':'Etsy’nin ücretlere eklediği KDV');
+  add('−','İadeler',T.rAmt+T.rBack,'alıcıya dönen para; geri gelen ücret ve vergi düşüldü');
+  add('=','Etsy’de kalan',T.etsy,'satıştan Etsy’nin kesintileri çıkınca',1);
+  add('+','Karttan çekilen',T.pay,'bakiye eksiye düşünce Etsy kartından çekti');
+  add('−','Bankana yatan',T.dep,R.deps.length+' ödeme',0,1);
+  add('±','Diğer hareketler',T.misc,'');
+  add('=','Etsy bakiyesindeki değişim',T.delta,'yıl başında '+(o.f?o.f(R.open):R.open)+', '+(o.cur?'bugün ':'yıl sonunda ')+(o.f?o.f(R.close):R.close),1);
+  return L;}
+/* köprüde gösterilecek tutar: işaret sütunuyla uyumluysa işaretsiz, değilse işaretli ("− −" çıkmasın) */
+function yiShow(op,v,f){v=yiR2(v);f=f||function(n){return String(n);};
+  if((op==='−'&&v<=0)||(op==='+'&&v>=0))return f(Math.abs(v));return (op==='−'&&v>0?'+':'')+f(v);}
+
+/* ---------- v97 muhasebe (tarayıcı) ---------- */
+function yiSel(SL){if(S.role==='student')return SL.own[0]||'';var ok=function(s){return !!s&&(SL.own.indexOf(s)>=0||SL.stu.indexOf(s)>=0);};
+  if(ok(S.yiStore))return S.yiStore;if(ok(S.finStore))return S.finStore;return SL.own[0]||SL.stu[0]||'';}
+function yiAge(h){return h<1?'az önce':h<48?Math.round(h)+' saat önce':Math.round(h/24)+' gün önce';}
+VIEW.muhasebe=async function(){if(S.role!=='admin'&&S.role!=='student')return '';
+  var SL=ogStoresFor(),sel=yiSel(SL),stu=S.role==='student';
+  var head=vhead(stu?'Mağazam':'📒 Muhasebe dosyası','Yıl boyunca satış, Etsy kesintileri ve bankana yatanlar; muhasebecine verebileceğin özet ve CSV.',sel?'<button class="pri" data-a="finupd">'+ic('refresh')+' Etsy’den güncelle</button>':'')+subtabsHTML();
+  var chips='';
+  if(!stu){chips='<div class="chips">'+SL.own.map(function(s){return '<button class="'+(sel===s?'on':'')+'" data-a="yiStore" data-s="'+esc(s)+'">'+esc(s)+'</button>';}).join('')+'</div>';
+    if(SL.stu.length)chips+='<div class="tool"><select data-c="yiStu" aria-label="Öğrenci mağazası"><option value="">Öğrenci mağazası…</option>'+SL.stu.map(function(s){return '<option '+(sel===s?'selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select></div>';}
+  if(!sel)return head+chips+emptyBox('chart','Mağaza yok','Önce mağazanı bağla.');
+  var F=await fxLoad(sel);
+  if(finBad(F))return head+chips+finFailEmpty([sel]);
+  var sn=F&&F.snapshot,data=sn&&sn.data,L=(data&&data.ledger)||[];
+  if(!L.length)return head+chips+emptyBox('chart',esc(sel)+' için Etsy defteri yok',stu?'Etsy’de Shop Manager’ı aç ve senkron yer imine bas. Satışların, Etsy kesintilerin ve bankana yatanlar buraya gelir.':'Etsy’de bu mağazanın Shop Manager sayfasını aç ve senkron yer imine bas.',stu?'':'<button data-a="sync">'+ic('refresh')+' Senkron kurulumu</button>');
+  var cur=fxCurOf(data),f=function(n){return fxM(n,cur);},ys=yiYears(L),year=+S.yiYear;if(ys.indexOf(year)<0)year=yiDefYear(ys,Date.now());
+  var R=yiCalc(L,year),T=R.tot,ck=yiCheck(L,data.balance),now=new Date(Date.now()+YI_TZ),isCur=year===now.getUTCFullYear();
+  var savedMs=Date.parse(sn.savedAt||'')||0,age=savedMs?(Date.now()-savedMs)/36e5:99;
+  S._yiCur={store:sel,year:year};
+  var tool='<div class="tool">'+(ys.length>1?'<select data-c="yiYear" aria-label="Yıl">'+ys.map(function(y){return '<option value="'+y+'" '+(y===year?'selected':'')+'>'+y+'</option>';}).join('')+'</select>':'<span class="chip">'+year+'</span>')
+    +'<span class="chip">Defter: '+(R.first?esc(yiDmy(R.first))+' – '+esc(yiDmy(R.last))+' · '+R.cnt+' hareket':'bu yıl hareket yok')+'</span>'
+    +'<span class="chip '+(age>24?'r':'')+'">Son güncelleme '+esc(yiAge(age))+'</span>'
+    +(cur!=='TRY'?'<span class="chip">Para birimi '+esc(cur)+'</span>':'')
+    +'<button type="button" class="sm" data-a="yiCsv">⬇️ CSV indir</button></div>';
+  var warn='';
+  if(age>24)warn+='<div class="box note" style="margin-bottom:12px">Etsy verisi '+esc(yiAge(age))+' alındı; o günden sonraki satışlar ve bankaya yatanlar bu özette yok. Muhasebecine vermeden önce Etsy’den güncelle.</div>';
+  if(ck.has&&!ck.ok)warn+='<div class="box note" style="margin-bottom:12px">Defterdeki hareketlerin toplamı Etsy’deki bakiyeyi tutmuyor (fark '+esc(f(ck.diff))+'). Bazı satırlar eksik gelmiş olabilir; Etsy’den güncelleyip yeniden bak.</div>';
+  if(!R.cnt)return head+chips+tool+warn+emptyBox('chart',year+' yılında hareket yok','Üstten başka bir yıl seç.');
+  var cut=yiCut(T),K=function(l,v,sub,o){return '<div class="fx-k '+(o&&o.hero?'fx-hero':'')+'"><span class="l">'+l+'</span><span class="v" '+(o&&o.col?'style="color:var(--'+o.col+')"':'')+'>'+v+'</span><small>'+(sub||'')+'</small></div>';};
+  var kpis='<div class="fx-kpis">'+K('Satış (vergi hariç)',esc(f(T.sales)),T.n+' satış · alıcıların ödediği '+esc(f(T.amt)),{hero:1})
+    +K('Etsy kesintileri',esc(f(-cut)),T.sales>0?'satışın '+esc(ogPc(-cut/T.sales*100))+' · reklam ve KDV dahil':'ücret, reklam ve KDV',{col:'orange'})
+    +K('Bankana yatan',esc(f(-T.dep)),R.deps.length+' ödeme',{col:'teal'})
+    +K('Etsy’de duran',esc(f(R.close)),(isCur?'bugün':'yıl sonunda')+(Math.abs(R.open)>=0.5?' · yıl başında '+esc(f(R.open)):''))+'</div>';
+  var br=yiBridge(R,{cur:isCur,f:f}).map(function(x){return '<div class="yi-r'+(x[4]?' t':'')+'"><span class="s">'+esc(x[0])+'</span><span class="l">'+esc(x[1])+(x[3]?'<small>'+esc(x[3])+'</small>':'')+'</span><span class="v">'+esc(yiShow(x[0],x[2],f))+'</span></div>';}).join('');
+  var bridge='<div class="card fx-5"><h3>Bankana gelen neden satıştan az? <span class="hint">'+year+'</span></h3><div class="yi-br">'+br+'</div>'
+    +(ck.has&&ck.ok?'<p class="hint" style="margin-top:8px">✓ Defterdeki hareketlerin toplamı Etsy’deki bakiyeyle aynı; eksik satır görünmüyor.</p>':'')+'</div>';
+  var mrow=function(m){return '<tr><td>'+esc(yiMon(m.ym))+'</td><td class="num">'+m.n+'</td><td class="num">'+esc(f(m.sales))+'</td><td class="num">'+esc(f(yiCut(m)))+'</td><td class="num">'+(Math.abs(m.rAmt+m.rBack)>=0.5?esc(f(m.rAmt+m.rBack)):'—')+'</td><td class="num">'+esc(f(m.etsy))+'</td><td class="num">'+(m.dep?esc(f(-m.dep)):'—')+'</td></tr>';};
+  var table='<div class="card fx-7"><h3>Ay ay <span class="hint">Türkiye saatine göre</span></h3><div class="tscroll"><table class="ft fxp yi-tb"><thead><tr><th>Ay</th><th>Satış</th><th>Satış (vergi hariç)</th><th>Etsy kesintileri</th><th>İade</th><th>Etsy’de kalan</th><th>Bankaya yatan</th></tr></thead><tbody>'
+    +R.months.map(mrow).join('')+'</tbody><tfoot><tr><td>Toplam</td><td class="num">'+T.n+'</td><td class="num">'+esc(f(T.sales))+'</td><td class="num">'+esc(f(cut))+'</td><td class="num">'+(Math.abs(T.rAmt+T.rBack)>=0.5?esc(f(T.rAmt+T.rBack)):'—')+'</td><td class="num">'+esc(f(T.etsy))+'</td><td class="num">'+esc(f(-T.dep))+'</td></tr></tfoot></table></div>'
+    +'<p class="hint" style="margin-top:8px">Etsy kesintileri: satış ve ilan ücretleri, reklam ve KDV. Ayrıntılı sütunlar CSV’de.</p></div>';
+  var deps=R.deps.length?'<details class="card"><summary><b>Bankana yatanlar</b> <span class="hint">'+R.deps.length+' ödeme · '+esc(f(-T.dep))+'</span></summary><div class="tscroll yi-dep"><table class="ft fxp"><thead><tr><th>Etsy’nin gönderdiği gün</th><th>Tutar</th></tr></thead><tbody>'
+    +R.deps.map(function(d){return '<tr><td>'+esc(yiDmy(d.d))+'</td><td class="num">'+esc(f(d.amt))+'</td></tr>';}).join('')+'</tbody></table></div>'
+    +'<p class="hint" style="margin-top:8px">Bankanda 1-3 iş günü sonra görünür. Banka dökümünle tek tek eşleştirebilirsin.</p></details>':'';
+  var mm='<div class="card"><h3>Muhasebecine ver</h3><ol class="yi-ol">'
+    +'<li><b>Bu özet:</b> aylık satış, Etsy kesintileri, KDV ve bankaya yatanlar. <button type="button" class="sm" data-a="yiCsv">⬇️ CSV indir</button></li>'
+    +'<li><b>Etsy’nin aylık hesap özetleri:</b> Shop Manager › Finances › Monthly statements; yıl ve ayı seç, “Generate CSV”e bas, Etsy dosya hazır olunca e-posta atar. Her ay için tekrarla. Resmî kayıt bunlardır; bu özet onların sağlamasıdır.</li>'
+    +'<li><b>Banka dökümün:</b> Etsy’den gelen ödemelerin göründüğü hesap hareketleri.</li>'
+    +'<li><b>Gider belgelerin:</b> ürün alışı, kargo ve diğer harcamaların faturaları ya da dekontları.</li></ol>'
+    +'<p class="hint">Bu sayfa vergi danışmanlığı değildir. Hangi tutarın gelir ya da gider sayılacağına ve fatura yükümlülüğüne muhasebecin karar verir.</p></div>';
+  var how='<details class="card"><summary><b>Nasıl hesaplanıyor?</b></summary><ul class="og-why">'
+    +'<li>Kaynak Etsy’nin ödeme defteri: Etsy sekmesinde senkron yer imine bastıkça yenilenir. Alıcı adı ve adresi okunmaz.</li>'
+    +'<li>Alıcıların ödediği: satış satırının tutarı (ürün, kargo ve alıcıdan alınan vergi). Alıcıdan alınan vergiyi (ABD satış vergisi, AB KDV’si gibi) Etsy satıştan keser ve alıcı adına öder.</li>'
+    +(R.vat?'<li>Etsy bu mağazada ücretlere %'+Math.round(R.vat*100)+' KDV ekliyor ve ilan ile reklam satırlarında ayrı yazıyor. Satış ücretlerinin KDV’si satış satırında alıcı vergisiyle aynı alanda geliyor; %'+Math.round(R.vat*100)+' oranıyla ayrıldı. Finans sayfasındaki brüt satış bu ayrımı yapmadığı için biraz düşük görünür.</li>':'')
+    +'<li>Ay sınırı Türkiye saatine göre. Etsy’nin aylık hesap özetiyle ay başındaki ve sonundaki birkaç işlemde fark olabilir.</li>'
+    +'<li>Kontrol: defterdeki tüm hareketlerin toplamı Etsy’deki bakiyeye eşitse satır eksik değildir.</li></ul></details>';
+  return head+chips+tool+warn+kpis+'<div class="fx-grid">'+bridge+table+'</div>'+deps+mm+how;};
+ACT.yiStore=function(x){S.yiStore=(x&&x.dataset&&x.dataset.s)||'';render();};
+CHG.yiStu=function(x){if(S.role!=='admin'||!x||!x.value)return;S.yiStore=x.value;render();};
+CHG.yiYear=function(x){if(!x)return;var y=+x.value;if(y>2000&&y<3000){S.yiYear=y;render();}};
+ACT.yiCsv=function(){var c=S._yiCur||{},st=c.store,F=st&&S.fin&&S.fin[st],sn=F&&F.snapshot,data=sn&&sn.data;
+  if(!data||!(data.ledger||[]).length){oops('Önce Etsy verisi yüklensin');return;}
+  var cur=fxCurOf(data),R=yiCalc(data.ledger,c.year),now=new Date(Date.now()+YI_TZ),isCur=c.year===now.getUTCFullYear();
+  var saved=sn.savedAt?new Date(sn.savedAt).toLocaleString('tr-TR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  var csv=yiCsv(st,R,cur,{cur:isCur,saved:saved,check:yiCheck(data.ledger,data.balance)}),name=yiCsvName(st,c.year,new Date().toISOString());
+  if(window.__noDownload){copyBox(csv.slice(1));return;}
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(function(){try{URL.revokeObjectURL(a.href);}catch(e){}a.remove();},1500);toast('⬇️ '+name);}catch(e){oops('İndirilemedi: '+(e.message||e));}};
+/* Etsy'den yeni veri gelince: tabanın dinleyicisi veriyi sunucuya kaydedip yalnız finance/sFin'i yeniden çiziyor.
+   Bu sayfa açıksa kayıt bitene (savedAt değişene) kadar saniyede bir bakar, en çok 40 sn; sonra yeniden çizer. */
+window.addEventListener('message',function(e){var d=e&&e.data;if(!d||d.type!=='oh-finance'||S.view!=='muhasebe')return;
+  var st=(S._yiCur||{}).store,sa=function(){var F=st&&S.fin&&S.fin[st];return (F&&F.snapshot&&F.snapshot.savedAt)||'';},a0=sa(),n=0;
+  (function chk(){if(S.view!=='muhasebe')return;var a=sa();if(a&&a!==a0){try{render();}catch(er){}return;}if(++n<40)setTimeout(chk,1000);})();});
+
+/* ---------- menü, arama, harita, robot, yenilikler ---------- */
+try{if(!STU_VIEWS.includes('muhasebe'))STU_VIEWS.push('muhasebe');}catch(e){}
+var __yiVV=validView;validView=function(v){if(v==='muhasebe')return S.role==='admin'||S.role==='student';return __yiVV.apply(this,arguments);};
+var __yiSO=spaceOf;spaceOf=function(v){if(v==='muhasebe'){if(S.role==='student')return 'shop';if(S.role==='admin')return 'finance';}return __yiSO.apply(this,arguments);};
+var __yiST=subTabs;subTabs=function(sp){var r=__yiST.apply(this,arguments);
+  try{var a=(sp==='finance'&&S.role==='admin')||(sp==='shop'&&S.role==='student');
+    if(a&&!r.some(function(x){return x[0]==='muhasebe';})){var ks=r.map(function(x){return x[0];}),i=ks.indexOf('odeme');if(i<0)i=ks.indexOf(S.role==='admin'?'finance':'sFin');
+      var t=['muhasebe','📒 Muhasebe'];r=i>=0?r.slice(0,i+1).concat([t],r.slice(i+1)):r.concat([t]);}}catch(e){}
+  return r;};
+var __yiPP=palPages;palPages=function(){var r=__yiPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('chart'),label:'Muhasebe dosyası (yıl özeti, aylık satış, Etsy kesintisi, KDV, bankaya yatan, CSV)',
+  kw:'muhasebe muhasebeci yil sonu yil ozeti vergi kdv beyanname fatura gelir gider brut satis banka yatan deposit csv excel mali musavir',run:function(){goView('muhasebe');}});}catch(e){}return r;};
+var __yiHR=hrItems;hrItems=function(){var L=__yiHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Para'&&Array.isArray(x[1]);})[0]||L[0];
+  if(g&&Array.isArray(g[1]))g[1].push(['📒','Muhasebe dosyası','Yıl boyunca satış, Etsy kesintileri, KDV ve bankaya yatanlar; bankaya gelenin satıştan neden az olduğu ve muhasebeciye CSV.',function(){goView('muhasebe');},'muhasebe muhasebeci yil sonu vergi kdv csv banka']);}}catch(e){}return L;};
+if(typeof rbSug==='function'){var __yiRS=rbSug;rbSug=function(){var L=__yiRS.apply(this,arguments);try{if(S.view==='muhasebe'){var q='Etsy’den bankama yatan para neden satıştan az?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
+try{OH_NEWS.push([97,'📒','Muhasebe dosyası','Yıl sonu için tek sayfa: satış (vergi hariç), Etsy kesintileri, KDV, iadeler ve bankana yatanlar ay ay. “Bankana gelen neden satıştan az?” bölümü farkı kalem kalem açıklıyor. Muhasebecine verebileceğin CSV tek tuşla iner. Yöneticide Finans › Muhasebe, öğrencide Mağazam › Muhasebe.','muhasebe']);}catch(e){}
 </script>
 </body>
 </html>
