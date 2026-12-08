@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-UrT0Vr2TRi2eiOT9xlF6RXSVbE5v5vngp/sg7mdJyXc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-M11+0CUT776Lxujnuf/vIWdfCoSKu8gNPvMOEdeP7aw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -3223,7 +3223,7 @@ async function fxPanel(stu){
     ${K('İadeler',f(-m.refunds),m.gross?`cironun ${pct(-m.refunds/m.gross)}’i`:'',{col:m.refunds?'red':'',d:dl(-m.refunds,pv&&-pv.refunds,1)})}
     ${K('Ürün + kargo maliyeti',f(m.cost),`girilen ${f(m.costKnown)} · tahmini ${f(m.costEst)}`,{col:'violet'})}
     ${K('Etsy net',f(m.etsyNet),'satış − ücret − reklam − iade',{col:'teal',d:dl(m.etsyNet,pv&&pv.etsyNet),sp:fxSpark(D.map(d=>d.sales+d.fees-d.ads+d.refunds),'teal')})}
-    ${K('Çekilebilir / bekleyen',f(bal.current||0),`bekleyen ${f(bal.pending||0)} · 14 günde serbest ${f(in14)}`)}</div>`;
+    ${K('Çekilebilir / bekleyen',f(bal.current||0),`bekleyen ${f(bal.pending||0)} · ${ogNetTxt(data,sname,cur,f,in14)}`)}</div>`;
   /* ürün kârlılığı */
   const PR=m.products,maxAbs=Math.max(1,...PR.map(p=>Math.abs(p.profit))),lim=S.finAllP?PR.length:12;
   const ptag=p=>p.key==='_'?'<span class="fx-tag y">eşleşmedi</span>':p.profit<0?'<span class="fx-tag r">zarar</span>':p.est>p.cost*0.5?'<span class="fx-tag b">maliyet gir</span>':p.margin>0.25&&p.n>=2?'<span class="fx-tag g">yıldız</span>':p.margin<0.08?'<span class="fx-tag y">ince marj</span>':'';
@@ -3273,11 +3273,11 @@ async function fxPanel(stu){
      <div class="card fx-7"><h3>Nakit akışı <span class="hint">önümüzdeki 30 gün</span></h3>${fxChartCash(C,cur)}
        <div class="fx-kpis" style="margin:var(--s4) 0 0">
          <div class="fx-k" style="min-height:0"><span class="l">Çekilebilir</span><span class="v" style="color:var(--teal)">${f(bal.current||0)}</span><small>${bal.schedule?'otomatik transfer: '+(bal.schedule==='Daily'?'her gün':esc(bal.schedule)):''}</small></div>
-         <div class="fx-k" style="min-height:0"><span class="l">14 günde serbest</span><span class="v">${f(in14)}</span><small>Etsy’de bekleyen ${f(bal.pending||0)}</small></div>
+         ${ogNetKpi(data,sname,cur,f,in14,bal.pending||0)}
          <div class="fx-k" style="min-height:0"><span class="l">Açık sipariş maliyeti</span><span class="v" style="color:var(--orange)">${f(openCost)}</span><small>${open.length} sipariş tedarik bekliyor</small></div>
          <div class="fx-k" style="min-height:0"><span class="l">En düşük nakit</span><span class="v" style="color:var(--${minBal<0?'red':'green'})">${f(minBal)}</span><small>${minDay?minDay.d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'}):''}${minBal<0?' · ödemeleri böl':''}</small></div></div>
-       <details style="margin-top:var(--s3)"><summary>Gün gün ödeme takvimi (${up.length} gün)</summary><div class="tscroll" style="max-height:340px;overflow:auto;margin-top:8px"><table class="ft fxp"><thead><tr><th>Tarih</th><th>Satış payı</th><th>Rezerv</th><th>Kümülatif</th></tr></thead><tbody>${calRows||'<tr><td colspan="4">Bekleyen ödeme yok</td></tr>'}</tbody></table></div></details>
-       <p class="hint" style="margin-top:var(--s2)">Varsayımlar: reklam son 14 günün ortalamasıyla (${f(plan.a14)}/gün) sürer, açık siparişlerin tedarik maliyeti bugün ödenir. Etsy kuralı: satış 14 gün sonra serbest kalır, bir bölümü rezervde bekleyebilir; bankaya geçiş 1-3 iş günü.</p></div>
+       ${ogMini(data,sname,cur)}
+       <p class="hint" style="margin-top:var(--s2)">Varsayımlar: reklam son 14 günün ortalamasıyla (${f(plan.a14)}/gün) sürer, açık siparişlerin tedarik maliyeti bugün ödenir. Etsy kuralı: satışın parası ~13 gün sonra serbest kalır, bir bölümü rezervde ~45 gün bekleyebilir; ilan ücreti ve reklam önce bu paradan düşülür, kalan yatar; bankaya geçiş 2–3 gün.</p></div>
    </div>
    <div class="fx-grid">
      <div class="card fx-7"><h3>Öneriler</h3>${tips.map(([i1,t1,tx])=>`<div class="tip"><span class="tipi">${i1}</span><div><b>${esc(t1)}</b><div class="hint" style="color:var(--ink-2)">${esc(tx)}</div></div></div>`).join('')}
@@ -14789,6 +14789,374 @@ var __ftHR=hrItems;hrItems=function(){var L=__ftHR.apply(this,arguments);try{if(
 if(typeof rbSug==='function'){var __ftRS=rbSug;rbSug=function(){var L=__ftRS.apply(this,arguments);try{if(S.view==='foto'){var q='Etsy kapak fotoğrafım nasıl olmalı?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
 try{if(typeof KV_PARTS!=='undefined'&&!KV_PARTS.some(function(x){return x[0]==='ft';}))KV_PARTS.push(['ft','📸','Fotoğraf kontrolü özetlerin (fotoğrafların kendisi değil)']);}catch(e){}
 try{OH_NEWS.push([77,'📸','Fotoğraf kontrolü','Fotoğraflarını Etsy’ye yüklemeden önce kontrol et: boyut, biçim, kapak yönü, netlik, ışık, konum bilgisi; küçük resim kırpımları ve “düzenlenmemiş gerçek fotoğraf” kuralı. Etsy’ye hazır kopyalar (2000 px, ~1 MB, sRGB, konumsuz) tek .zip dosyasında. Fotoğraflar cihazından çıkmaz. Öğrencide Mağazam › Fotoğraf kontrolü, yöneticide Ürünler › Fotoğraf kontrolü.','foto']);}catch(e){}
+/* ================= v78 (08.12.2026): 💸 Ödeme günleri ================= */
+/* Kullanıcı isteği (08.12): eski ödeme takvimi "yatacak" dediği gün o tutarı yatırmadı (ör. 4 bin). Takvim sade ve ayrı bir düğmede olsun:
+   hangi gün ne kadar yatacak, o paraya hangi siparişler giriyor; o güne kadar açılan ilanların ücreti ve günlük reklam (ör. günde 3 $)
+   en yakın ödemeden düşülsün. Araştırma 18 (md/ilerleme/hub/arastirma/18-odeme-gunleri.md) ve canlı Etsy kaydıyla sağlama:
+   - Etsy satışın net tutarını (satış − işlem, ödeme ve Offsite Ads ücreti − vergi) bekletir. Bu mağazalarda %70'i satıştan 13 gün sonra
+     08:00'de ("Pending until"), %30'u rezerv olarak ~44 gün sonra ("In reserve until") serbest kalır. Eski satışlarda tek parça görünür;
+     exposure_end_date serbest kalma anından sonraysa %30'u o ana kadar tutulmuştur.
+   - İlan ücreti (0,20 $ + %20 KDV ≈ 12,24 ₺; satılan ilan yenilenince de), Etsy Ads (her gün ~09:00), açılış ücreti, iade gibi kalemler
+     o anki bakiyeden düşer; bakiye eksiye inebilir. Tamamen iade edilen ve parası hiç serbest kalmamış satışın iadesi bakiyeyi değiştirmez.
+   - Ödeme gününde (günlük planda hafta içi her gün ~15:00 TR) Etsy çekilebilir bakiyenin tamamını gönderir (en az depositMinimum, burada 50 ₺).
+   Bu kurallarla 3 mağazanın 7 gerçek ödemesi kuruşu kuruşuna, son bakiyeler birebir bulundu. Eski takvim (v35 payCalendar) yalnız serbest
+   kalan satış parasını topluyordu, kesintileri düşmüyordu (MiniBoutique 7 Ara: 6.410 ₺ serbest kaldı, 2.456 ₺ kesinti düşüldü, 3.954 ₺ yattı;
+   Lumiva 7 Ara: 896 ₺ serbest kaldı ama birikmiş kesinti daha büyüktü, hiç yatmadı).
+   1) Finans › 💸 Ödeme günleri (yönetici) ve Mağazam › Ödeme günleri (öğrenci): sıradaki ödeme, 7 ve 30 günlük toplam, gün gün liste; her
+      günde serbest kalan siparişler (ürün adıyla; alıcı adı yok), kesintiler ve sonuç. Geçmiş ödemelerin sağlaması, "neden yatmadı" açıklaması.
+   2) Kesinti ayarı mağaza başına bu cihazda (oh_og): günlük reklam bütçesi ($ ya da mağaza para birimi, KDV hariç) ve günde yeni ilan.
+      Varsayılan Etsy kaydından: son 7 günün reklamı ve ilan ücretleri (satış yenilemesi ayrı sayılır).
+   3) Finans sayfasındaki eski "Gün gün ödeme takvimi" yerine özet ve düğme (yama.json); yönetici ana sayfasında sıradaki ödeme günleri.
+   Sunucu değişmez; veri Etsy sekmesindeki yer iminden gelen finans kaydı (ledger, pending, balance). */
+(function(){var st=document.createElement('style');st.textContent=`
+.og-top{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:860px){.og-top{grid-template-columns:repeat(2,minmax(0,1fr))}.og-top .og-next{grid-column:1/-1}}
+.og-next,.og-k{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0}
+.og-next{background:var(--green-bg);border-color:transparent}
+.og-next.off{background:var(--surface-2)}
+.og-next .l,.og-k .l{font-size:12px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.og-next .v{font:800 34px/1.1 var(--font-d);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--green);margin-top:6px}
+.og-next.off .v{color:var(--ink)}
+.og-next .d{font-weight:700;margin-top:4px}
+.og-k .v{font:800 22px/1.15 var(--font-d);font-variant-numeric:tabular-nums;margin-top:6px}
+.og-next small,.og-k small{display:block;color:var(--mute);margin-top:4px;line-height:1.4}
+.og-list{display:flex;flex-direction:column;gap:8px}
+.og-row{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.og-row.now{border-color:var(--green)}
+.og-row>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:56px}
+.og-row>summary::-webkit-details-marker{display:none}
+.og-row>summary .og-d{flex:1;min-width:0}
+.og-row>summary .og-d b{display:block}
+.og-row>summary .og-d small{display:block;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.og-row>summary .og-a{font:800 19px/1.1 var(--font-d);font-variant-numeric:tabular-nums;white-space:nowrap}
+.og-row>summary .og-c{color:var(--mute);transition:transform .15s;flex:none}
+.og-row[open]>summary .og-c{transform:rotate(90deg)}
+.og-b{padding:0 14px 12px}
+.og-s+.og-s{border-top:1px solid var(--line-2);padding-top:10px;margin-top:10px}
+.og-sh{display:flex;justify-content:space-between;gap:8px;font-weight:700;margin:4px 0 6px}
+.og-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.og-l li{display:grid;grid-template-columns:minmax(84px,auto) minmax(0,1fr);gap:10px;align-items:baseline;font-size:14px;line-height:1.4}
+.og-l li b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.og-l li span{color:var(--ink-2);min-width:0;overflow-wrap:anywhere}
+.og-l li.p b{color:var(--green)}.og-l li.m b{color:var(--red)}
+.og-l li.t{border-top:1px dashed var(--line-3);padding-top:6px;margin-top:2px;font-weight:700}
+.og-l li.t span{color:var(--ink)}
+.og-gap{color:var(--mute);font-size:13px;padding:6px 4px;line-height:1.45}
+.og-set .og-f{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0}
+.og-set .og-f label{font-weight:650;min-width:170px}
+.og-set input[type=number]{width:104px}
+.og-set .og-u{display:inline-flex;gap:6px;align-items:center}
+.og-why{margin:6px 0 0;padding-left:20px}
+.og-why li{margin:6px 0;line-height:1.5}
+.og-hist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.og-hist li{line-height:1.45}
+.og-ok{color:var(--green);font-weight:700}.og-no{color:var(--amber);font-weight:700}
+.og-mini{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:var(--s3);padding:10px 12px;border-radius:var(--r-s);background:var(--surface-2)}
+.og-mini b{font-variant-numeric:tabular-nums}
+.og-home .og-hl{display:flex;flex-direction:column;gap:2px;margin:6px 0 10px}
+.og-home .og-hr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px solid var(--line-2)}
+.og-home .og-hr:last-child{border-bottom:0}
+.og-home .og-hr b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.og-home .og-hr small{display:block;color:var(--mute)}
+`;document.head.appendChild(st);})();
+
+/* ---------- ödeme hesapları (saf) ---------- */
+var OG_REL=5*36e5,OG_ADS=6*36e5,OG_DEP=12*36e5,OG_DAY=864e5,OG_RES=0.3,OG_MAXD=75,OG_WIN=7,OG_NPD=14,
+    OG_MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11,
+      oca:0,'şub':1,sub:1,nis:3,haz:5,tem:6,'ağu':7,agu:7,eyl:8,eki:9,kas:10,ara:11};
+function ogNum(v){v=+v;return isFinite(v)?v:0;}
+function ogR2(v){return Math.round(ogNum(v)*100)/100;}
+function ogT(sec){sec=+sec;return sec>0?sec*1000:0;}
+function ogDay(t){var d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());}
+function ogCut(s,n){s=String(s==null?'':s).replace(/[\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s;}
+/* yüzdenin iyelik eki: %70'i, %30'u, %76'sı, %24'ü, %100'ü */
+function ogSuf(n){n=Math.abs(Math.round(+n||0));if(n===0)return 'ı';if(n%10)return ['','i','si','ü','ü','i','sı','si','i','u'][n%10];
+  if(n%100)return ['','u','si','u','ı','si','ı','i','i','ı'][(n%100)/10];return n%1000?'ü':'i';}
+function ogPc(n){n=Math.round(+n||0);return '%'+n+'’'+ogSuf(n);}
+/* "Pending until Dec 21, 2026", "Available since Nov 7, 2026", "21 Ara 2026 tarihine kadar" → o günün 05:00 UTC'si (08:00 TR) */
+function ogCap(c){var s=String(c||''),L='A-Za-zÇĞİÖŞÜçğıöşü',m=s.match(new RegExp('(['+L+']{3})['+L+']*\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})')),mo,dd,yy;
+  if(m){mo=OG_MON[m[1].toLowerCase()];dd=+m[2];yy=+m[3];}
+  if(mo==null){m=s.match(new RegExp('(\\d{1,2})\\s+(['+L+']{3})['+L+']*\\.?\\s+(\\d{4})'));if(m){mo=OG_MON[m[2].toLowerCase()];dd=+m[1];yy=+m[3];}}
+  if(mo==null||!(dd>=1&&dd<=31)||!(yy>2000))return null;return Date.UTC(yy,mo,dd)+OG_REL;}
+/* defter satırının türü: dep yatan, sale satış, ref iade, pay karttan ödeme, ads Etsy Ads, lst ilan ücreti, oth diğer kesinti */
+function ogKind(x){var c=String(x&&x.cat||''),t=String(x&&x.t||'');
+  if(c==='deposit')return 'dep';if(c==='sale')return 'sale';if(c==='refund')return 'ref';if(c==='payment')return 'pay';
+  if(c==='marketing')return /offsite/i.test(t)?'oth':'ads';
+  if(c==='fee'&&/listing|renew|ilan/i.test(t))return 'lst';
+  return 'oth';}
+function ogOthLabel(t){t=String(t||'');
+  if(/offsite/i.test(t))return 'Offsite Ads';if(/label|etiket/i.test(t))return 'Kargo etiketi';
+  if(/set ?up|one-time|kurulum|açılış/i.test(t))return 'Mağaza açılış ücreti';if(/plus|subscription|abonelik/i.test(t))return 'Etsy Plus';
+  if(/vat|kdv|tax|vergi/i.test(t))return 'Vergi';if(/shipping|postage|kargo/i.test(t))return 'Kargo';
+  if(/transaction|processing|işlem/i.test(t))return 'İşlem ücreti';return 'Diğer';}
+/* ödeme planı: Etsy'nin disbursementFrequency alanı; yoksa geçmiş ödemelerin günlerinden; o da yoksa Etsy'nin yeni satıcı varsayılanı (haftalık, pazartesi) */
+function ogSchedKind(bal,depT){var s=String(bal&&bal.schedule||'').toLowerCase();
+  if(/daily|günlük|gunluk/.test(s))return 'daily';if(/bi-?weekly|two week|iki hafta/.test(s))return 'biweekly';
+  if(/weekly|haftal/.test(s))return 'weekly';if(/monthly|aylık|aylik/.test(s))return 'monthly';
+  var wd={};(depT||[]).forEach(function(t){wd[new Date(t).getUTCDay()]=1;});var k=Object.keys(wd);
+  if(k.length>=2)return 'daily';return 'weekly';}
+function ogIsDep(kind,day,anchor){var wd=new Date(day).getUTCDay();
+  if(kind==='daily')return wd>=1&&wd<=5;
+  if(wd!==1)return false;
+  if(kind==='biweekly'){if(!anchor)return true;var w=Math.round((day-ogDay(anchor))/(7*OG_DAY));return Math.abs(w)%2===0;}
+  if(kind==='monthly')return new Date(day).getUTCDate()<=7;
+  return true;}
+function ogSchedText(kind){return kind==='daily'?'hafta içi her gün ~15:00':kind==='weekly'?'her pazartesi':kind==='biweekly'?'iki haftada bir pazartesi':kind==='monthly'?'ayın ilk pazartesi':'';}
+/* parası hiç serbest kalmamış (money_locations boş) satışlar: bunların tam iadesi bakiyeyi değiştirmez */
+function ogNoMl(L){var o={};(L||[]).forEach(function(x){if(x&&x.cat==='sale'&&x.rid&&!(x.ml||[]).length)o[String(x.rid)]=1;});return o;}
+/* bir satışın para parçaları: {t serbest kalma anı, amt, res rezerv mi, st current|pending, pc satışın yüzdesi} */
+function ogRelParts(x){var ml=(x&&x.ml)||[],edd=ogT(x&&x.edd),eed=ogT(x&&x.eed),out=[],tot=0;
+  ml.forEach(function(m){tot+=ogNum(m&&m.amt);});
+  if(ml.length===1&&ml[0]&&ml[0].st==='current'&&!ml[0].res&&edd>0&&eed>edd){var a=ogNum(ml[0].amt),r=ogR2(a*OG_RES);
+    out.push({t:edd,amt:ogR2(a-r),res:false,st:'current',pc:Math.round((1-OG_RES)*100)});out.push({t:eed,amt:r,res:true,st:'current',pc:Math.round(OG_RES*100)});return out;}
+  ml.forEach(function(m){if(!m)return;var a=ogNum(m.amt);if(!a)return;var t=m.res?eed:edd;if(!(t>0))t=ogCap(m.cap)||0;if(!(t>0))t=ogT(x.d)+14*OG_DAY;
+    out.push({t:t,amt:a,res:!!m.res,st:m.st==='current'?'current':'pending',pc:tot?Math.round(a/tot*100):100});});
+  return out;}
+function ogAcc(carry){return {carry:ogR2(carry),rel:[],relSum:0,lst:0,nLst:0,ads:0,nAds:0,ref:0,nRef:0,oth:0,othL:{},pay:0,relChk:0};}
+function ogCharge(A,k,v,lb){v=ogNum(v);
+  if(k==='lst'){A.lst-=v;A.nLst++;}else if(k==='ads'){A.ads-=v;A.nAds++;}else if(k==='ref'){A.ref-=v;A.nRef++;}
+  else if(k==='pay')A.pay+=v;else{A.oth-=v;lb=lb||'Diğer';A.othL[lb]=ogR2((A.othL[lb]||0)-v);}}
+function ogCost(A){return ogR2(A.lst+A.ads+A.ref+A.oth-A.pay);}
+function ogPer(A,x){var o={carry:A.carry,relSum:ogR2(A.relSum),nRel:A.rel.length,rel:A.rel,lst:ogR2(A.lst),nLst:Math.round(A.nLst*10)/10,ads:ogR2(A.ads),nAds:A.nAds,
+  ref:ogR2(A.ref),nRef:A.nRef,oth:ogR2(A.oth),othL:A.othL,pay:ogR2(A.pay),cost:ogCost(A)};for(var k in x)o[k]=x[k];return o;}
+/* Geçmişin sağlaması: defteri baştan oynatır. Her gerçek ödemede hesaplanan çekilebilir bakiye ile yatan tutarı karşılaştırır; ödeme günü
+   olup ödeme gelmeyen günleri ayırır: para serbest kaldı ama kesinti büyüktü (noDep) ya da bakiye yeterdi ama Etsy göndermedi (miss). */
+function ogBack(data){var L=(data&&data.ledger)||[],bal=(data&&data.balance)||{},no=ogNoMl(L),ev=[],depT=[],adsT=[],at=+(data&&data.at)||0;
+  L.forEach(function(x){if(!x)return;
+    if(x.cat==='sale'){ogRelParts(x).forEach(function(p){if(p.st==='current')ev.push({t:p.t,v:p.amt,k:'rel',res:p.res,rid:String(x.rid||''),sd:ogT(x.d),pc:p.pc});});return;}
+    if(x.cat==='refund'&&x.rid&&no[String(x.rid)])return;
+    var k=ogKind(x),t=ogT(x.d);if(!t)return;if(k==='dep')depT.push(t);if(k==='ads')adsT.push(t);
+    ev.push({t:t,v:ogNum(x.net),k:k,lb:k==='oth'?ogOthLabel(x.t):''});});
+  var last=0;ev.forEach(function(e){if(e.t>last)last=e.t;});if(!at)at=last;
+  var kind=ogSchedKind(bal,depT),min=ogNum(bal.depositMinimum),anchor=depT.length?Math.max.apply(null,depT):0,dd={};
+  depT.forEach(function(t){dd[ogDay(t)]=1;});
+  if(ev.length){var first=ogDay(Math.min.apply(null,ev.map(function(e){return e.t;})));
+    for(var d=first;d+OG_DEP<at&&d<first+400*OG_DAY;d+=OG_DAY)if(!dd[d]&&ogIsDep(kind,d,anchor))ev.push({t:d+OG_DEP,v:0,k:'chk'});}
+  var ord={rel:0,pay:1,lst:2,ads:2,ref:2,oth:2,chk:3,dep:4};
+  ev.sort(function(a,b){return a.t-b.t||ord[a.k]-ord[b.k];});
+  var av=0,A=ogAcc(0),deps=[],miss=[],noDep=[];
+  ev.forEach(function(e){
+    if(e.k==='dep'){var amt=ogR2(-e.v);deps.push(ogPer(A,{t:e.t,amt:amt,model:ogR2(av),ok:Math.abs(av-amt)<1}));av+=e.v;A=ogAcc(av);return;}
+    if(e.k==='chk'){if(av>=Math.max(min,1))miss.push({t:e.t,av:ogR2(av)});else if(A.relChk>0)noDep.push({t:e.t,av:ogR2(av),rel:ogR2(A.relChk),cost:ogR2(A.relChk-av)});A.relChk=0;return;}
+    av+=e.v;
+    if(e.k==='rel'){A.relSum+=e.v;A.relChk+=e.v;A.rel.push({t:e.t,amt:e.v,res:e.res,rid:e.rid,sd:e.sd,pc:e.pc});return;}
+    ogCharge(A,e.k,e.v,e.lb);});
+  var after=miss.filter(function(m){return m.t>anchor;}).length,
+      paused=after>=(kind==='daily'?3:2);
+  var bAv=(bal&&bal.total!=null&&bal.pending!=null&&isFinite(+bal.total)&&isFinite(+bal.pending))?ogR2(+bal.total-+bal.pending):null;
+  return {at:at,deps:deps,miss:miss,noDep:noDep,end:ogR2(av),bAv:bAv,off:bAv==null?0:ogR2(bAv-av),kind:kind,min:min,anchor:anchor,depT:depT,adsT:adsT,paused:paused,cur:A};}
+/* Son 7 günün kesinti hızı: reklam (yalnız reklamın sürdüğü günlerin ortalaması; son reklam kaydı 2,5 günden eskiyse reklam durmuş sayılır),
+   ilan ücreti (sayı ve tek ilan ücreti), satış sayısı (satılan ilan yenilenince ilan ücreti kesilir), KDV oranı, satış neti, serbest kalma gecikmesi. */
+function ogRates(data,at){var L=(data&&data.ledger)||[],from=at-OG_WIN*OG_DAY,from2=at-OG_NPD*OG_DAY,ads=0,aDays={},lastAds=0,lstN=0,fees=[],sales=0,net2=0,vat=[],lag=[],rlag=[];
+  L.forEach(function(x){if(!x)return;var t=ogT(x.d),k=ogKind(x);
+    if(k==='lst'){fees.push(Math.abs(ogNum(x.net)));if(t>from&&t<=at)lstN++;}
+    if(k==='ads'){if(t>lastAds)lastAds=t;if(t>from&&t<=at){ads-=ogNum(x.net);aDays[ogDay(t)]=1;}}
+    if((k==='lst'||k==='ads')&&ogNum(x.fee)<0&&ogNum(x.tax)<0)vat.push(ogNum(x.tax)/ogNum(x.fee));
+    if(x.cat==='sale'){if(t>from&&t<=at)sales++;if(t>from2&&t<=at)net2+=ogNum(x.net);
+      if(x.edd>0&&t>at-60*OG_DAY)lag.push(Math.floor((ogT(x.edd)-t)/OG_DAY));
+      if(x.eed>0&&x.edd>0&&x.eed>x.edd&&t>at-60*OG_DAY)rlag.push(Math.round((ogT(x.eed)-t)/OG_DAY));}});
+  var med=function(a){if(!a.length)return 0;a=a.slice().sort(function(p,q){return p-q;});return a[Math.floor(a.length/2)];};
+  var nd=Object.keys(aDays).length,on=lastAds>0&&at-lastAds<2.5*OG_DAY,lpd=lstN/OG_WIN,spd=sales/OG_WIN,ren=Math.min(lpd,spd),v=med(vat);
+  return {ads:on&&nd?ogR2(ads/nd):0,adsOn:on&&nd>0,vat:Math.round(v*1000)/1000,fee:ogR2(med(fees)),lpd:Math.round(lpd*100)/100,spd:Math.round(spd*100)/100,
+    ren:Math.round(ren*100)/100,nw:Math.round((lpd-ren)*100)/100,npd:ogR2(net2/OG_NPD),lag:lag.length?Math.max(1,med(lag)):13,rlag:rlag.length?med(rlag):0};}
+/* Tahmin: şu anki çekilebilir bakiyeden başlar; bekleyen parçalar kendi anında eklenir, reklam ve ilan ücreti her gün düşer, ödeme gününde
+   bakiye en az sınırdaysa tamamı yatar. Yeni siparişlerin parası "lag" gün sonra serbest kalmaya başlar; o günden sonra günlük kesintinin
+   yalnız yeni siparişlerin karşılayamayacağı kısmı düşülür (yeni siparişler listede yok). o: {now, ads (günlük kesinti, KDV dahil), nw (günde yeni ilan)} */
+function ogPlan(data,o){o=o||{};var L=(data&&data.ledger)||[],bk=ogBack(data),at=bk.at||+o.now||Date.now(),now=+o.now||Date.now(),R=ogRates(data,at);
+  var a0=bk.bAv!=null?bk.bAv:bk.end;
+  var ads=o.ads!=null&&o.ads!==''&&isFinite(+o.ads)?Math.max(0,+o.ads):R.ads,nw=o.nw!=null&&o.nw!==''&&isFinite(+o.nw)?Math.max(0,+o.nw):R.nw;
+  var lst=ogR2((nw+R.ren)*R.fee),cost=ogR2(ads+lst),firm=at+R.lag*OG_DAY,cover=ogR2(R.npd*(1-OG_RES)),late=Math.max(0,ogR2(cost-cover)),k=cost>0?late/cost:0;
+  var src=(data&&data.pending&&data.pending.length)?data.pending:L.filter(function(x){return x&&x.pen&&x.cat==='sale';}),parts=[],seen={};
+  src.forEach(function(x){if(!x||(x.cat&&x.cat!=='sale'))return;var key=String(x.rid||'')+'|'+x.d;if(seen[key])return;seen[key]=1;
+    ogRelParts(x).forEach(function(p){if(p.st==='current')return;parts.push({t:Math.max(p.t,at),amt:p.amt,res:p.res,rid:String(x.rid||''),sd:ogT(x.d),pc:p.pc});});});
+  parts.sort(function(a,b){return a.t-b.t;});
+  var pend=ogR2(parts.reduce(function(s,p){return s+p.amt;},0)),resv=ogR2(parts.filter(function(p){return p.res;}).reduce(function(s,p){return s+p.amt;},0));
+  var d0=ogDay(at),todayDep=bk.depT.some(function(t){return ogDay(t)===d0;}),adsToday=bk.adsT.some(function(t){return ogDay(t)===d0;});
+  var lastT=parts.length?parts[parts.length-1].t:at,stop=Math.min(d0+OG_MAXD*OG_DAY,ogDay(lastT)+10*OG_DAY),i=0,av=a0,A=ogAcc(a0),pay=[];
+  var add=function(p){A.rel.push(p);A.relSum+=p.amt;av+=p.amt;};
+  for(var day=d0;day<=stop;day+=OG_DAY){var dep=day+OG_DEP,f=day>=ogDay(firm)?k:1,ac=ogR2(ads*f),lc=ogR2(lst*f);
+    if(ac>0&&(day>d0||(at<day+OG_ADS&&!adsToday))){av-=ac;A.ads+=ac;A.nAds++;}
+    if(lc>0&&day>d0){av-=lc;A.lst+=lc;A.nLst+=R.fee?lc/R.fee:0;}
+    while(i<parts.length&&parts[i].t<=dep){add(parts[i]);i++;}
+    if(!bk.paused&&ogIsDep(bk.kind,day,bk.anchor)&&dep>at&&!(day===d0&&todayDep)&&av>=Math.max(bk.min,0.01)){
+      pay.push(ogPer(A,{t:dep,amt:ogR2(av),past:dep<now,firm:day<ogDay(firm)}));av=0;A=ogAcc(0);}
+    while(i<parts.length&&parts[i].t<day+OG_DAY){add(parts[i]);i++;}
+    if(lst>0&&day===d0){var fr=Math.max(0,Math.min(1,(day+OG_DAY-at)/OG_DAY));if(fr>0){av-=ogR2(lst*fr);A.lst+=ogR2(lst*fr);A.nLst+=R.fee?lst*fr/R.fee:0;}}}
+  return {at:at,now:now,a0:a0,pend:pend,resv:resv,parts:parts,pay:pay,R:R,ads:ads,nw:nw,lst:lst,cost:cost,cover:cover,late:late,firm:firm,
+    bk:bk,kind:bk.kind,min:bk.min,paused:bk.paused,rest:ogR2(av),left:parts.slice(i),acc:A,stale:now-at>20*36e5,
+    bPend:data&&data.balance&&data.balance.pending!=null?ogNum(data.balance.pending):null};}
+/* mağazaların ödemelerini güne göre birleştirir; k: mağaza parasının ₺ (ya da ortak birim) karşılığı */
+function ogGroup(list,now){var by={};(list||[]).forEach(function(s){if(!s||!s.plan||s.plan.paused)return;
+  s.plan.pay.forEach(function(p){if(p.past||(now&&p.t<now-6*36e5))return;var d=ogDay(p.t),g=by[d]||(by[d]={t:p.t,day:d,tot:0,items:[]});g.items.push({store:s.store,cur:s.cur,k:s.k||1,p:p});g.tot+=p.amt*(s.k||1);});});
+  return Object.keys(by).map(function(x){return by[x];}).sort(function(a,b){return a.day-b.day;}).map(function(g){g.tot=ogR2(g.tot);return g;});}
+function ogSum(G,from,days){var to=from+days*OG_DAY;return ogR2((G||[]).filter(function(g){return g.t>=from&&g.t<to;}).reduce(function(s,g){return s+g.tot;},0));}
+/* kesinti dökümü (metin parçaları) */
+function ogCostParts(p,f){var a=[];if(p.lst>0.5)a.push(Math.round(p.nLst)+' ilan ücreti '+f(p.lst));if(p.ads>0.5)a.push('reklam '+f(p.ads)+(p.nAds?' ('+p.nAds+' gün)':''));
+  if(p.ref>0.5)a.push('iade '+f(p.ref));Object.keys(p.othL||{}).forEach(function(k){if(Math.abs(p.othL[k])>0.5)a.push(k.toLocaleLowerCase('tr-TR')+' '+f(p.othL[k]));});
+  if(p.pay>0.5)a.push('karttan ödenen +'+f(p.pay));return a;}
+/* "Neden eski takvim tutmadı?" örnekleri: son gerçek ödeme ve son "para serbest kaldı ama yatmadı" günü (21 gün içinde) */
+function ogWhy(bk,f,fd){var out=[],lim=(bk.at||0)-21*OG_DAY,d=bk.deps.length?bk.deps[bk.deps.length-1]:null,n=bk.noDep.length?bk.noDep[bk.noDep.length-1]:null;
+  if(d&&d.t>lim){var c=ogCostParts(d,f);out.push(fd(d.t)+': '+f(d.relSum)+' serbest kaldı'+(d.carry<-0.5?', önceki eksik '+f(-d.carry):'')+(d.cost>0.5?', '+f(d.cost)+' kesinti düşüldü'+(c.length?' ('+c.join(', ')+')':''):'')+', '+f(d.amt)+' yattı.'+(d.ok?' Hesap Etsy’nin yatırdığıyla aynı.':''));}
+  if(n&&n.t>lim&&(!d||n.t>d.t))out.push(fd(n.t)+': '+f(n.rel)+' serbest kaldı ama o güne kadar biriken '+f(Math.max(0,n.cost))+' kesinti '+(n.av<0?'daha büyüktü; hiç para yatmadı, eksik sonraki serbest kalan paradan düşülür.':'düşülünce kalan '+f(n.av)+' Etsy’nin en az gönderim sınırının altında kaldı; sonraki ödemeye eklenir.'));
+  return out;}
+
+/* ---------- ödeme sayfası (tarayıcı) ---------- */
+function ogSetAll(){try{var o=JSON.parse(store.get('oh_og')||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return {};}}
+function ogSetGet(st){var o=ogSetAll()[st];return o&&typeof o==='object'?o:{};}
+function ogSetPut(st,v){var o=ogSetAll();if(v&&Object.keys(v).length)o[st]=v;else delete o[st];var k=Object.keys(o);if(k.length>40)k.slice(0,k.length-40).forEach(function(x){delete o[x];});
+  try{if(Object.keys(o).length)store.set('oh_og',JSON.stringify(o));else store.del('oh_og');}catch(e){}}
+function ogUsdK(fx,cur){var u=+(fx&&fx.USD)||0,c=cur==='TRY'?1:+(fx&&fx[cur])||0;return u>0&&c>0?u/c:(cur==='USD'?1:0);}
+/* kayıtlı ayardan ogPlan seçenekleri: reklam bütçesi KDV hariç girilir; KDV oranı Etsy kaydından */
+function ogOpts(st,data,fx,cur){var s=ogSetGet(st),o={};
+  if(s.ads!=null&&s.ads!==''&&isFinite(+s.ads)){var b=Math.max(0,+s.ads),k=s.au==='USD'&&cur!=='USD'?ogUsdK(fx,cur):1,R=ogRates(data,+(data&&data.at)||Date.now());if(k>0)o.ads=ogR2(b*k*(1+(R.vat||0)));}
+  if(s.nw!=null&&s.nw!==''&&isFinite(+s.nw))o.nw=Math.max(0,+s.nw);return o;}
+function ogStoresFor(){if(S.role==='student')return {own:S.stores.slice(0,1),stu:[]};
+  var su=stuStores();return {own:S.stores.filter(function(s){return !su.has(s);}),stu:S.stores.filter(function(s){return su.has(s);})};}
+async function ogLoad(list){await Promise.all(list.map(function(st){return fxLoad(st).catch(function(){return null;});}));
+  var fx=await getFx(),out=[];
+  list.forEach(function(st){var F=S.fin[st],sn=F&&F.snapshot,data=sn&&sn.data;if(!data)return;
+    var cur=fxCurOf(data),d2=Object.assign({},data,{at:+data.at||(sn.savedAt?Date.parse(sn.savedAt):0)});
+    var plan=null;try{plan=ogPlan(d2,ogOpts(st,d2,fx,cur));}catch(e){plan=null;}
+    if(plan)out.push({store:st,cur:cur,k:cur==='TRY'?1:(+fx[cur]||1),plan:plan,data:d2,savedAt:sn.savedAt});});
+  return {fx:fx,list:out};}
+function ogF(cur){return function(n){return fxM(n,cur);};}
+function ogFD(t,o){o=o||{};var d=new Date(t),a=new Date();a.setHours(0,0,0,0);var b=new Date(d);b.setHours(0,0,0,0);var df=Math.round((b-a)/864e5);
+  var s=d.toLocaleDateString('tr-TR',o.long?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric',month:'short'});
+  return o.rel===false?s:df===0?'Bugün · '+s:df===1?'Yarın · '+s:s;}
+function ogOrd(st){var m={};(S.orders||[]).forEach(function(o){if(o&&o.etsyOrderId&&o.store===st)m[String(o.etsyOrderId)]=o;});return m;}
+function ogProd(o){if(!o)return 'Order Hub’da kaydı olmayan sipariş';var n=String(o.productName||'').split('\n').map(function(s){return s.trim();}).filter(Boolean);
+  var a=(n[0]||'Ürün').replace(/^\d+\s*[×x]\s*/,'');return ogCut(a,48)+(n.length>1?' + '+(n.length-1)+' ürün':'');}
+function ogPartTxt(p){return p.res?'kalan '+ogPc(p.pc)+' (rezerv)':p.pc>=99?'tamamı':'satışın '+ogPc(p.pc);}
+/* bir mağazanın bir ödeme günündeki dökümü */
+function ogStoreBlock(it,OM,first){var p=it.p,f=ogF(it.cur),h='';
+  var rel=p.rel.slice().sort(function(a,b){return a.sd-b.sd;});
+  rel.slice(0,40).forEach(function(r){var o=OM[r.rid];h+='<li class="p"><b>+'+esc(f(r.amt))+'</b><span>'+esc(new Date(r.sd||r.t).toLocaleDateString('tr-TR',{day:'numeric',month:'short'}))+' siparişi · '+esc(ogProd(o))+' · '+esc(ogPartTxt(r))+'</span></li>';});
+  if(rel.length>40)h+='<li class="p"><b>+'+esc(f(rel.slice(40).reduce(function(s,r){return s+r.amt;},0)))+'</b><span>'+(rel.length-40)+' sipariş daha</span></li>';
+  if(p.carry>0.5)h+='<li class="p"><b>+'+esc(f(p.carry))+'</b><span>Etsy’de zaten çekilebilir duran para</span></li>';
+  if(p.carry<-0.5)h+='<li class="m"><b>−'+esc(f(-p.carry))+'</b><span>Etsy’de birikmiş eksik (önceki ilan ücreti, reklam ve diğer kesintiler)</span></li>';
+  if(p.ads>0.5)h+='<li class="m"><b>−'+esc(f(p.ads))+'</b><span>reklam'+(p.nAds?' · '+p.nAds+' gün':'')+(p.firm===false?' (yeni siparişlerin karşılayamadığı kısım)':'')+'</span></li>';
+  if(p.lst>0.5)h+='<li class="m"><b>−'+esc(f(p.lst))+'</b><span>ilan ücreti · ~'+Math.max(1,Math.round(p.nLst))+' ilan (yeni ilan ve satılan ilanın yenilenmesi)</span></li>';
+  h+='<li class="t"><b>~'+esc(f(p.amt))+'</b><span>yatar</span></li>';
+  return '<div class="og-s"><div class="og-sh"><span>'+esc(it.store)+'</span><span>~'+esc(f(p.amt))+'</span></div><ul class="og-l">'+h+'</ul></div>';}
+function ogRowSub(g){var ids={},c=0;g.items.forEach(function(it){it.p.rel.forEach(function(r){ids[it.store+'|'+(r.rid||r.sd)]=1;});c+=it.p.cost+Math.max(0,-it.p.carry);});
+  var n=Object.keys(ids).length,st=g.items.map(function(it){return it.store;});
+  return (g.items.length>1||S.role==='admin'?st.join(' · ')+' · ':'')+(n?n+' sipariş':'Etsy’de duran bakiye')+(c>0.5?' · kesintiler düşüldü':'');}
+function ogTot(g){var cs={};g.items.forEach(function(it){cs[it.cur]=1;});var k=Object.keys(cs);
+  if(k.length===1){var s=0;g.items.forEach(function(it){s+=it.p.amt;});return fxM(s,k[0]);}return tl(g.tot);}
+/* toplamlar: mağazalar tek para birimindeyse o birim, değilse ₺ karşılığı */
+function ogNorm(L,fx){var cs={};L.forEach(function(s){if(!s.plan.paused)cs[s.cur]=1;});var k=Object.keys(cs),one=k.length<=1?(k[0]||'TRY'):null;
+  L.forEach(function(s){s.k=one?1:(s.cur==='TRY'?1:(+(fx&&fx[s.cur])||1));});return one?function(n){return fxM(n,one);}:function(n){return tl(n);};}
+function ogHist(L){var rows=[],ok=0,all=0;L.forEach(function(s){var f=ogF(s.cur);s.plan.bk.deps.slice(-6).forEach(function(d){all++;if(d.ok)ok++;
+  rows.push({t:d.t,h:'<li><b>'+esc(ogFD(d.t,{rel:false}))+'</b>'+(L.length>1?' · '+esc(s.store):'')+' · yatan <b>'+esc(f(d.amt))+'</b> · serbest kalan '+esc(f(d.relSum))+(d.cost>0.5?', kesinti '+esc(f(d.cost)):'')+(d.carry<-0.5?', önceki eksik '+esc(f(-d.carry)):'')+' · '+(d.ok?'<span class="og-ok">hesap tuttu ✓</span>':'<span class="og-no">hesap '+esc(f(d.model))+'</span>')+'</li>'});});});
+  rows.sort(function(a,b){return b.t-a.t;});return {ok:ok,all:all,html:rows.slice(0,8).map(function(r){return r.h;}).join('')};}
+function ogSetCard(s,fx){var st=s.store,cur=s.cur,R=s.plan.R,set=ogSetGet(st),f=ogF(cur),sym=FXSYM[cur]||cur,uk=ogUsdK(fx,cur);
+  var defU=uk>0&&cur!=='USD'?R.ads/(1+(R.vat||0))/uk:R.ads/(1+(R.vat||0)),au=set.au||(cur==='USD'?cur:'USD');
+  var adsV=set.ads!=null&&set.ads!==''?set.ads:'',nwV=set.nw!=null&&set.nw!==''?set.nw:'';
+  var ph=au==='USD'?(defU?Math.round(defU*100)/100:0):(R.ads?Math.round(R.ads/(1+(R.vat||0))):0);
+  return '<details class="card og-set"><summary><b>⚙️ Kesinti ayarı</b> <span class="hint">reklam ~'+esc(f(s.plan.ads))+'/gün · ilan ücreti ~'+esc(f(s.plan.lst))+'/gün</span></summary>'
+   +'<div class="og-f"><label for="og_ads">Günlük reklam bütçesi</label><span class="og-u"><input id="og_ads" type="number" min="0" step="0.01" inputmode="decimal" data-c="ogAds" data-s="'+esc(st)+'" value="'+esc(adsV)+'" placeholder="'+esc(String(ph).replace('.',','))+'">'
+   +'<select data-c="ogAu" data-s="'+esc(st)+'" aria-label="Para birimi">'+(cur==='USD'?'<option value="USD" selected>$</option>':'<option value="USD" '+(au==='USD'?'selected':'')+'>$</option><option value="LOC" '+(au!=='USD'?'selected':'')+'>'+esc(sym)+'</option>')+'</select></span>'
+   +'<span class="hint">KDV hariç, Etsy Ads’te yazan bütçe. '+(R.vat?'KDV (%'+Math.round(R.vat*100)+') ile ':'')+'günde ~'+esc(f(s.plan.ads))+' kesilir.'+(R.adsOn?' Etsy kaydı: son günlerde ~'+esc(f(R.ads))+'/gün.':' Etsy kaydında son 2 günde reklam yok.')+'</span></div>'
+   +'<div class="og-f"><label for="og_nw">Günde yeni ilan</label><input id="og_nw" type="number" min="0" step="1" inputmode="numeric" data-c="ogNw" data-s="'+esc(st)+'" value="'+esc(nwV)+'" placeholder="'+esc(String(Math.round(R.nw*10)/10).replace('.',','))+'">'
+   +'<span class="hint">'+(R.fee?'Her ilan ~'+esc(String(R.fee.toFixed(2)).replace('.',','))+' '+esc(sym)+' (KDV dahil). ':'Etsy kaydında henüz ilan ücreti yok. ')+'Satılan ilan yenilenince de 1 ilan ücreti kesilir (son 7 günde günde ~'+esc(String(R.ren).replace('.',','))+').</span></div>'
+   +'<div class="kv"><button type="button" class="sm ghost" data-a="ogReset" data-s="'+esc(st)+'">Etsy kaydına dön</button><span class="hint">Ayar yalnız bu cihazda tutulur.</span></div></details>';}
+function ogHowCard(L){var s=L.length===1?L[0]:null,R=s?s.plan.R:null,res=s&&s.plan.pend?Math.round(s.plan.resv/s.plan.pend*100):0,min=s?s.plan.min:50,cur=s?s.cur:'TRY';
+  return '<details class="card"><summary><b>Nasıl hesaplanıyor?</b></summary><ul class="og-why">'
+   +'<li>Etsy her satışın parasını önce bekletir. '+(s&&R&&R.lag?'Bu mağazada bekleyen paranın '+(res?ogPc(100-res)+' ':'')+'satıştan ~'+R.lag+' gün sonra sabah 08:00’de'+(res&&R.rlag?', kalan '+ogPc(res)+' (rezerv) ~'+R.rlag+' gün sonra':'')+' serbest kalıyor.':'Tarihler Etsy’nin her sipariş için verdiği “Pending until / In reserve until” bilgisinden.')+'</li>'
+   +'<li>İlan ücreti (her yeni ilanda ve satılan ilan yenilenince), Etsy Ads, iade ve kargo etiketi gibi kesintiler o anki bakiyeden düşer. Bakiye eksiye inerse önce serbest kalan sipariş parasından kapatılır; kalan yatar.</li>'
+   +'<li>Etsy ödeme gününde çekilebilir bakiyenin tamamını gönderir'+(s?' ('+esc(ogSchedText(s.plan.kind))+(min?', en az '+esc(fxM(min,cur)):'')+')':'')+'. Bankana geçmesi 2–3 gün sürebilir.</li>'
+   +'<li>Liste yalnız bugüne kadar gelen siparişleri içerir. Yeni siparişlerin parası ~'+(R&&R.lag?R.lag:13)+' gün sonra serbest kalmaya başlar; o günden sonra reklam ve ilan ücretinin o paradan düşeceği varsayılır.</li>'
+   +'<li>Hesaba girmeyenler: yeni siparişler (tutarı artırır), iade, kargo etiketi, Etsy Plus gibi ek ücretler, resmî tatiller. Ay sonunda bakiye eksideyse Etsy farkı kartından çeker.</li></ul></details>';}
+VIEW.odeme=async function(){if(S.role!=='admin'&&S.role!=='student')return '';
+  var SL=ogStoresFor(),sel=S.role==='student'?(SL.own[0]||''):(S.ogStore||'*');
+  if(S.role==='admin'&&sel!=='*'&&SL.own.indexOf(sel)<0&&SL.stu.indexOf(sel)<0)sel=S.ogStore='*';
+  var names=S.role==='student'?SL.own:(sel==='*'?SL.own:[sel]);
+  var upd='<button class="pri" data-a="finupd">'+ic('refresh')+' Etsy’den güncelle</button>';
+  var head=vhead(S.role==='student'?'Mağazam':'💸 Ödeme günleri','Hangi gün ne kadar yatacak ve o paraya hangi siparişler giriyor. Etsy önce ilan ücretini ve reklamı düşer, kalanı gönderir.',upd)+subtabsHTML();
+  var chips='';if(S.role==='admin'){chips='<div class="chips">'+['*'].concat(SL.own).map(function(s){return '<button class="'+(sel===s?'on':'')+'" data-a="ogStore" data-s="'+esc(s)+'">'+(s==='*'?'Hepsi':esc(s))+'</button>';}).join('')+'</div>';
+    if(SL.stu.length)chips+='<div class="tool"><select data-c="ogStu" aria-label="Öğrenci mağazası"><option value="">Öğrenci mağazası…</option>'+SL.stu.map(function(s){return '<option '+(sel===s?'selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select></div>';}
+  if(!names.length)return head+chips+emptyBox('chart','Mağaza yok','Önce mağazanı bağla.');
+  var D=await ogLoad(names),L=D.list,fx=D.fx;
+  if(!L.length)return head+chips+emptyBox('chart','Finans verisi yok',S.role==='student'?'Etsy’de Shop Manager’ı aç ve senkron yer imine bas. Sipariş senkronuyla birlikte ödeme bilgin de buraya gelir.':'Etsy’de mağazanın Shop Manager sayfasını aç ve senkron yer imine bas.',S.role==='student'?'':'<button data-a="sync">'+ic('refresh')+' Senkron kurulumu</button>');
+  var now=Date.now(),act=L.filter(function(s){return !s.plan.paused;}),F=ogNorm(L,fx),G=ogGroup(L,now),t0=new Date();t0.setHours(0,0,0,0);var from=t0.getTime();
+  var nx=G[0],s7=ogSum(G,from,7),s30=ogSum(G,from,30),pend=0,avl=0,resv=0;act.forEach(function(s){pend+=s.plan.pend*s.k;resv+=s.plan.resv*s.k;avl+=Math.max(0,s.plan.a0)*s.k;});
+  var warn='';L.forEach(function(s){var age=(now-s.plan.at)/36e5;
+    if(s.plan.paused)warn+='<div class="box note" style="margin-bottom:12px"><b>'+esc(s.store)+':</b> Etsy '+(s.plan.bk.anchor?esc(new Date(s.plan.bk.anchor).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}))+'’dan beri':'hiç')+' ödeme göndermiyor; çekilebilir '+esc(fxM(Math.max(0,s.plan.a0),s.cur))+' bekliyor. Hesap askıda olabilir ya da banka bilgisi eksik olabilir (Finances › Payment settings). Bu mağaza toplamlara katılmadı.</div>';
+    else if(age>20)warn+='<div class="box note" style="margin-bottom:12px"><b>'+esc(s.store)+':</b> Etsy verisi '+(age<48?Math.round(age)+' saat':Math.round(age/24)+' gün')+' önce alındı; o günden beri yatanlar ve yeni siparişler burada yok. Doğru liste için Etsy’den güncelle.</div>';});
+  var top='<div class="og-top"><div class="og-next'+(nx?'':' off')+'"><span class="l">Sıradaki ödeme</span>'
+    +(nx?'<div class="v">~'+esc(ogTot(nx))+'</div><div class="d">'+esc(ogFD(nx.t,{long:true}))+'</div><small>'+esc(nx.items.map(function(it){return it.store;}).join(' · '))+' · Etsy ~15:00’te gönderir, bankana 2–3 günde geçer</small>'
+      :'<div class="v">—</div><small>'+(act.length?'Bekleyen sipariş parası kesintileri karşılamıyor ya da bekleyen sipariş yok.':'Ödeme gönderilmiyor.')+'</small>')+'</div>'
+    +'<div class="og-k"><span class="l">7 gün içinde</span><div class="v">~'+esc(F(s7))+'</div><small>kesintiler düşülmüş</small></div>'
+    +'<div class="og-k"><span class="l">30 gün içinde</span><div class="v">~'+esc(F(s30))+'</div><small>bugüne kadarki siparişlerden</small></div>'
+    +'<div class="og-k"><span class="l">Etsy’de bekleyen</span><div class="v">'+esc(F(pend))+'</div><small>'+(resv>0.5?esc(F(resv))+' rezervde · ':'')+'çekilebilir '+esc(F(avl))+'</small></div></div>';
+  var OMs={};L.forEach(function(s){OMs[s.store]=ogOrd(s.store);});
+  var lim=S.ogMore?G.length:Math.min(G.length,12),rows='',prevFirm=true;
+  G.slice(0,lim).forEach(function(g,ix){var isFirm=g.items.every(function(it){return it.p.firm!==false;});
+    if(prevFirm&&!isFirm&&ix>0)rows+='<div class="og-gap">Bundan sonrası: bugüne kadarki siparişlerin kalan parası. Arada yeni siparişlerin parası da serbest kalacak; reklam ve ilan ücretinin o paradan düşeceği varsayıldı.</div>';prevFirm=isFirm;
+    rows+='<details class="og-row'+(ix===0?' now':'')+'"><summary><span class="og-d"><b>'+esc(ogFD(g.t))+'</b><small>'+esc(ogRowSub(g))+'</small></span><span class="og-a">~'+esc(ogTot(g))+'</span><span class="og-c">'+ic('right')+'</span></summary><div class="og-b">'
+      +g.items.map(function(it,j){return ogStoreBlock(it,OMs[it.store]||{},j===0);}).join('')+'</div></details>';});
+  if(G.length>lim)rows+='<div class="kv"><button type="button" class="sm" data-a="ogMore">'+(G.length-lim)+' ödeme günü daha</button></div>';
+  if(!G.length)rows='<div class="hint">Önümüzde ödeme günü yok.</div>';
+  var tail='';act.forEach(function(s){var f=ogF(s.cur);if(s.plan.rest<-0.5)tail+='<div class="og-gap">'+esc(s.store)+': listedeki son ödemeden sonra '+esc(f(-s.plan.rest))+' kesinti kalıyor; yeni siparişlerin parasından düşülür.</div>';});
+  var why=[];L.forEach(function(s){if(s.plan.paused)return;ogWhy(s.plan.bk,ogF(s.cur),function(t){return ogFD(t,{rel:false});}).forEach(function(x){why.push((L.length>1?s.store+' · ':'')+x);});});
+  var H=ogHist(L);
+  var whyCard='<div class="card"><h3>Neden eski takvim tutmadı?</h3><p class="hint" style="color:var(--ink-2)">Eski takvim yalnız serbest kalan satış parasını gösteriyordu. Etsy ise o güne kadar biriken ilan ücretini, reklamı ve diğer kesintileri önce bu paradan düşüyor, kalanı yatırıyor. Bu sayfa kesintileri de hesaba katıyor.</p>'
+    +(why.length?'<ul class="og-why">'+why.slice(0,4).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')
+    +(H.all?'<details style="margin-top:10px"><summary><b>Geçmiş ödemeler</b> · <span class="og-ok">'+H.ok+'/'+H.all+' hesap tuttu</span></summary><ul class="og-hist">'+H.html+'</ul></details>':'')+'</div>';
+  var setCard=L.length===1&&!L[0].plan.paused?ogSetCard(L[0],fx):(S.role==='admin'&&sel==='*'&&act.length?'<p class="hint" style="margin:0 0 12px">Kesinti ayarı (reklam bütçesi, günde yeni ilan) için üstten bir mağaza seç.</p>':'');
+  return head+chips+warn+top+'<div class="card" style="margin-bottom:var(--s4)"><h3>Ödeme günleri <span class="hint">dokun, o güne giren siparişler ve kesintiler açılsın</span></h3><div class="og-list">'+rows+'</div>'+tail+'</div>'
+    +setCard+whyCard+ogHowCard(L);};
+ACT.ogStore=function(x){S.ogStore=(x&&x.dataset&&x.dataset.s)||'*';S.ogMore=false;render();};
+CHG.ogStu=function(x){if(S.role!=='admin'||!x)return;S.ogStore=x.value||'*';S.ogMore=false;render();};
+ACT.ogMore=function(){S.ogMore=true;render();};
+CHG.ogAds=function(x){if(!x)return;var st=x.dataset.s,s=ogSetGet(st),v=String(x.value||'').replace(',','.').trim();if(v===''){delete s.ads;}else if(isFinite(+v)&&+v>=0&&+v<1e6){s.ads=Math.round(+v*100)/100;}else return;
+  var u=document.querySelector('select[data-c="ogAu"][data-s="'+(window.CSS&&CSS.escape?CSS.escape(st):st)+'"]');if(u)s.au=u.value==='USD'?'USD':'LOC';ogSetPut(st,s);render();};
+CHG.ogAu=function(x){if(!x)return;var st=x.dataset.s,s=ogSetGet(st);s.au=x.value==='USD'?'USD':'LOC';ogSetPut(st,s);render();};
+CHG.ogNw=function(x){if(!x)return;var st=x.dataset.s,s=ogSetGet(st),v=String(x.value||'').replace(',','.').trim();if(v==='')delete s.nw;else if(isFinite(+v)&&+v>=0&&+v<10000)s.nw=Math.round(+v*10)/10;else return;ogSetPut(st,s);render();};
+ACT.ogReset=function(x){var st=x&&x.dataset&&x.dataset.s;if(!st)return;ogSetPut(st,null);render();toast('Etsy kaydındaki değerlere dönüldü');};
+/* Finans sayfasındaki eski "Gün gün ödeme takvimi" yerine (yama.json) */
+function ogMini(data,sname,cur){try{if(!data)return '';var fx=S.fx||{USD:50.5,TRY:1},d2=Object.assign({},data,{at:+data.at||Date.now()}),P=ogPlan(d2,ogOpts(sname,d2,fx,cur)),f=ogF(cur);
+  var nx=P.pay.filter(function(p){return !p.past;})[0];
+  return '<div class="og-mini">'+(P.paused?'<span>Etsy bu mağazaya şu an ödeme göndermiyor.</span>':nx?'<span>💸 Sıradaki ödeme: <b>'+esc(ogFD(nx.t))+' · ~'+esc(f(nx.amt))+'</b> <span class="hint">(ilan ücreti ve reklam düşülmüş)</span></span>':'<span>💸 Bekleyen para kesintileri karşılamıyor; yakında ödeme yok.</span>')
+    +'<button type="button" class="sm" data-v="odeme">Ödeme günleri ›</button></div>';}catch(e){return '';}}
+/* Finans sayfası: önümüzdeki N günde yatacak tutar (kesintiler düşülmüş); hesap kurulamazsa null ve eski "serbest kalacak" tutarı gösterilir */
+function ogNet(data,sname,cur,days){try{if(!data)return null;var fx=S.fx||{USD:50.5,TRY:1},d2=Object.assign({},data,{at:+data.at||Date.now()}),P=ogPlan(d2,ogOpts(sname,d2,fx,cur));if(P.paused)return 0;
+  var t0=new Date();t0.setHours(0,0,0,0);var to=t0.getTime()+days*OG_DAY;return ogR2(P.pay.filter(function(p){return !p.past&&p.t<to;}).reduce(function(s,p){return s+p.amt;},0));}catch(e){return null;}}
+function ogNetTxt(data,sname,cur,f,old){var v=ogNet(data,sname,cur,14);return v==null?'14 günde serbest '+f(old):'14 günde yatacak ~'+f(v);}
+function ogNetKpi(data,sname,cur,f,old,pend){var v=ogNet(data,sname,cur,14);
+  return '<div class="fx-k" style="min-height:0"><span class="l">'+(v==null?'14 günde serbest':'14 günde yatacak')+'</span><span class="v">'+(v==null?f(old):'~'+f(v))+'</span><small>'+(v==null?'':'kesintiler düşülmüş · ')+'Etsy’de bekleyen '+f(pend)+'</small></div>';}
+/* yönetici ana sayfası: sıradaki ödeme günleri */
+function ogHomeCard(){if(S.role!=='admin')return '';var c=S._ogHome;
+  return '<div class="card og-home" id="og_home"><h3>💸 Sıradaki Etsy ödemeleri</h3>'+(c&&c.html?c.html:'<div class="hint">Hesaplanıyor…</div>')+'</div>';}
+async function ogHomeFill(){if(S.role!=='admin')return;var el=document.getElementById('og_home');if(!el)return;var c=S._ogHome;
+  if(c&&Date.now()-c.at<5*60e3&&c.html){return;}
+  if(S._ogHomeBusy)return;S._ogHomeBusy=1;
+  try{var SL=ogStoresFor(),D=await ogLoad(SL.own),L=D.list,now=Date.now(),html;ogNorm(L,D.fx);var G=ogGroup(L,now);
+    if(!L.length)html='<div class="hint">Finans verisi yok: Etsy sekmesinde senkron yer imine bas.</div>';
+    else html='<div class="og-hl">'+(G.length?G.slice(0,3).map(function(g){return '<div class="og-hr"><span><b>'+esc(ogFD(g.t))+'</b><small>'+esc(g.items.map(function(it){return it.store;}).join(' · '))+'</small></span><b>~'+esc(ogTot(g))+'</b></div>';}).join(''):'<div class="hint">Yakında ödeme günü yok.</div>')+'</div>'
+      +(L.some(function(s){return s.plan.paused;})?'<div class="hint" style="margin-bottom:8px">'+esc(L.filter(function(s){return s.plan.paused;}).map(function(s){return s.store;}).join(', '))+': Etsy ödeme göndermiyor.</div>':'')
+      +'<button type="button" class="sm" data-v="odeme">Ödeme günleri ›</button>';
+    S._ogHome={at:Date.now(),html:html};var el2=document.getElementById('og_home');if(el2&&S.view==='home')el2.innerHTML='<h3>💸 Sıradaki Etsy ödemeleri</h3>'+html;}
+  catch(e){}finally{S._ogHomeBusy=0;}}
+var __ogAH=adminHome;adminHome=function(){var h=__ogAH.apply(this,arguments);try{var c=ogHomeCard();if(c&&typeof h==='string'&&h.indexOf('<div class="card"><h3>Kısayollar</h3>')>=0)h=h.replace('<div class="card"><h3>Kısayollar</h3>',c+'<div class="card"><h3>Kısayollar</h3>');}catch(e){}return h;};
+var __ogAF=AFTER.home;AFTER.home=function(){if(__ogAF){try{__ogAF.apply(this,arguments);}catch(e){}}try{ogHomeFill();}catch(e){}};
+/* finans verisi yenilenince ana sayfa özeti de yenilensin */
+window.addEventListener('message',function(e){var d=e&&e.data;if(d&&d.type==='oh-finance')S._ogHome=null;});
+
+/* ---------- menü, arama, harita, robot, yenilikler ---------- */
+try{if(!STU_VIEWS.includes('odeme'))STU_VIEWS.push('odeme');}catch(e){}
+var __ogVV=validView;validView=function(v){if(v==='odeme')return S.role==='admin'||S.role==='student';return __ogVV.apply(this,arguments);};
+var __ogSO=spaceOf;spaceOf=function(v){if(v==='odeme'){if(S.role==='student')return 'shop';if(S.role==='admin')return 'finance';}return __ogSO.apply(this,arguments);};
+var __ogST=subTabs;subTabs=function(sp){var r=__ogST.apply(this,arguments);
+  try{var a=(sp==='finance'&&S.role==='admin')?'finance':(sp==='shop'&&S.role==='student')?'sFin':'';
+    if(a&&!r.some(function(x){return x[0]==='odeme';})){var i=r.map(function(x){return x[0];}).indexOf(a),t=['odeme','💸 Ödeme günleri'];r=i>=0?r.slice(0,i+1).concat([t],r.slice(i+1)):r.concat([t]);}}catch(e){}
+  return r;};
+var __ogPP=palPages;palPages=function(){var r=__ogPP.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')r.push({k:'page',ic:ic('chart'),label:'Ödeme günleri (Etsy hangi gün ne kadar yatıracak, hangi siparişler, ilan ücreti ve reklam kesintisi)',
+  kw:'odeme odeme gunu odeme takvimi para yatacak yatmadi deposit payout bakiye bekleyen rezerv reserve ilan ucreti reklam kesinti nakit banka',run:function(){goView('odeme');}});}catch(e){}return r;};
+var __ogHR=hrItems;hrItems=function(){var L=__ogHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Para'&&Array.isArray(x[1]);})[0]||L[0];
+  if(g&&Array.isArray(g[1]))g[1].push(['💸','Ödeme günleri','Etsy hangi gün ne kadar yatıracak ve o paraya hangi siparişler giriyor; ilan ücreti ve günlük reklam en yakın ödemeden düşülerek hesaplanır.',function(){goView('odeme');},'odeme para yatacak takvim deposit']);}}catch(e){}return L;};
+if(typeof rbSug==='function'){var __ogRS=rbSug;rbSug=function(){var L=__ogRS.apply(this,arguments);try{if(S.view==='odeme'){var q='Etsy ödememden neden ilan ücreti ve reklam düşülüyor?';L=[q].concat(L.filter(function(x){return x!==q;})).slice(0,4);}}catch(e){}return L;};}
+try{OH_NEWS.push([78,'💸','Ödeme günleri','Etsy hangi gün ne kadar yatıracak: her ödeme gününe giren siparişler ve o güne kadar düşülecek ilan ücreti ile reklam tek listede. Eski takvim kesintileri düşmediği için fazla gösteriyordu; yeni hesap geçmiş ödemelerle sağlandı. Yöneticide Finans › Ödeme günleri, öğrencide Mağazam › Ödeme günleri.','odeme']);}catch(e){}
 </script>
 </body>
 </html>
