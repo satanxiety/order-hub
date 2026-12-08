@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-xcaba/4CSZ/dDxxkNWa/MJwSbWg7EmJ+i6rIBtfWXQ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-ZgS6/0DDI6eYxQ1RWKwqbs3s15NE9MdxuOBM34C0AD0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -18477,6 +18477,62 @@ var __bkPP=palPages;palPages=function(){var r=__bkPP.apply(this,arguments);try{i
 var __bkHR=hrItems;hrItems=function(){var L=__bkHR.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Para'&&Array.isArray(x[1]);})[0]||L[0];
   if(g&&Array.isArray(g[1]))g[1].push(['🏦','Banka eşleştirme','Etsy’nin yatırdığı her ödeme bankana geldi mi: internet şubesinden hesap hareketlerini kopyalayıp Muhasebe sayfasına yapıştır, tutar ve tarihle eşleşsin.',function(){goView('muhasebe');},'banka eslestir dokum ekstre hesap hareketleri mutabakat']);}}catch(e){}return L;};
 try{OH_NEWS.push([99,'🏦','Banka dökümüyle eşleştir','Muhasebe sayfasında Etsy’nin gönderdiği her ödemenin bankana gelip gelmediğini kontrol et: internet şubesinden hesap hareketlerini kopyalayıp yapıştır. Tutar ve tarihle eşleşir; gelmeyenler ayrı görünür, muhasebe CSV’sine “Bankada görüldü” sütunu eklenir. Metin tarayıcıdan çıkmaz, kaydedilmez.','muhasebe']);}catch(e){}
+/* ================= v100 (08.12.2026): 📱 Telefonda rahat: taşmalar, küçük dokunma hedefleri, ekran okuyucu adları ================= */
+/* Araştırma (not 40): bütün sayfalar 360 ve 320 px genişlikte tarandı (md/ilerleme/hub/telefon_denetimi.js).
+   - Yatay taşma: Kargo maliyetleri'nde mağaza seçicisi en uzun seçeneği kadar genişliyordu (360 px'te 77, 320 px'te 117 px taşma);
+     Ne nerede? kart ızgarası en az 300 px istiyordu (320 px'te 6 px).
+   - 24 px'ten küçük 71 dokunma hedefi (WCAG 2.2, 2.5.8): Pinterest seçim kutuları (20 px), açılır bölüm başlıkları (~18 px).
+   - Telefonda küçük düğmeler 28-32 px, normal düğmeler 40 px; Apple 44 pt, Material 48 dp öneriyor. Alanlar zaten 48 px.
+   - Ekran okuyucuya adı olmayan 25 açılır liste ve alan (yalnız "açılır liste" okunur); 26 alanın adı yalnız placeholder.
+   1) Taşmalar düzeldi. 2) Telefonda (760 px altı) düğmeler en az 44 px, küçük ve hap düğmeler 36 px; açılır bölüm başlıkları ve
+      takip bağlantıları daha yüksek; Pinterest seçim kutusu 24 px. Masaüstü görünüm aynı kaldı (yalnız başlıklar 24 px'e çıktı).
+   3) Adı olmayan alanlara görünmez ad (aria-label: mağaza, ay, dönem, ürün…); her çizimden sonra kendiliğinden. Sunucu değişmedi. */
+(function(){var st=document.createElement('style');st.textContent=`
+.km-bar select{max-width:100%}
+.hr-list{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.pn-row input[type=checkbox]{width:24px;height:24px}
+.trk{min-height:24px}
+details summary{padding-block:5px}
+@media(max-width:760px){
+  button{min-height:44px}
+  button.sm{min-height:36px}
+  .kg-btn a,.kg-btn button,.pn-row .kg-btn a,.pn-row .kg-btn button,.km-seg button,.ls-copy button,.ck-row button,.bb-chips button,.oy-item button,.tk-it .kv button,.tk-it .kv a,.badge button{min-height:36px}
+  .kg-rule button,.kg-sync button,.et-tags button,.oh-net button,.rb-sug button,.rb-why button,.hn-acts .sm,.dn-acts .sm,.oz-list .sm{min-height:36px}
+  .seg button{min-height:40px}
+  .kure-ctl button{min-width:44px}
+  .wr-tk{width:36px;height:36px;min-width:36px;min-height:36px}
+  .trk{min-height:36px}
+  details summary{padding-block:9px}
+}
+`;document.head.appendChild(st);})();
+
+/* ---------- v100 ekran okuyucu adları (saf) ---------- */
+var A11Y_C={store:'Mağaza',kstore:'Mağaza',finstore:'Mağaza',atlasstore:'Mağaza',kgstore:'Mağaza',dscstore:'Mağaza',kmstore:'Mağaza',
+  labv:'Ürün',kmcp:'Ürün',kmprofc:'Kargo ülkesi',ptmonth:'Ay',pnsrc:'Ürün listesi',pndays:'Dönem',dslim:'Maliyet uyarı eşiği, yüzde',
+  ktarget:'Aylık net kâr hedefi',opsq:'Sipariş numarasıyla zaman çizelgesi ara'};
+var A11Y_ID={tpl_t:'Mesaj metni'},A11Y_BB={base:'normal indirim yüzdesi',bb:'buybox indirim yüzdesi',offer:'teklif indirim yüzdesi'};
+var A11Y_Q='select:not([aria-label]),textarea:not([aria-label]),input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([aria-label]),.nset input[type=checkbox]:not([aria-label])';
+/* öğenin ekran okuyucu adı var mı: aria-label, aria-labelledby, title, label[for] ya da metinli bir label içinde olmak */
+function a11yHas(e,doc){var g=function(k){return String(e.getAttribute(k)||'').trim();};
+  if(g('aria-label')||g('aria-labelledby')||g('title'))return true;
+  if(e.id&&doc){try{if(doc.querySelector('label[for="'+String(e.id).replace(/["\\]/g,'')+'"]'))return true;}catch(x){}}
+  var L=e.closest?e.closest('label'):null;return !!(L&&String(L.textContent||'').trim());}
+/* verilecek ad: önce kimlik ve data-c eşlemesi, buybox satırında mağaza + sütun, yoksa placeholder.
+   Ayarlar'daki anahtar satırları (.nset): satırın kalın başlığı (sayfa dilinde) */
+function a11yLabel(e){var c=e.getAttribute('data-c')||'',l=A11Y_ID[e.id]||A11Y_C[c]||'';
+  if(/^(checkbox|radio)$/i.test(e.getAttribute('type')||'')){var row=e.closest?e.closest('.nset'):null,b=row&&row.querySelector('b,strong');return b?String(b.textContent||'').trim().slice(0,80):'';}
+  if(c==='bbst'){var k=A11Y_BB[e.getAttribute('data-k')||''];if(k)l=((e.getAttribute('data-s')||'')+' '+k).trim();}
+  if(!l)l=String(e.getAttribute('placeholder')||'').trim();
+  return l.slice(0,80);}
+function a11yFix(root,doc){var n=0;if(!root||!root.querySelectorAll)return 0;doc=doc||(typeof document!=='undefined'?document:null);
+  Array.prototype.forEach.call(root.querySelectorAll(A11Y_Q),function(e){if(a11yHas(e,doc))return;var l=a11yLabel(e);if(l){e.setAttribute('aria-label',l);n++;}});return n;}
+
+/* ---------- v100 tarayıcı: her DOM değişiminin hemen ardından (çizimden önce; arka plandaki sekmede de) ----------
+   Yalnız childList izlenir; aria-label yazmak yeni bir değişim sayılmaz, döngü olmaz. Adı olanlar seçiciye girmez, tarama ucuzdur. */
+(function(){if(typeof MutationObserver!=='function'||typeof document==='undefined'||!document.body)return;var busy=false;
+  var run=function(){if(busy)return;busy=true;try{a11yFix(document.body,document);}catch(e){}busy=false;};
+  try{new MutationObserver(run).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  run();})();
 </script>
 </body>
 </html>
