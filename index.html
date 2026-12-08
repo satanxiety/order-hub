@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-zcY4igQUSe2jI+0r8zs/bCjhv963oGaXD4EzFBE9+UY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-XgP1F09tFDN5NDilUFfv6euHr5iFnkY6s80xRxYt594='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -15457,6 +15457,174 @@ var __ogPP3=palPages;palPages=function(){var r=__ogPP3.apply(this,arguments);
   try{r.forEach(function(x){if(x&&x.k==='page'&&/^Ödeme günleri/.test(String(x.label||''))&&String(x.kw||'').indexOf('alt sinir')<0)x.kw=String(x.kw||'')+' alt sinir 600 neden yatmadi bugun odeme yok odeme ucreti 42 deposit fee tatil yilbasi noel is gunu';});}catch(e){}return r;};
 if(typeof rbSug==='function'){var __ogRS3=rbSug;rbSug=function(){var L=__ogRS3.apply(this,arguments);try{if(S.view==='odeme'&&Array.isArray(L)){var q='Etsy bugün neden ödeme göndermedi?';if(L.indexOf(q)<0)L=[q].concat(L).slice(0,4);}}catch(e){}return L;};}
 try{OH_NEWS.push([80,'📏','Ödeme günleri Etsy’nin kurallarıyla','Günlük ödemede Etsy, çekilebilir bakiye 600 ₺’den azsa o gün göndermiyor; para birikip sonraki güne ekleniyor. Haftalık, iki haftalık ve aylık planda 600 ₺ altı ödemeden 42 ₺ ücret kesiliyor, 1 Ocak’taki ödeme sonraki iş gününe kayıyor. Ödeme günleri artık bunları hesaba katıyor ve “bugün ödeme yok” diye açıklıyor.','odeme']);}catch(e){}
+/* ================= v81 (08.12.2026): 🎯 Tahmin karnesi ================= */
+/* Kullanıcının asıl şikâyeti: "yatacak dediği gün o kadar yatmadı". v78–v80 hesabı düzeltti; bu sürüm hesabın ne kadar tuttuğunu
+   ölçüp sayfada gösteriyor. Araştırma 21 (md/ilerleme/hub/arastirma/21-tahmin-karnesi.md):
+   - Son 30 gündeki her ödeme gününe bir gün önceki veriyle (önceki gün 13:00 UTC = 16:00 TR) bakılır: defterin o ana kadarki satırları,
+     o anda gerçekten serbest kalmış ve hâlâ bekleyen para parçaları. Bugünkü hesap (v80 kurallarıyla) bu veriyle çalıştırılır, o günün
+     tahmini Etsy'nin gerçekten yatırdığıyla karşılaştırılır. Ayrı kayıt tutmaya gerek yok: defter yeterli, öğrenci mağazasında da hemen çalışır.
+   - Fark çıkan günde aradaki gerçek hareketler (reklam, ilan ücreti, iade, serbest kalan para) hesabın varsaydıklarıyla karşılaştırılır,
+     en büyük iki sebep yazılır. Bakiye ödemeye yettiği hâlde Etsy'nin göndermediği gün ayrı sayılır (hesabın hatası değil).
+   - Canlı veriyle (08.12): 7 ödeme tahmininin 4'ü %5'ten az farkla tuttu (MiniBoutique 7 Ara: tahmin 3.900, yatan 3.954). Büyük farklar
+     Novelle'de reklam bütçesinin bir günde ~4 katına çıktığı (9 Kas) ve 27 ilan açılan (13 Kas) günlerde. Ödeme olmayan günlerin hepsi
+     doğru bilindi. 23–25 Kasım'da bakiye vardı ama Etsy göndermedi (Novelle'ye o günden beri ödeme gelmiyor).
+   Sunucu değişmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.og-kr-s{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.og-kr-s>div{background:var(--surface-2);border-radius:var(--r-s);padding:10px 12px;min-width:0}
+.og-kr-s b{display:block;font:800 22px/1.15 var(--font-d);font-variant-numeric:tabular-nums}
+.og-kr-s small{display:block;color:var(--mute);line-height:1.4;margin-top:2px}
+.og-kr-s .ok b{color:var(--green)}.og-kr-s .no b{color:var(--amber)}
+.og-kr p{margin:0 0 8px;line-height:1.5}
+.og-kr-r{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.og-kr-r li{line-height:1.45;overflow-wrap:anywhere}
+.og-kr-r li small{display:block;color:var(--mute);margin-top:2px}
+`;document.head.appendChild(st);})();
+
+/* ---------- v81 tahmin karnesi (saf) ---------- */
+var OG_KH=13*36e5,OG_KN=30;
+/* t0 anında hesabın göreceği veri: defterin t0'a kadarki satırları; satışın para parçası t0'a kadar gerçekten serbest kaldıysa current,
+   kalmadıysa pending (tarihi bugünkü kayıttan). Bakiye defterden yeniden oynatılır; defter mağazanın başına kadar gitmiyorsa aradaki
+   fark (off: Etsy'nin bugünkü bakiyesi − defterin oynatılması) eklenir. */
+function ogAsOf(data,t0,off){var L=(data&&data.ledger)||[],pd=(data&&data.pending)||[],rows=[],pl=[],seen={};
+  var mk=function(x){var P=ogRelParts(x),y={},k;for(k in x)y[k]=x[k];if(!P.length){y.pen=false;return y;}
+    var nr=P.filter(function(p){return !p.res;}),rs=P.filter(function(p){return p.res;});
+    y.ml=P.map(function(p){return {amt:p.amt,res:p.res,st:p.st==='current'&&p.t<=t0?'current':'pending',cap:''};});
+    y.edd=nr.length?nr[0].t/1000:0;y.eed=rs.length?rs[0].t/1000:0;
+    y.pen=y.ml.some(function(m){return m.st==='pending';});return y;};
+  L.forEach(function(x){if(!x)return;var t=ogT(x.d);if(!(t>0)||t>t0)return;
+    if(x.cat!=='sale'){rows.push(x);return;}
+    var y=mk(x);rows.push(y);seen[String(x.rid||'')+'|'+x.d]=1;if(y.pen)pl.push(y);});
+  pd.forEach(function(x){if(!x||(x.cat&&x.cat!=='sale'))return;var t=ogT(x.d);if(!(t>0)||t>t0)return;
+    var key=String(x.rid||'')+'|'+x.d;if(seen[key])return;seen[key]=1;var y=mk(x);if(y.pen)pl.push(y);});
+  var b=(data&&data.balance)||{},bal={};['schedule','depositMinimum','currency'].forEach(function(k){if(b[k]!=null)bal[k]=b[k];});
+  var out={at:t0,ledger:rows,pending:pl,balance:bal};
+  if(Math.abs(ogNum(off))>0.5){bal.total=ogR2(ogBack(out).end+ogNum(off));bal.pending=0;}
+  return out;}
+/* (t0, t1] arasında gerçekte olanlar: serbest kalan sipariş parası ve kesintiler (yatanlar hariç; parası hiç serbest kalmamış satışın
+   iadesi bakiyeyi değiştirmediği için sayılmaz) */
+function ogWin(data,t0,t1){var L=(data&&data.ledger)||[],no=ogNoMl(L),w={rel:0,ads:0,nAds:0,lst:0,nLst:0,ref:0,oth:0,pay:0};
+  L.forEach(function(x){if(!x)return;
+    if(x.cat==='sale'){ogRelParts(x).forEach(function(p){if(p.st==='current'&&p.t>t0&&p.t<=t1)w.rel+=p.amt;});return;}
+    if(x.cat==='refund'&&x.rid&&no[String(x.rid)])return;
+    var t=ogT(x.d);if(!(t>t0&&t<=t1))return;var k=ogKind(x),v=ogNum(x.net);
+    if(k==='dep')return;if(k==='ads'){w.ads-=v;w.nAds++;}else if(k==='lst'){w.lst-=v;w.nLst++;}
+    else if(k==='ref')w.ref-=v;else if(k==='pay')w.pay+=v;else w.oth-=v;});
+  ['rel','ads','lst','ref','oth','pay'].forEach(function(k){w[k]=ogR2(w[k]);});return w;}
+/* aynı aralıkta hesabın varsaydıkları (ogPlan'daki gün döngüsüyle aynı kural): günlük reklam, ilan ücreti, serbest kalacak parçalar */
+function ogFcWin(P,t1){var at=P.at,d0=ogDay(at),k=P.cost>0?P.late/P.cost:0,aT=(P.bk&&P.bk.adsT)||[],fee=(P.R&&P.R.fee)||0,
+    adsToday=aT.some(function(t){return ogDay(t)===d0;}),w={rel:0,ads:0,nAds:0,lst:0,nLst:0},dE=ogDay(t1);
+  for(var day=d0;day<=dE;day+=OG_DAY){var f=day>=ogDay(P.firm)?k:1,ac=ogR2(P.ads*f),lc=ogR2(P.lst*f);
+    if(ac>0&&(day>d0||(at<day+OG_ADS&&!adsToday))){w.ads+=ac;w.nAds++;}
+    if(lc>0&&day>d0){w.lst+=lc;w.nLst+=fee?lc/fee:0;}
+    if(P.lst>0&&day===d0&&day<dE){var fr=Math.max(0,Math.min(1,(day+OG_DAY-at)/OG_DAY));w.lst+=ogR2(P.lst*fr);w.nLst+=fee?P.lst*fr/fee:0;}}
+  (P.parts||[]).forEach(function(p){if(p.t>=at&&p.t<=t1)w.rel+=p.amt;});
+  w.rel=ogR2(w.rel);w.ads=ogR2(w.ads);w.lst=ogR2(w.lst);w.nLst=Math.round(w.nLst*10)/10;return w;}
+/* Tahmin karnesi. Satır {day, fc tahmin, act yatan, d=fc−act, st: ok (fark ≤ %5) | near (≤ %20) | off | none (ikisi de ödeme yok) |
+   miss (bakiye yetiyordu, Etsy göndermedi), min alt sınır, low (alt sınır altında kalan bakiye), w gerçek, fw varsayılan}.
+   Ödemesi durmuş sayılan günler (paused) tahmin yapılmadığı için satıra girmez. o: {days, h (kaç gün önceki veri)} */
+function ogKarne(data,o){o=o||{};var bk=ogBack(data),at=bk.at,L=(data&&data.ledger)||[],first=0,dep={},dT={},miss={},low={},rows=[];
+  L.forEach(function(x){if(!x)return;var t=ogT(x.d);if(t>0&&(!first||t<first))first=t;
+    if(ogKind(x)==='dep'&&t>0){var d=ogDay(t);dep[d]=ogR2((dep[d]||0)-ogNum(x.net));dT[d]=Math.max(dT[d]||0,t);}});
+  var c={ok:0,near:0,off:0,none:0,miss:0};
+  if(!first||!at)return {rows:rows,c:c,n:0,mae:0,at:at};
+  bk.miss.forEach(function(m){miss[ogDay(m.t)]=m.av;});(bk.low||[]).forEach(function(m){low[ogDay(m.t)]=m.av;});
+  var n=o.days||OG_KN,h=o.h||1,from=Math.max(ogDay(first)+OG_DAY,ogDay(at)-n*OG_DAY);
+  for(var D=from;D+OG_DEP<at;D+=OG_DAY){
+    if(!dep[D]&&!ogIsDep(bk.kind,D,bk.anchor))continue;
+    var t0=D-h*OG_DAY+OG_KH;if(t0<first)continue;
+    var P=null;try{P=ogPlan(ogAsOf(data,t0,bk.off),{now:t0});}catch(e){P=null;}
+    if(!P||P.paused)continue;
+    var fc=0;P.pay.forEach(function(p){if(ogDay(p.t)===D)fc+=p.amt;});fc=ogR2(fc);
+    var act=dep[D]||0,r={day:D,fc:fc,act:act,d:ogR2(fc-act),min:P.min};
+    if(low[D]!=null)r.low=low[D];
+    if(act<0.5&&miss[D]!=null){r.st='miss';r.av=miss[D];}
+    else if(act<0.5&&fc<0.5)r.st='none';
+    else{var big=Math.max(fc,act),e=Math.abs(fc-act);r.st=e<=Math.max(0.05*big,1)?'ok':e<=0.2*big?'near':'off';
+      if(r.st!=='ok'){r.w=ogWin(data,t0,dT[D]||D+OG_DEP);r.fw=ogFcWin(P,D+OG_DEP);}}
+    rows.push(r);}
+  var ae=0,n2=0;rows.forEach(function(r){c[r.st]++;if(r.st!=='none'&&r.st!=='miss'){ae+=Math.abs(r.d);n2++;}});
+  return {rows:rows,c:c,n:n2,mae:n2?ogR2(ae/n2):0,at:at};}
+/* farkın sebepleri: her kalemin ödemeye etkisi (v>0 ödemeyi tahminden yukarı, v<0 aşağı çekti), büyükten küçüğe en çok iki */
+function ogKWhy(r){if(!r||!r.w||!r.fw)return [];var w=r.w,fw=r.fw,tot=Math.abs(r.d)||1;
+  return [{k:'ads',v:ogR2(fw.ads-w.ads)},{k:'lst',v:ogR2(fw.lst-w.lst)},{k:'ref',v:ogR2(-w.ref)},{k:'oth',v:ogR2(-w.oth)},
+    {k:'pay',v:ogR2(w.pay)},{k:'rel',v:ogR2(w.rel-fw.rel)}]
+    .filter(function(x){return Math.abs(x.v)>=Math.max(0.2*tot,1);})
+    .sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v);}).slice(0,2);}
+function ogKUp(s){s=String(s||'');return s?s.charAt(0).toLocaleUpperCase('tr-TR')+s.slice(1):s;}
+function ogKWhyTxt(r,f){if(!r)return '';if(r.st==='miss')return 'Çekilebilir bakiye ~'+f(r.av)+' ödemeye yetiyordu.';
+  var out=[],w=r.w||{},fw=r.fw||{};
+  if(r.fc<0.5&&r.act>0.5&&r.min>0&&r.act<r.min)out.push('Etsy '+f(r.min)+' alt sınırının altındaki tutarı da gönderdi');
+  if(r.act<0.5&&r.fc>0.5&&r.low!=null)out.push('o gün çekilebilir bakiye ~'+f(r.low)+' kaldı, alt sınırın altında olduğu için ödeme yapılmadı');
+  ogKWhy(r).forEach(function(x){
+    if(x.k==='ads')out.push('reklam '+f(w.ads)+' kesildi (tahmin ~'+f(fw.ads)+')');
+    else if(x.k==='lst')out.push((w.nLst?w.nLst+' ilan ücreti '+f(w.lst):'ilan ücreti kesilmedi')+' (tahmin ~'+Math.round(fw.nLst)+' ilan)');
+    else if(x.k==='ref')out.push('iade '+f(w.ref));
+    else if(x.k==='oth')out.push('başka kesinti '+f(w.oth));
+    else if(x.k==='pay')out.push('karttan ödeme +'+f(w.pay));
+    else if(x.k==='rel')out.push('serbest kalan sipariş parası '+f(w.rel)+' (tahmin '+f(fw.rel)+')');});
+  return out.length?ogKUp(out.join('; '))+'.':'';}
+
+/* ---------- v81: ödeme sayfası (tarayıcı) ---------- */
+var OG_KRC=typeof WeakMap==='function'?new WeakMap():null,
+    OG_KWL={ads:'reklam',lst:'ilan ücreti',ref:'iade',oth:'başka kesinti',pay:'karttan ödeme',rel:'serbest kalan para'};
+/* bir mağazanın karnesi; aynı Etsy verisi için bir kez hesaplanır */
+function ogKarneOf(s){var key=null;try{var F=S.fin[s.store];key=F&&F.snapshot&&F.snapshot.data;}catch(e){key=null;}
+  if(!key||typeof key!=='object')key=null;
+  if(key&&OG_KRC){var c=OG_KRC.get(key);if(c)return c;}
+  var K=null;try{K=ogKarne(s.data);}catch(e){K=null;}
+  if(K&&key&&OG_KRC)OG_KRC.set(key,K);return K;}
+function ogKarneCard(L){var multi=L.length>1,items=[],c={ok:0,near:0,off:0,none:0,miss:0},n=0,ae=0,why={},cs={};
+  L.forEach(function(s){var K=ogKarneOf(s);if(K&&K.rows.length)cs[s.cur]=1;});
+  var ck=Object.keys(cs);if(!ck.length)return '';var one=ck.length===1?ck[0]:null,FM=one?ogF(one):function(v){return tl(v);};
+  L.forEach(function(s){var K=ogKarneOf(s);if(!K||!K.rows.length)return;var f=ogF(s.cur),k=one?1:(s.cur==='TRY'?1:(s.k||1));
+    K.rows.forEach(function(r){c[r.st]++;if(r.st!=='none'&&r.st!=='miss'){n++;ae+=Math.abs(r.d)*k;}
+      if(r.st==='near'||r.st==='off'){var y=ogKWhy(r)[0];if(y)why[y.k]=(why[y.k]||0)+1;}
+      if(r.st!=='none')items.push({s:s,r:r,f:f});});});
+  var box=function(cls,b,sm){return '<div'+(cls?' class="'+cls+'"':'')+'><b>'+b+'</b><small>'+sm+'</small></div>';},s1='';
+  if(n){s1+=box(c.ok>=n*0.7?'ok':'',c.ok+'/'+n,'ödeme tahmini %5’ten az farkla tuttu');s1+=box('','~'+esc(FM(ae/n)),'ortalama fark');}
+  else s1+=box('','—','henüz karşılaştırılacak ödeme yok');
+  if(c.none)s1+=box('ok',String(c.none),'“ödeme yok” günü doğru bilindi');
+  if(c.miss)s1+=box('no',String(c.miss),'gün bakiye yetiyordu ama Etsy göndermedi');
+  var wk=Object.keys(why).sort(function(a,b){return why[b]-why[a];});
+  var wl=wk.length?'<p>Fark çıkan günlerde en büyük sebep: '+wk.map(function(k){return esc(OG_KWL[k])+' ('+why[k]+' gün)';}).join(', ')+'.</p>':'';
+  var tip=(why.ads||why.lst)?'<p class="hint">Reklam bütçesini değiştirince ya da bir günde çok ilan açınca sıradaki ödeme tahminden düşük çıkar. Yeni bütçeyi ve günlük ilan sayısını ⚙️ Kesinti ayarına yazarsan tahmin buna göre yapılır.</p>':'';
+  var mt=c.miss?'<p class="hint"><b class="og-no">Etsy’nin göndermediği günler</b> hesabın hatası değil: bakiye ödemeye yetiyordu ama ödeme gelmedi. Böyle günler sürerse Shop Manager › Finances › Payment settings’e bak (banka bilgisi, hesap doğrulama) ya da Etsy desteğine yaz.</p>':'';
+  items.sort(function(a,b){return b.r.day-a.r.day;});
+  var li=items.slice(0,12).map(function(it){var r=it.r,f=it.f,dt=esc(ogFD(r.day+OG_DEP,{rel:false})),nm=multi?' · '+esc(it.s.store):'';
+    var fc=r.fc>0.5?'tahmin ~'+esc(f(r.fc)):'tahmin: ödeme yok',ac=r.act>0.5?'yatan '+esc(f(r.act)):'ödeme gelmedi';
+    var bd=r.st==='ok'?'<span class="og-ok">tuttu ✓</span>'+(Math.abs(r.d)>=1?' <span class="hint">(fark '+esc(f(Math.abs(r.d)))+')</span>':''):r.st==='miss'?'<span class="og-no">Etsy göndermedi</span>'
+      :'<span class="og-no">'+(r.d>0?'tahminden '+esc(f(r.d))+' az':'tahminden '+esc(f(-r.d))+' fazla')+'</span>';
+    var wy=r.st==='ok'?'':ogKWhyTxt(r,f);
+    return '<li><b>'+dt+'</b>'+nm+' · '+fc+' · '+ac+' · '+bd+(wy?'<small>'+esc(wy)+'</small>':'')+'</li>';}).join('');
+  var more=items.length>12?'<li class="hint">… '+(items.length-12)+' gün daha</li>':'';
+  var det=items.length?'<details><summary><b>Gün gün</b> <span class="hint">ödeme olan ve fark çıkan günler, yeniden eskiye</span></summary><ul class="og-kr-r">'+li+more+'</ul></details>':'';
+  /* o günün tam verisiyle sağlama (v78 "Geçmiş ödemeler"): kaç gerçek ödeme kuruşu kuruşuna bulundu */
+  var hd=0,hk=0;L.forEach(function(s){((s.plan&&s.plan.bk&&s.plan.bk.deps)||[]).forEach(function(d){hd++;if(d.ok)hk++;});});
+  var hs=hd?(hk===hd?'Hesap Etsy’nin geçmiş '+hd+' ödemesini kuruşu kuruşuna buluyor. Tahminde ise':'Geçmiş '+hd+' ödemenin '+hk+' tanesi hesapla kuruşu kuruşuna tutuyor. Tahminde ise'):'Tahminde';
+  return '<div class="card og-kr"><h3>🎯 Tahminler ne kadar tuttu?</h3>'
+    +'<p class="hint" style="color:var(--ink-2)">'+hs+' o gün kesilecek reklam ve ilan ücreti önceden bilinmez. Son '+OG_KN+' gündeki her ödeme gününü bir gün önceki veriyle (önceki gün 16:00) tahmin edip Etsy’nin yatırdığıyla karşılaştırdık:</p>'
+    +'<div class="og-kr-s">'+s1+'</div>'+wl+tip+mt+det+'</div>';}
+var __ogV81=VIEW.odeme;
+VIEW.odeme=async function(){var h=await __ogV81.apply(this,arguments);
+  try{if(typeof h!=='string'||h.indexOf('<div class="og-top">')<0)return h;
+    var SL=ogStoresFor(),sel=S.role==='student'?(SL.own[0]||''):(S.ogStore||'*'),names=S.role==='student'?SL.own:(sel==='*'?SL.own:[sel]);
+    var D=await ogLoad(names),L=D.list;if(!L.length)return h;ogNorm(L,D.fx);var card=ogKarneCard(L);
+    if(card){var mk=['<details class="card og-set">','<div class="card"><h3>Neden eski takvim tutmadı?</h3>'].filter(function(x){return h.indexOf(x)>=0;})[0];
+      h=mk?h.replace(mk,function(m){return card+m;}):h+card;}}
+  catch(e){}return h;};
+
+/* ---------- Akademi: tahmin neden şaşar ---------- */
+try{if(typeof AK_BY!=='undefined'&&AK_BY.para&&Array.isArray(AK_BY.para.b)){var akP81=AK_BY.para,ix81=-1;
+  akP81.b.forEach(function(x,i){if(ix81<0&&String(x).indexOf('İlan ücreti, Etsy Ads ve iadeler o anki bakiyeden düşer')>=0)ix81=i;});
+  var akT81='• 💸 Ödeme günleri sayfasındaki tutar bugünkü verinle yapılmış bir tahmindir. Reklam bütçeni değiştirirsen ya da bir günde çok ilan açarsan sıradaki ödeme tahminden düşük çıkar. Sayfadaki “🎯 Tahminler ne kadar tuttu?” kartı geçmiş ödemelerde farkı ve sebebini gösterir.';
+  if(akP81.b.indexOf(akT81)<0)akP81.b.splice(ix81>=0?ix81+1:akP81.b.length,0,akT81);}}catch(e){}
+
+/* ---------- arama, robot, yenilikler ---------- */
+var __ogPP4=palPages;palPages=function(){var r=__ogPP4.apply(this,arguments);
+  try{r.forEach(function(x){if(x&&x.k==='page'&&/^Ödeme günleri/.test(String(x.label||''))&&String(x.kw||'').indexOf('tahmin karnesi')<0)x.kw=String(x.kw||'')+' tahmin karnesi isabet ne kadar tuttu dogru mu sapma fark neden tutmadi';});}catch(e){}return r;};
+if(typeof rbSug==='function'){var __ogRS4=rbSug;rbSug=function(){var L=__ogRS4.apply(this,arguments);try{if(S.view==='odeme'&&Array.isArray(L)){var q='Ödeme tahmini neden tutmadı?';if(L.indexOf(q)<0)L=L.slice(0,1).concat([q],L.slice(1)).slice(0,4);}}catch(e){}return L;};}
+try{OH_NEWS.push([81,'🎯','Tahminler ne kadar tuttu?','Ödeme günleri sayfası artık kendi isabetini gösteriyor: son 30 gündeki her ödeme gününü bir gün önceki veriyle tahmin edip Etsy’nin yatırdığıyla karşılaştırıyor. Fark çıkan günde sebebini yazıyor (reklam bütçesi değişti, çok ilan açıldı, iade…). Bakiye yettiği hâlde Etsy’nin göndermediği günler ayrıca sayılıyor.','odeme']);}catch(e){}
 </script>
 </body>
 </html>
