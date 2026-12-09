@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-xaQDL6hMkWXiQH2i0hctDCHg4MRPOkkYNlFFVp3Gjgw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-+vu50O/4A9ryhS+c+s0cPTGyVDYszSnmEDbaSpw28SA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -18931,6 +18931,59 @@ var __konP=palPages;palPages=function(){var r=__konP.apply(this,arguments);try{r
 var __konH=hrItems;hrItems=function(){var L=__konH.apply(this,arguments);try{if(Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Kurulumlar ve yer imleri'&&Array.isArray(x[1]);})[0]||L[L.length-1];
   if(g&&Array.isArray(g[1]))g[1].push(['🌓','Görünüm ve okunurluk','Tema, vurgu rengi ve karşıtlık. “Yüksek” karşıtlık gri yazıları ve çizgileri belirginleştirir; güneş altında telefonda işe yarar.',function(){S._konGo=true;goView('settings');},'karsitlik kontrast okunur gorunum tema koyu acik erisilebilirlik']);}}catch(e){}return L;};
 try{OH_NEWS.push([103,'🌓','Daha okunur renkler ve yüksek karşıtlık','Renkli etiketler, gri yazılar ve form alanları artık her zeminde okunur (WCAG AA). Soluk gösterilen iptal, geçmiş ve kilitli öğeler de okunur kaldı. Ayarlar › Görünüm’de yeni “Karşıtlık” seçeneği: “Yüksek” yazıları ve çizgileri daha da belirginleştirir, “Otomatik” cihazının ayarına uyar.','settings']);}catch(e){}
+/* ================= v104 (09.12.2026): ⚔️ Macera şeridi öğrencilerde de ================= */
+/* Kullanıcı (09.12): "oyun öğrencilerde gözükmüyor … aşağıda task bar şeklinde sadece benim admin panelimde var, onlarda da
+   gözükmesini sağla". v57'nin macera şeridi (Kıvılcım’ın Kargo Yolculuğu) yalnız yöneticide başlıyordu (rpgOk, applyLoad).
+   - Öğrencide de şerit açılır (girişten ~4,6 sn sonra, yöneticideki gibi). Önizleme (S._pv) ve aracı rolünde açılmaz.
+   - Öğrencinin oyunu kendi cihazında, kendi anahtarında: oh_oyun_<akWho()>. Yöneticinin oh_oyun anahtarı ve sunucudaki
+     'oyun' planı değişmez; öğrenci için sunucuya oyun yazılmaz (oySrvOk yalnız yönetici).
+   - Kahramanın seviyesi öğrencinin Kahramanım seviyesi (v65 khMine: sipariş, ders, yol haritası, ödev, rapor, etkin gün).
+   - Sipariş sandıkları öğrencinin kendi mağazasının siparişlerinden.
+   - Şeritteki ⚔️ öğrencide yalnız macera bölümünü gösteren sayfayı açar (yöneticinin Oyun sayfası değişmedi).
+   Sunucu değişmedi. */
+(function(){var st=document.createElement('style');st.textContent=`
+.v104-how{margin:0 0 12px}
+`;document.head.appendChild(st);})();
+
+function v104Stu(){return S.role==='student'&&!S._pv;}
+function v104Key(){if(!v104Stu())return 'oh_oyun';var w='s_x';try{w=akWho();}catch(e){}return 'oh_oyun_'+String(w||'s_x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,48);}
+function v104Sync(){try{var k=v104Key();if(OY_LS!==k){OY_LS=k;S.oyP=null;}}catch(e){}}
+
+/* oyun durumu her okunuşta doğru anahtardan (rol ya da kullanıcı değişirse önbellek boşalır) */
+var __v104G=oyG;oyG=function(){v104Sync();return __v104G.apply(this,arguments);};
+
+var __v104OK=rpgOk;rpgOk=function(){return v104Stu()||__v104OK.apply(this,arguments);};
+
+/* öğrencide kahraman seviyesi = Kahramanım seviyesi */
+var __v104LV=rpgLv;rpgLv=function(){if(!v104Stu())return __v104LV.apply(this,arguments);var now=Date.now();
+  if(!RPG.slvAt||now-RPG.slvAt>30000){RPG.slvAt=now;try{var s=me();if(s){var m=khMine(s).m;if(m&&m.lv)RPG.slv=m.lv;}}catch(e){}}
+  return RPG.slv||1;};
+
+/* öğrencide sipariş sandıkları kendi mağazasının siparişlerinden */
+var __v104OO=oyOrders;oyOrders=function(){if(!v104Stu())return __v104OO.apply(this,arguments);var stn='';try{stn=hsKey((me()||{}).store||'');}catch(e){}
+  return (S.orders||[]).filter(function(o){return o&&o.status!=='cancelled'&&(!stn||o.store===stn);})
+    .map(function(o){return {o:o,t:Date.parse(o.created)||0};}).filter(function(x){return x.t;}).sort(function(a,b){return a.t-b.t;});};
+
+/* sayfa: öğrenci yalnız macera bölümünü görür */
+var __v104VV=validView;validView=function(v){if(v==='oyun'&&v104Stu())return true;return __v104VV.apply(this,arguments);};
+function v104StuPage(){v104Sync();var lv=1,body='';try{lv=rpgLv();}catch(e){}
+  try{body=rpgPage();}catch(e){body='<div class="card"><p class="hint">Macera şu an açılamadı. Sayfayı yenileyip yeniden dene.</p></div>';}
+  return vhead('⚔️ Macera','Kıvılcım’ın Kargo Yolculuğu: hub açıkken kendi kendine ilerler, alttaki şeritte görünür (▾ küçültür).','')
+    +'<p class="hint v104-how">Kahramanının seviyesi (şu an Lv '+lv+') Panom’daki Kahramanım kartından gelir: siparişlerin, dersler, yol haritası adımları, ödevler, haftalık raporlar ve iş yaptığın günler. Her yeni siparişin bir sipariş sandığı açar. İlerleme bu cihazda saklanır.</p>'
+    +body;}
+var __v104OV=oyView;oyView=function(){if(v104Stu())return v104StuPage();return __v104OV.apply(this,arguments);};
+
+/* başlat: yöneticideki gibi girişten sonra */
+function v104Start(){if(!v104Stu()||(typeof RPG!=='undefined'&&RPG.on))return;v104Sync();try{rpgStart();}catch(e){try{console.warn('Macera şeridi',e);}catch(e2){}}}
+var __v104AL=applyLoad;applyLoad=function(d){var r=__v104AL.apply(this,arguments);
+  try{v104Sync();if(!S._v104Once&&v104Stu()){S._v104Once=1;setTimeout(function(){try{v104Start();}catch(e){}},4600);}}catch(e){}return r;};
+
+/* arama paleti ve "Ne nerede?" */
+var __v104PP=palPages;palPages=function(){var r=__v104PP.apply(this,arguments);try{if(v104Stu())r.push({k:'page',ic:ic('trophy'),label:'Macera (Kıvılcım’ın Kargo Yolculuğu)',kw:'macera oyun rpg kahraman ekipman boss canavar altin sandik serit',run:function(){S.oyTab='rpg';goView('oyun');}});}catch(e){}return r;};
+var __v104HR=hrItems;hrItems=function(){var L=__v104HR.apply(this,arguments);try{if(v104Stu()&&L&&L[0]&&Array.isArray(L[0][1]))
+  L[0][1].push(['⚔️','Macera','Alttaki şeritte kahramanın kendi kendine canavarlarla savaşır; her siparişin bir sandık açar. ⚔️ düğmesi ekipman ve çantayı açar, ▾ şeridi küçültür.',function(){S.oyTab='rpg';goView('oyun');},'macera oyun rpg serit kahraman sandik']);}catch(e){}return L;};
+
+try{OH_NEWS.push([104,'⚔️','Macera şeridi öğrencilerde de','Alttaki macera şeridi (Kıvılcım’ın Kargo Yolculuğu) artık öğrencilerde de açık. Kahramanın seviyesi Kahramanım kartından gelir, her yeni sipariş bir sandık açar; ilerleme öğrencinin kendi cihazında saklanır.','oyun']);}catch(e){}
 </script>
 </body>
 </html>
