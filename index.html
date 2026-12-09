@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-1TlQVSPOKK8iarqOAdIMX/d4vYrjmX36J/OBBQecpdQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-xaQDL6hMkWXiQH2i0hctDCHg4MRPOkkYNlFFVp3Gjgw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -18802,6 +18802,135 @@ var __gdEP=palPages;palPages=function(){var r=__gdEP.apply(this,arguments);try{i
 var __gdEH=hrItems;hrItems=function(){var L=__gdEH.apply(this,arguments);try{if((S.role==='admin'||S.role==='student')&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Para'&&Array.isArray(x[1]);})[0]||L[0];
   if(g&&Array.isArray(g[1]))g[1].push(['🧩','Eksik maliyetler','Muhasebe kartında “Eksikleri göster”: maliyeti girilmemiş, uzun süredir tedarikçiye verilmemiş ve Order Hub’da olmayan siparişler; her birini tek dokunuşla aç.',function(){S._gdEksO=true;goView('muhasebe');},'eksik maliyet bekleyen yeni siparis order hub da yok muhasebe']);}}catch(e){}return L;};
 try{OH_NEWS.push([102,'🧩','Muhasebe’de eksikler listesi','Ürün ve kargo maliyetleri kartında “Eksikleri göster”: maliyeti girilmemiş siparişler, Etsy’de satılıp uzun süredir tedarikçiye verilmemiş görünenler ve Order Hub’da hiç olmayan satışlar tek listede. Order Hub’dakileri “Aç” ile açıp düzeltebilirsin.','muhasebe']);}catch(e){}
+/* ================= v103 (08.12.2026): 🌓 Daha okunur renkler: WCAG AA karşıtlık, form alanı kenarlığı, yüksek karşıtlık seçeneği ================= */
+/* Araştırma (not 43): WCAG 2.2 normal yazı için 4.5:1, büyük yazı ve arayüz sınırları (form alanı kenarlığı, odak çizgisi) için 3:1 ister;
+   placeholder da yazı sayılır. Shopify Polaris yazı renklerini yalnız kendi zeminleriyle kullanılacak biçimde tasarlıyor ve rozetlerin
+   karşıtlık hatasına en açık yer olduğunu söylüyor. PatternFly yüksek karşıtlık için cihaz ayarına (prefers-contrast) uymayı ve elle
+   seçimin cihaz ayarını ezmesini öneriyor.
+   Denetim (karsitlik_denetimi.js, 51 sayfa, 360 ve 1280 px): açık temada 10 836 yazının 1 397'si, koyu temada 131'i eşiğin altındaydı;
+   61 placeholder'ın ve 160 form alanının hepsi.
+   1) Açık temada renkli etiket renkleri (mavi, camgöbeği, yeşil, kırmızı, turuncu, sarı) ve gri yazı biraz koyulaştı: her biri kendi açık
+      zemininde en az 4.7:1. Mavi ve mor vurgu rengi beyaz yazıyla 4.6:1; koyu temada mavi/mor vurgu yazısı açık ton.
+   2) Placeholder tam renk (eskiden %80 saydam). Form alanı kenarlığı yeni --field-line ile 3:1 üstü.
+   3) Tanımsız --bg-2 ve --ink-3 tanımlandı (koyu temada açık gri kutular ve #888 başlıklar düzeldi). Sabit kırmızı, kahve ve açık
+      zeminler tema rengine bağlandı. Koyu temada kırmızı/turuncu/yeşil/mor rozet üstündeki beyaz yazı koyu oldu.
+   4) Soluk gösterilen öğeler (iptal edilen sipariş, geçmiş kampanya, kapalı mağaza, kilitli rozet, biten iş) artık saydamlıkla değil
+      gri yazı, kesik kenar ve hafif zeminle soluk: yazı okunur kalıyor.
+   5) Buybox takviminde koyu hücrelerde beyaz yazı yerine koyu yazı; koyu temada en koyu ton sınırlı.
+   6) Odak: lime renkli odak çizgileri koyu çizgiye döndü; telefonda klavyeyle gezerken odaklanan öğe alt menünün ve macera şeridinin
+      arkasında kalmaz (scroll-padding-bottom).
+   7) Ayarlar › Görünüm › Karşıtlık: Otomatik (cihazın "karşıtlığı artır" ayarı), Yüksek, Normal. Yüksek: gri yazılar ve çizgiler
+      belirginleşir, metin içi bağlantıların altı çizilir, odak çizgisi kalınlaşır. Seçim bu cihazda (oh_kontrast) saklanır.
+   Sunucu değişmedi; veri okunmaz ve yazılmaz. */
+(function(){var st=document.createElement('style');st.textContent=`
+:root{--blue:#265deb;--teal:#087769;--green:#0c7a39;--red:#c92224;--orange:#b1470c;--amber:#975e03;--mute:#61676e;--gray:#61676e;
+  --field-line:#80868c;--on-red:var(--surface);--on-orange:var(--surface);--bg-2:var(--surface-3);--ink-3:var(--mute)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--field-line:#6f777f}}
+:root[data-theme="dark"]{--field-line:#6f777f}
+:root[data-acc="blue"]{--acc:#386bf2}
+:root[data-acc="violet"]{--acc:#7b5aec}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"])[data-acc="blue"]{--acc-text:#7da2ff}:root:not([data-theme="light"])[data-acc="violet"]{--acc-text:#ab92ff}}
+:root[data-theme="dark"][data-acc="blue"]{--acc-text:#7da2ff}
+:root[data-theme="dark"][data-acc="violet"]{--acc-text:#ab92ff}
+input::placeholder,textarea::placeholder{opacity:1}
+input,select,textarea{border-color:var(--field-line)}
+.bd.hot,.rn.on .bd.hot,#bellN,.chips button.hot:not(.on) span,.due.late,.issues button.on,.mtabs .n,#toast.err,#tabbar .bd,.hn-step.weak::after{color:var(--on-red)}
+.evrow.hot .evd{color:var(--on-orange)}
+.oy-new,.wr-tk[aria-pressed="true"]{color:var(--surface)}
+.bg-week .on i{color:#1a1400}
+.lw-n{background:var(--ink);color:var(--surface)}
+.lw-step.done{border-color:var(--green);background:var(--green-bg)}
+.lw-step.done .lw-n{background:var(--green);color:var(--surface)}
+.ds-why{color:var(--amber)}
+.ds-t tr.r .ds-why{color:var(--red)}
+.ds-chip.g{background:var(--green-bg);color:var(--green)}
+.ds-chip.y{background:var(--amber-bg);color:var(--amber)}
+.ds-chip.r{background:var(--red-bg);color:var(--red)}
+.ds-t tr.y{background:var(--amber-bg)}
+.ds-t tr.r{opacity:1;background:var(--surface-2)}
+.dc-neg,.fk-nums b.neg,.ls-f>span small.bad{color:var(--red)}
+.taxbox{background:var(--red-bg);border-color:var(--red);color:var(--ink)}
+.taxbox b{color:var(--red)}
+b[style*="color:#c62828"]{color:var(--red)!important}
+b[style*="color:#b45309"]{color:var(--amber)!important}
+.evrow.hot .evd small{color:var(--on-orange)}
+.kp-goal input{border-color:rgba(255,255,255,.55)}
+.kp-goal input::placeholder{color:#cfd6ff;opacity:.85}
+.chips button span{opacity:.85}
+.sb-cats button small{opacity:.85}
+.rail-h{opacity:1}
+.oc.s-cancelled{opacity:1;background:var(--surface-2);border-style:dashed}
+.shopc.closed{opacity:1;background:var(--surface-2)}
+.salerow.past,.c-task.done,.lw-row.ok,.oy-q.got,.oh-ed .oh-eg,.kr-ms li.pre,.kv-req li.done>span{opacity:1;color:var(--mute)}
+.oy-q.got small,.kv-req li.done>span>small{color:var(--mute)}
+.lw-row.ok img,.lw-row.ok .lw-ph{opacity:.6}
+.cday.out{opacity:1;background:var(--surface-2);color:var(--mute)}
+.sz-ms span.done{opacity:1;color:var(--mute)}
+.an-dex figure.lock figcaption{opacity:1;color:var(--mute)}
+.cd-it.cd-x{opacity:1;color:var(--mute);background:var(--surface-2);border-style:dashed}
+.hs-p.na{opacity:1;background:var(--surface-2)}
+.fk-c.out{opacity:1;background:var(--surface-2);border-style:dashed}
+.fk-c.out img{opacity:.6}
+.et-tags button.have{opacity:1;color:var(--mute);border-style:dashed}
+.badge:not(.on){opacity:1;color:var(--mute)}
+.badge:not(.on) span{opacity:.5}
+.kp-badge:not(.on){opacity:1;color:var(--mute);border-style:dashed}
+.oy-badge.lock{opacity:1;color:var(--mute);border-style:dashed}
+.oy-badge.lock .e{opacity:.45}
+.rb-fab:focus-visible,.wr-tk:focus-visible,.oz-sc button:focus-visible{outline-color:var(--ink)}
+.ft-pick:focus-within{outline-color:var(--ink)}
+@media(max-width:760px){html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}html:has(body.rpg-on){scroll-padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))}}
+@media(min-width:761px){html:has(body.rpg-on){scroll-padding-bottom:104px}}
+.kon-row .seg button{min-width:72px}
+:root[data-contrast="more"]{--mute:#474d53;--gray:#474d53;--ink-2:#2b3035;--line:#8d9399;--line-2:#9da2a7;--line-3:#5f656c;--field-line:#5f656c}
+@media (prefers-contrast:more){:root:not([data-contrast="normal"]){--mute:#474d53;--gray:#474d53;--ink-2:#2b3035;--line:#8d9399;--line-2:#9da2a7;--line-3:#5f656c;--field-line:#5f656c}}
+:root[data-contrast="more"][data-theme="dark"]{--mute:#c3c8cd;--gray:#c3c8cd;--ink-2:#e2e5df;--line:#5a6168;--line-2:#4d545b;--line-3:#8b939a;--field-line:#8b939a}
+@media (prefers-color-scheme:dark){:root[data-contrast="more"]:not([data-theme="light"]){--mute:#c3c8cd;--gray:#c3c8cd;--ink-2:#e2e5df;--line:#5a6168;--line-2:#4d545b;--line-3:#8b939a;--field-line:#8b939a}}
+@media (prefers-contrast:more){:root:not([data-contrast="normal"])[data-theme="dark"]{--mute:#c3c8cd;--gray:#c3c8cd;--ink-2:#e2e5df;--line:#5a6168;--line-2:#4d545b;--line-3:#8b939a;--field-line:#8b939a}}
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root:not([data-contrast="normal"]):not([data-theme="light"]){--mute:#c3c8cd;--gray:#c3c8cd;--ink-2:#e2e5df;--line:#5a6168;--line-2:#4d545b;--line-3:#8b939a;--field-line:#8b939a}}
+:root[data-contrast="more"] :is(p,li,td,.hint,small,label) a:not(.btnlink):not(.linkbtn){text-decoration:underline}
+:root[data-contrast="more"] :focus-visible{outline-width:3px}
+@media (prefers-contrast:more){:root:not([data-contrast="normal"]) :is(p,li,td,.hint,small,label) a:not(.btnlink):not(.linkbtn){text-decoration:underline}:root:not([data-contrast="normal"]) :focus-visible{outline-width:3px}}
+`;document.head.appendChild(st);})();
+
+/* ---------- v103 karşıtlık seçimi (saf) ---------- */
+var KON_KEYS=['auto','more','normal'];
+var KON_L={tr:['Karşıtlık','Otomatik','Yüksek','Normal','Yüksek: gri yazılar, çizgiler ve form alanları daha belirgin olur. Otomatik: cihazının “karşıtlığı artır” ayarına uyar.'],
+  en:['Contrast','Auto','High','Normal','High makes grey text, lines and form fields stronger. Auto follows your device’s “increase contrast” setting.'],
+  zh:['对比度','自动','高','标准','“高”会让灰色文字、线条和输入框更清晰。“自动”跟随设备的“增强对比度”设置。']};
+function konGet(){var v='';try{v=store.get('oh_kontrast')||'';}catch(e){}return KON_KEYS.indexOf(v)>=0?v:'auto';}
+function konL(){return KON_L[S&&S.lang]||KON_L.tr;}
+/* kökteki data-contrast: auto'da öznitelik yok (cihaz ayarı geçer) */
+function konApply(v){v=KON_KEYS.indexOf(v)>=0?v:konGet();var r=document.documentElement;if(!r)return v;
+  if(v==='auto')r.removeAttribute('data-contrast');else r.setAttribute('data-contrast',v);return v;}
+function konRowHTML(cur){var L=konL();
+  return '<div class="setrow kon-row" id="konrow"><div><b>'+esc(L[0])+'</b><div class="hint">'+esc(L[4])+'</div></div><div class="seg" role="group" aria-label="'+esc(L[0])+'">'
+    +KON_KEYS.map(function(k,i){return '<button class="'+(cur===k?'on':'')+'" data-a="setKontrast" data-k="'+k+'" aria-pressed="'+(cur===k?'true':'false')+'">'+esc(L[i+1])+'</button>';}).join('')+'</div></div>';}
+/* Ayarlar sayfasına satırı vurgu renginin altına ekler; vurgu örnekleri yeni renklerle */
+function konSettingsPatch(h,cur){h=String(h||'');if(h.indexOf('id="konrow"')>=0)return h;
+  h=h.replace('background:#3b6ef6','background:#386bf2').replace('background:#8b6cff','background:#7b5aec');
+  var i=h.indexOf('class="swatches"');if(i<0)return h;var j=h.indexOf('</div></div>',i);if(j<0)return h;j+=12;
+  return h.slice(0,j)+konRowHTML(cur)+h.slice(j);}
+/* Buybox takvimi: hücrede beyaz yazı yok (koyu yazı her tonda okunur); koyu temada en koyu ton 0.78 */
+var KON_BBMAX=0.78;
+function konBbFix(h,dark){return String(h).replace(/;color:#fff"/g,'"').replace(/rgba\(232,69,44,([\d.]+)\)/g,function(m,a){var v=+a;if(dark&&v>KON_BBMAX)v=KON_BBMAX;return 'rgba(232,69,44,'+v.toFixed(2)+')';});}
+function konDark(){try{var th=document.documentElement.getAttribute('data-theme');if(th==='dark')return true;if(th==='light')return false;
+  return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);}catch(e){return false;}}
+
+/* ---------- v103 karşıtlık seçimi (tarayıcı) ---------- */
+function setKontrast(v){if(KON_KEYS.indexOf(v)<0)return;try{if(v==='auto')store.del('oh_kontrast');else store.set('oh_kontrast',v);}catch(e){}
+  konApply(v);var L=konL();try{toast(L[0]+': '+L[KON_KEYS.indexOf(v)+1]);}catch(e){}if(S.role)render();}
+ACT.setKontrast=function(x){setKontrast(x&&x.dataset?x.dataset.k:'');};
+try{konApply(konGet());}catch(e){}
+if(VIEW.settings){var __konSet=VIEW.settings;VIEW.settings=async function(){var h=await __konSet.apply(this,arguments);try{return konSettingsPatch(h,konGet());}catch(e){return h;}};}
+var __konAft=AFTER.settings;AFTER.settings=function(){var r;try{r=__konAft?__konAft.apply(this,arguments):undefined;}catch(e){}
+  try{if(S._konGo){S._konGo=false;var el=document.getElementById('konrow');if(el){el.scrollIntoView({block:'center'});var b=el.querySelector('button.on')||el.querySelector('button');if(b)b.focus({preventScroll:true});}}}catch(e){}return r;};
+if(typeof bbCal==='function'){var __konBb=bbCal;bbCal=function(){return konBbFix(__konBb.apply(this,arguments),konDark());};}
+var __konP=palPages;palPages=function(){var r=__konP.apply(this,arguments);try{r.push({k:'page',ic:ic('eye'),label:'Görünüm ve okunurluk: karşıtlık, tema, vurgu rengi',
+  kw:'karsitlik kontrast yuksek karsitlik okunur okunurluk gorunum tema koyu acik vurgu renk erisilebilirlik goz yormayan gunes',run:function(){S._konGo=true;goView('settings');}});}catch(e){}return r;};
+var __konH=hrItems;hrItems=function(){var L=__konH.apply(this,arguments);try{if(Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Kurulumlar ve yer imleri'&&Array.isArray(x[1]);})[0]||L[L.length-1];
+  if(g&&Array.isArray(g[1]))g[1].push(['🌓','Görünüm ve okunurluk','Tema, vurgu rengi ve karşıtlık. “Yüksek” karşıtlık gri yazıları ve çizgileri belirginleştirir; güneş altında telefonda işe yarar.',function(){S._konGo=true;goView('settings');},'karsitlik kontrast okunur gorunum tema koyu acik erisilebilirlik']);}}catch(e){}return L;};
+try{OH_NEWS.push([103,'🌓','Daha okunur renkler ve yüksek karşıtlık','Renkli etiketler, gri yazılar ve form alanları artık her zeminde okunur (WCAG AA). Soluk gösterilen iptal, geçmiş ve kilitli öğeler de okunur kaldı. Ayarlar › Görünüm’de yeni “Karşıtlık” seçeneği: “Yüksek” yazıları ve çizgileri daha da belirginleştirir, “Otomatik” cihazının ayarına uyar.','settings']);}catch(e){}
 </script>
 </body>
 </html>
