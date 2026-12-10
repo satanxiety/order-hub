@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-3pFgEOeCy9lcj9hA5uIxHXeJtmbOAGF+oi12nGc3HNw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-zuVdPEst0kr5ddyPATYuBmckY/Su8N6OOR83ouSkZN4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19210,6 +19210,123 @@ var __v106PP=palPages;palPages=function(){var r=__v106PP.apply(this,arguments);
   return r;};
 
 try{OH_NEWS.push([106,'🚀','Tek tık: Etsy senkron, adresler, takip kodları','Order Hub Yardımcısı 1.1.0 ile: siteler açılır, girişi sen yaparsın, sonra tek tuşla sırayla Etsy → Order Hub, Etsy adresleri → Dropsure (Dropsure’a düşmemiş siparişler de çekilir), Dropsure takip kodları → Order Hub. Yer imleri de çalışmaya devam eder.','act:tthelp']);}catch(e){}
+/* ================= v107 (11.12.2026): 🆕 Yeni takip no uyarısı + hızlı 17TRACK paneli ================= */
+/* Kullanıcı (11.12): "her güncellemeden sonra ana ekrana bildirim gibi etsye kargosu girilmemiş ama dropsurede kargo nosu çıkmış
+   ürünleri 17 trackingini hızlıca açacak bir panelle birlikte sun … gözden kaçıyor".
+   - Liste Kargo radarının (v36 kgData) "Etsy'de takip yok" kısmı: varış kontrolü bekleyenler + Etsy'ye girilecekler ("Girdim" denenler hariç).
+   - Yeni = bu tarayıcıda henüz "Gördüm" denmemiş (oh_kg_yeni). Ana sayfanın (öğrencide Panom'un) en üstünde şerit; her veri
+     yenilemesinden sonra (Etsy / Dropsure senkronu, Tek tık, arka plan eşitlemesi) daha önce haber verilmemiş numara varsa
+     bildirim + ses + masaüstü bildirimi (izin verildiyse). Haber verilenler oh_kg_yeni_t'de, bir numara için bir kez.
+   - Panel: her satırda 17TRACK, taşıyıcı sitesi, Etsy'de aç, kopyalanır takip no, Etsy'de seçilecek taşıyıcı ve kullanıcının
+     10.12 kuralına göre öneri (uçak / gümrük / varış ilerlemesi varsa gir; yalnız etiket ise bekle). 17TRACK durumu eklenti ya da
+     17TRACK yer imi okuyunca gelir (oh_kg_trk). Sunucuya bir şey yazılmaz; "Girdim" v36 gibi oh_kg_done'a yazılır.
+   - Tek tık 3. adımın sonucuna bekleyen sayı eklenir. Aracı (Ivy) rolünde görünmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.ty-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid var(--orange);border-left-width:6px;border-radius:var(--r);background:var(--orange-bg)}
+.ty-bar .ty-i{font-size:24px;line-height:1}
+.ty-bar .ty-x{flex:1 1 260px;min-width:0;line-height:1.45}
+.ty-bar .ty-x b{display:block;font-size:15.5px}
+.ty-bar .ty-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ty-t td{vertical-align:top}
+.ty-t tr.ty-new td:first-child{box-shadow:inset 4px 0 0 var(--orange)}
+.ty-ev{max-width:280px;font-size:12px}
+.ty-rule{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin:0 0 12px;font-size:13px;line-height:1.55}
+`;document.head.appendChild(st);})();
+
+function tyOk(){return S.role==='admin'||S.role==='student';}
+function tyKey(x){return String(x.o.id)+'|'+String(x.trk[0]||'').toUpperCase();}
+function tySeen(x){try{var M=kgSeenMap();for(var i=0;i<x.trk.length;i++){var r=M[String(x.trk[i]).toUpperCase()];if(r)return r;}}catch(e){}return null;}
+/* öneri: [sınıf g|m|b|w, etiket, gerekçe]; kullanıcı kuralı (HAFIZA 10, 10.12) */
+function tyIl(x){
+  var o=x.o,c=kgCarrier(x.trk[0],o.carrier,kgCC(o)),r=tySeen(x);
+  if(x.arr)return ['g','✅ Etsy’ye girilebilir','varış ülkesinde işaretli'];
+  if(!r)return c[0]==='Royal Mail'?['b','🔎 Royal Mail’de bak','17TRACK Royal Mail’i izleyemez']:['b','🔎 17TRACK’te bak','durum henüz okunmadı'];
+  var st=String(r.st||'').toLowerCase(),ev=String(r.ev||'').toLowerCase();
+  if(!st||/not found|expired/.test(st))return ['b','🔎 Taşıyıcı sitesinde bak','17TRACK bu numarayı izleyemiyor'];
+  if(/info received/.test(st)||/label (was )?created|expecting your parcel|shipment information received|electronic(ally)? (notif|info)/.test(ev))return ['w','⏳ Bekle','yalnız etiket: ilerleme sayılmaz'];
+  var g=kgGuess(r,o);if(g[0]==='yes'||g[0]==='maybe')return ['g','✅ Etsy’ye girilebilir',g[1]];
+  if(/line ?-?haul|flight|airline|airport|depart(ed|ure)? (from )?(the )?(origin|country)|export|customs|clearance|gümrük|uçak|航班|起飞|清关|出口|离开.*(国|机场)/.test(ev))return ['g','✅ Etsy’ye girilebilir','uçak / gümrük ilerlemesi var'];
+  if(/depart/.test(ev))return ['m','❔ Sen bak','“departed” yazıyor: uçak mı depo mu, 17TRACK’te bak'];
+  return ['w','⏳ Bekle','yolda ama uçak / gümrük henüz görünmüyor'];
+}
+var TY_SIRA={g:0,m:1,b:2,w:3};
+function tyList(){
+  if(!tyOk())return [];
+  var d=kgData('own'),A=kgLocal('oh_kg_yeni'),seen={},L=[];
+  d.check.concat(d.enter).forEach(function(x){if(seen[x.o.id])return;seen[x.o.id]=1;x.k=tyKey(x);x.yeni=!A[x.k];x.il=tyIl(x);L.push(x);});
+  return L.sort(function(a,b){return (b.yeni-a.yeni)||(TY_SIRA[a.il[0]]-TY_SIRA[b.il[0]])||((a.days==null?999:a.days)-(b.days==null?999:b.days));});
+}
+function tyPrune(M,days){var now=Date.now();Object.keys(M).forEach(function(k){if(now-(+M[k]||0)>days*864e5)delete M[k];});return M;}
+function tyAckAll(){try{var A=kgLocal('oh_kg_yeni');tyList().forEach(function(x){if(!A[x.k])A[x.k]=Date.now();});store.set('oh_kg_yeni',JSON.stringify(tyPrune(A,90)));}catch(e){}}
+function tyNums(L){var n=[];L.forEach(function(x){x.trk.forEach(function(t){if(n.indexOf(t)<0)n.push(t);});});return n;}
+function tyShipDate(){var d=new Date();d.setDate(d.getDate()+2);try{return d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'});}catch(e){return d.getDate()+'.'+(d.getMonth()+1);}}
+
+/* ---------- ana sayfa şeridi ---------- */
+function tyBar(){
+  try{if(!tyOk())return '';var L=tyList(),N=L.filter(function(x){return x.yeni;});if(!N.length)return '';
+    var g=N.filter(function(x){return x.il[0]==='g';}).length,nums=tyNums(N).slice(0,40);
+    return '<div class="ty-bar" role="status"><span class="ty-i">🆕</span><span class="ty-x"><b>'+N.length+' yeni takip numarası çıktı · Etsy’de henüz yok</b>'
+      +'Dropsure’da takip no var, Etsy’ye girilmedi.'+(g?' '+g+' tanesinde ilerleme görünüyor, Etsy’ye girilebilir.':' 17TRACK’te ilerlemeye bak; uçak, gümrük ya da varış görünüyorsa Etsy’ye gir.')+(L.length>N.length?' <span class="hint">(toplam bekleyen '+L.length+')</span>':'')+'</span>'
+      +'<span class="ty-a"><a class="trk" href="'+esc(kg17(nums))+'" target="_blank" rel="noopener" data-tyack="1">🚚 17TRACK’te aç ('+nums.length+')</a><button class="pri" data-a="tyac">📦 Paneli aç</button><button data-a="tyok">Gördüm</button></span></div>';
+  }catch(e){return '';}
+}
+function tyPanel(){
+  var L=tyList(),N=L.filter(function(x){return x.yeni;}).length,nums=tyNums(L);
+  if(!L.length){modal('<h2>📦 Etsy’ye girilecek takip numaraları</h2><div class="dc-ok">Etsy’ye girilmemiş takip numarası yok. Dropsure senkronundan sonra yenileri burada çıkar.</div><div class="kv" style="justify-content:flex-end"><button class="pri" data-a="close">Tamam</button></div>');return;}
+  var rows=L.map(function(x){var o=x.o,c=kgCarrier(x.trk[0],o.carrier,kgCC(o)),r=tySeen(x),il=x.il,cls=il[0]==='g'?'g':il[0]==='w'?'':'';
+    return '<tr'+(x.yeni?' class="ty-new"':'')+'><td>'+(x.yeni?'<span class="dc-tag r">🆕 yeni</span> ':'')+'<b>#'+esc(o.etsyOrderId||o.id)+'</b> '+flag(o.country)
+      +'<div class="hint">'+(S.role==='admin'?esc(o.store)+' · ':'')+(x.days!=null?'takip '+(x.days?x.days+' gün önce':'bugün')+' geldi':'')+'</div>'+(x.e.st==='notrk'?'<div class="hint">Etsy’de gönderildi, takip yok: “Add a package”</div>':'')+'</td>'
+      +'<td class="ds-num">'+x.trk.map(function(n){return '<span class="kg-trk" data-copy="'+esc(n)+'" title="Kopyalamak için tıkla">'+esc(n)+'</span>';}).join('<br>')+'<div class="hint">Etsy’de taşıyıcı: <b>'+esc(c[0])+'</b></div></td>'
+      +'<td><span class="dc-tag '+cls+'">'+esc(il[1])+'</span><div class="hint">'+esc(il[2])+'</div>'+(r?'<div class="hint ty-ev">17TRACK: <b>'+esc(r.st||'—')+'</b>'+(r.ev?' · '+esc(String(r.ev).slice(0,110)):'')+' ('+esc(kgAgo(r.seen||0))+')</div>':'')+'</td>'
+      +'<td><span class="kg-btn"><a href="'+esc(kg17(x.trk))+'" target="_blank" rel="noopener" data-tyack="1">17TRACK ↗</a>'+(c[1]?'<a href="'+esc(c[1])+'" target="_blank" rel="noopener" data-tyack="1">'+esc(c[0].replace(/^Other · /,''))+' ↗</a>':'')
+      +'<a href="https://www.etsy.com/your/orders/sold?order_id='+encodeURIComponent(o.etsyOrderId||'')+'" target="_blank" rel="noopener">Etsy’de aç ↗</a><button class="go" data-a="tydone" data-id="'+esc(o.id)+'">Girdim ✓</button></span></td></tr>';}).join('');
+  modal('<h2>📦 Etsy’ye girilecek takip numaraları</h2>'
+    +'<p class="hint">Dropsure’da takip numarası çıkmış, Etsy’de takip numarası olmayan '+L.length+' sipariş'+(N?' · '+N+' yeni':'')+'. Numaraya tıklayınca kopyalanır.</p>'
+    +'<div class="ty-rule"><b>Kural:</b> Etsy’ye yalnız ilerleme varsa gir: uçağa yükleme (linehaul, departure), gümrük ya da varış ülkesi. “Label created” ya da Royal Mail “We’re expecting your parcel” ilerleme sayılmaz. '
+    +'Etsy’de açık siparişte <b>Complete order</b>, gönderildi ama takipsiz siparişte <b>Add a package</b>; ship date Etsy’nin izin verdiği en geç gün (<b>'+esc(tyShipDate())+'</b>); taşıyıcı listede yoksa <b>Other</b> + ad.</div>'
+    +'<div class="kv" style="justify-content:flex-start;margin:0 0 10px"><a class="trk" href="'+esc(kg17(nums.slice(0,40)))+'" target="_blank" rel="noopener" data-tyack="1">🚚 Hepsini 17TRACK’te tek sayfada aç ('+Math.min(nums.length,40)+')</a>'
+    +(ohExtVer()?'<span class="hint">Eklenti 17TRACK sonuçlarını buraya kendiliğinden getirir.</span>':'<span class="hint">17TRACK sonuçlarını buraya getirmek için Chrome eklentisi ya da 📡 17TRACK yer imi.</span>')+'</div>'
+    +'<div class="tscroll" style="max-height:56vh;overflow:auto"><table class="ds-t ty-t"><thead><tr><th>Sipariş</th><th>Takip no</th><th>Öneri</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    +'<div class="kv" style="justify-content:space-between;margin-top:14px"><button data-a="tyradar">Kargo radarını aç</button><span><button data-a="close">Kapat</button> <button class="pri" data-a="tyok">Gördüm</button></span></div>',{cls:'wide'});
+}
+ACT.tyac=function(){tyPanel();};
+ACT.tyok=function(){tyAckAll();closeModal();S._shell=null;if(['home','sHome'].includes(S.view))render();};
+ACT.tydone=function(x){var m=kgLocal('oh_kg_done');m[x.dataset.id]=trToday();store.set('oh_kg_done',JSON.stringify(m));S._shell=null;toast('“Etsy’ye girildi” işaretlendi · Etsy senkronu doğrulayınca kesinleşir');tyPanel();};
+ACT.tyradar=function(){tyAckAll();closeModal();goView('kargo');};
+/* 17TRACK / taşıyıcı bağlantısına basınca "görüldü" say (sayfa yine açılır) */
+document.addEventListener('click',function(e){try{var a=e.target&&e.target.closest&&e.target.closest('a[data-tyack]');if(!a)return;tyAckAll();
+  if(a.closest('.ty-bar'))setTimeout(function(){S._shell=null;if(['home','sHome'].includes(S.view)&&!busy())render();},400);}catch(x){}},true);
+
+/* ---------- her veri yenilemesinden sonra: yeni numara varsa haber ver ---------- */
+function tyCheck(){
+  if(!tyOk())return;var L=tyList();if(!L.length)return;
+  var T=kgLocal('oh_kg_yeni_t'),fresh=L.filter(function(x){return x.yeni&&!T[x.k];});if(!fresh.length)return;
+  fresh.forEach(function(x){T[x.k]=Date.now();});store.set('oh_kg_yeni_t',JSON.stringify(tyPrune(T,90)));
+  var msg=fresh.length+' yeni takip no çıktı · Etsy’ye girilmedi';
+  toast('🆕 '+msg+' · Ana sayfa › Paneli aç');
+  try{chime('status');}catch(e){}
+  try{sysNotify([{title:'🆕 '+msg,body:'17TRACK’te ilerlemeye bak; uçak, gümrük ya da varış varsa Etsy’ye gir.',type:'kgyeni',view:S.role==='student'?'sHome':'home'}]);}catch(e){}
+  S._shell=null;if(['home','sHome'].includes(S.view)&&!busy()&&!document.querySelector('#modal.on'))render();
+}
+var __v107AL=applyLoad;applyLoad=function(){var r=__v107AL.apply(this,arguments);
+  try{clearTimeout(S._tyT);S._tyT=setTimeout(function(){try{tyCheck();}catch(e){}},1500);}catch(e){}return r;};
+
+/* ---------- yerleşim ---------- */
+var __v107HM=VIEW.home;VIEW.home=async function(){var h=await __v107HM.apply(this,arguments);try{if(typeof h==='string'&&h.indexOf('class="ty-bar"')<0)h=tyBar()+h;}catch(e){}return h;};
+var __v107SH=sHome;sHome=function(){var h=__v107SH.apply(this,arguments);
+  var add=function(x){try{if(typeof x==='string'&&S.role==='student'&&x.indexOf('class="ty-bar"')<0)return tyBar()+x;}catch(e){}return x;};
+  return (h&&typeof h.then==='function')?h.then(add):add(h);};
+var __v107KV=kargoView;kargoView=async function(){var h=await __v107KV.apply(this,arguments);
+  try{var i=h.indexOf('<div class="kg-rule">');if(i>=0)h=h.slice(0,i)+'<div class="kv" style="justify-content:flex-start;margin:12px 0 0"><button class="pri" data-a="tyac">📦 Etsy’ye girilecekler paneli</button><span class="hint">17TRACK, öneri ve Etsy’de aç tek pencerede</span></div>'+h.slice(i);}catch(e){}
+  return tyBar()+h;};
+/* Tek tık 3. adım: bekleyen sayı */
+try{var __v107DS=OHX_AL['oh-dropsure'];OHX_AL['oh-dropsure']=async function(d){var r=await __v107DS(d);
+  try{var L=tyList();if(L.length){var n=L.filter(function(x){return x.yeni;}).length;r.msg=(r.msg||'')+' · 📦 '+L.length+' takip no Etsy’ye girilmedi'+(n?' ('+n+' yeni)':'')+': Order Hub ana sayfası › Paneli aç';r.etsyBekleyen=L.length;}}catch(e){}
+  return r;};}catch(e){}
+var __v107PP=palPages;palPages=function(){var r=__v107PP.apply(this,arguments);
+  try{if(tyOk())r.push({k:'page',ic:ic('truck'),label:'Etsy’ye girilecek takip numaraları',kw:'takip tracking yeni kargo no 17track etsy girilecek dropsure panel',run:function(){tyPanel();}});}catch(e){}
+  return r;};
+try{OH_NEWS.push([107,'🆕','Yeni takip no uyarısı','Dropsure’da takip numarası çıkıp Etsy’ye girilmemiş siparişler her senkrondan sonra ana sayfanın en üstünde çıkar. Panelde 17TRACK tek tıkla açılır, her satırda kurala göre öneri (ilerleme varsa gir, yalnız etiket ise bekle), Etsy’de aç ve Girdim ✓.','act:tyac']);}catch(e){}
 </script>
 </body>
 </html>
