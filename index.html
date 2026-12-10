@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-+vu50O/4A9ryhS+c+s0cPTGyVDYszSnmEDbaSpw28SA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-3pFgEOeCy9lcj9hA5uIxHXeJtmbOAGF+oi12nGc3HNw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -18984,6 +18984,232 @@ var __v104HR=hrItems;hrItems=function(){var L=__v104HR.apply(this,arguments);try
   L[0][1].push(['⚔️','Macera','Alttaki şeritte kahramanın kendi kendine canavarlarla savaşır; her siparişin bir sandık açar. ⚔️ düğmesi ekipman ve çantayı açar, ▾ şeridi küçültür.',function(){S.oyTab='rpg';goView('oyun');},'macera oyun rpg serit kahraman sandik']);}catch(e){}return L;};
 
 try{OH_NEWS.push([104,'⚔️','Macera şeridi öğrencilerde de','Alttaki macera şeridi (Kıvılcım’ın Kargo Yolculuğu) artık öğrencilerde de açık. Kahramanın seviyesi Kahramanım kartından gelir, her yeni sipariş bir sandık açar; ilerleme öğrencinin kendi cihazında saklanır.','oyun']);}catch(e){}
+/* ================= v105 (10.12.2026): 📮 Etsy adresleri → Dropsure yer imi ================= */
+/* Kullanıcı (10.12): "etsy adreslerini otomasyon bir şekilde dropsure hızlıca geçirecek bir otomasyon veya script yazabilir
+   misin … orderhub üzerinden gerçekleştir". Ivy müşteri bilgisini elle girmiyor (09.12); adresler şimdiye kadar elle hazırlanan
+   xlsx ile Dropsure'un "Upload Order Address" formuna yükleniyordu.
+   - Yeni yer imi dropsure-adres.js (depo kökünde, kaynak md/ilerleme/hub/v105/dropsure-adres.js). Etsy sekmesi ile Dropsure
+     penceresi arasında doğrudan çalışır: adresler Order Hub'a ve sunucuya hiç gelmez (HAFIZA 2.6 istisnası yalnız Dropsure
+     yüklemesi). Hub yalnız kurulum penceresini ve sürüklenecek yer imini verir.
+   - Giriş noktaları: Ayarlar › Kurulumlar kartı, Dropsure merkezi başlığı, Dropsure senkron penceresi, Ne nerede?, arama paleti,
+     Yenilikler. Aracı (Ivy) rolünde görünmez (Etsy erişimi yok).
+   Sunucu değişmedi. */
+(function(){var st=document.createElement('style');st.textContent=`
+.adr-list{margin:6px 0 0 18px;padding:0;line-height:1.7}
+.adr-note{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3);margin:10px 0}
+.adr-note b{display:block;margin-bottom:2px}
+`;document.head.appendChild(st);})();
+
+function adrOk(){return S.role==='admin'||S.role==='student';}
+async function adrHelp(){
+  modal('<h2>📮 Etsy adresleri → Dropsure</h2>'
+    +'<p>Yeni siparişlerin alıcı adresini Dropsure’a elle yazmak yerine tek seferde yükler. Dropsure’da <b>ödenmemiş</b> (kargo hattı seçilebilen) ve iptal olmayan her siparişin Etsy’deki teslimat adresi, Dropsure’un kendi <i>Upload Order Address</i> formuna dosya olarak gider.</p>'
+    +'<ol style="line-height:1.8"><li>Aşağıdaki düğmeyi <b>yer imleri çubuğuna sürükle</b> (mağazanın her Chrome’unda bir kez).</li>'
+    +'<li>O Chrome’da <b>Etsy › Shop Manager › Orders</b> sekmesinde yer imine bas. Dropsure penceresi açılır.</li>'
+    +'<li>Açılan <b>Dropsure</b> penceresinde (giriş yapılıysa) yer imine <b>bir kez daha</b> bas. Etsy sekmesi adresleri okur.</li>'
+    +'<li>Önizlemeyi kontrol et, <b>“Dropsure’a yükle”</b>ye bas. Dropsure’un cevabı ve kaç siparişte adresin göründüğü yazılır.</li></ol>'
+    +'<div id="adbml" style="margin:12px 0">…</div>'
+    +'<div class="adr-note"><b>Ne yapar, ne yapmaz</b><ul class="adr-list">'
+    +'<li>Kargo hattı seçmez, ödeme yapmaz; onlar Ivy’de.</li>'
+    +'<li>Etsy’de iptal ya da iade edilen siparişi ve Dropsure’a ödenmiş siparişi dosyaya koymaz. Dropsure ödenmiş sipariş görünce bütün dosyayı reddediyor; böyle olursa o satırları çıkarıp bir kez yeniden dener.</li>'
+    +'<li>Adresler yalnız bu iki sekmenin belleğinde durur: Order Hub’a, sunucuya, bilgisayara kaydedilmez. Önizlemede ad ve adres görünmez; sipariş no, ülke kodu ve eksik alan uyarısı görünür.</li>'
+    +'<li>Etsy’yi yavaş okur (sayfalar arası 3 sn), yalnız Dropsure’un istediği siparişleri.</li></ul></div>'
+    +'<p class="hint">Dropsure’da başlarsan Etsy penceresini o açar; orada da yer imine bir kez bas. Dropsure ya da Etsy oturumu kapalıysa yer imi bunu yazar ve durur: önce giriş yap. Açılır pencere engellenirse adres çubuğundaki simgeden izin ver.</p>'
+    +'<div class="kv" style="justify-content:flex-end"><button class="pri" data-a="close">Tamam</button></div>');
+  var el=$('#adbml');
+  try{var code=await (await fetch('dropsure-adres.js',{cache:'no-store'})).text();
+    if(code.indexOf('oha-want')<0)throw new Error('dosya beklenen gibi değil');
+    el.innerHTML='<a class="bml">📮 Etsy adres → Dropsure</a>';var a=el.querySelector('a');a.setAttribute('href','javascript:'+encodeURIComponent(code));
+    a.onclick=function(ev){ev.preventDefault();toast('Bu düğmeyi yer imleri çubuğuna sürükle, sonra Etsy sipariş sayfasında tıkla.');};
+  }catch(e){el.textContent='dropsure-adres.js yüklenemedi: '+(e.message||e);}
+}
+ACT.dsadres=function(){adrHelp();};
+
+/* Dropsure senkron penceresine kısa yönlendirme */
+var __v105DH=dsHelp;dsHelp=async function(){var r=await __v105DH.apply(this,arguments);
+  try{var el=$('#dsbml');if(el&&adrOk()&&!document.getElementById('v105-dsad')){var p=document.createElement('div');p.id='v105-dsad';p.className='adr-note';
+    p.innerHTML='<b>📮 Adresler de Dropsure’a mı gidecek?</b>Yeni siparişlerin Etsy adreslerini tek seferde yüklemek için ayrı yer imi var. <button data-a="dsadres" style="margin-top:6px">📮 Adres aktarımı</button>';
+    el.parentNode.insertBefore(p,el.nextSibling);}}catch(e){}
+  return r;};
+
+/* Dropsure merkezi başlığı */
+var __v105DV=dscView;dscView=async function(){var h=await __v105DV.apply(this,arguments);
+  try{if(typeof h==='string'&&adrOk()){var k='<button class="pri" data-a="dssync">🚚 Dropsure senkron</button>',i=h.indexOf(k);
+    if(i>=0)h=h.slice(0,i+k.length)+'<button data-a="dsadres">📮 Adres aktar</button>'+h.slice(i+k.length);}}catch(e){}
+  return h;};
+
+/* Ayarlar › Kurulumlar kartı */
+var __v105ST=VIEW.settings;VIEW.settings=async function(){var h=await __v105ST.apply(this,arguments);
+  try{if(typeof h==='string'&&adrOk()){var k='<button data-a="dssync">🚚 Kurulumu aç</button></div>',i=h.indexOf(k);
+    if(i>=0)h=h.slice(0,i+k.length)+'<div class="card"><h3>📮 Adres aktarımı</h3><p class="hint">Yeni siparişlerin Etsy adresleri Dropsure’a tek seferde gitsin; adresler hub’a uğramaz.</p><button data-a="dsadres">📮 Kurulumu aç</button></div>'+h.slice(i+k.length);}}catch(e){}
+  return h;};
+
+/* Ne nerede? ve arama paleti */
+var __v105HR=hrItems;hrItems=function(){var L=__v105HR.apply(this,arguments);
+  try{if(adrOk())L.forEach(function(g){if(g&&g[0]==='Kurulumlar ve yer imleri'&&Array.isArray(g[1])){var at=g[1].findIndex(function(it){return it&&it[1]==='Dropsure senkron';});
+    g[1].splice(at>=0?at+1:g[1].length,0,['📮','Adres aktarımı (Etsy → Dropsure)','Yeni siparişlerin Etsy adresleri Dropsure’a tek seferde yüklensin; Ivy elle yazmasın.',function(){adrHelp();},'adres dropsure etsy yer imi import upload order address musteri']);}});}catch(e){}
+  return L;};
+var __v105PP=palPages;palPages=function(){var r=__v105PP.apply(this,arguments);
+  try{if(adrOk())r.push({k:'page',ic:ic('truck'),label:'Adres aktarımı (Etsy → Dropsure)',kw:'adres dropsure etsy yer imi import upload order address musteri bilgisi',run:function(){adrHelp();}});}catch(e){}
+  return r;};
+
+try{OH_NEWS.push([105,'📮','Etsy adresleri tek seferde Dropsure’a','Yeni yer imi: Etsy sipariş sekmesinde bas, açılan Dropsure penceresinde bir kez daha bas. Dropsure’da ödenmemiş siparişlerin Etsy adresleri önizlemeyle Dropsure’a yüklenir; adresler hub’a ve sunucuya uğramaz.','act:dsadres']);}catch(e){}
+/* ================= v106 (10.12.2026): 🚀 Tek tık · Etsy → Order Hub → Dropsure → Order Hub ================= */
+/* Kullanıcı (10.12): yer imleri kalsın; ayrıca tek tıkla siteler (giriş sayfaları) açılsın, giriş elle yapılsın, sonra tek tuşla
+   sırayla: Etsy senkron → Order Hub, adresler → Dropsure, takip kodları → Order Hub. Öğrenci de kullanabilsin.
+   - Bir yer imi başka sitede kod çalıştıramadığı için tek tık "Order Hub Yardımcısı" Chrome eklentisinin 1.1.0 sürümüyle gelir
+     (eklenti/order-hub-yardimcisi: run.html + run.js + kos.js; lib/oh-x.js aynı yer imi kodlarından derle.py ile üretilir).
+   - Bu blok: eklentinin Order Hub sekmesine content/hub.js üzerinden ilettiği verileri alır. Kendi kökeninden, e.source===window ve
+     ext:1 olan iletiler; tür başına yer imi alıcılarıyla aynı işlem (v35 oh-etsy / oh-finance / oh-listings, oh-dropsure otomatik yolu:
+     yalnız tam doğrulanan yeşil satırlar yazılır). Yanıt {type:'…-res', ext:1, rid}. Adres bu yoldan hiç gelmez.
+   - Giriş noktaları: Etsy senkron penceresi, ana sayfa ve Siparişler başlığı, Dropsure merkezi, Ayarlar › Kurulumlar, eklenti
+     penceresi, Ne nerede?, arama, Yenilikler. Aracı (Ivy) rolünde görünmez. Sunucu değişmedi. */
+(function(){var st=document.createElement('style');st.textContent=`
+.tt-box{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3);margin:12px 0}
+.tt-box>span{flex:1 1 220px;min-width:0}
+.tt-steps{margin:6px 0 0 18px;padding:0;line-height:1.75}
+.box.tt-warn{border-color:var(--orange);background:var(--orange-bg)}
+`;document.head.appendChild(st);})();
+
+function ttOk(){return S.role==='admin'||S.role==='student';}
+function ttExtAt(v){var a=String(ohExtVer()||'').split('.').map(Number),b=String(v).split('.').map(Number);if(!ohExtVer())return false;
+  for(var i=0;i<3;i++){var x=a[i]||0,y=b[i]||0;if(x!==y)return x>y;}return true;}
+
+/* ---------- eklentiden gelen iletiler (Tek tık) ---------- */
+async function ohxEtsy(d){
+  var L=(Array.isArray(d.orders)?d.orders:[]).slice(0,5000),c=0,u=0;
+  if(L.length){var st=await ohBind(d,L[0].store);L.forEach(function(o){o.store=st;});}
+  S.oldBookmark=false;
+  var rel=await ohImportLock();
+  try{
+    var LG=ohDelta(ohsyncGuard(L));
+    for(var i=0;i<LG.length;i+=40){var part=LG.slice(i,i+40);var r=await api('importOrders',S.pass,ohClean(part),true);ohSeen(part);c+=r.created;u+=r.updated;}
+    S.lastSync={time:new Date(),store:(L[0]&&L[0].store)||'',created:c,updated:u};
+    if(c){toast('🆕 '+c+' '+t('syncNew')+' · Etsy (Tek tık)');if(S.pollNow)S.pollNow();else beep();}else toast('🔄 Etsy ✓ ('+u+') · Tek tık');
+  }finally{rel();}
+  try{await reload();showSync();}catch(x){}
+  return {total:L.length,created:c,updated:u};
+}
+async function ohxFinance(d){
+  var store=S.role==='student'?(S.stores[0]||d.store||''):(d.store||(S.finStore!=='*'&&S.finStore)||S.stores[0]||'');
+  if(S.role==='admin'&&d.store)store=await ohBind(d,d.store);
+  var data={shopId:d.shopId,at:d.at,ledger:d.ledger||[],pending:d.pending||[],balance:d.balance||null,stats:d.stats||null};
+  S._finGot=true;S.oldBookmark=false;
+  var r=await api('saveFinance',S.pass,store,data);
+  S.fin[store]=Object.assign({},S.fin[store]||{},{snapshot:{store:store,savedAt:r.savedAt,data:data}});
+  toast('💰 Finans güncellendi · '+store);if(S.view==='finance'||S.view==='sFin')render();
+  return {store:store,rows:data.ledger.length};
+}
+async function ohxListings(d){
+  var st=await ohBind(d,d.store||'');
+  var r=await api('upsertListings',S.pass,st,d.rows||[]);
+  await loadCatalog(true);toast('📚 Katalog: '+r.total+(r.added?' · +'+r.added+' yeni':''));
+  if(['catalog','health','sProducts','home','shops'].includes(S.view))render();
+  return {store:st,total:r.total,added:r.added||0};
+}
+async function ohxDropsure(d){
+  var rows=(Array.isArray(d.rows)?d.rows:[]).slice(0,5000);
+  try{applyLoad(await api('load',S.pass));}catch(x){}
+  try{await getFx();}catch(x){}
+  /* v28 ile aynı: okunan listeyi mağaza mağaza kaydet (müşteri adı gitmez) */
+  try{var by={};rows.forEach(function(r){var st=S.role==='student'?S.stores[0]:S.stores.find(function(s){return dsKey(s)===dsKey(r.store);});if(st)(by[st]=by[st]||[]).push(r);});
+    for(var k of Object.keys(by)){var sr=await api('saveDropsure',S.pass,k,by[k]);if(S.dss)S.dss[k]={store:k,at:sr.at,rows:by[k]};}}catch(x){}
+  var plan=dsPlan(rows);
+  var G=plan.filter(function(p){return p.kind==='write'&&p.cls==='g';}),Y=plan.filter(function(p){return p.kind==='write'&&p.cls==='y';}).length,up=0;
+  for(var i=0;i<G.length;i+=40){var r=await api('applyDropsure',S.pass,G.slice(i,i+40).map(function(p){return Object.assign({},p.send,{ack:false,force:false});}));up+=r.updated;}
+  if(up){try{await reload();}catch(x){}toast('🚚 Dropsure (Tek tık): '+up+' sipariş güncellendi');}
+  else if(['dsc','sDs'].includes(S.view)&&!busy())render();
+  if(Y)toast('🚚 Dropsure: '+Y+' sipariş onayını bekliyor (Dropsure senkrona elle bas)');
+  return {msg:'otomatik · '+up+' güncellendi'+(Y?' · '+Y+' onay bekliyor':''),updated:up,waiting:Y,rows:rows.length};
+}
+var OHX_AL={'oh-etsy':ohxEtsy,'oh-finance':ohxFinance,'oh-listings':ohxListings,'oh-dropsure':ohxDropsure};
+window.addEventListener('message',function(e){
+  if(e.source!==window||e.origin!==window.origin)return;
+  var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
+  var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:106});return;}
+  if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
+  Promise.resolve().then(function(){return OHX_AL[d.type](d);})
+    .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
+});
+
+/* ---------- kurulum ve açma ---------- */
+function ttOpen(){window.postMessage({type:'oh-x-open-run',toExt:1},window.origin);toast('🚀 Tek tık sayfası açılıyor…');}
+function ttHelp(){
+  var v=ohExtVer(),ok=ttExtAt('1.1.0');
+  modal('<h2>🚀 Tek tık: Etsy → Order Hub → Dropsure → Order Hub</h2>'
+    +'<p>Üç işi tek tuşla, sırayla yapar:</p><ol class="tt-steps">'
+    +'<li><b>Etsy senkron:</b> siparişler, finans ve ilanlar Order Hub’a gelir.</li>'
+    +'<li><b>Adresler → Dropsure:</b> Dropsure’a düşmemiş yeni siparişler önce Dropsure’a çekilir (Sync by Order No., ücretsiz), sonra ödenmemiş siparişlerin Etsy adresi Dropsure’a yüklenir.</li>'
+    +'<li><b>Takip kodları → Order Hub:</b> Dropsure’daki takip numaraları ve gerçek maliyetler gelir. Yalnız tam doğrulanan siparişler yazılır; sarılar Dropsure merkezinde onayını bekler.</li></ol>'
+    +(ok?'<div class="box" style="margin:12px 0"><b>Eklenti kurulu ✓</b> <span class="hint">sürüm '+esc(v)+'</span></div>'
+       :v?'<div class="box tt-warn" style="margin:12px 0"><b>Eklentin eski (sürüm '+esc(v)+').</b> Tek tık için 1.1.0 gerekir: <a class="trk" href="order-hub-yardimcisi.zip" download>order-hub-yardimcisi.zip</a> dosyasını indir, eski klasörün üstüne çıkar, <b>chrome://extensions</b>’ta Order Hub Yardımcısı’nın ↻ simgesine bas, bu sayfayı yenile.</div>'
+       :'<div class="box tt-warn" style="margin:12px 0"><b>Bu tarayıcıda eklenti yok.</b> Bir kez kur (mağaza başına her Chrome’da): <a class="trk" href="order-hub-yardimcisi.zip" download>order-hub-yardimcisi.zip</a> dosyasını indir ve bir klasöre çıkar → Chrome’da <b>chrome://extensions</b> → sağ üstten <b>Geliştirici modu</b> → <b>Paketlenmemiş öğe yükle</b> → <b>order-hub-yardimcisi</b> klasörünü seç → bu sayfayı yenile.</div>')
+    +'<h3>Kullanım</h3><ol class="tt-steps"><li><b>🚀 Tek tık’ı aç</b>’a bas (ya da Chrome’da eklenti simgesi › 🚀 Tek tık). Order Hub, Etsy siparişleri ve Dropsure ayrı sekmelerde açılır; açık olanlar yeniden kullanılır.</li>'
+    +'<li>Giriş isteyen sitede <b>kendin giriş yap</b>. Tek tık sayfası durumu kendiliğinden günceller.</li>'
+    +'<li>Üçü de “giriş yapılmış” olunca <b>▶ Hepsini sırayla yap</b>’a bas. Her adımın sonucu altına yazılır.</li></ol>'
+    +'<div class="adr-note"><b>Ne yapar, ne yapmaz</b><ul class="adr-list">'
+    +'<li>Giriş yapmaz, şifre görmez; kargo hattı seçmez, ödeme yapmaz.</li>'
+    +'<li>Etsy’de iptal/iade edilen ve Dropsure’a ödenmiş siparişe adres yüklemez. Etsy ile Dropsure farklı mağazanınsa hiçbir şey yüklemez.</li>'
+    +'<li>Adresler yalnız Etsy sekmesinden Dropsure’un yükleme formuna giderken eklentinin belleğinde durur; Order Hub’a ve sunucuya gitmez.</li>'
+    +'<li>Yer imleri (📦 Etsy senkron, 📮 Adres aktarımı, 🚚 Dropsure senkron) aynen çalışmaya devam eder.</li></ul></div>'
+    +'<p class="hint">Her mağaza kendi Chrome’unda: o Chrome’daki Etsy ve Dropsure aynı mağazanın hesabı olmalı.</p>'
+    +'<div class="kv" style="justify-content:flex-end"><button data-a="close">Kapat</button>'+(ok?'<button class="pri" data-a="tektikgo">🚀 Tek tık’ı aç</button>':'')+'</div>',{cls:'wide'});
+}
+ACT.tektik=function(){if(ttExtAt('1.1.0'))ttOpen();else ttHelp();};
+ACT.tektikgo=function(){closeModal();ttOpen();};
+ACT.tthelp=function(){ttHelp();};
+
+/* ---------- giriş noktaları ---------- */
+var TT_BTN='<button data-a="tektik" title="Etsy senkron + adresler Dropsure’a + takip kodları, tek tuşla">🚀 Tek tık</button>';
+function ttAfterSync(h){
+  if(typeof h!=='string'||!ttOk()||h.indexOf('data-a="tektik"')>=0)return h;
+  var m=h.match(/<button data-a="sync">[\s\S]*?<\/button>/);
+  return m?h.replace(m[0],m[0]+TT_BTN):h;
+}
+var __v106HM=VIEW.home;VIEW.home=async function(){var h=await __v106HM.apply(this,arguments);try{h=ttAfterSync(h);}catch(e){}return h;};
+var __v106OR=VIEW.orders;VIEW.orders=async function(){var h=await __v106OR.apply(this,arguments);try{h=ttAfterSync(h);}catch(e){}return h;};
+
+/* Etsy senkron penceresi: üstte Tek tık kutusu */
+var __v106SM=syncModal;syncModal=function(){var p=__v106SM.apply(this,arguments);
+  try{if(ttOk()&&!document.getElementById('v106-tt')){var ol=document.querySelector('ol.steps3');if(ol){var b=document.createElement('div');b.id='v106-tt';b.className='tt-box';
+    b.innerHTML='<span><b>🚀 Tek tık</b> Etsy senkronu, adres aktarımı ve takip kodları tek tuşla, sırayla (Chrome eklentisiyle). Yer imi yolu aşağıda.</span><button class="pri" data-a="tektik">🚀 Tek tık</button>';
+    ol.parentNode.insertBefore(b,ol);}}}catch(e){}
+  return p;};
+
+/* Dropsure merkezi başlığı (v105 “📮 Adres aktar”ın yanına) */
+var __v106DV=dscView;dscView=async function(){var h=await __v106DV.apply(this,arguments);
+  try{if(typeof h==='string'&&ttOk()&&h.indexOf('data-a="tektik"')<0){var k='<button data-a="dsadres">📮 Adres aktar</button>',i=h.indexOf(k);
+    if(i>=0)h=h.slice(0,i+k.length)+TT_BTN+h.slice(i+k.length);}}catch(e){}
+  return h;};
+
+/* Ayarlar › Kurulumlar kartı (v105 Adres aktarımı kartından sonra) */
+var __v106ST=VIEW.settings;VIEW.settings=async function(){var h=await __v106ST.apply(this,arguments);
+  try{if(typeof h==='string'&&ttOk()){var k='<button data-a="dsadres">📮 Kurulumu aç</button></div>',i=h.indexOf(k);
+    var card='<div class="card"><h3>🚀 Tek tık</h3><p class="hint">Etsy senkronu, adresler Dropsure’a ve takip kodları tek tuşla. Chrome eklentisi '+(ttExtAt('1.1.0')?'kurulu ✓':'1.1.0 gerekir')+'.</p><div class="kv"><button class="pri" data-a="tektik">🚀 Tek tık</button><button data-a="tthelp">Nasıl çalışır?</button></div></div>';
+    if(i>=0)h=h.slice(0,i+k.length)+card+h.slice(i+k.length);}}catch(e){}
+  return h;};
+
+/* Eklenti penceresi: Tek tık ve yeni izinler */
+var __v106EH=ACT.exthelp;ACT.exthelp=function(){var r=__v106EH.apply(this,arguments);
+  try{var h=[].slice.call(document.querySelectorAll('h2')).find(function(x){return /Order Hub Yardımcısı/.test(x.textContent);});
+    if(h&&!document.getElementById('v106-eh')){var d=document.createElement('div');d.id='v106-eh';d.className='adr-note';
+      d.innerHTML='<b>🚀 Yeni (1.1.0): Tek tık</b>Etsy senkronu, adres aktarımı ve takip kodları tek tuşla, sırayla. '+(ttExtAt('1.1.0')?'<div style="margin-top:6px"><button class="pri" data-a="tektikgo">🚀 Tek tık’ı aç</button></div>':'Eklenti kuruluysa güncelle: yeni zip’i eski klasörün üstüne çıkar, chrome://extensions’ta eklentinin ↻ simgesine bas.');
+      h.parentNode.insertBefore(d,h.nextSibling);}
+    var p=[].slice.call(document.querySelectorAll('p.hint')).find(function(x){return /Eklenti yalnız şunlara erişir/.test(x.textContent);});
+    if(p)p.textContent='Eklenti yalnız şunlara erişir: Order Hub sayfası, 17TRACK takip sayfası, Etsy (sipariş ve mağaza yönetimi), Dropsure ve simgesine bastığın andaki açık sekme. Hiçbir veriyi saklamaz; okuduğunu yalnız Order Hub’a ve Dropsure’un kendi formuna verir. Yer imleri de çalışmaya devam eder.';
+  }catch(e){}
+  return r;};
+
+/* Ne nerede? ve arama paleti */
+var __v106HR=hrItems;hrItems=function(){var L=__v106HR.apply(this,arguments);
+  try{if(ttOk())L.forEach(function(g){if(g&&g[0]==='Kurulumlar ve yer imleri'&&Array.isArray(g[1]))g[1].unshift(['🚀','Tek tık (Etsy → adres → takip)','Etsy senkronu, adresler Dropsure’a ve takip kodları Order Hub’a tek tuşla; Chrome eklentisiyle.',function(){ACT.tektik();},'tek tik tektik hepsi otomasyon etsy dropsure adres takip senkron eklenti']);});}catch(e){}
+  return L;};
+var __v106PP=palPages;palPages=function(){var r=__v106PP.apply(this,arguments);
+  try{if(ttOk())r.push({k:'page',ic:ic('refresh'),label:'Tek tık: Etsy → adres → takip',kw:'tek tik tektik hepsi otomasyon etsy dropsure adres takip senkron eklenti',run:function(){ACT.tektik();}});}catch(e){}
+  return r;};
+
+try{OH_NEWS.push([106,'🚀','Tek tık: Etsy senkron, adresler, takip kodları','Order Hub Yardımcısı 1.1.0 ile: siteler açılır, girişi sen yaparsın, sonra tek tuşla sırayla Etsy → Order Hub, Etsy adresleri → Dropsure (Dropsure’a düşmemiş siparişler de çekilir), Dropsure takip kodları → Order Hub. Yer imleri de çalışmaya devam eder.','act:tthelp']);}catch(e){}
 </script>
 </body>
 </html>

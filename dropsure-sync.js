@@ -31,6 +31,7 @@
   const startHello = () => { clearInterval(helloTimer); let n = 0; helloTimer = setInterval(() => { if (ready || ++n > 120) { clearInterval(helloTimer); return; } try { if (w && !w.closed) w.postMessage({ type: 'oh-hello' }, HUB_ORIGIN); } catch (e) {} }, 1500); };
   startHello();
 
+  /*OKU-BAS*/ /* v106: Order Hub Yardımcısı (Tek tık) bu bölümü eklenti/derle.py ile alır; say dışarıdan gelir */
   const T = e => e ? (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim() : '';
   const num = (s, re) => { const m = String(s).match(re); return m ? m[1].replace(/,/g, '') : ''; };
 
@@ -84,6 +85,7 @@
     while (got >= 200 && pf && p < 25) { p++; await new Promise(r => setTimeout(r, 1200)); got = take(await page({ [pf]: String(p) })); say('Dropsure okunuyor… ' + rows.length); }
     return { rows, partial: got >= 200 && !pf };
   }
+  /*OKU-SON*/
   let busy = false;
   async function round(auto) {
     auto = auto === true;

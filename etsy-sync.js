@@ -43,6 +43,7 @@
   startHello();
 
   /* ---------- read Etsy ---------- */
+  /*OKU-BAS*/ /* v106: Order Hub Yardımcısı (Tek tık) bu bölümü eklenti/derle.py ile alır; shop, store, say dışarıdan gelir */
   const EU = ['Austria','Belgium','Bulgaria','Croatia','Cyprus','Czech Republic','Czechia','Denmark','Estonia','Finland','France','Germany','Greece','Hungary','Ireland','Italy','Latvia','Lithuania','Luxembourg','Malta','Netherlands','The Netherlands','Poland','Portugal','Romania','Slovakia','Slovenia','Spain','Sweden'];
   const dec = s => { const t = document.createElement('textarea'); t.innerHTML = String(s || ''); return t.value; };
   const ts = x => x ? new Date((x < 1e12 ? x * 1000 : x)).toISOString() : '';
@@ -183,6 +184,7 @@
     }
     return out;
   }
+  /*OKU-SON*/
   let finBusy = false;
   async function financeRound() {
     if (finBusy) return; finBusy = true;
