@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-zuVdPEst0kr5ddyPATYuBmckY/Su8N6OOR83ouSkZN4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-1SHMINVpRXY5WFxTkyQvaYY4U1RfwJ3ZbvnhDK6waAU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19327,6 +19327,49 @@ var __v107PP=palPages;palPages=function(){var r=__v107PP.apply(this,arguments);
   try{if(tyOk())r.push({k:'page',ic:ic('truck'),label:'Etsy’ye girilecek takip numaraları',kw:'takip tracking yeni kargo no 17track etsy girilecek dropsure panel',run:function(){tyPanel();}});}catch(e){}
   return r;};
 try{OH_NEWS.push([107,'🆕','Yeni takip no uyarısı','Dropsure’da takip numarası çıkıp Etsy’ye girilmemiş siparişler her senkrondan sonra ana sayfanın en üstünde çıkar. Panelde 17TRACK tek tıkla açılır, her satırda kurala göre öneri (ilerleme varsa gir, yalnız etiket ise bekle), Etsy’de aç ve Girdim ✓.','act:tyac']);}catch(e){}
+
+/* ---------- Dropsure mağaza adı → hub mağazası (11.12 canlı kontrolde bulundu) ----------
+   Dropsure satırında mağaza Etsy'deki adıyla gelir (LumivaBoutiqueDesign), hub'da adı Lumiva. dsPlan ve sunucu applyDropsure
+   adları birebir karşılaştırdığı için her satır "mağaza farklı" uyarısıyla sarı kalıyor, otomatik yol (Tek tık 3. adım,
+   otomatik Dropsure senkronu) hiç yazamıyordu. Eşleme yalnız hub'ın kendi SHOPS tablosundan (etsy alanı) ya da aynı addan;
+   sipariş no ve alıcı adı denetimleri aynen kalır. Satıra özgün ad dsStore olarak eklenir. */
+function dsHubStore(name){
+  var k=dsKey(name);if(!k)return '';
+  var L=(S.stores||[]).filter(function(s){return dsKey(s)===k;});if(L.length===1)return L[0];
+  L=(S.stores||[]).filter(function(s){var m={};try{m=shopMeta(s)||{};}catch(e){}return m.etsy&&dsKey(m.etsy)===k;});
+  return L.length===1?L[0]:'';
+}
+function dsMapRows(rows){var n=0;(rows||[]).forEach(function(r){if(!r||!r.store)return;var h=dsHubStore(r.store);if(h&&h!==r.store){if(!r.dsStore)r.dsStore=r.store;r.store=h;n++;}});return n;}
+var __v107DP=dsPlan;dsPlan=function(rows){try{rows=(rows||[]).map(function(r){if(!r||!r.store)return r;var h=dsHubStore(r.store);return h&&h!==r.store?Object.assign({},r,{store:h,dsStore:r.dsStore||r.store}):r;});}catch(e){}return __v107DP.call(this,rows);};
+/* yer imi yolu: taban dinleyicisinden önce (yakalama evresi) satırları aynı nesnede çevir, liste kaydı da doğru mağazaya gitsin */
+window.addEventListener('message',function(e){try{var d=e.data;if(!d||d.type!=='oh-dropsure'||!Array.isArray(d.rows))return;
+  if(!(DS_ORIGIN.test(e.origin)||(d.ext===1&&e.source===window)))return;dsMapRows(d.rows);}catch(x){}},true);
+
+/* ---------- Tek tık günlüğü: eklentiden gelen her adımın sonucu (yalnız bu tarayıcıda, oh_tt_log) ---------- */
+function ttLogAdd(tur,ok,ozet){try{var L=JSON.parse(store.get('oh_tt_log')||'[]');if(!Array.isArray(L))L=[];L.unshift({t:Date.now(),k:tur,ok:!!ok,m:String(ozet||'').slice(0,160)});store.set('oh_tt_log',JSON.stringify(L.slice(0,24)));}catch(e){}}
+function ttLogSum(r,tur){r=r||{};if(r.error)return r.error;
+  if(tur==='oh-etsy')return (r.store?r.store+' · ':'')+r.total+' sipariş okundu, '+r.created+' yeni, '+r.updated+' güncellendi';
+  if(tur==='oh-finance')return (r.store||'')+' finans '+r.rows+' satır';
+  if(tur==='oh-listings')return (r.store||'')+' katalog '+r.total+(r.added?' (+'+r.added+')':'');
+  if(tur==='oh-dropsure')return 'Dropsure '+(r.rows||0)+' satır · '+r.updated+' sipariş güncellendi'+(r.waiting?' · '+r.waiting+' onay bekliyor':'')+(r.etsyBekleyen?' · '+r.etsyBekleyen+' takip no Etsy’ye girilmedi':'');
+  return '';}
+['oh-etsy','oh-finance','oh-listings','oh-dropsure'].forEach(function(tur){try{var f=OHX_AL[tur];if(!f)return;
+  OHX_AL[tur]=async function(d){
+    if(tur==='oh-dropsure'&&d&&Array.isArray(d.rows))dsMapRows(d.rows);
+    try{var r=await f(d);if(tur==='oh-etsy'&&r&&!r.store){var o=(Array.isArray(d.orders)&&d.orders[0])||null;if(o)r.store=o.store;}ttLogAdd(tur,true,ttLogSum(r,tur));return r;}
+    catch(err){ttLogAdd(tur,false,String((err&&err.message)||err));throw err;}};}catch(e){}});
+var TT_AD={'oh-etsy':'Etsy siparişleri','oh-finance':'Finans','oh-listings':'İlanlar','oh-dropsure':'Takip kodları'};
+function ttLogHTML(n){try{var L=JSON.parse(store.get('oh_tt_log')||'[]');if(!L.length)return '<p class="hint">Bu tarayıcıda henüz Tek tık sonucu yok. Tek tık sayfasında ▶ Hepsini sırayla yap’a basınca her adımın sonucu buraya da yazılır.</p>';
+  return '<ul class="adr-list">'+L.slice(0,n||8).map(function(x){var d=new Date(x.t);return '<li>'+(x.ok?'✅':'⚠️')+' <b>'+esc(d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}))+'</b> · '+esc(TT_AD[x.k]||x.k)+': '+esc(x.m)+'</li>';}).join('')+'</ul>'
+    +'<p class="hint">Adres aktarımı (2. adım) yalnız Dropsure’da iz bırakır; sonucunu Tek tık sayfasındaki 2. satır gösterir.</p>';}catch(e){return '';}}
+var __v107TH=ttHelp;ttHelp=function(){__v107TH.apply(this,arguments);
+  try{var sh=document.getElementById('sheet');if(!sh||document.getElementById('tt-log'))return;var kv=[].slice.call(sh.querySelectorAll('.kv')).pop();
+    var d=document.createElement('div');d.id='tt-log';d.innerHTML='<h3>Son Tek tık sonuçları <span class="hint">(bu tarayıcı)</span></h3>'+ttLogHTML(8);
+    if(kv)kv.parentNode.insertBefore(d,kv);else sh.appendChild(d);}catch(e){}};
+var __v107ST=VIEW.settings;VIEW.settings=async function(){var h=await __v107ST.apply(this,arguments);
+  try{if(typeof h==='string'&&tyOk()){var L=JSON.parse(store.get('oh_tt_log')||'[]'),x=L[0];var k='<button data-a="tthelp">Nasıl çalışır?</button>',i=h.indexOf(k);
+    if(i>=0&&x){var d=new Date(x.t);h=h.slice(0,i+k.length)+'<span class="hint" style="flex-basis:100%">Son Tek tık: '+esc(d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}))+' · '+(x.ok?'✅':'⚠️')+' '+esc(TT_AD[x.k]||x.k)+': '+esc(x.m)+'</span>'+h.slice(i+k.length);}}}catch(e){}
+  return h;};
 </script>
 </body>
 </html>
