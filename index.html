@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-gnmtGeObVc5LhEADffMxEjZtPG1jZOLHW/iXXHHvRPU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-RS8QVd4VKZ5f8flA3RMDUDjybynxrbGeVH6rgMBurRM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19412,6 +19412,7 @@ try{OH_NEWS.push([108,'📥','Tek tık: adres dosyası artık indirilir','Order 
 .shp-top .seg button.err b{color:var(--red)}
 .shp-bar{position:sticky;top:8px;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid var(--acc);border-radius:var(--r);background:var(--surface);box-shadow:var(--sh-1)}
 .shp-bar[hidden]{display:none}
+.shp-gz{-webkit-text-security:disc;text-security:disc}
 .shp-row{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:0 0 8px}
 .shp-row.g-hata{border-left:5px solid var(--red)}
 .shp-row.g-sirada{border-left:5px solid var(--amber)}
@@ -19559,9 +19560,9 @@ function shpFormHTML(){
   return '<div class="shp-form">'
     +'<label>Mağaza adresi<input id="shp_shop" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="magazan.myshopify.com ya da admin.shopify.com/store/magazan" value="'+esc(sh)+'"></label>'
     +(Z.tok
-      ?'<label>Kalıcı belirteç (shpat_ ile başlar)<input id="shp_tok" type="password" autocomplete="off" spellcheck="false" placeholder="shpat_…"></label>'
-      :'<label>Client ID<input id="shp_cid" type="text" autocomplete="off" spellcheck="false" placeholder="Dev Dashboard › Settings › Credentials"></label>'
-       +'<label>Client secret<input id="shp_sec" type="password" autocomplete="off" spellcheck="false" placeholder="Dev Dashboard › Settings › Credentials"></label>')
+      ?'<label>Kalıcı belirteç (shpat_ ile başlar)<input id="shp_tok" type="text" class="shp-gz" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="shpat_…"></label>'
+      :'<label>Client ID<input id="shp_cid" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="Dev Dashboard › Settings › Credentials"></label>'
+       +'<label>Client secret<input id="shp_sec" type="text" class="shp-gz" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="Dev Dashboard › Settings › Credentials"></label>')
     +'<div class="kv" style="justify-content:flex-start;margin-top:4px"><button class="pri" data-a="shpconn" id="shp_go">🔗 Bağlan ve sına</button>'
     +(Z.st&&Z.st.set?'<button data-a="shpform">Vazgeç</button>':'')
     +'<button class="ghost sm" data-a="shpmode">'+(Z.tok?'Client ID + secret ile bağlan':'Elimde shpat_ belirteci var')+'</button></div>'
@@ -19760,6 +19761,9 @@ ACT.shpconn=async function(){
   if(Z.tok)o.tok=g('shp_tok');else{o.cid=g('shp_cid');o.sec=g('shp_sec');}
   if(!o.shop){bad('Mağaza adresini yaz (örnek: magazan.myshopify.com)');return;}
   if(Z.tok?!o.tok:(!o.cid||!o.sec)){bad(Z.tok?'Belirteci yapıştır':'Client ID ve Client secret’ı yapıştır');return;}
+  /* anahtara benzemeyen değer (örneğin tarayıcının kendiliğinden doldurduğu başka bir şifre) sunucuya hiç gönderilmez */
+  var kx=/^[A-Za-z0-9_-]{16,160}$/;
+  if(Z.tok?!/^shp(at|ca|ua)_[A-Za-z0-9]{16,120}$/.test(o.tok):(!kx.test(o.cid)||!kx.test(o.sec))){o=null;bad(Z.tok?'Bu bir Shopify belirtecine benzemiyor: shpat_ ile başlamalı. Kutuyu silip yeniden yapıştır.':'Bu değerler Shopify anahtarına benzemiyor (en az 16 harf ya da rakam, boşluksuz). Kutuları silip Dev Dashboard › Settings › Credentials’tan yeniden kopyala.');return;}
   var go=document.getElementById('shp_go');Z.busy='conn';if(go){go.disabled=true;go.textContent='Bağlanıyor…';}
   if(fe)fe.innerHTML='';
   var ok=false;
