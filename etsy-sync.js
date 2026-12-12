@@ -49,6 +49,26 @@
   const ts = x => x ? new Date((x < 1e12 ? x * 1000 : x)).toISOString() : '';
   const money = x => x && x.formatted_value ? x.formatted_value.replace('US$', '$') : '';
   const nz = x => x && x.value !== undefined ? +x.value > 0 : !!(x && /[1-9]/.test(x.formatted_value || ''));
+  /* v109: Shopify için ülke kodu (tarayıcının kendi ülke adı tablosundan; bulunamazsa boş kalır, sunucu kendi tablosuna bakar) */
+  const ccOf = (() => {
+    let M = null;
+    const key = s => String(s == null ? '' : s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/\bst\.?\s/g, 'saint ').replace(/^the\s+/, '').replace(/[^a-z]+/g, ' ').trim();
+    return name => {
+      try {
+        if (!M) {
+          M = {};
+          const dn = new Intl.DisplayNames(['en'], { type: 'region' }), A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', skip = ['EU', 'UN', 'EZ', 'QO', 'ZZ', 'AC', 'CP', 'DG', 'EA', 'IC', 'TA'];
+          for (const x of A) for (const y of A) {
+            const c = x + y; if (skip.includes(c)) continue;
+            let n = ''; try { n = dn.of(c); } catch (e) { n = ''; }
+            if (!n || n === c || /unknown/i.test(n)) continue;
+            const k = key(n); if (k && !M[k]) M[k] = c;
+          }
+        }
+        return M[key(name)] || '';
+      } catch (e) { return ''; }
+    };
+  })();
   async function readEtsy() {
     const base = '/api/v3/ajax/bespoke/shop/' + shop + '/mission-control/orders/data?filters%5Bbuyer_id%5D=all&filters%5Bchannel%5D=all&filters%5Bcompleted_status%5D=all&filters%5Bcompleted_date%5D=all&filters%5Bdestination%5D=all&filters%5Bship_date%5D=all&filters%5Bshipping_label_eligibility%5D=false&filters%5Bshipping_label_status%5D=all&filters%5Bhas_buyer_notes%5D=false&filters%5Bis_marked_as_gift%5D=false&filters%5Bis_personalized%5D=false&filters%5Bhas_shipping_upgrade%5D=false&filters%5Bmessage_status%5D=all&filters%5Border_state_id%5D=all&search_terms=&sort_by=order_date&sort_order=asc&objects_enabled_for_normalization%5Border_state%5D=true';
     let A = [], off = 0, total = 0;
@@ -104,7 +124,15 @@
         special: notes,
         photos: tx.map(t => String(t.product && t.product.image_url_75x75 || '').replace('il_75x75.', 'il_570xN.')).filter(Boolean).join('\n'),
         status,
-        agentNote: f.was_shipped ? 'Etsy: shipped' + (sum ? ' · ' + sum : '') : ''
+        agentNote: f.was_shipped ? 'Etsy: shipped' + (sum ? ' · ' + sum : '') : '',
+        /* v109: Shopify'a gönderim için alanlara ayrılmış adres ve ürün satırları; yalnız henüz gönderilmemiş siparişlerde */
+        shp: status === 'new' ? {
+          a: { name: dec(a.name), l1: dec(a.first_line), l2: dec(a.second_line), city: dec(a.city), state: dec(a.state), zip: dec(a.zip), country: dec(a.country), cc: ccOf(dec(a.country)), phone: dec(a.phone) },
+          items: tx.map(t => ({ lid: String(t.listing_id || ''), title: dec(t.product && t.product.title), qty: t.quantity || 1,
+            vars: (t.variations || []).map(v => [dec(v.property), dec(v.value)]),
+            sku: dec((t.product && t.product.product_identifier) || ''),
+            img: String(t.product && t.product.image_url_75x75 || '').replace('il_75x75.', 'il_570xN.') }))
+        } : undefined
       };
     });
   }
