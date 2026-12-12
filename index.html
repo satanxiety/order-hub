@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-GZtGoj6mb1+cPiDpDkJpowZie90dMvZM8eE7ayrQ1aQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-BGlYw3pi4vV9R5RNtSBtmzutMZZwIuMjs/HevA2oobQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:106});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:112,oto:1});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -19186,7 +19186,7 @@ var __v106DV=dscView;dscView=async function(){var h=await __v106DV.apply(this,ar
 /* Ayarlar › Kurulumlar kartı (v105 Adres aktarımı kartından sonra) */
 var __v106ST=VIEW.settings;VIEW.settings=async function(){var h=await __v106ST.apply(this,arguments);
   try{if(typeof h==='string'&&ttOk()){var k='<button data-a="dsadres">📮 Kurulumu aç</button></div>',i=h.indexOf(k);
-    var card='<div class="card"><h3>🚀 Tek tık</h3><p class="hint">Etsy senkronu, adres dosyası (indirilir, Dropsure’a sen yüklersin) ve takip kodları tek tuşla. Chrome eklentisi '+(ttExtAt('1.3.0')?'kurulu ✓':'1.3.0 gerekir')+'.</p><div class="kv"><button class="pri" data-a="tektik">🚀 Tek tık</button><button data-a="tthelp">Nasıl çalışır?</button></div></div>';
+    var card='<div class="card"><h3>🚀 Tek tık</h3><p class="hint">Etsy senkronu ve yeni siparişlerin Shopify’a geçişi tek tuşla; Dropsure kullanıyorsan takip kodları ve adres dosyası da. Chrome eklentisi '+(ttExtAt('1.4.0')?'kurulu ✓':'1.4.0 gerekir')+'.</p><div class="kv"><button class="pri" data-a="tektik">🚀 Tek tık</button><button data-a="tthelp">Nasıl çalışır?</button></div></div>';
     if(i>=0)h=h.slice(0,i+k.length)+card+h.slice(i+k.length);}}catch(e){}
   return h;};
 
@@ -20272,7 +20272,7 @@ ACT.bidopen=async function(x){
 };
 function bidAdminHTML(){
   var Z=S.bid,B=Z.B||{},bids=B.bids||{};
-  var open=(S.orders||[]).filter(function(o){return o&&String(o.archived)!=='true'&&(o.status||'new')==='new'&&String(o.agent||'')!=='shopify';});
+  var open=(S.orders||[]).filter(function(o){return o&&String(o.archived)!=='true'&&(o.status||'new')==='new'&&!rtIsShpAg(o.agent);});
   var withB=open.filter(function(o){return bids[o.id]&&bids[o.id].length;});
   withB.sort(function(a,b){return String(a.shipBy||'9999').localeCompare(String(b.shipBy||'9999'))||String(a.created||'').localeCompare(String(b.created||''));});
   var ags=agList().filter(function(a){return a&&a.id!=='shopify'&&!a.sys&&!a.off;});
@@ -20424,7 +20424,7 @@ try{if(!NAVS.agent.some(function(x){return x[0]==='teklif';})){var __bdI=NAVS.ag
   if(TABS.agent.indexOf('teklif')<0){var __bdJ=TABS.agent.indexOf('orders');TABS.agent.splice(__bdJ+1,0,'teklif');}}catch(e){}
 function bidBadge(){var B=S.bid.B;if(!B)return 0;
   if(S.role==='agent')return (B.orders||[]).filter(function(o){return !o.my;}).length;
-  if(S.role==='admin'&&B.bids)return (S.orders||[]).filter(function(o){return o&&(o.status||'new')==='new'&&String(o.archived)!=='true'&&String(o.agent||'')!=='shopify'&&B.bids[o.id]&&B.bids[o.id].length;}).length;
+  if(S.role==='admin'&&B.bids)return (S.orders||[]).filter(function(o){return o&&(o.status||'new')==='new'&&String(o.archived)!=='true'&&!rtIsShpAg(o.agent)&&B.bids[o.id]&&B.bids[o.id].length;}).length;
   return 0;}
 var __bdVV=validView;validView=function(v){if(v==='teklif')return bidRole();return __bdVV.apply(this,arguments);};
 var __bdSO=spaceOf;spaceOf=function(v){if(v==='teklif')return S.role==='admin'?'finance':'teklif';return __bdSO.apply(this,arguments);};
@@ -20438,6 +20438,304 @@ var __bdHR=hrItems;hrItems=function(){var L=__bdHR.apply(this,arguments);try{if(
   if(g&&Array.isArray(g[1])){g[1].push(['💬','Teklifler','Ajanlar her yeni siparişe toplam fiyat, kargo firması ve teslim süresi yazar; China-blocked şartını onaylar. En ucuzu görür, ajanı seçersin.',function(){goView('teklif');},'teklif acik artirma ajan fiyat kargo sure china blocked']);
     g[1].push(['🚚','Toplu geçiş (Shopify)','Dropsure’da ödenmemiş bütün yeni siparişleri tek tuşla Shopify mağazana açar; mağaza mağaza kaçının hazır olduğunu gösterir.',function(){goView('shopify');},'toplu gecis shopify hepsini gecir dropsure odenmemis']);}}}catch(e){}return L;};
 try{OH_NEWS.push([111,'🚚','Toplu geçiş ve teklif panosu','Finans › Shopify’da yeni “Toplu geçiş” kartı: 3 adım, mağaza mağaza tablo ve tek tuş; Dropsure’da ödenmemiş bütün yeni siparişler Shopify’a geçer, ödenmiş olan atlanır. Shopify siparişinin notu artık kimin mağazası olduğunu (OWN(mağaza) ya da STUDENT(öğrenci)(mağaza)) ve ürünleri yazar. Yeni “Teklifler” sayfası: ajanlar her siparişe toplam fiyat, kargo firması ve ortalama gün yazar, China-blocked şartını onaylar; en ucuzunu sipariş kartında görür, ajanı tek tıkla seçersin.','shopify']);}catch(e){}
+/* ================= v112 (12.12.2026): 🤝 Shopify = seçili ajan (tek seçenek) · ⚡ Tek tık'tan sonra otomatik Shopify geçişi ================= */
+/* Kullanıcı (12.12): (1) "bu iki seçenek aynı olmalı": Shopify'a giden siparişleri görecek ajan hesabı açıldı; Tedarik şeridinde o ajan
+   ile "🛍️ Shopify" ayrı iki düğme olmasın. (2) "öğrenciler Tek tık'a bastığında siparişler otomasyon şeklinde gitmeli".
+   - Sunucu ek v13: shopifyList().agent = Shopify siparişlerinin atandığı ajan ('shopify' = varsayılan sistem kaydı).
+     Kendi ajan seçiliyse (shopifyAgent ucu, ek v12) Tedarik şeridinde o ajanın düğmesi gizlenir; "🛍️ Shopify" o ajan demektir.
+     O ajana elle atanmış ama Shopify'a gitmemiş sipariş "ajanda kalacak" sayılmaz: toplu ve otomatik geçişte Shopify'a gider.
+   - Otomatik geçiş: eklentinin Tek tık iletilerinden sonra çalışır (eklenti değişmez, 1.3.0 yeter).
+       oh-etsy bitince:     o mağazanın Dropsure izi hiç yoksa (liste boş, siparişlerde Dropsure notu yok) hazır siparişler hemen geçer;
+                            Dropsure izi varsa 3. adımdaki taze liste beklenir (ödenmiş sipariş iki kez verilmesin).
+       oh-dropsure bitince: listesi az önce okunan mağazaların hazır siparişleri geçer; sonuç 3. adımın satırına da yazılır.
+     Kural toplu geçişle aynı (bkScan): yeni, ayrıntısı okunmuş, Dropsure'da ödenmemiş, başka ajana bırakılmamış. Beden eşleşmesi
+     eksikse sunucu göndermez (hata satırı). Önizlemede (öğrenci gözüyle bakış) hiç çalışmaz. Yönetici bu cihazda kapatabilir.
+   - Açık sekme eski sürümde kalmaz: sayfa yayındaki dosyayı 10 dakikada bir (ve Tek tık durum sorduğunda) denetler, değiştiyse boştayken yenilenir.
+   - Yönetici: Toplu geçiş kartında "Shopify siparişlerini gören ajan" seçimi (sunucu shopifyAgent; mevcut Shopify siparişleri de taşınır). */
+(function(){var st=document.createElement('style');st.textContent=`
+.ot-box{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);font-size:var(--f-s);line-height:1.5}
+.ot-box label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:32px}
+.ot-box select{min-height:36px;max-width:100%}
+.ot-box .ot-s{color:var(--ink-2);word-break:break-word}
+@media (max-width:760px){.ot-box label{min-height:44px}.ot-box select{min-height:44px;flex:1 1 100%}}
+`;document.head.appendChild(st);})();
+
+/* ---------- 1) Shopify ajanı: tek seçenek ---------- */
+function rtShpAg(){var Z=S.shp||{},a=String((Z.L&&Z.L.agent)||'');return a&&a!=='shopify'?a:'';}
+function rtIsShpAg(id){id=String(id==null?'':id);return id==='shopify'||(id!==''&&id===rtShpAg());}
+function rtShpAgName(){var id=rtShpAg();if(!id)return '';var a=agList().filter(function(x){return x&&x.id===id;})[0];return a?String(a.name||''):'';}
+var __otRA=rtAgents;rtAgents=function(o){var own=rtShpAg(),A=__otRA.apply(this,arguments);return own?A.filter(function(a){return a.id!==own;}):A;};
+var __otRT=rtHTML;rtHTML=function(o,wide){
+  var h=__otRT.apply(this,arguments);
+  try{
+    var own=rtShpAg();if(!h||!own)return h;
+    var nm=rtShpAgName()||'seçili ajan';
+    if(wide)h=h.replace('Seçtiğin ajan dışındakiler bu siparişi göremez.','Seçtiğin ajan dışındakiler bu siparişi göremez. Shopify’a giden siparişi Order Hub’da yalnız <b>'+esc(nm)+'</b> hesabı görür.');
+    if(String(o.agent||'')===own&&rtOf(o).k==='a'&&!S._rtBusy[o.id])
+      {var i=h.lastIndexOf('</div>');if(i>0)h=h.slice(0,i)+'<span class="rt-n">ⓘ '+esc(nm)+' hesabına atanmış ama Shopify’a henüz gitmedi: 🛍️ Shopify’a bas</span>'+h.slice(i);}
+  }catch(e){}
+  return h;
+};
+/* toplu geçiş taraması: Shopify ajanına atanmış sipariş "ajanda kalacak" sayılmaz; mağaza başına hazır listesi (by) eklenir */
+bkScan=function(){
+  var by=(S.shp&&S.shp._by)||{},st={},T={store:'',n:0,ready:0,nodet:0,paid:0,kept:0,sirada:0,hata:0,gitti:0},ids=[],dsErr=[],per={};
+  var row=function(k){return st[k]||(st[k]={store:k,n:0,ready:0,nodet:0,paid:0,kept:0,sirada:0,hata:0,gitti:0});};
+  (S.orders||[]).forEach(function(o){
+    if(!o||!o.etsyOrderId||String(o.archived)==='true')return;
+    var r=by[o.id]||null,x;
+    if(r&&r.sec==='shopify'){x=row(o.store);var k=r.st==='gonderildi'?'gitti':r.st==='hata'?'hata':'sirada';x[k]++;T[k]++;return;}
+    if((o.status||'new')!=='new')return;
+    x=row(o.store);x.n++;T.n++;
+    if(bkPaid(o)){x.paid++;T.paid++;return;}
+    var ag=String(o.agent||''),shpAg=!!ag&&rtIsShpAg(ag);
+    /* Shopify ajanına elle atanmış sipariş (eski ayrı ajan düğmesiyle; satırı "dropsure" kalmış olsa da) Shopify'a gidecek sayılır:
+       kullanıcı 12.12 "bu iki seçenek aynı olmalı". Başka ajana ya da Ivy'ye bırakılan sipariş yerinde kalır. */
+    if(!S._bkInc&&((r&&r.sec==='dropsure'&&!shpAg)||(ag&&!shpAg))){x.kept++;T.kept++;return;}
+    if(!shpHasDet(o)){x.nodet++;T.nodet++;return;}
+    x.ready++;T.ready++;ids.push(o.id);(per[o.store]=per[o.store]||[]).push(o.id);
+  });
+  Object.keys(st).forEach(function(k){var d=S.dss&&S.dss[k];if(st[k].n&&d&&d.error)dsErr.push(k);});
+  return {rows:Object.keys(st).sort().map(function(k){return st[k];}),all:T,ids:ids,dsErr:dsErr,by:per};
+};
+
+/* ---------- 2) otomatik geçiş ---------- */
+var OT_TAZE=20*60000;                       /* Dropsure listesi bu kadar yeniyse "ödenmiş mi" denetimi güvenilir sayılır */
+S._ot={busy:false,last:null,wait:{}};
+function otOn(){if(S.role!=='admin')return shpRole();try{return store.get('oh_shp_oto')!=='0';}catch(e){return true;}}
+/* mağazanın Dropsure bilgisi güvenilir mi: 'taze' (az önce okundu) | 'yok' (Dropsure hiç kullanılmamış) | '' (bilinmiyor: bekle) */
+function otDsOk(st){
+  var d=S.dss&&S.dss[st];if(!d||d.error)return '';
+  var rows=d.rows||[];
+  if(!rows.length)return (S.orders||[]).some(function(o){return o&&o.store===st&&!!dsNoteOf(o);})?'':'yok';
+  var at=typeof d.at==='number'?d.at:(Date.parse(d.at)||0);
+  return at&&Date.now()-at<OT_TAZE?'taze':'';
+}
+function otText(q){
+  if(!q)return '';
+  if(q.err)return 'Shopify’a otomatik geçiş yapılamadı ('+q.err+')';
+  var p=[];
+  if(q.n)p.push(q.n+' sipariş Shopify’a alındı'+(q.sent?' ('+q.sent+' açıldı'+(q.n-q.sent-q.fail>0?', kalanı birkaç dakikada açılır':'')+')':' (birkaç dakikada açılır)'));
+  if(q.fail)p.push(q.fail+' gönderilemedi (Shopify sayfasında nedeni yazar)');
+  if(q.skip)p.push(q.skip+' atlandı');
+  if(q.hold&&q.hold.length)p.push(q.hold.join(', ')+': Dropsure listesi taze değil, ödenmiş sipariş karışmasın diye bekletildi');
+  if(q.held)p.push(q.held+' sipariş bekletildi: son Dropsure listesinde ödenmemiş görünüyordu, sonradan ödenmiş olabilir. Dropsure sekmesi açıkken Tek tık’ı yeniden çalıştır; Dropsure’u artık kullanmıyorsan Tek tık sayfasında “Dropsure kullanıyorum” kutusunu kapat');
+  return p.join(' · ');
+}
+async function otPump(ids){
+  for(var i=0;i<10;i++){
+    var r=null;try{r=await api('shopifyRun',S.pass,ids);}catch(e){break;}
+    if(!r||r.busy||!(r.left>0)||(!r.sent&&!r.fail))break;
+  }
+  try{S.shp.at=0;await shpLoad(true,false,true);rtPaintAll();bkPaint();if(S.view==='shopify'&&!busy())render();}catch(e){}
+}
+/* sipariş Dropsure'un bildiğimiz son listesinde (ya da Dropsure notuyla) var mı */
+function otInDs(o){
+  try{if(dsNoteOf(o))return true;}catch(e){}
+  var d=S.dss&&S.dss[o.store],no=shpNo(o.etsyOrderId);
+  return !!(d&&d.rows&&no&&d.rows.some(function(r){return shpNo(r.etsy)===no;}));
+}
+/* kip (Tek tık 1.4.0 son adımı): 0 = Dropsure listesi taze değilse mağaza bekler (eski eklenti);
+   1 = taze değilse yalnız Dropsure'da hiç görünmemiş siparişler geçer, Dropsure'da ödenmemiş görünenler bekler;
+   2 = mağaza sahibi "Dropsure kullanmıyorum" dedi: ödenmiş bilinenler dışında hepsi geçer */
+async function otRun(stores,src,kip){
+  var O=S._ot;
+  if(!shpRole()||S._pv||!otOn()||O.busy)return null;
+  O.busy=true;
+  try{
+    var Z=await shpLoad(true,false,true);
+    if(!Z||Z.old||Z.err||!Z.L||!Z.L.set||Z.busy)return null;
+    var mine=(S.stores||[]).map(String);
+    stores=(stores||[]).map(String).filter(function(s,i,a){return s&&a.indexOf(s)===i&&mine.indexOf(s)>=0;});
+    if(!stores.length)return null;
+    await Promise.all(stores.map(function(s){return Promise.resolve(dssLoad(s,true)).catch(function(){});}));
+    var was=S._bkInc,sc;S._bkInc=false;try{sc=bkScan();}finally{S._bkInc=was;}
+    var ids=[],hold=[];
+    var held=0;
+    stores.forEach(function(s){
+      var L=(sc.by&&sc.by[s])||[];if(!L.length){delete O.wait[s];return;}
+      if(otDsOk(s)||kip===2){ids=ids.concat(L);delete O.wait[s];return;}
+      var d=S.dss&&S.dss[s];
+      if(kip===1&&d&&!d.error){
+        var byId={};(S.orders||[]).forEach(function(o){if(o&&o.store===s)byId[o.id]=o;});
+        var go=L.filter(function(id){return byId[id]&&!otInDs(byId[id]);});
+        ids=ids.concat(go);held+=L.length-go.length;
+        if(go.length<L.length)O.wait[s]=Date.now();else delete O.wait[s];
+        return;
+      }
+      hold.push(s);O.wait[s]=Date.now();
+    });
+    var out={n:0,sent:0,fail:0,skip:0,hold:hold,held:held,src:src||''};
+    if(ids.length){
+      ids=ids.slice(0,300);
+      var r=await api('shopifyMark',S.pass,ids,'shopify'),run=(r&&r.run)||{};
+      out.n=(r&&+r.ok)||0;out.sent=+run.sent||0;out.fail=+run.fail||0;out.skip=(r&&r.skip&&r.skip.length)||0;
+      Z.at=0;try{await shpLoad(true,false,true);}catch(e){}
+      try{rtPaintAll();bkPaint();if(S.view==='shopify'&&!busy())render();}catch(e){}
+      if(out.n>out.sent+out.fail)otPump(ids).catch(function(){});            /* kalanlar: sayfa açıkken küçük turlarla; sunucu tetikleyicisi de 5 dakikada bir gönderir */
+    }
+    O.last={at:Date.now(),q:out};
+    var tx=otText(out);if(tx)toast('⚡ '+tx,out.fail?'err':'');
+    return out;
+  }catch(e){
+    var q={err:String((e&&e.message)||e).slice(0,160)};O.last={at:Date.now(),q:q};
+    toast('⚡ '+otText(q),'err');return q;
+  }finally{O.busy=false;}
+}
+/* Tek tık iletileri: özgün iş bittikten sonra otomatik geçiş; hata olursa özgün yanıt aynen döner */
+var __otE=OHX_AL['oh-etsy'],__otD=OHX_AL['oh-dropsure'];
+async function otXEtsy(d){
+  var r=await __otE.apply(this,arguments);
+  try{if(d&&d.oto)return r;var st=String((d&&d.orders&&d.orders[0]&&d.orders[0].store)||(S.lastSync&&S.lastSync.store)||'');if(st){var q=await otRun([st],'etsy');if(q&&r&&typeof r==='object')r.shpAuto=q;}}catch(e){}
+  return r;
+}
+async function otXDropsure(d){
+  var r=await __otD.apply(this,arguments);
+  try{
+    if(d&&(d.partial||d.oto))return r;                                      /* eksik okunan liste "ödenmedi" kanıtı sayılmaz; 1.4.0 son adımda kendi ister */
+    var seen={},stores=[];
+    (Array.isArray(d&&d.rows)?d.rows:[]).forEach(function(x){var st=S.role==='student'?S.stores[0]:S.stores.find(function(s){return dsKey(s)===dsKey(x.store);});if(st&&!seen[st]){seen[st]=1;stores.push(st);}});
+    if(stores.length){var q=await otRun(stores,'ds'),tx=otText(q);if(tx&&r&&typeof r==='object')r.msg=(r.msg?r.msg+' · ':'')+'🛍️ '+tx;}
+  }catch(e){}
+  return r;
+}
+/* Tek tık 1.4.0 son adımı (kullanıcı 12.12: "Dropsure şart olmasın, yeni ajanlarda Dropsure şart değil"):
+   eklenti Etsy'yi (ve açıksa Dropsure'u) yazdıktan sonra geçişi açıkça ister; sonuç Tek tık sayfasındaki "Shopify" satırına yazılır.
+   d.ds: 'taze' (Dropsure bu turda okundu) | 'yok' (Dropsure bu turda okunamadı) | 'kapali' (mağaza sahibi Dropsure kullanmıyor) */
+function otWhy(){
+  if(!shpRole())return 'Bu hesapta Shopify geçişi yok';
+  if(S._pv)return 'Önizlemede geçiş yapılmaz';
+  if(!otOn())return 'Otomatik geçiş bu cihazda kapalı: Order Hub › 🛍️ Shopify sayfasındaki düğmeyle geçir';
+  if(S._ot.busy)return 'Bir geçiş zaten sürüyor; birazdan Order Hub › 🛍️ Shopify sayfasına bak';
+  var Z=S.shp||{};
+  if(Z.old)return 'Order Hub sunucusu eski sürümde';
+  if(Z.err)return 'Shopify durumu okunamadı ('+String(Z.err).slice(0,80)+')';
+  if(!Z.L||!Z.L.set)return 'Shopify bağlantısı henüz kurulmamış';
+  if(Z.busy)return 'Shopify sayfasında bir işlem sürüyor; birazdan yeniden dene';
+  return '';
+}
+async function otXOto(d){
+  var mine=(S.stores||[]).map(String);
+  var st=[String((d&&d.store)||''),String((S.lastSync&&S.lastSync.store)||'')].filter(function(s){return s&&mine.indexOf(s)>=0;})[0]||(mine.length===1?mine[0]:'');
+  if(!st)return {ok:true,off:1,msg:'Bu Etsy mağazası Order Hub hesabında bulunamadı: Shopify’a geçiş yapılmadı'};
+  var q=await otRun([st],'tek',d&&d.ds==='kapali'?2:1);
+  if(!q){var w=otWhy();return {ok:true,off:1,warn:w?1:0,msg:w||'Shopify’a geçecek yeni sipariş yok'};}
+  var x={};try{var was=S._bkInc;S._bkInc=false;try{x=(bkScan().rows||[]).filter(function(r){return r.store===st;})[0]||{};}finally{S._bkInc=was;}}catch(e){}
+  var p=[otText(q)||'Shopify’a geçecek yeni sipariş yok'];
+  if(x.hata&&!q.fail)p.push(x.hata+' sipariş Shopify’da hata verdi (Order Hub › 🛍️ Shopify sayfasında nedeni yazar)');
+  if(x.nodet)p.push(x.nodet+' siparişin adres ayrıntısı eksik (Etsy’de siparişi açıp Tek tık’ı yeniden çalıştır)');
+  if(x.paid)p.push(x.paid+' sipariş Dropsure’da ödenmiş (geçmez)');
+  if(x.kept)p.push(x.kept+' sipariş başka ajana ayrılmış (geçmez)');
+  return {ok:true,n:q.n||0,sent:q.sent||0,fail:q.fail||0,held:q.held||0,warn:(q.err||q.fail||q.held||(q.hold&&q.hold.length)||x.hata||x.nodet)?1:0,msg:p.join(' · ')};
+}
+try{if(__otE)OHX_AL['oh-etsy']=otXEtsy;if(__otD)OHX_AL['oh-dropsure']=otXDropsure;OHX_AL['oh-shp-oto']=otXOto;}catch(e){}
+
+/* Tek tık yardımı ve sürüm denetimi: 1.4.0 Dropsure'suz çalışır; 1.3.0 çalışmaya devam eder ama her açılışta güncelleme kutusu görünür */
+ttHelp=function(){
+  var v=ohExtVer(),ok=ttExtAt('1.4.0'),eski=!ok&&ttExtAt('1.3.0');
+  var zip='<a class="trk" href="order-hub-yardimcisi.zip" download>order-hub-yardimcisi.zip</a>';
+  modal('<h2>🚀 Tek tık: Etsy → Order Hub → Shopify</h2>'
+    +'<p>Tek tuşla, sırayla yapar. <b>Dropsure şart değildir:</b> kullanıyorsan onu da okur, kullanmıyorsan o adımlar atlanır.</p><ol class="tt-steps">'
+    +'<li><b>Etsy → Order Hub:</b> siparişler, finans ve ilanlar gelir; yeni siparişlerin adresi ve ürün satırları da birlikte gelir.</li>'
+    +'<li><b>Dropsure → Order Hub (isteğe bağlı):</b> Dropsure sekmesinde giriş yapılıysa takip numaraları, gerçek maliyetler ve ödeme durumu gelir.</li>'
+    +'<li><b>Yeni siparişler → Shopify:</b> hazır olan yeni siparişler kendiliğinden Shopify’a geçer; tedarik bedeni ve rengiyle açılır. Dropsure’da ödenmiş ya da başka ajana ayrılmış sipariş geçmez.</li>'
+    +'<li><b>Dropsure adres dosyası (isteğe bağlı):</b> yalnız Shopify’a gitmeyen, Dropsure’da ödenmemiş siparişlerin adresleri .xlsx olarak <b>indirilir</b>; inceleyip Dropsure › Orders › <b>Upload Order Address</b> ile kendin yüklersin.</li></ol>'
+    +(ok?'<div class="box" style="margin:12px 0"><b>Eklenti kurulu ✓</b> <span class="hint">sürüm '+esc(v)+'</span></div>'
+       :v?'<div class="box tt-warn" style="margin:12px 0"><b>Eklentin eski (sürüm '+esc(v)+').</b> 1.4.0 Dropsure olmadan da çalışır ve siparişleri Shopify’a kendisi geçirir: '+zip+' dosyasını indir, eski klasörün üstüne çıkar, <b>chrome://extensions</b>’ta Order Hub Yardımcısı’nın ↻ simgesine bas, bu sayfayı yenile.</div>'
+       :'<div class="box tt-warn" style="margin:12px 0"><b>Bu tarayıcıda eklenti yok.</b> Bir kez kur (mağaza başına her Chrome’da): '+zip+' dosyasını indir ve bir klasöre çıkar → Chrome’da <b>chrome://extensions</b> → sağ üstten <b>Geliştirici modu</b> → <b>Paketlenmemiş öğe yükle</b> → <b>order-hub-yardimcisi</b> klasörünü seç → bu sayfayı yenile.</div>')
+    +'<h3>Kullanım</h3><ol class="tt-steps"><li><b>🚀 Tek tık’ı aç</b>’a bas (ya da Chrome’da eklenti simgesi › 🚀 Tek tık). Order Hub ve Etsy siparişleri ayrı sekmelerde açılır; “Dropsure kullanıyorum” kutusu açıksa Dropsure da açılır.</li>'
+    +'<li>Giriş isteyen sitede <b>kendin giriş yap</b>. Tek tık sayfası durumu kendiliğinden günceller.</li>'
+    +'<li>Order Hub ve Etsy “giriş yapılmış” olunca <b>▶ Hepsini sırayla yap</b>’a bas. Her adımın sonucu altına yazılır; Shopify’a kaç siparişin geçtiği 3. satırda görünür.</li></ol>'
+    +'<div class="adr-note"><b>Ne yapar, ne yapmaz</b><ul class="adr-list">'
+    +'<li>Giriş yapmaz, şifre görmez; kargo hattı seçmez, ödeme yapmaz.</li>'
+    +'<li>Shopify’a giden siparişi Dropsure’a çekmez, adres dosyasına yazmaz; Shopify’a giden siparişi Dropsure’da ödeme.</li>'
+    +'<li>Bedeni ya da rengi tedarik karşılığına çevrilemeyen sipariş Shopify’da açılmaz; nedeni Order Hub › 🛍️ Shopify sayfasında yazar.</li>'
+    +'<li>Dropsure’u bıraktıysan Tek tık sayfasında “Dropsure kullanıyorum” kutusunu kapat: eski Dropsure listesinde ödenmemiş görünen siparişler de Shopify’a geçer.</li>'
+    +'<li>Adres dosyası yalnız İndirilenler klasörüne yazılır; Dropsure’a yükledikten sonra sil.</li></ul></div>'
+    +'<p class="hint">Her mağaza kendi Chrome’unda çalışır: o Chrome’daki Etsy (ve kullanıyorsan Dropsure) aynı mağazanın hesabı olmalı.</p>'
+    +'<div class="kv" style="justify-content:flex-end"><button data-a="close">Kapat</button>'+(ok||eski?'<button class="pri" data-a="tektikgo">🚀 Tek tık’ı aç</button>':'')+'</div>',{cls:'wide'});
+};
+ACT.tektik=function(){if(ttExtAt('1.4.0'))ttOpen();else ttHelp();};
+
+/* ---------- 3) Toplu geçiş kartı: otomatik geçiş satırı ve Shopify ajanı seçimi ---------- */
+function otBoxHTML(){
+  var adm=S.role==='admin',on=otOn(),O=S._ot,h='';
+  if(adm)h+='<label><input type="checkbox" data-c="otoggle"'+(on?' checked':'')+'> <span><b>⚡ Otomatik geçiş:</b> 🚀 Tek tık bitince hazır siparişler kendiliğinden Shopify’a geçsin (bu cihaz)</span></label>';
+  else h+='<div><b>⚡ Otomatik geçiş açık:</b> 🚀 Tek tık’ı çalıştırman yeter; yeni siparişlerin kendiliğinden Shopify’a geçer. Dropsure şart değil; kullanıyorsan orada ödediğin sipariş geçmez.</div>';
+  if(adm){
+    var own=rtShpAg(),A=agList().filter(function(a){return a&&a.id&&a.id!=='shopify'&&!a.sys&&(!a.off||a.id===own);});
+    h+='<label><span>Shopify siparişlerini Order Hub’da gören ajan</span><select data-c="otag" aria-label="Shopify siparişlerini gören ajan"><option value="">Yalnız ben (ajan hesabı yok)</option>'
+      +A.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===own?' selected':'')+'>'+esc(a.name)+'</option>';}).join('')+'</select></label>';
+    if(own)h+='<div class="ot-s">Tedarik şeridinde <b>'+esc(rtShpAgName()||'bu ajan')+'</b> ile 🛍️ Shopify tek seçenektir: Shopify’a giden her sipariş bu hesaba atanır, başka ajan göremez.</div>';
+  }
+  if(O.last&&Date.now()-O.last.at<6*3600000){var tx=otText(O.last.q);if(tx)h+='<div class="ot-s">Son otomatik geçiş ('+esc(shpWhen(O.last.at))+'): '+esc(tx)+'</div>';}
+  var w=Object.keys(O.wait||{}).filter(function(s){return Date.now()-O.wait[s]<OT_TAZE;});
+  if(w.length)h+='<div class="ot-s">⏳ '+esc(w.join(', '))+': Dropsure’da ödenmemiş görünen siparişler bekliyor. Dropsure sekmesi açıkken Tek tık’ı yeniden çalıştır; Dropsure’u bıraktıysan Tek tık sayfasında “Dropsure kullanıyorum” kutusunu kapat ya da aşağıdaki düğmeyle geçir.</div>';
+  return '<div class="ot-box">'+h+'</div>';
+}
+var __otBH=bkHTML;bkHTML=function(){
+  var h=__otBH.apply(this,arguments);
+  try{if(h&&h.indexOf('<details class="bk-how">')>=0)h=h.replace('<details class="bk-how">',otBoxHTML()+'<details class="bk-how">');}catch(e){}
+  return h;
+};
+CHG.otoggle=function(x){try{store.set('oh_shp_oto',x.checked?'1':'0');}catch(e){}toast(x.checked?'⚡ Otomatik geçiş açık':'Otomatik geçiş bu cihazda kapalı; düğmeyle geçirirsin');bkPaint();};
+CHG.otag=async function(x){
+  if(S.role!=='admin')return;
+  var id=String(x.value||''),own=rtShpAg();
+  if(id===own)return;
+  var nm=(agList().filter(function(a){return a&&a.id===id;})[0]||{}).name||'';
+  var yes=await ask(id?'Shopify siparişlerini “'+nm+'” görsün mü?':'Shopify siparişleri ajan hesabından alınsın mı?',
+    {hint:id?'Shopify’a giden bütün siparişler (şimdiye kadar gidenler de) Order Hub’da bu ajana atanır; alıcı bilgisini o görür, başka ajan göremez. Tedarik şeridinde bu ajan ile 🛍️ Shopify tek seçenek olur.':'Shopify siparişleri hiçbir ajan hesabına atanmaz; yalnız sen görürsün.',yes:id?'Evet, bu ajan görsün':'Evet, ajandan al'});
+  if(!yes){bkPaint();return;}
+  try{
+    var r=await api('shopifyAgent',S.pass,id);
+    toast('🤝 '+(r&&r.own?(r.name||nm)+' artık Shopify siparişlerini görüyor':'Shopify siparişleri ajandan alındı')+(r&&r.moved?' · '+r.moved+' sipariş taşındı':''));
+  }catch(e){oops('Kaydedilemedi: '+String((e&&e.message)||e));}
+  S.shp.at=0;try{await shpLoad(true,false,true);}catch(e){}try{await reload();}catch(e){}
+  if(!busy())render();
+};
+
+/* ---------- 4) açık sekme eski sürümde kalmasın ---------- */
+/* Kullanıcı (12.12): MiniBoutique'te Tek tık Shopify bilgilerini "bir türlü çekmedi". Eklenti, açık duran hub sekmesini kullanır;
+   günlerdir açık bir sekmede yeni sürümün kodu yoktur. Sayfa artık yayındaki dosyanın değişip değişmediğine bakar (HEAD isteği,
+   gövde inmez); değiştiyse ve kullanıcı o an bir şey yazmıyorsa kendini yeniler. Tek tık penceresi durum sorduğunda da bakılır. */
+S._vr={tag:'',at:0,due:false};S._vrX=0;S._vrT=0;
+async function vrCheck(force){
+  var V=S._vr,now=Date.now();
+  if(V.due)return true;
+  if(!force&&now-V.at<60000)return false;
+  V.at=now;
+  try{
+    var r=await fetch('index.html',{method:'HEAD',cache:'no-store'});
+    if(!r||!r.ok)return false;
+    var tag=String(r.headers.get('last-modified')||'')||String(r.headers.get('etag')||'').replace(/^W\//,'');
+    if(!tag)return false;
+    if(!V.tag){V.tag=tag;return false;}
+    if(tag!==V.tag)V.due=true;
+  }catch(e){}
+  return V.due;
+}
+function vrIdle(){try{return !busy()&&!S._ot.busy&&!(S.shp&&S.shp.busy)&&!S._vrX&&Date.now()-(S._vrT||0)>15000&&!S._pv;}catch(e){return false;}}
+function vrGo(){
+  if(!S._vr.due||!vrIdle())return false;
+  try{var k=+sessionStorage.getItem('oh_vr')||0;if(Date.now()-k<5*60000)return false;sessionStorage.setItem('oh_vr',String(Date.now()));}catch(e){}
+  try{location.reload();}catch(e){}
+  return true;
+}
+function vrTick(force){return vrCheck(force).then(function(due){return due?vrGo():false;},function(){return false;});}
+/* Tek tık iletileri işlenirken yenileme olmaz */
+try{Object.keys(OHX_AL).forEach(function(k){var f=OHX_AL[k];if(typeof f!=='function')return;
+  OHX_AL[k]=async function(){S._vrX++;try{return await f.apply(this,arguments);}finally{S._vrX--;S._vrT=Date.now();}};});}catch(e){}
+try{
+  setTimeout(function(){vrCheck(true);},25000);
+  setInterval(function(){vrTick(true);},10*60000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')vrTick(false);});
+  window.addEventListener('message',function(e){if(e.source!==window||e.origin!==window.origin)return;var d=e.data||{};if(d.ext===1&&d.type==='oh-x-status')vrTick(false);});
+}catch(e){}
+
+/* ---------- 5) yardım, arama, yenilikler ---------- */
+var __otHR=hrItems;hrItems=function(){var L=__otHR.apply(this,arguments);try{if(shpRole()&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];
+  if(g&&Array.isArray(g[1]))g[1].push(['⚡','Otomatik Shopify geçişi','🚀 Tek tık bitince Dropsure’da ödenmemiş, ayrıntısı okunmuş yeni siparişler kendiliğinden Shopify’a geçer. Beden eşleşmesi eksik olan gönderilmez; nedeni Shopify sayfasında yazar.',function(){goView('shopify');},'otomatik gecis shopify tek tik otomasyon kendiliginden']);}}catch(e){}return L;};
+try{OH_NEWS.push([112,'⚡','Tek tık’tan sonra otomatik Shopify geçişi','🚀 Tek tık bitince Dropsure’da ödenmemiş yeni siparişler kendiliğinden Shopify’a geçer; düğmeye basmak gerekmez (Dropsure’da ödenmiş olan atlanır, beden eşleşmesi eksik olan gönderilmez). Shopify’da ürün seçeneği artık tedarikte verilecek bedeni gösterir; Etsy’de seçilen bilgi satırı olarak kalır. Shopify siparişlerini Order Hub’da gören ajan hesabı seçilebilir: o ajan ile 🛍️ Shopify tek seçenektir. Açık duran sekme artık yeni sürüm yayınlanınca kendini yeniler. Eklenti 1.4.0: Tek tık Dropsure olmadan da çalışır.','shopify']);}catch(e){}
 </script>
 </body>
 </html>
