@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-Bdt6HAtW1lIcYv3rJNsjwaLGJkJaaTGehvXrGi/n5d4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-GZtGoj6mb1+cPiDpDkJpowZie90dMvZM8eE7ayrQ1aQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -20031,6 +20031,413 @@ var __rtPV=ACT.shpprev;ACT.shpprev=async function(x){
   return r;};
 
 try{OH_NEWS.push([110,'🧭','Tedarik seçimi her siparişte','Her yeni siparişin kartında kimin hazırlayacağını seçersin: Ivy, eklediğin öteki ajanlar ya da Shopify tedarikçin. Ajan seçince yalnız o görür; Shopify seçince sipariş hemen Shopify mağazana açılır. Öğrenci mağazalarının siparişleri Shopify’da STUDENT(öğrenci adı)(mağaza adı) diye görünür; senin mağazaların eskisi gibi. Yeni ajan: Ayarlar › Tedarik ajanları.','todo']);}catch(e){}
+/* ================= v111 (12.12.2026): 🚚 Toplu geçiş (yeni siparişlerin hepsi tek tuşla Shopify'a) · 💬 Teklif panosu ================= */
+/* Kullanıcı (12.12): "Dropsure'da ödenmeyen bütün yeni siparişler Shopify'a geçecek", "açık artırma gibi bir panel: her ajan o ürünü kaça
+   göndereceğini, hangi kargo firmasıyla, ortalama kaç günde yazabilsin; siparişler China-blocked olacak, bunu her siparişte söyle",
+   "paneller ve otomasyon basit, anlaşılır olsun; Shopify'da hangi mağaza, hangi ürün, kimin mağazası hepsi görünsün".
+   1) Finans › Shopify (öğrencide Mağazam › Shopify) üstünde "Toplu geçiş" kartı: 3 adım (bağlı mı · ayrıntılar okundu mu · hepsini geçir),
+      mağaza mağaza tablo (Shopify'daki adı, yeni, hazır, ayrıntı yok, Dropsure'da ödenmiş, ajanda kalacak, Shopify'da) ve tek düğme.
+      Düğme: Dropsure listeleri yeniden okunur; orada ödenmiş/kargolanmış görünen, ayrıntısı olmayan ve elle bir ajana bırakılan sipariş atlanır.
+   2) Teklifler (sunucu ek v10: bidBoard, bidSave, bidCfg):
+      - Ajan: yeni "Teklifler" sayfası (TR/EN/中文). Açık siparişlerde yalnız ürün, seçenek, adet, ülke, son gün, fotoğraf ve tedarik bağlantısını
+        görür; toplam fiyat, para birimi, kargo firması, ortalama gün yazar ve China-blocked şartını onaylar.
+      - Yönetici: her yeni siparişin tedarik şeridinde en iyi teklif; Finans › Teklifler'de hepsi. "Bu ajanı seç" = v110'daki ajan seçimi.
+   Ajan, öğrenci ve mağaza adları koda yazılmaz; hepsi çalışma anındaki veriden gelir. */
+(function(){var st=document.createElement('style');st.textContent=`
+.bk{margin:0 0 14px}
+.bk h3{margin:0 0 2px}
+.bk-st{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.bk-st li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.bk-st li.ok{border-color:var(--green);background:var(--green-bg)}
+.bk-st li.now{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.bk-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--surface-3);color:var(--ink)}
+.bk-st li.ok .bk-n{background:var(--green);color:var(--on-acc,#fff)}
+.bk-x{flex:1 1 auto;min-width:0;line-height:1.5}
+.bk-x>b{display:block}
+.bk-x>span{font-size:var(--f-s);color:var(--ink-2)}
+.bk-go{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.bk-go button.pri{min-height:48px;font-weight:750}
+.bk-go label{display:inline-flex;gap:6px;align-items:center;font-size:var(--f-s);min-height:32px}
+.bk-tb,.bd-tb{overflow-x:auto;margin-top:12px}
+.bk-tb table,.bd-tb table{width:100%;border-collapse:collapse;font-size:var(--f-s)}
+.bk-tb th,.bk-tb td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.bk-tb th:first-child,.bk-tb td:first-child,.bk-tb th:nth-child(2),.bk-tb td:nth-child(2){text-align:left}
+.bk-tb td:nth-child(2){color:var(--ink-2);max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.bk-tb tr.sum td{font-weight:750;border-bottom:0}
+.bk-tb td.hi{font-weight:750;color:var(--green)}
+.bk-tb td.wr{color:var(--red);font-weight:650}
+.bk-how{margin-top:12px;font-size:var(--f-s);line-height:1.55}
+.bk-how summary{cursor:pointer;font-weight:700;min-height:28px}
+.bk-how ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
+.bk-how code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--surface-3);padding:1px 6px;border-radius:6px;word-break:break-all}
+.rt-b{flex:1 1 100%;min-width:0}
+.bd-l{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:100%;min-height:32px;padding:4px 10px;border:1px dashed var(--line-2,var(--line));border-radius:var(--r);background:var(--surface-2,var(--surface));font-size:var(--f-s);color:var(--ink-2);text-align:left}
+.bd-l b{color:var(--ink)}
+.bd-tb th,.bd-tb td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.bd-tb td.p{font-weight:750;white-space:nowrap}
+.bd-tb td.p small{font-weight:500;color:var(--ink-2)}
+.bd-tb td.nt{color:var(--ink-2);word-break:break-word;min-width:120px}
+.bd-tb tr.best td{background:var(--green-bg)}
+.bd-tb td:last-child{text-align:right;white-space:nowrap}
+.bd-rule{margin:0 0 14px;padding:12px 14px;border:1px solid var(--amber);border-radius:var(--r);background:var(--amber-bg);line-height:1.55}
+.bd-rule b{display:block;margin-bottom:2px}
+.bd-o{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:0 0 8px}
+.bd-o.has{border-left:5px solid var(--green)}
+.bd-o .th{width:64px;height:64px;border-radius:var(--r-s);object-fit:cover;flex:none;display:grid;place-items:center;background:var(--surface-3);color:var(--mute)}
+.bd-ob{flex:1 1 220px;min-width:0}
+.bd-t{font-weight:700;word-break:break-word}
+.bd-m{display:flex;gap:4px 10px;flex-wrap:wrap;margin-top:4px;font-size:var(--f-s);color:var(--ink-2)}
+.bd-m b{color:var(--ink);word-break:break-word}
+.bd-s{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:var(--f-s)}
+.bd-oa{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:0 1 220px}
+.bd-oa button,.bd-oa a{min-height:40px}
+.bd-oa a.btnlink{display:inline-flex;align-items:center;gap:4px;padding:0 14px;border-radius:var(--r);border:1px solid var(--line-2,var(--line));background:var(--surface);color:var(--ink);font-weight:650;text-decoration:none}
+.bd-f{display:grid;gap:10px;margin-top:12px}
+.bd-f .row{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:end}
+.bd-f label.ck{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--amber);border-radius:var(--r);background:var(--amber-bg);line-height:1.45;font-weight:650}
+.bd-f label.ck input{flex:none;width:22px;height:22px;margin-top:1px}
+.bd-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.bd-top .seg button b{font-weight:700;margin-left:4px}
+.bd-cfg{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:var(--f-s)}
+@media (max-width:760px){.bd-o{flex-wrap:wrap}.bd-oa{flex:1 1 100%;justify-content:stretch}.bd-oa>*{flex:1 1 auto;justify-content:center}.bd-f .row{grid-template-columns:1fr}.bd-l{min-height:44px}.bd-oa button,.bd-oa a.btnlink,.bd-tb button.sm,.bd-cfg button.sm{min-height:44px}}
+`;document.head.appendChild(st);})();
+
+/* ---------- 1) toplu geçiş ---------- */
+S._bkInc=false;S._bkP=null;
+function bkNew(o){return !!o&&!!o.etsyOrderId&&String(o.archived)!=='true'&&(o.status||'new')==='new';}
+/* Dropsure'da ödenmiş mi: siparişteki Dropsure notu ya da mağazanın son Dropsure listesi (Tek tık 3. adım) */
+function bkPaid(o){
+  try{if(/ödenen \$\s*\d*[1-9]/.test(String(dsNoteOf(o)||'')))return true;}catch(e){}
+  var d=S.dss&&S.dss[o.store],no=shpNo(o.etsyOrderId);
+  if(d&&d.rows&&no)return d.rows.some(function(r){return shpNo(r.etsy)===no&&(r.ds==='paid'||r.ds==='shipped');});
+  return false;
+}
+function bkStores(){var st={};(S.orders||[]).forEach(function(o){if(bkNew(o))st[o.store]=1;});return Object.keys(st);}
+function bkDss(force){
+  var L=bkStores().filter(function(s){return force||!S.dss[s];});
+  return Promise.all(L.map(function(s){return Promise.resolve(dssLoad(s,!!force)).catch(function(){});}));
+}
+function bkName(store){var s='';try{s=S.role==='admin'?rtStu(store):'';}catch(e){}return s||(S.role==='admin'?'OWN('+store+')':store);}
+function bkScan(){
+  var by=(S.shp&&S.shp._by)||{},st={},T={store:'',n:0,ready:0,nodet:0,paid:0,kept:0,sirada:0,hata:0,gitti:0},ids=[],dsErr=[];
+  var row=function(k){return st[k]||(st[k]={store:k,n:0,ready:0,nodet:0,paid:0,kept:0,sirada:0,hata:0,gitti:0});};
+  (S.orders||[]).forEach(function(o){
+    if(!o||!o.etsyOrderId||String(o.archived)==='true')return;
+    var r=by[o.id]||null,x;
+    if(r&&r.sec==='shopify'){x=row(o.store);var k=r.st==='gonderildi'?'gitti':r.st==='hata'?'hata':'sirada';x[k]++;T[k]++;return;}
+    if((o.status||'new')!=='new')return;
+    x=row(o.store);x.n++;T.n++;
+    if(bkPaid(o)){x.paid++;T.paid++;return;}
+    var ag=String(o.agent||'');
+    if(!S._bkInc&&((r&&r.sec==='dropsure')||(ag&&ag!=='shopify'))){x.kept++;T.kept++;return;}
+    if(!shpHasDet(o)){x.nodet++;T.nodet++;return;}
+    x.ready++;T.ready++;ids.push(o.id);
+  });
+  Object.keys(st).forEach(function(k){var d=S.dss&&S.dss[k];if(st[k].n&&d&&d.error)dsErr.push(k);});
+  return {rows:Object.keys(st).sort().map(function(k){return st[k];}),all:T,ids:ids,dsErr:dsErr};
+}
+function bkHTML(){
+  var Z=S.shp;if(!shpRole()||!Z||Z.old||!Z.L)return '';
+  var sc=bkScan(),A=sc.all,set=!!Z.L.set,adm=S.role==='admin';
+  if(!A.n&&!A.gitti&&!A.sirada&&!A.hata&&set)return '';
+  var s1=set?'ok':'now',s2=!A.n?'':A.nodet?(set?'now':''):'ok',s3=set&&A.ready?'now':'';
+  var li=function(c,n,t,d,x){return '<li class="'+c+'"><span class="bk-n">'+(c==='ok'?'✓':n)+'</span><div class="bk-x"><b>'+t+'</b><span>'+d+'</span>'+(x||'')+'</div></li>';};
+  var kept=A.kept||S._bkInc?'<label><input type="checkbox" data-c="bkinc"'+(S._bkInc?' checked':'')+'> Elle bir ajana bıraktıklarımı da geçir'+(A.kept?' ('+A.kept+')':'')+'</label>':'';
+  var steps='<ol class="bk-st">'
+    +li(s1,1,'Shopify bağlı',set?'Siparişler '+esc((Z.st&&(Z.st.name||Z.st.shop))||'Shopify')+' mağazasına açılır.':(adm?'Yukarıdaki kutuya iki kodu yapıştır ve “Bağlan ve sına”ya bas. Bir kez yapılır.':'Mentörün Shopify mağazasını bağlayınca açılır.'))
+    +li(s2,2,'Siparişlerin adresi ve ürünü okundu',!A.n?'Şu an yeni sipariş yok.':A.nodet?'<b>'+A.nodet+' siparişin</b> ayrıntısı henüz okunmadı: '+(adm?'o mağazanın Chrome’unda 🚀 Tek tık’ı bir kez çalıştır (öğrenci mağazasında öğrenci Etsy senkronu yapar).':'Etsy senkronunu bir kez çalıştır.')+' Okunanlar hemen “hazır” olur.':'Yeni siparişlerin hepsi okunmuş.')
+    +li(s3,3,'Hepsini Shopify’a geçir','Dropsure’da ödenmemiş, hazır olan her yeni sipariş tek tuşla gider. Dropsure’da ödenmiş olan atlanır.',
+      '<div class="bk-go"><button class="pri" data-a="bkgo"'+(set&&A.ready?'':' disabled data-off title="'+(set?'Hazır sipariş yok':'Önce Shopify’ı bağla')+'"')+'>🛍️ Hazır olan '+A.ready+' siparişi Shopify’a geçir</button>'+kept+'</div>')
+    +'</ol>';
+  var cell=function(v,c){return '<td'+(v&&c?' class="'+c+'"':'')+'>'+(v||'·')+'</td>';};
+  var tr=function(x,sum){return '<tr'+(sum?' class="sum"':'')+'><td>'+(sum?'Toplam':esc(x.store))+'</td><td>'+(sum?'':esc(bkName(x.store)))+'</td>'+cell(x.n)+cell(x.ready,'hi')+cell(x.nodet,'wr')+cell(x.paid)+cell(x.kept)+cell(x.sirada)+cell(x.hata,'wr')+cell(x.gitti)+'</tr>';};
+  var tbl=sc.rows.length?'<div class="bk-tb"><table><thead><tr><th>Mağaza</th><th>'+(adm?'Shopify’daki adı':'')+'</th><th>Yeni</th><th>Hazır</th><th>Ayrıntı yok</th><th>Dropsure’da ödenmiş</th><th>Ajanda kalacak</th><th>Sırada</th><th>Gönderilemeyen</th><th>Shopify’da</th></tr></thead><tbody>'
+    +sc.rows.map(function(x){return tr(x,false);}).join('')+(sc.rows.length>1?tr(A,true):'')+'</tbody></table></div>':'';
+  var ds=bkStores().map(function(s){var d=S.dss&&S.dss[s];return esc(s)+': '+(!d?'okunuyor…':d.error?'okunamadı':d.at?esc(shpWhen(d.at)):'liste yok');}).join(' · ');
+  var how='<details class="bk-how"><summary>Nasıl çalışır? (1 dakikada)</summary><ul>'
+    +(adm?'<li>Etsy siparişi hub’a düşer. Kartında <b>Tedarik</b> şeridi çıkar: ajan ya da Shopify.</li>'
+      +'<li>Dropsure’da ödediğin sipariş Tek tık’tan sonra “Sipariş verildi” olur ve bu listeye hiç girmez.</li>'
+      +'<li>Geri kalan her yeni sipariş “Hepsini geçir” ile Shopify mağazana açılır. Alıcıya Shopify’dan e-posta gitmez.</li>'
+      +'<li>Shopify’da siparişin <b>notu</b> şöyle başlar: kimin mağazası (<code>OWN(mağaza)</code> ya da <code>STUDENT(öğrenci)(mağaza)</code>), Etsy numarası ve mağaza, sonra her ürün için <code>adet × ürün [seçenek]</code>.</li>'
+      +'<li>Shopify’da aramak için <b>etiketler</b>: <code>OWN</code>, <code>STUDENT</code>, <code>store-magazaadi</code>, <code>etsy-numara</code>.</li>'
+      +'<li>Shopify’a geçen siparişi Dropsure’da <b>ödeme</b>; Tek tık (eklenti 1.3.0) onu Dropsure’a zaten çekmez.</li>'
+     :'<li>Etsy senkronu siparişinin adresini ve ürününü okur; okunan sipariş “hazır” olur.</li>'
+      +'<li>“Hepsini geçir” deyince hazır siparişlerin mentörünün Shopify mağazasına, senin adın ve mağazanın adıyla açılır. Alıcıya e-posta gitmez.</li>'
+      +'<li>Dropsure’da ödediğin sipariş atlanır. Shopify’a geçen siparişi Dropsure’da <b>ödeme</b>.</li>')
+    +'</ul></details>';
+  return '<div class="card bk" id="bk_card"><h3>🚚 Toplu geçiş</h3><p class="hint" style="margin:0">Dropsure’da ödenmemiş bütün yeni siparişler tek tuşla Shopify’a.</p>'
+    +steps+tbl+(ds?'<p class="hint" style="margin:8px 0 0">Dropsure listesi (ödenmiş denetimi): '+ds+'</p>':'')+how+'</div>';
+}
+function bkPaint(){try{var c=document.getElementById('bk_card');if(!c||S.view!=='shopify')return;var t=document.createElement('div');t.innerHTML=bkHTML();if(t.firstChild)c.replaceWith(t.firstChild);else c.remove();}catch(e){}}
+var __bkLH=shpListHTML;shpListHTML=function(){
+  var h=__bkLH.apply(this,arguments),c='';
+  try{c=bkHTML();if(!S._bkP&&bkStores().some(function(s){return !S.dss[s];})){S._bkP=bkDss(false).then(function(){S._bkP=null;bkPaint();},function(){S._bkP=null;});}}catch(e){}
+  return c+h;};
+CHG.bkinc=function(x){S._bkInc=!!x.checked;bkPaint();};
+ACT.bkgo=async function(x){
+  var Z=S.shp;if(!shpRole()||Z.busy||(x&&x.disabled))return;
+  if(!(Z.L&&Z.L.set)){toast('Önce Shopify’ı bağla (1. adım)','err');return;}
+  shpSay('Dropsure listeleri denetleniyor…');
+  try{await bkDss(true);}catch(e){}
+  shpSay('');
+  var sc=bkScan(),ids=sc.ids.slice(0,300),A=sc.all;
+  if(!ids.length){toast('Geçirilecek hazır sipariş yok','err');bkPaint();return;}
+  var hint='Her sipariş Shopify mağazana hemen açılır (alıcı, adres, ürün, seçenek, SKU, %100 indirim) ve geri alınamaz. Bu siparişleri Dropsure’da ödeme.'
+    +(A.paid?' Dropsure’da ödenmiş '+A.paid+' sipariş atlanır.':'')+(A.nodet?' Ayrıntısı okunmamış '+A.nodet+' sipariş atlanır.':'')+(A.kept?' Bir ajana bırakılmış '+A.kept+' sipariş atlanır.':'')
+    +(sc.dsErr.length?' DİKKAT: '+sc.dsErr.join(', ')+' için Dropsure listesi okunamadı; bu mağazada ödenmiş sipariş denetlenemedi.':'')
+    +(sc.ids.length>300?' Bu turda ilk 300 sipariş gider; kalanı için yeniden bas.':'');
+  if(!(await ask(ids.length+' sipariş Shopify’a geçirilsin mi?',{hint:hint,yes:'Hepsini geçir'})))return;
+  await shpMark(ids,'shopify');
+};
+/* bağlantı yardımı: uygulama hazırsa geriye iki iş kalır */
+var __bkHow=shpHowHTML;shpHowHTML=function(open){
+  var old='';try{old=__bkHow.call(this,false).replace('<summary>Shopify tarafında bir kez yapılacaklar (yaklaşık 5 dakika)</summary>','<summary>Uygulamayı sıfırdan kurmak gerekirse (yaklaşık 5 dakika)</summary>');}catch(e){}
+  return '<details class="shp-how"'+(open?' open':'')+'><summary>İki kodu nereden alırım? (2 dakika)</summary><ol>'
+    +'<li><b>dev.shopify.com/dashboard</b> adresini mağazanın sahibi olan hesapla aç › <b>Uygulamalar</b> › <b>Order Hub</b>.</li>'
+    +'<li><b>Ayarlar</b> › “Korunan müşteri verilerine erişim” › <b>Yönet</b>: 1. düzey ile <b>Ad ve soyad, E-posta, Telefon, Adres</b> seçili olsun › <b>Erişim talep et</b> › Shopify şifreni gir. (Bir kez; alıcı adı ve adresi siparişe yazılabilsin diye.)</li>'
+    +'<li><b>Ayarlar</b> › <b>Kimlik bilgileri</b>: <b>İstemci kimliği</b> (Client ID) ve <b>İstemci gizli anahtarı</b>’nı (Client secret) kopyala, aşağıdaki iki kutuya <b>kendin</b> yapıştır.</li>'
+    +'<li>Mağaza adresi kutusuna Shopify yönetim adresindeki adı yaz (admin.shopify.com/store/<b>buradaki-ad</b>) › <b>Bağlan ve sına</b> › ardından <b>🧪 Deneme siparişi aç</b>.</li>'
+    +'</ol><div class="hint">Anahtar yalnız Order Hub sunucusunda saklanır; bu ekranda ve tarayıcıda tutulmaz.</div></details>'+old;
+};
+
+/* ---------- 2) teklifler: ortak ---------- */
+S.bid={B:null,at:0,_p:null,err:'',old:false,ek:0,f:'all',_seen:''};
+try{if(OH_READ.indexOf('bidBoard')<0)OH_READ.push('bidBoard');}catch(e){}
+function bidRole(){return S.role==='admin'||S.role==='agent';}
+async function bidLoad(force){
+  if(!bidRole())return null;
+  var Z=S.bid;
+  if(!force&&Z.B&&Date.now()-Z.at<60000)return Z;
+  if(Z._p)return Z._p;
+  Z._p=(async function(){
+    try{
+      if(!(Z.ek>=10)){var st=await api('status');Z.ek=+(st&&st.ek)||0;}
+      if(!(Z.ek>=10)){Z.old=true;Z.B=null;return Z;}
+      Z.old=false;
+      Z.B=(await api('bidBoard',S.pass))||{};Z.at=Date.now();Z.err='';
+    }catch(e){Z.err=String((e&&e.message)||e);}
+    finally{Z._p=null;}
+    return Z;
+  })();
+  return Z._p;
+}
+function bidMoney(b){return (b.cur==='CNY'?'¥':'$')+(+b.price||0).toFixed(2);}
+function bidUsd(b){var fx=S.fx||{},r=b.cur==='CNY'?((+fx.CNY>0&&+fx.USD>0)?fx.CNY/fx.USD:0.14):1;return (+b.price||0)*r;}
+function bidsOf(id){var B=S.bid.B,a=(B&&B.bids&&B.bids[id])||[];return a.slice().sort(function(x,y){return bidUsd(x)-bidUsd(y);});}
+function bidSig(){var B=S.bid.B;if(!B)return '';if(B.bids)return Object.keys(B.bids).sort().map(function(k){return k+':'+B.bids[k].map(function(b){return b.agent+b.price+b.cur+b.days;}).join(',');}).join('|');
+  return (B.orders||[]).map(function(o){return o.id+(o.my?o.my.price:'')+(o.n||0);}).join('|');}
+
+/* ---------- 3) teklifler: yönetici ---------- */
+function bidPickable(o,b){try{return rtShow(o)&&rtAgents(o).some(function(a){return a.id===b.agent;});}catch(e){return false;}}
+function bidTblHTML(o){
+  var L=bidsOf(o.id);if(!L.length)return '';
+  var cur=String(o.agent||'');
+  return '<div class="bd-tb"><table><thead><tr><th>Ajan</th><th>Toplam fiyat</th><th>Kargo</th><th>Süre</th><th>China-blocked</th><th>Not</th><th></th></tr></thead><tbody>'
+    +L.map(function(b,i){var on=cur===b.agent,can=bidPickable(o,b);
+      return '<tr class="'+(i===0?'best':'')+'"><td><b>'+esc(b.name||'Ajan')+'</b>'+(i===0&&L.length>1?' <span class="chip g">en ucuz</span>':'')+'</td>'
+        +'<td class="p">'+esc(bidMoney(b))+(b.cur==='CNY'?' <small>≈ $'+bidUsd(b).toFixed(2)+'</small>':'')+'</td><td>'+esc(b.carrier)+'</td><td>~'+esc(b.days)+' gün</td>'
+        +'<td>'+(b.cb?'<span class="chip g">✓ onayladı</span>':'<span class="chip r">✗</span>')+'</td><td class="nt">'+esc(b.note||'')+'</td>'
+        +'<td>'+(on?'<span class="chip b">✓ bu ajanda</span>':can?'<button class="sm pri" data-a="bidpick" data-id="'+esc(o.id)+'" data-ag="'+esc(b.agent)+'">Bu ajanı seç</button>':'<span class="hint">ajan kapalı</span>')+'</td></tr>';}).join('')
+    +'</tbody></table></div>';
+}
+function bidLineHTML(o,wide){
+  if(S.role!=='admin'||!S.bid.B||!S.bid.B.bids)return '';
+  var L=bidsOf(o.id);if(!L.length)return '';
+  if(wide)return '<div class="rt-b"><div class="rt-k">💬 Teklifler ('+L.length+')</div>'+bidTblHTML(o)+'</div>';
+  var b=L[0];
+  return '<div class="rt-b"><button type="button" class="bd-l" data-a="bidsee" data-id="'+esc(o.id)+'">💬 '+L.length+' teklif · en ucuz <b>'+esc(bidMoney(b))+'</b> · '+esc(b.carrier)+' · ~'+esc(b.days)+' gün · '+esc(b.name||'Ajan')+'</button></div>';
+}
+var __bdRT=rtHTML;rtHTML=function(o,wide){
+  var h=__bdRT.apply(this,arguments);
+  try{if(h){var b=bidLineHTML(o,wide),i=h.lastIndexOf('</div>');if(b&&i>0)h=h.slice(0,i)+b+h.slice(i);}}catch(e){}
+  return h;};
+ACT.bidsee=function(x,e){
+  try{if(e&&e.stopPropagation)e.stopPropagation();}catch(_){}
+  var id=x.dataset.id,o=(S.orders||[]).find(function(q){return q.id===id;});if(!o||S.role!=='admin')return;
+  modal('<h2>💬 Teklifler</h2><p class="hint">'+esc(String(o.productName||'').split('\n').join(' + '))+' · ×'+esc(o.qty||1)+' · '+esc(o.country||'')+'</p>'+(bidTblHTML(o)||'<p>Teklif yok.</p>')
+    +'<p class="hint" style="margin-top:10px">“Bu ajanı seç” deyince sipariş o ajana atanır; öteki ajanlar göremez.</p>');
+};
+ACT.bidpick=async function(x){
+  var id=x.dataset.id,ag=String(x.dataset.ag||'');if(S.role!=='admin')return;
+  closeModal();
+  try{await ACT.rtset({dataset:{id:id,r:'a:'+ag}},null);}catch(e){}
+  if(S.view==='teklif'&&!busy())render();
+};
+ACT.bidref=async function(){S.bid.at=0;await bidLoad(true);render();};
+ACT.bidopen=async function(x){
+  if(S.role!=='admin')return;var on=x.dataset.on==='1';x.disabled=true;
+  try{var r=await api('bidCfg',S.pass,{open:on});if(S.bid.B)S.bid.B.open=!!(r&&r.open);toast(on?'Açık artırma açık: ajanlar en düşük teklifi görür':'Kapalı: her ajan yalnız kendi teklifini görür');}
+  catch(e){oops(String((e&&e.message)||e));}
+  render();
+};
+function bidAdminHTML(){
+  var Z=S.bid,B=Z.B||{},bids=B.bids||{};
+  var open=(S.orders||[]).filter(function(o){return o&&String(o.archived)!=='true'&&(o.status||'new')==='new'&&String(o.agent||'')!=='shopify';});
+  var withB=open.filter(function(o){return bids[o.id]&&bids[o.id].length;});
+  withB.sort(function(a,b){return String(a.shipBy||'9999').localeCompare(String(b.shipBy||'9999'))||String(a.created||'').localeCompare(String(b.created||''));});
+  var ags=agList().filter(function(a){return a&&a.id!=='shopify'&&!a.sys&&!a.off;});
+  var how='<div class="card"><h3>Nasıl çalışır?</h3><ol class="bk-st">'
+    +'<li><span class="bk-n">1</span><div class="bk-x"><b>Ajanlarına kullanıcı aç</b><span>Her ajana ayrı kullanıcı adı ve şifre. Şu an açık '+ags.length+' ajan var.</span><div class="bk-go"><button data-a="agents">👤 Ajan ekle / yönet</button></div></div></li>'
+    +'<li><span class="bk-n">2</span><div class="bk-x"><b>Ajan “Teklifler” sayfasını açar</b><span>Bütün yeni siparişleri görür: ürün, seçenek, adet, ülke, son gönderim günü, fotoğraf ve tedarik bağlantısı. Alıcı adı, adres, mağaza adı ve Etsy numarası <b>görünmez</b>. Sayfa Türkçe, İngilizce ve Çince.</span></div></li>'
+    +'<li><span class="bk-n">3</span><div class="bk-x"><b>Teklifini yazar</b><span>Toplam fiyat (ürün + kargo), kargo firması, ortalama teslim günü. <b>China-blocked</b> şartı her siparişte yazar; ajan onay kutusunu işaretlemeden teklif veremez (pakette ve etikette Çin’e ait iz yok, Etsy gönderimine uygun).</span></div></li>'
+    +'<li><span class="bk-n">4</span><div class="bk-x"><b>Sen seçersin</b><span>Teklifler burada ve her yeni siparişin kartındaki Tedarik şeridinde görünür. “Bu ajanı seç” deyince sipariş o ajana atanır; alıcı bilgisini yalnız o görür.</span></div></li>'
+    +'</ol><div class="bd-cfg"><span>Açık artırma: <b class="'+(B.open?'ok':'bad')+'">'+(B.open?'AÇIK':'KAPALI')+'</b> '+(B.open?'(ajanlar teklif sayısını ve en düşük fiyatı görür; ajan adları görünmez)':'(her ajan yalnız kendi teklifini görür)')+'</span>'
+    +'<button class="sm" data-a="bidopen" data-on="'+(B.open?'0':'1')+'">'+(B.open?'Kapat':'Aç')+'</button></div></div>';
+  var rows=withB.slice(0,120).map(function(o){
+    var ph=String(o.photos||'').split('\n').filter(Boolean)[0],vr=o.variant?String(vClean(o.variant)).replace(/\s*\[SKU [^\]]+\]/g,'').split('\n').join(' / '):'';
+    return '<div class="bd-o has">'+(ph?'<img class="th" src="'+esc(thumb(ph,120))+'" alt="" loading="lazy" decoding="async" data-gizle>':'<span class="th">'+ic('box')+'</span>')
+      +'<div class="bd-ob"><div class="bd-t">'+(esc(String(o.productName||'').split('\n').join(' + '))||'—')+'</div>'
+      +'<div class="bd-m">'+(vr?'<b>'+esc(vr)+'</b>':'')+'<span>×'+esc(o.qty||1)+'</span><span>'+flag(o.country)+'</span><span>'+esc(o.store)+'</span>'+(o.etsyOrderId?'<span>#'+esc(o.etsyOrderId)+'</span>':'')+dueBadge(o)+'</div>'
+      +bidTblHTML(o)+'</div></div>';}).join('');
+  return how+'<div class="bd-top"><b>Açık '+open.length+' sipariş</b><span class="hint">'+withB.length+' tanesine teklif geldi · toplam '+(B.n||0)+' teklif</span></div>'
+    +(rows||emptyBox('tag','Henüz teklif yok','Ajanların “Teklifler” sayfasından teklif yazınca burada, en ucuzu üstte olacak şekilde görünür.'));
+}
+
+/* ---------- 4) teklifler: ajan (TR / EN / 中文) ---------- */
+var BT={tr:{title:'Teklifler',desc:'Açık siparişlere fiyat teklifi ver: toplam fiyat (ürün + kargo), kargo firması ve ortalama teslim günü. Mağaza sahibi en uygun teklifi seçer.',
+    rule_t:'🚫 Şart: China-blocked gönderim',rule:'Her sipariş bir Etsy alıcısına gider. Pakette ve kargo etiketinde Çince yazı, Çin menşe etiketi, tedarikçi faturası ya da fiyat etiketi olmamalı; nötr paket, varış ülkesinin yerel kargo etiketiyle teslim.',
+    f_all:'Hepsi',f_need:'Teklif bekleyen',f_mine:'Teklif verdiklerim',quote:'Teklif ver',change:'Teklifi değiştir',my:'Teklifin',nq:'teklif',low:'en düşük',assigned:'Sana atandı',shipby:'Son gönderim',open1688:'Ürünü aç',days:'gün',
+    empty_t:'Açık sipariş yok',empty_s:'Yeni sipariş gelince burada görünür.',about:'Alıcı adı ve adresi, sipariş sana atanınca Siparişler sayfasında görünür.',
+    f_price:'Toplam fiyat (ürün + kargo, kapıya kadar)',f_cur:'Para birimi',f_car:'Kargo firması / hat',f_days:'Ortalama teslim süresi (gün)',f_cb:'Onaylıyorum: bu siparişi China-blocked göndereceğim (pakette ve etikette Çin’e ait iz olmayacak)',f_note:'Not (isteğe bağlı)',
+    save:'Teklifi kaydet',del:'Teklifi geri çek',cancel:'Vazgeç',saved:'Teklif kaydedildi ✓',deleted:'Teklif geri çekildi',refresh:'↻ Yenile',more:'İlk 150 sipariş gösteriliyor',
+    e_price:'Fiyatı yaz (0’dan büyük)',e_car:'Kargo firmasını yaz',e_days:'Gün sayısı 1–90 arası olmalı',e_cb:'China-blocked onay kutusunu işaretle',e_closed:'Bu sipariş artık teklife kapalı',e_old:'Sunucu güncellemesi bekleniyor',e_load:'Teklif listesi alınamadı',retry:'Yeniden dene'},
+  en:{title:'Quotes',desc:'Quote on open orders: total price (product + shipping), carrier and average delivery days. The shop owner picks the best offer.',
+    rule_t:'🚫 Requirement: China-blocked shipping',rule:'Every order goes to an Etsy buyer. No Chinese text, China-origin label, supplier invoice or price tag on the parcel or the shipping label; neutral packaging, delivered with a local carrier label in the destination country.',
+    f_all:'All',f_need:'Waiting for a quote',f_mine:'My quotes',quote:'Quote',change:'Change quote',my:'Your quote',nq:'quotes',low:'lowest',assigned:'Assigned to you',shipby:'Ship by',open1688:'Open product',days:'days',
+    empty_t:'No open orders',empty_s:'New orders will appear here.',about:'Buyer name and address appear on the Orders page once an order is assigned to you.',
+    f_price:'Total price (product + shipping, to the door)',f_cur:'Currency',f_car:'Carrier / line',f_days:'Average delivery time (days)',f_cb:'I confirm: I will ship this order China-blocked (no trace of China on the parcel or label)',f_note:'Note (optional)',
+    save:'Save quote',del:'Withdraw quote',cancel:'Cancel',saved:'Quote saved ✓',deleted:'Quote withdrawn',refresh:'↻ Refresh',more:'Showing the first 150 orders',
+    e_price:'Enter a price above 0',e_car:'Enter the carrier',e_days:'Days must be between 1 and 90',e_cb:'Tick the China-blocked confirmation',e_closed:'This order is no longer open for quotes',e_old:'Waiting for a server update',e_load:'Could not load the quote list',retry:'Retry'},
+  zh:{title:'报价',desc:'为待处理订单报价：总价（商品+运费）、物流公司和平均时效。店主会选择最合适的报价。',
+    rule_t:'🚫 要求：China-blocked 发货',rule:'每个订单都寄给 Etsy 买家。包裹和面单上不能出现中文、中国产地标签、供应商发票或价格标签；使用中性包装，并以目的国本地物流面单派送。',
+    f_all:'全部',f_need:'待报价',f_mine:'已报价',quote:'报价',change:'修改报价',my:'你的报价',nq:'个报价',low:'最低',assigned:'已分配给你',shipby:'最晚发货',open1688:'打开商品',days:'天',
+    empty_t:'暂无待处理订单',empty_s:'有新订单时会显示在这里。',about:'订单分配给你之后，买家姓名和地址会显示在“订单”页面。',
+    f_price:'总价（商品+运费，送到门）',f_cur:'货币',f_car:'物流公司 / 线路',f_days:'平均时效（天）',f_cb:'我确认：此订单将以 China-blocked 方式发货（包裹和面单上没有任何中国痕迹）',f_note:'备注（可选）',
+    save:'保存报价',del:'撤回报价',cancel:'取消',saved:'报价已保存 ✓',deleted:'报价已撤回',refresh:'↻ 刷新',more:'仅显示前 150 个订单',
+    e_price:'请输入大于 0 的价格',e_car:'请输入物流公司',e_days:'天数须在 1–90 之间',e_cb:'请勾选 China-blocked 确认',e_closed:'该订单已停止报价',e_old:'等待服务器更新',e_load:'无法加载报价列表',retry:'重试'}};
+function bt(k){var D=BT[S.lang]||BT.en;return D[k]!==undefined?D[k]:(BT.en[k]!==undefined?BT.en[k]:k);}
+var BID_ERR={BID_PRICE:'e_price',BID_CUR:'e_price',BID_CARRIER:'e_car',BID_DAYS:'e_days',BID_CB:'e_cb',BID_CLOSED:'e_closed'};
+var BID_CARS=['YunExpress','4PX','Yanwen','CNE','Cainiao','SF Express','YDH','Winit','UniUni','GOFO','SpeedX','USPS','UPS','FedEx','DHL eCommerce','DHL Express','Royal Mail','Evri','DPD','GLS','Colissimo','Canada Post','Australia Post'];
+function bidAgRows(){var B=S.bid.B||{},L=B.orders||[],f=S.bid.f;return f==='need'?L.filter(function(o){return !o.my;}):f==='mine'?L.filter(function(o){return !!o.my;}):L;}
+function bidAgRowHTML(o){
+  var B=S.bid.B||{},id=esc(o.id),s='';
+  if(o.my)s+='<span class="chip g">'+esc(bt('my'))+': '+esc(bidMoney(o.my))+' · '+esc(o.my.carrier)+' · ~'+esc(o.my.days)+' '+esc(bt('days'))+'</span>';
+  if(B.open&&o.n){var lw=Object.keys(o.low||{}).map(function(c){return bidMoney({cur:c,price:o.low[c]});}).join(' / ');s+='<span class="chip">'+esc(o.n)+' '+esc(bt('nq'))+(lw?' · '+esc(bt('low'))+' '+esc(lw):'')+'</span>';}
+  if(o.mine)s+='<span class="chip b">'+esc(bt('assigned'))+'</span>';
+  return '<div class="bd-o'+(o.my?' has':'')+'">'+(o.img?'<img class="th" src="'+esc(thumb(o.img,120))+'" alt="" loading="lazy" decoding="async" data-gizle>':'<span class="th">'+ic('box')+'</span>')
+    +'<div class="bd-ob"><div class="bd-t">'+(esc(String(o.product||'').split('\n').join(' + '))||'—')+'</div>'
+    +'<div class="bd-m">'+(o.variant?'<b>'+esc(String(o.variant).replace(/\s*\[SKU [^\]]+\]/g,'').split('\n').join(' / '))+'</b>':'')+'<span>×'+esc(o.qty||1)+'</span><span>'+esc(o.country||'')+'</span>'
+    +(o.shipBy?'<span>'+esc(bt('shipby'))+' '+esc(fmtDate(o.shipBy))+'</span>':'')+'<span>#'+id+'</span></div>'
+    +'<div class="bd-s">'+s+'</div></div>'
+    +'<div class="bd-oa">'+(o.link?'<a class="btnlink" href="'+su(o.link)+'" target="_blank" rel="noopener">'+esc(bt('open1688'))+' '+ic('ext','sm')+'</a>':'')
+    +'<button class="'+(o.my?'':'pri')+'" data-a="bided" data-id="'+id+'">💬 '+esc(bt(o.my?'change':'quote'))+'</button></div></div>';
+}
+function bidAgentHTML(){
+  var Z=S.bid,B=Z.B||{},L=B.orders||[],F=[['all',bt('f_all'),L.length],['need',bt('f_need'),L.filter(function(o){return !o.my;}).length],['mine',bt('f_mine'),L.filter(function(o){return !!o.my;}).length]];
+  if(!F.some(function(f){return f[0]===Z.f;}))Z.f='all';
+  var rows=bidAgRows();
+  return '<div class="bd-rule"><b>'+esc(bt('rule_t'))+'</b>'+esc(bt('rule'))+'</div>'
+    +'<div class="bd-top"><div class="seg" role="tablist">'+F.map(function(f){return '<button role="tab" data-a="bidf" data-f="'+f[0]+'" class="'+(Z.f===f[0]?'on':'')+'" aria-selected="'+(Z.f===f[0])+'">'+esc(f[1])+'<b>'+f[2]+'</b></button>';}).join('')+'</div></div>'
+    +(rows.length?rows.slice(0,150).map(bidAgRowHTML).join('')+(rows.length>150?'<p class="hint">'+esc(bt('more'))+' ('+rows.length+')</p>':''):emptyBox('tag',esc(bt('empty_t')),esc(bt('empty_s'))))
+    +'<p class="hint" style="margin-top:12px">'+esc(bt('about'))+'</p>';
+}
+ACT.bidf=function(x){S.bid.f=x.dataset.f;render();};
+ACT.bided=function(x){
+  if(S.role!=='agent')return;
+  var id=x.dataset.id,o=((S.bid.B&&S.bid.B.orders)||[]).find(function(q){return q.id===id;});if(!o)return;
+  var m=o.my||{},cur=m.cur||store.get('oh_bid_cur')||'USD',car=m.carrier||store.get('oh_bid_car')||'';
+  modal('<h2>💬 '+esc(bt(o.my?'change':'quote'))+'</h2><p class="hint" style="margin:0">'+esc(String(o.product||'').split('\n').join(' + '))+(o.variant?' · '+esc(String(o.variant).split('\n').join(' / ')):'')+' · ×'+esc(o.qty||1)+' → <b>'+esc(o.country||'')+'</b></p>'
+    +'<div class="bd-f"><div class="bd-rule" style="margin:0"><b>'+esc(bt('rule_t'))+'</b>'+esc(bt('rule'))+'</div>'
+    +'<div class="row"><label class="f">'+esc(bt('f_price'))+'<input id="bd_price" type="text" inputmode="decimal" autocomplete="off" maxlength="10" value="'+esc(m.price!=null?m.price:'')+'"></label>'
+    +'<label class="f">'+esc(bt('f_cur'))+'<select id="bd_cur">'+['USD','CNY'].map(function(c){return '<option'+(cur===c?' selected':'')+'>'+c+'</option>';}).join('')+'</select></label></div>'
+    +'<div class="row"><label class="f">'+esc(bt('f_car'))+'<input id="bd_car" type="text" list="bd_cars" autocomplete="off" maxlength="60" value="'+esc(car)+'"></label>'
+    +'<label class="f">'+esc(bt('f_days'))+'<input id="bd_days" type="number" inputmode="numeric" min="1" max="90" step="1" value="'+esc(m.days||'')+'"></label></div>'
+    +'<datalist id="bd_cars">'+BID_CARS.map(function(c){return '<option value="'+esc(c)+'">';}).join('')+'</datalist>'
+    +'<label class="ck"><input type="checkbox" id="bd_cb"'+(m.cb?' checked':'')+'><span>'+esc(bt('f_cb'))+'</span></label>'
+    +'<label class="f">'+esc(bt('f_note'))+'<textarea id="bd_note" rows="2" maxlength="300">'+esc(m.note||'')+'</textarea></label>'
+    +'<div id="bd_err"></div></div>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:14px"><button data-a="close">'+esc(bt('cancel'))+'</button>'+(o.my?'<button class="danger" data-a="biddel" data-id="'+esc(id)+'">'+esc(bt('del'))+'</button>':'')
+    +'<button class="pri" data-a="bidsave" data-id="'+esc(id)+'">'+esc(bt('save'))+'</button></div>');
+  try{var p=document.getElementById('bd_price');if(p&&!o.my)p.focus();}catch(e){}
+};
+function bidErr(m){var e=document.getElementById('bd_err');if(e)e.innerHTML='<div class="shp-msg bad">✗ '+esc(m)+'</div>';else toast(m,'err');}
+function bidErrText(e){var m=String((e&&e.message)||e);return BID_ERR[m]?bt(BID_ERR[m]):m==='Unknown function'?bt('e_old'):m;}
+async function bidAfter(id,my,msg){
+  var B=S.bid.B,o=B&&(B.orders||[]).find(function(q){return q.id===id;});
+  if(o)o.my=my;
+  closeModal(true);toast('💬 '+msg);
+  S.bid.at=0;render();
+  try{await bidLoad(true);if(S.view==='teklif'&&!busy())render();else drawShell();}catch(e){}
+}
+ACT.bidsave=async function(x){
+  if(S.role!=='agent'||x.disabled)return;
+  var g=function(i){var e=document.getElementById(i);return e?String(e.value||'').trim():'';},cb=document.getElementById('bd_cb');
+  var price=parseFloat(g('bd_price').replace(',','.')),days=parseInt(g('bd_days'),10),car=g('bd_car'),cur=g('bd_cur')==='CNY'?'CNY':'USD';
+  if(!(price>0)||price>100000){bidErr(bt('e_price'));return;}
+  if(!car){bidErr(bt('e_car'));return;}
+  if(!(days>=1&&days<=90)){bidErr(bt('e_days'));return;}
+  if(!cb||!cb.checked){bidErr(bt('e_cb'));return;}
+  x.disabled=true;
+  try{
+    var r=await api('bidSave',S.pass,x.dataset.id,{price:price,cur:cur,carrier:car,days:days,cb:true,note:g('bd_note')});
+    try{store.set('oh_bid_cur',cur);store.set('oh_bid_car',car.slice(0,60));}catch(e){}
+    await bidAfter(x.dataset.id,(r&&r.my)||{price:price,cur:cur,carrier:car,days:days,cb:true,note:g('bd_note')},bt('saved'));
+  }catch(e){x.disabled=false;bidErr(bidErrText(e));}
+};
+ACT.biddel=async function(x){
+  if(S.role!=='agent'||x.disabled)return;x.disabled=true;
+  try{await api('bidSave',S.pass,x.dataset.id,null);await bidAfter(x.dataset.id,null,bt('deleted'));}
+  catch(e){x.disabled=false;bidErr(bidErrText(e));}
+};
+
+/* ---------- 5) sayfa ---------- */
+VIEW.teklif=async function(){
+  if(!bidRole())return '';
+  var Z=S.bid,adm=S.role==='admin';
+  await bidLoad(false);
+  var head=adm?vhead('💬 Teklifler','Ajanların yeni siparişlere yazdığı toplam fiyat, kargo firması ve teslim süresi. En ucuz teklif üstte; “Bu ajanı seç” deyince sipariş o ajana atanır.','<button data-a="bidref">↻ Yenile</button>')+subtabsHTML()
+    :vhead('💬 '+esc(bt('title')),esc(bt('desc')),'<button data-a="bidref">'+esc(bt('refresh'))+'</button>');
+  if(Z.old)return head+emptyBox('alert',adm?'Sunucu güncellemesi bekleniyor':esc(bt('e_old')),adm?'Teklif panosu Order Hub sunucusunun yeni sürümünü ister (ek 10). Sunucu güncellenince bu sayfa açılır.':'','<button class="pri" data-a="bidref">'+(adm?'Yeniden dene':esc(bt('retry')))+'</button>');
+  if(!Z.B)return head+emptyBox('alert',adm?'Teklif listesi alınamadı':esc(bt('e_load')),esc(Z.err||''),'<button class="pri" data-a="bidref">'+(adm?'Yeniden dene':esc(bt('retry')))+'</button>');
+  return head+(Z.err?'<div class="shp-msg warn" style="margin-bottom:12px">⚠ '+esc(Z.err)+'</div>':'')+(adm?bidAdminHTML():bidAgentHTML());
+};
+/* arka planda: yöneticide kartlardaki teklif satırı, ajanda menüdeki sayı */
+function bidBg(){
+  if(!bidRole()||S.bid._p)return;
+  if(S.bid.B&&Date.now()-S.bid.at<4*60000)return;
+  if(S.bid.old&&Date.now()-(S.bid._oldAt||0)<30*60000)return;
+  var s0=bidSig();
+  bidLoad(true).then(function(Z){
+    if(!Z)return;if(Z.old){Z._oldAt=Date.now();return;}
+    if(!Z.B||bidSig()===s0)return;
+    S._shell=null;
+    if(S.role==='admin'){try{rtPaintAll();}catch(e){}}
+    if(S.view==='teklif'&&!busy())render();else drawShell();
+  }).catch(function(){});
+}
+var __bdAL=applyLoad;applyLoad=function(){var r=__bdAL.apply(this,arguments);
+  try{clearTimeout(S._bdT);S._bdT=setTimeout(function(){try{bidBg();}catch(e){}},4200);}catch(e){}return r;};
+
+/* ---------- 6) gezinme ---------- */
+try{T.tr.nv_teklif='Teklifler';T.en.nv_teklif='Quotes';T.zh.nv_teklif='报价';}catch(e){}
+try{if(!NAVS.agent.some(function(x){return x[0]==='teklif';})){var __bdI=NAVS.agent.findIndex(function(x){return x[0]==='orders';});NAVS.agent.splice(__bdI+1,0,['teklif','tag','nv_teklif']);}
+  if(TABS.agent.indexOf('teklif')<0){var __bdJ=TABS.agent.indexOf('orders');TABS.agent.splice(__bdJ+1,0,'teklif');}}catch(e){}
+function bidBadge(){var B=S.bid.B;if(!B)return 0;
+  if(S.role==='agent')return (B.orders||[]).filter(function(o){return !o.my;}).length;
+  if(S.role==='admin'&&B.bids)return (S.orders||[]).filter(function(o){return o&&(o.status||'new')==='new'&&String(o.archived)!=='true'&&String(o.agent||'')!=='shopify'&&B.bids[o.id]&&B.bids[o.id].length;}).length;
+  return 0;}
+var __bdVV=validView;validView=function(v){if(v==='teklif')return bidRole();return __bdVV.apply(this,arguments);};
+var __bdSO=spaceOf;spaceOf=function(v){if(v==='teklif')return S.role==='admin'?'finance':'teklif';return __bdSO.apply(this,arguments);};
+var __bdNB=navBadge;navBadge=function(id){if(id==='teklif'){var n=0;try{n=bidBadge();}catch(e){}return [n,false];}return __bdNB.apply(this,arguments);};
+var __bdST=subTabs;subTabs=function(sp){var r=__bdST.apply(this,arguments);
+  try{if(sp==='finance'&&S.role==='admin'&&!r.some(function(x){return x[0]==='teklif';})){var ks=r.map(function(x){return x[0];}),i=ks.indexOf('shopify'),tb=['teklif','💬 Teklifler',bidBadge()];r=i>=0?r.slice(0,i+1).concat([tb],r.slice(i+1)):r.concat([tb]);}}catch(e){}
+  return r;};
+var __bdPP=palPages;palPages=function(){var r=__bdPP.apply(this,arguments);try{if(bidRole())r.push({k:'page',ic:ic('tag'),label:S.role==='admin'?'Teklifler (ajan fiyatları, kargo firması, süre, China-blocked; ajanı seç)':bt('title'),
+  kw:'teklif teklifler acik artirma ajan fiyat kargo sure china blocked quote quotes bid 报价',run:function(){goView('teklif');}});}catch(e){}return r;};
+var __bdHR=hrItems;hrItems=function(){var L=__bdHR.apply(this,arguments);try{if(S.role==='admin'&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];
+  if(g&&Array.isArray(g[1])){g[1].push(['💬','Teklifler','Ajanlar her yeni siparişe toplam fiyat, kargo firması ve teslim süresi yazar; China-blocked şartını onaylar. En ucuzu görür, ajanı seçersin.',function(){goView('teklif');},'teklif acik artirma ajan fiyat kargo sure china blocked']);
+    g[1].push(['🚚','Toplu geçiş (Shopify)','Dropsure’da ödenmemiş bütün yeni siparişleri tek tuşla Shopify mağazana açar; mağaza mağaza kaçının hazır olduğunu gösterir.',function(){goView('shopify');},'toplu gecis shopify hepsini gecir dropsure odenmemis']);}}}catch(e){}return L;};
+try{OH_NEWS.push([111,'🚚','Toplu geçiş ve teklif panosu','Finans › Shopify’da yeni “Toplu geçiş” kartı: 3 adım, mağaza mağaza tablo ve tek tuş; Dropsure’da ödenmemiş bütün yeni siparişler Shopify’a geçer, ödenmiş olan atlanır. Shopify siparişinin notu artık kimin mağazası olduğunu (OWN(mağaza) ya da STUDENT(öğrenci)(mağaza)) ve ürünleri yazar. Yeni “Teklifler” sayfası: ajanlar her siparişe toplam fiyat, kargo firması ve ortalama gün yazar, China-blocked şartını onaylar; en ucuzunu sipariş kartında görür, ajanı tek tıkla seçersin.','shopify']);}catch(e){}
 </script>
 </body>
 </html>
