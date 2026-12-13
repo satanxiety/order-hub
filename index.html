@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-ezpfBh6jbbnrnFWm5UsuLhaRMw14WKzh1aDwGd/jgl0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-5J7pLO8BIGC3r95twVYLjnwHrNNAsXW+O08JpW5HuVk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:112,oto:1});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:114,oto:1});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -21167,6 +21167,272 @@ var __shtPP=palPages;palPages=function(){var r=__shtPP.apply(this,arguments);try
 var __shtHR=hrItems;hrItems=function(){var L=__shtHR.apply(this,arguments);try{if(shpRole()&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];
   if(g&&Array.isArray(g[1]))g[1].push(['📦','Shopify sipariş takibi','Sol menüde Shopify: Shopify’a giden her siparişin Etsy ve Shopify numarası, ürünü, tedarikçinin geldiği aşama ve kargo takip numarası. Sunucu Shopify’ı 30 dakikada bir okur; takip no çıkınca siparişe kendisi yazar.',function(){goView('shpTakip');},'shopify takip siparis kargo takip no asama tedarikci eslesme kontrol']);}}catch(e){}return L;};
 try{OH_NEWS.push([113,'📦','Shopify sipariş takibi (sol menü)','Sol menüde yeni “Shopify” bölümü: Shopify’a giden her sipariş Etsy numarası ↔ Shopify numarası, ürün fotoğrafı, seçenek, mağaza, aşama (hazırlanıyor, kargoya verildi, yolda, teslim) ve kargo takip numarasıyla tek ekranda. Öğrenci yalnız kendi mağazasını görür, Shopify’a girmesi gerekmez. Tedarikçi takip no yazınca sunucu onu siparişe kendisi işler ve bildirim yollar. Shopify’da bulunamayan, iptal edilen, çift açılan ya da geciken sipariş uyarı olarak çıkar.','shpTakip']);}catch(e){}
+
+/* ================= v114 (13.12.2026): 🔁 Değişiklik kontrolü · Shopify'a giden sipariş sonradan değişirse uyarı ve tek düğmeyle düzeltme ================= */
+/* Kullanıcı (13.12): "aktif Etsy sipariş iptallerini, değişiklikleri (beden, yeni link, renk değişimi, adres değişimi) kontrol edecek şekilde
+   yap; aksi takdirde çok sorun çıkar ... shopify to etsy, etsy to shopify panelini kolaylaştır".
+   Sunucu (ek v15) gönderim anındaki veriyi parmak iziyle saklar ve şimdi gidecek veriyle karşılaştırır; fark panodaki satıra "chg" olarak gelir:
+     iptal (Etsy'de iptal, Shopify açık) · adres · satir (tedarik bedeni / rengi / adedi) · link (tedarik linki) · ozel (kişiselleştirme).
+   Bu blok:
+     - kartta kırmızı "değişti" kutusu ve düzeltme düğmeleri (shopifyFix: iptal / adres / yenile / yoksay); her düğme önce onay penceresi açar
+     - üstte "Şimdi yapılacaklar" çubuğu: değişiklik, Shopify'a geçmeyen, son günü gelen, Etsy'ye girilecek takip no (Shopify → Etsy yönü)
+     - yöneticiye "Otomatik eşitleme" anahtarı (shopifyEsit; varsayılan kapalı)
+     - sayfa açıkken liste 4 dakikada bir kendiliğinden tazelenir (sunucu Shopify'ı 5 dakikada bir okur)
+   Alıcı verisi ön yüze gelmez: yalnız "adres değişti" bilgisi gelir, adresin kendisi gelmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+.sht-do{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:var(--f-s)}
+.sht-do.ok{border-color:var(--green);background:var(--green-bg)}
+.sht-do .tl{font-weight:700;margin-right:2px}
+.sht-dob{display:inline-flex;gap:6px;align-items:center;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:var(--f-s);cursor:pointer}
+.sht-dob b{font-size:1.08em}
+.sht-dob.r{border-color:var(--red);background:var(--red-bg)}
+.sht-dob.y{border-color:var(--amber-hi,var(--amber));background:var(--amber-bg)}
+.sht-dob.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.sht-chg{margin:10px 0 0;padding:10px 12px;border-radius:var(--r-s);border:1px solid var(--red);background:var(--red-bg);font-size:var(--f-s);line-height:1.5;color:var(--ink)}
+.sht-chg ul{margin:4px 0 0;padding-left:18px}
+.sht-chg .kv{margin-top:8px;gap:8px;flex-wrap:wrap;justify-content:flex-start}
+.sht-chg .fx{margin-top:6px}
+.sht-fx{margin-top:8px;font-size:var(--f-s);color:var(--ink-2)}
+.sht-esit{border-style:solid}
+.sht-esit.on{border-color:var(--green);background:var(--green-bg)}
+.sht-tools select{flex:0 1 300px;width:auto;max-width:100%}
+.sht-det{margin:16px 0 0}
+.sht-detb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;text-align:left;min-height:40px;padding:8px 12px;border:1px dashed var(--line);border-radius:var(--r);background:transparent;color:var(--ink);font:inherit;font-size:var(--f-s);font-weight:650;cursor:pointer}
+.sht-detb .hint{font-weight:400}
+.sht-detc{margin-top:10px}
+@media (max-width:760px){.sht-dob{min-height:44px}.sht-chg,.sht-fx{margin-left:-76px}.sht-chg button{min-height:44px}.sht-tools select{flex:1 1 100%;width:100%}.sht-detb{min-height:44px}.sht-note button,.sht-chk button,.sht-trk .trk{min-height:44px;min-width:44px}.sht-trk .trk{display:inline-flex;align-items:center}}
+`;document.head.appendChild(st);})();
+
+/* ---------- değişiklik modeli ---------- */
+function shtChg(r){var c=r&&r.chg;return c&&typeof c==='object'&&Array.isArray(c.c)&&c.c.length&&r.st==='gonderildi'?c:null;}
+function shtFixOk(){return S.ek>=15;}
+function shtKodText(k,late){
+  if(k==='iptal')return late?'Etsy’de iptal edildi ama tedarikçi kargoya vermiş.':'Etsy’de iptal edildi; Shopify’da hâlâ açık, tedarikçi hazırlamaya devam eder.';
+  if(k==='adres')return 'Alıcının adresi Etsy’de değişti; Shopify’da eski adres duruyor.';
+  if(k==='satir')return 'Tedarik bedeni, rengi ya da adedi değişti; Shopify’daki satır eski.';
+  if(k==='link')return 'Ürünün tedarik linki değişti; Shopify siparişinde eski link var.';
+  if(k==='ozel')return 'Kişiselleştirme metni değişti; Shopify’da eski metin var.';
+  return String(k);
+}
+/* Shopify → Etsy yönü: takip no çıkmış, Etsy'de henüz yok */
+function shtEtsyDue(r){
+  if(!r||r.st!=='gonderildi'||r.hs==='cancelled'||r.hs==='delivered'||!shtHubNums(r).length)return false;
+  var o=shtOrder(r.id);if(!o)return false;
+  try{return kgEtsy(o).st!=='ok';}catch(e){return false;}
+}
+/* son gönderim günü bugün, yarın ya da geçmiş; hâlâ kargoya verilmemiş */
+function shtLateDue(r){
+  if(!r||r.st!=='gonderildi'||r.hs==='cancelled'||shtHubNums(r).length)return false;
+  var sg=r.sg||'';if(sg!=='hazir'&&sg!=='beklet')return false;
+  var d=shtDue(r);return d!=null&&d<=1;
+}
+var __shtIn14=shtIn;
+shtIn=function(r,f){
+  if(f==='degis')return !!shtChg(r)&&!shtDone(r);
+  if(f==='etsy')return shtEtsyDue(r);
+  if(f==='gec')return shtLateDue(r)&&!shtDone(r);
+  if(f==='uyari')return (r._w.length>0||!!shtChg(r))&&!shtDone(r);
+  return __shtIn14.apply(this,arguments);
+};
+var __shtIx14=shtIndex;
+shtIndex=function(){
+  __shtIx14.apply(this,arguments);
+  var Z=S.sht,L=(Z.D&&Z.D.rows)||[],ix=Z._ix||{},n=0,e=0,g=0;
+  L.forEach(function(r){
+    var c=shtChg(r);
+    if(c&&!shtDone(r)){
+      n++;var had=r._w.length>0;
+      if(c.c.indexOf('iptal')>=0)r._w=r._w.filter(function(x){return !/^Etsy’de iptal edildi ama Shopify’da hâlâ açık/.test(x[1]);});   /* aynı şeyi değişiklik kutusu söylüyor */
+      if(!had){ix.warn=(ix.warn||0)+1;ix.warnSent=(ix.warnSent||0)+1;}
+      ix.hot=true;
+    }
+    if(shtEtsyDue(r))e++;
+    if(shtLateDue(r)&&!shtDone(r))g++;
+  });
+  ix.chg=n;ix.etsy=e;ix.gec=g;Z._ix=ix;
+};
+
+/* ---------- kart: değişiklik kutusu ---------- */
+function shtChgHTML(r){
+  var c=shtChg(r),raw=r&&r.chg,fx=raw&&typeof raw==='object'?raw.fx:null,out='';
+  if(c){
+    var late=!!c.late,ip=c.c.indexOf('iptal')>=0,big=c.c.some(function(k){return k==='satir'||k==='link'||k==='ozel';}),ad=c.c.indexOf('adres')>=0,b='';
+    if(shtFixOk()&&!S._pv){
+      var bt=function(act,lb,pri){return '<button class="sm'+(pri?' pri':'')+'" data-a="shtfix" data-id="'+esc(r.id)+'" data-act="'+act+'">'+lb+'</button>';};
+      if(late){if(!ip)b=bt('yoksay','Gördüm, uyarıyı kaldır');}
+      else if(ip)b=bt('iptal','Shopify’da iptal et',1);
+      else if(big)b=bt('yenile','Yeni bilgiyle yeniden aç',1)+bt('yoksay','Yok say');
+      else if(ad)b=bt('adres','Adresi Shopify’da güncelle',1)+bt('yoksay','Yok say');
+    }
+    out+='<div class="sht-chg"><b>⚠ '+(late?'Kargoya verildikten sonra değişti':ip?'Etsy’de iptal edildi':'Gönderildikten sonra değişti')+'</b>'+(c.at?' <span class="hint">'+esc(shpWhen(c.at))+'’de fark edildi</span>':'')
+      +'<ul>'+c.c.map(function(k){return '<li>'+esc(shtKodText(k,late))+'</li>';}).join('')+'</ul>'
+      +(late?'<div>Shopify’da artık değiştirilemez: <b>tedarikçiye hemen haber ver</b>.</div>':'')
+      +(b?'<div class="kv">'+b+'</div>':'')
+      +(fx&&fx.err?'<div class="fx">⚠ Otomatik eşitleme yapamadı ('+esc(shpWhen(fx.at))+'): '+esc(fx.m||'')+'</div>':'')+'</div>';
+  }
+  if(fx&&!fx.err&&fx.at&&Date.now()-(Date.parse(fx.at)||0)<3*864e5)out+='<div class="sht-fx">✓ '+esc(shpWhen(fx.at))+' · '+esc(fx.by||'')+': '+esc(fx.m||'')+'</div>';
+  return out;
+}
+var __shtLn14=shtLinesHTML;
+shtLinesHTML=function(r){var h='';try{h=shtChgHTML(r);}catch(e){h='';}return h+__shtLn14.apply(this,arguments);};
+/* takip satırına: Etsy'ye girilecekse Etsy siparişinin bağlantısı */
+var __shtTr14=shtTrkHTML;
+shtTrkHTML=function(r){
+  var h=__shtTr14.apply(this,arguments);
+  try{if(h&&shtEtsyDue(r)&&/<\/div>$/.test(h))h=h.replace(/<\/div>$/,'<a class="trk" href="https://www.etsy.com/your/orders/sold?order_id='+encodeURIComponent(String(r.no||''))+'" target="_blank" rel="noopener">Etsy siparişi ↗</a></div>');}catch(e){}
+  return h;
+};
+
+/* ---------- üst çubuklar ---------- */
+function shtDoHTML(L){
+  var Z=S.sht,n=function(f){return L.filter(function(r){return shtIn(r,f);}).length;},c=n('degis'),s=n('sira'),g=n('gec'),e=n('etsy'),p=shtPendN(),B=[];
+  var b=function(f,cls,num,tx){return '<button class="sht-dob'+(cls?' '+cls:'')+(Z.f===f?' on':'')+'" data-a="shtf" data-f="'+f+'"><b>'+num+'</b> '+tx+'</button>';};
+  if(c)B.push(b('degis','r',c,'siparişte değişiklik ya da iptal'));
+  if(s)B.push(b('sira','y',s,'sipariş gönderilemedi ya da sırada'));
+  if(p)B.push('<button class="sht-dob y" data-v="shopify"><b>'+p+'</b> yeni sipariş Shopify’a geçmeyi bekliyor</button>');
+  if(g)B.push(b('gec','y',g,'siparişin son gönderim günü geldi'));
+  if(e)B.push(b('etsy','',e,'takip no Etsy’ye girilecek'));
+  if(!B.length)return '<div class="sht-do ok"><span><b>✓ Senden beklenen bir şey yok.</b> Sunucu Shopify’ı 5 dakikada bir okuyor, değişiklikleri 10 dakikada bir denetliyor.</span></div>';
+  return '<div class="sht-do"><span class="tl">Şimdi yapılacaklar:</span>'+B.join('')+'</div>';
+}
+function shtEsitHTML(){
+  var D=S.sht.D||{};
+  if(S.role!=='admin'||!D.set||!shtFixOk()||S._pv)return '';
+  var on=!!D.esit;
+  return '<div class="sht-note sht-esit'+(on?' on':'')+'"><span><b>🔁 Otomatik eşitleme: '+(on?'AÇIK':'KAPALI')+'</b> '
+    +(on?'Etsy’de iptal edilen ya da adresi değişen sipariş, kargoya verilmemişse birkaç dakika içinde Shopify’a kendiliğinden işlenir ve sana bildirilir. Beden, renk ve link değişikliği yine senin onayını bekler.'
+        :'Etsy’de iptal edilen ya da adresi değişen siparişi şimdi kartındaki düğmeyle sen onaylıyorsun. Açarsan sunucu bunları kendisi yapar: Shopify siparişini iptal eder ya da adresini günceller, sana bildirir.')
+    +'</span><button class="sm" data-a="shtesit" data-on="'+(on?'0':'1')+'">'+(on?'Kapat':'Aç')+'</button></div>';
+}
+var __shtCk14=shtChkHTML;
+shtChkHTML=function(){return String(__shtCk14.apply(this,arguments)||'').replace('sunucu 30 dakikada bir kendisi bakar','sunucu 5 dakikada bir değişenlere, 30 dakikada bir hepsine bakar');};
+var SHT_EKF={degis:'Değişiklik ya da iptal',etsy:'Etsy’ye girilecek takip no',gec:'Son gönderim günü gelenler'};
+shtBodyHTML=function(){
+  var Z=S.sht,L=shtRows(),F=[['aktif','Aktif'],['sira','Sırada'],['hazir','Hazırlanıyor'],['kargo','Kargoda'],['teslim','Teslim edildi'],['uyari','Uyarı'],['hepsi','Hepsi']];
+  if(!SHT_EKF[Z.f]&&!F.some(function(f){return f[0]===Z.f;}))Z.f='aktif';
+  var cnt={};F.forEach(function(f){cnt[f[0]]=L.filter(function(r){return shtIn(r,f[0]);}).length;});
+  var tiles='<div class="sht-tiles" role="tablist" aria-label="Aşamaya göre süz">'+F.map(function(f){
+    return '<button class="sht-tile'+(Z.f===f[0]?' on':'')+((f[0]==='uyari'||f[0]==='sira')&&cnt[f[0]]&&(f[0]==='uyari'||L.some(function(r){return r._s.k==='hata';}))?' w':'')+'" role="tab" aria-selected="'+(Z.f===f[0])+'" data-a="shtf" data-f="'+f[0]+'"><b>'+cnt[f[0]]+'</b><span>'+f[1]+'</span></button>';}).join('')+'</div>';
+  var rows=L.filter(function(r){return shtIn(r,Z.f);}),all=((Z.D&&Z.D.rows)||[]).length,cap='';
+  if(SHT_EKF[Z.f])cap='<div class="sht-note"><span><b>'+esc(SHT_EKF[Z.f])+' ('+rows.length+')</b>'
+    +(Z.f==='etsy'?' Takip numarasını Etsy’ye girmeden önce kargo sayfasında ilerleme olduğunu gör; sonra “Etsy siparişi ↗” ile siparişi açıp takip numarasını gir.':'')
+    +(Z.f==='gec'?' Tedarikçi bu siparişleri henüz kargoya vermedi; geç gönderim Etsy puanını düşürür, tedarikçiye sor.':'')
+    +'</span><button class="sm" data-a="shtf" data-f="aktif">Süzgeci kaldır</button></div>';
+  var list;
+  if(!all)list=emptyBox('box','Shopify’a giden sipariş henüz yok','Yeni siparişler 🚀 Tek tık’tan sonra kendiliğinden Shopify’a geçer; geçen her sipariş burada Etsy ve Shopify numarası, ürünü ve aşamasıyla görünür.','<button data-v="shopify">Gönderim sekmesini aç</button>');
+  else if(!rows.length)list=emptyBox('box',Z.q?'Aramaya uyan sipariş yok':SHT_EKF[Z.f]?'Bu listede sipariş yok':'Bu aşamada sipariş yok',Z.q?'Etsy no, Shopify no, takip no, SKU ya da ürün adıyla ara.':'Üstteki kutulardan başka bir aşama seç.');
+  else list=rows.slice(0,Z.lim).map(shtCardHTML).join('')+(rows.length>Z.lim?'<div class="kv" style="justify-content:center"><button data-a="shtmore">Daha fazla göster ('+(rows.length-Z.lim)+')</button></div>':'');
+  return tiles+cap+list+shtDetHTML(L);
+};
+/* sade düzen: üstte yalnız yapılacaklar (ve gerçekten sorun varsa kontrol kutuları); temiz kontroller ve ayarlar altta, kapalı bir bölümde */
+function shtPendN(){try{if(typeof bkScan!=='function')return 0;var was=S._bkInc,T;S._bkInc=false;try{T=bkScan().all||{};}finally{S._bkInc=was;}return (T.ready||0)+(T.nodet||0);}catch(e){return 0;}}
+function shtChkBad(L){return L.some(function(r){return r.st==='gonderildi'&&r.sg==='yok';});}
+function shtXBad(){var c=(S.sht.D||{}).chk;return S.role==='admin'&&!!c&&((c.dup||[]).length+(c.orphan||[]).length)>0;}
+function shtRowsAll(){var Z=S.sht,q=Z.q,L;Z.q='';try{L=shtRows();}finally{Z.q=q;}return L;}
+function shtTopHTML(){
+  var L=shtRowsAll();
+  return shtDoHTML(L)+(shtXBad()?shtXHTML():'')+(shtChkBad(L)?shtChkHTML(L):'');
+}
+function shtDetHTML(L){
+  var Z=S.sht,D=Z.D||{},adm=S.role==='admin',xb=shtXBad(),cb=shtChkBad(L),open=!!Z.det;
+  if(!((D.rows||[]).length))return '';
+  var sum=(xb||cb?'⚠ kontrolde konu var (yukarıda)':'✓ kontroller temiz')+(adm&&shtFixOk()&&D.set?' · 🔁 otomatik eşitleme '+(D.esit?'açık':'kapalı'):'')+(D.at?' · son okuma '+esc(shpWhen(D.at)):'');
+  var h='<div class="sht-det"><button class="sht-detb" data-a="shtdet" aria-expanded="'+open+'"><span aria-hidden="true">'+(open?'▾':'▸')+'</span> Kontroller ve ayarlar <span class="hint">'+sum+'</span></button>';
+  if(open)h+='<div class="sht-detc">'+(adm&&!xb?shtXHTML():'')+(!cb?shtChkHTML(L):'')+shtEsitHTML()+'</div>';
+  return h+'</div>';
+}
+ACT.shtdet=function(){S.sht.det=!S.sht.det;shtPaint();};
+shtPaint=function(){var t=document.getElementById('sht_top');if(t)t.innerHTML=shtTopHTML();var b=document.getElementById('sht_body');if(b)b.innerHTML=shtBodyHTML();};
+VIEW.shpTakip=async function(){
+  if(!shpRole())return '';
+  var Z=S.sht,adm=S.role==='admin';
+  await Promise.all([shtLoad(false),Promise.resolve().then(function(){return shpLoad(false,false,true);}).catch(function(){})]);
+  if(Z.D&&!Z.old)shtAuto();
+  var head=vhead('📦 Shopify sipariş takibi',adm?'Etsy’den gelen sipariş Shopify’a, Shopify’daki kargo bilgisi Etsy’ye: iki yön de burada. Önce “Şimdi yapılacaklar”a bak; boşsa her şey yolunda.'
+    :'Siparişlerinin tedarikçideki durumu: Shopify numarası, aşama, kargo takip numarası. Önce “Şimdi yapılacaklar”a bak; Shopify’a girmen gerekmez.',shtRefBtn())+subtabsHTML();
+  if(Z.old)return head+emptyBox('alert','Sunucu güncellemesi bekleniyor','Shopify takibi Order Hub sunucusunun yeni sürümünü ister (ek 14). Sunucu güncellenince bu sayfa açılır.','<button class="pri" data-a="shtref">Yeniden dene</button>');
+  if(!Z.D)return head+emptyBox('alert','Shopify takibi okunamadı',esc(Z.err||''),'<button class="pri" data-a="shtref">Yeniden dene</button>');
+  var D=Z.D;
+  return head+(Z.err?'<div class="shp-msg warn" style="margin-bottom:12px">⚠ Son yenileme başarısız ('+esc(Z.err)+'); eski liste gösteriliyor.</div>':'')
+    +(D.set?'':'<div class="shp-msg warn" style="margin-bottom:12px">⚠ Shopify bağlantısı kurulu değil; aşağıdaki bilgiler güncellenmez.</div>')
+    +(D.sync&&D.sync.err&&!D.sync.skip?'<div class="shp-msg warn" style="margin-bottom:12px">⚠ '+esc(shtSyncText(D.sync))+'</div>':'')
+    +'<div id="sht_top">'+shtTopHTML()+'</div>'
+    +(D.rows.length?'<div class="sht-tools">'+shtStoreSel()+'<input type="search" id="sht_q" data-i="shtq" placeholder="Ara: Etsy no, Shopify no, takip no, SKU, ürün" aria-label="Siparişlerde ara" value="'+esc(Z.q)+'" autocomplete="off"></div>':'')
+    +'<div id="sht_body">'+shtBodyHTML()+'</div>';
+};
+
+/* ---------- işlemler ---------- */
+var SHT_FIX={
+  iptal:['Shopify siparişi iptal edilsin mi?','Bu sipariş Etsy’de iptal edildi. Shopify’daki sipariş iptal edilir; tedarikçi artık hazırlamaz. Alıcıya bildirim gitmez.','Shopify’da iptal et'],
+  adres:['Adres Shopify’da güncellensin mi?','Shopify siparişindeki teslimat adresi Etsy’deki yeni adresle değiştirilir. Sipariş numarası aynı kalır; nota “ADDRESS UPDATED” satırı eklenir.','Adresi güncelle'],
+  yenile:['Sipariş yeni bilgiyle yeniden açılsın mı?','Shopify’daki eski sipariş iptal edilir ve şimdiki bilgilerle (tedarik bedeni, rengi, linki, adres) yenisi açılır. Shopify sipariş numarası değişir; tedarikçi eskisini iptal edilmiş görür.','Yeniden aç'],
+  yoksay:['Değişiklik yok sayılsın mı?','Shopify siparişine dokunulmaz, uyarı kalkar; tedarikçi eski bilgiyle hazırlar. Yalnız değişiklik önemsizse ya da tedarikçiye kendin haber verdiysen seç.','Yok say']};
+ACT.shtfix=function(x){
+  var id=x.dataset.id||'',act=x.dataset.act||'',T=SHT_FIX[act],r=((S.sht.D&&S.sht.D.rows)||[]).filter(function(q){return q.id===id;})[0];
+  if(!T||!r)return;
+  if(S._pv){toast('Önizlemede işlem yapılmaz');return;}
+  modal('<h2>'+esc(T[0])+'</h2><p><b>Etsy #'+esc(r.no)+(r.name?' → Shopify '+esc(r.name):'')+'</b><br>'+esc(String(r.p||'').slice(0,90))+'</p><p>'+esc(T[1])+'</p>'
+    +'<div class="kv"><button class="pri" data-a="shtfixgo" data-id="'+esc(id)+'" data-act="'+esc(act)+'">'+esc(T[2])+'</button><button data-a="close">Vazgeç</button></div>');
+};
+ACT.shtfixgo=async function(x){
+  var Z=S.sht,id=x.dataset.id||'',act=x.dataset.act||'';
+  if(!SHT_FIX[act]||!id||S._pv||Z.busy||!shtFixOk())return;
+  Z.busy='fix';
+  try{x.disabled=true;x.textContent='Yapılıyor…';}catch(e){}
+  try{
+    var r=await api('shopifyFix',S.pass,id,act);
+    try{closeModal(true);}catch(e){}
+    toast('✓ '+String((r&&r.msg)||'Tamam'));
+    await shtLoad(true);
+    if(act!=='yoksay')Promise.resolve(reload()).catch(function(){});
+  }catch(e){try{closeModal(true);}catch(e2){}oops(String((e&&e.message)||e));}
+  finally{Z.busy='';S._shell=null;render();}
+};
+async function shtEsitGo(on){
+  var Z=S.sht;if(S.role!=='admin'||S._pv||Z.busy)return;
+  Z.busy='esit';
+  try{var r=await api('shopifyEsit',S.pass,!!on);if(Z.D)Z.D.esit=!!(r&&r.on);toast(r&&r.on?'🔁 Otomatik eşitleme açıldı':'Otomatik eşitleme kapatıldı');}
+  catch(e){oops(String((e&&e.message)||e));}
+  finally{Z.busy='';shtPaint();}
+}
+ACT.shtesit=function(x){
+  if(S.role!=='admin'||S._pv)return;
+  if(x.dataset.on!=='1'){shtEsitGo(false);return;}
+  modal('<h2>Otomatik eşitleme açılsın mı?</h2><p>Açıkken sunucu, <b>kargoya verilmemiş</b> siparişlerde şunları sana sormadan yapar:</p>'
+    +'<ul><li>Etsy’de iptal edilen siparişin Shopify siparişini iptal eder.</li><li>Etsy’de adresi değişen siparişin Shopify’daki adresini günceller.</li></ul>'
+    +'<p>Her işlem sana ve mağazanın sahibine bildirilir, siparişin günlüğüne yazılır. Beden, renk, link değişikliği ve kargoya verilmiş siparişler yine senin kararını bekler. İstediğin an kapatabilirsin.</p>'
+    +'<div class="kv"><button class="pri" data-a="shtesitgo">Aç</button><button data-a="close">Vazgeç</button></div>');
+};
+ACT.shtesitgo=function(){try{closeModal(true);}catch(e){}shtEsitGo(true);};
+
+/* ---------- özet metinleri ---------- */
+var __shtSy14=shtSyncText;
+shtSyncText=function(sy){var t=__shtSy14.apply(this,arguments);if(sy&&sy.yeni&&!sy.skip)t=(t?t+' · ':'')+'⚠ '+sy.yeni+' siparişte yeni değişiklik';return t;};
+var __shtSm14=shtSummary;
+shtSummary=function(store){
+  var t=__shtSm14.apply(this,arguments),n=((S.sht.D&&S.sht.D.rows)||[]).filter(function(r){return (!store||r.store===store)&&!!shtChg(r)&&!shtDone(r);}).length;
+  if(n)t=(t?t+', ':'Shopify takibi: ')+'⚠ '+n+' siparişte değişiklik ya da iptal (Order Hub › Shopify’dan düzelt)';
+  return t;
+};
+
+/* ---------- sayfa açıkken kendiliğinden tazeleme (Shopify'a istek gitmez; sunucunun son okuduğunu getirir) ---------- */
+function shtTick(){
+  try{
+    var Z=S.sht;
+    if(S.view!=='shpTakip'||document.hidden||!S.role||!shpRole()||Z._p||Z.busy||Z.old||!Z.D||busy())return;
+    if(Date.now()-Z.at<4*60000)return;
+    shtLoad(true).then(function(z){if(!z||!z.D||S.view!=='shpTakip'||busy())return;shtPaint();try{S._shell=null;drawShell();}catch(e){}}).catch(function(){});
+  }catch(e){}
+}
+try{clearInterval(S._shtIv);S._shtIv=setInterval(shtTick,60000);}catch(e){}
+/* eklenti 1.5.0 durum sorarken otomatik yenileme bilgisini de yollar (v115 bu bilgiyi sayfada gösterir) */
+try{window.addEventListener('message',function(e){
+  if(e.source!==window||e.origin!==window.origin)return;var d=e.data||{};
+  if(d.ext!==1||d.type!=='oh-x-status'||!d.oto15||typeof d.oto15!=='object')return;
+  var o=d.oto15;S._xo={on:!!o.on,dk:Math.max(0,Math.min(180,+o.dk||0)),son:+o.son||0,sira:+o.sira||0,at:Date.now()};
+});}catch(e){}
+
+try{OH_NEWS.push([114,'🔁','Değişiklik kontrolü (Shopify)','Shopify’a giden sipariş sonradan değişirse artık görürsün: Etsy’de iptal, adres değişikliği, tedarik bedeni, rengi, adedi ya da linki. Kartta kırmızı kutu çıkar; tek düğmeyle Shopify’da iptal eder, adresi günceller ya da siparişi yeni bilgiyle yeniden açarsın. Sayfanın üstündeki “Şimdi yapılacaklar” çubuğu neye bakman gerektiğini söyler; sunucu Shopify’ı 5 dakikada bir okur.','shpTakip']);}catch(e){}
 </script>
 </body>
 </html>
