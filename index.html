@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-5J7pLO8BIGC3r95twVYLjnwHrNNAsXW+O08JpW5HuVk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-2ybBybErpuPULVEG0zOp+q46RqfMtE0GyRj2GeATLwQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:114,oto:1});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:115,oto:1});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -20644,7 +20644,7 @@ ttHelp=function(){
        :'<div class="box tt-warn" style="margin:12px 0"><b>Bu tarayıcıda eklenti yok.</b> Bir kez kur (mağaza başına her Chrome’da): '+zip+' dosyasını indir ve bir klasöre çıkar → Chrome’da <b>chrome://extensions</b> → sağ üstten <b>Geliştirici modu</b> → <b>Paketlenmemiş öğe yükle</b> → <b>order-hub-yardimcisi</b> klasörünü seç → bu sayfayı yenile.</div>')
     +'<h3>Kullanım</h3><ol class="tt-steps"><li><b>🚀 Tek tık’ı aç</b>’a bas (ya da Chrome’da eklenti simgesi › 🚀 Tek tık). Order Hub ve Etsy siparişleri ayrı sekmelerde açılır; “Dropsure kullanıyorum” kutusu açıksa Dropsure da açılır.</li>'
     +'<li>Giriş isteyen sitede <b>kendin giriş yap</b>. Tek tık sayfası durumu kendiliğinden günceller.</li>'
-    +'<li>Order Hub ve Etsy “giriş yapılmış” olunca <b>▶ Hepsini sırayla yap</b>’a bas. Her adımın sonucu altına yazılır; Shopify’a kaç siparişin geçtiği 3. satırda görünür.</li></ol>'
+    +'<li>Order Hub ve Etsy “giriş yapılmış” olunca <b>▶ Hepsini sırayla yap</b>’a bas. Her adımın sonucu altına yazılır; Shopify’a kaç siparişin geçtiği 3. satırda görünür.</li><li><b>Otomatik yenile</b> (eklenti 1.5.0): Tek tık sayfasındaki kutuyu aç. Sayfa açık kaldıkça 5, 10 ya da 15 dakikada bir kendiliğinden çalışır; Chrome’u açtığında sabitlenmiş sekmede kendisi gelir. Otomatik turda adres dosyası indirilmez.</li></ol>'
     +'<div class="adr-note"><b>Ne yapar, ne yapmaz</b><ul class="adr-list">'
     +'<li>Giriş yapmaz, şifre görmez; kargo hattı seçmez, ödeme yapmaz.</li>'
     +'<li>Shopify’a giden siparişi Dropsure’a çekmez, adres dosyasına yazmaz; Shopify’a giden siparişi Dropsure’da ödeme.</li>'
@@ -21433,6 +21433,57 @@ try{window.addEventListener('message',function(e){
 });}catch(e){}
 
 try{OH_NEWS.push([114,'🔁','Değişiklik kontrolü (Shopify)','Shopify’a giden sipariş sonradan değişirse artık görürsün: Etsy’de iptal, adres değişikliği, tedarik bedeni, rengi, adedi ya da linki. Kartta kırmızı kutu çıkar; tek düğmeyle Shopify’da iptal eder, adresi günceller ya da siparişi yeni bilgiyle yeniden açarsın. Sayfanın üstündeki “Şimdi yapılacaklar” çubuğu neye bakman gerektiğini söyler; sunucu Shopify’ı 5 dakikada bir okur.','shpTakip']);}catch(e){}
+
+/* ================= v115 (13.12.2026): 🔄 Otomatik yenileme (eklenti 1.5.0) · Shopify'a gitmiş siparişte beden ya da iptal değişikliği anında haber ================= */
+/* Kullanıcı (13.12): "her PC açık olduğunda Etsy veya Shopify sürekli bilgileri yenilesin, 5-15 dakika aralıklarla".
+   Shopify tarafını sunucu zaten 5 dakikada bir okur (ek v15). Etsy tarafı ancak mağazanın kendi Chrome'undan okunabilir: eklenti 1.5.0'ın
+   Tek tık sayfasındaki "Otomatik yenile" kutusu açıkken sıra 5 / 10 / 15 dakikada bir kendiliğinden çalışır ve durum sorarken bunu bildirir
+   (S._xo; v114'teki dinleyici). Bu blok:
+     - "Kontroller ve ayarlar" bölümünde otomatik yenilemenin bu tarayıcıdaki durumunu ve nasıl açılacağını gösterir
+     - Shopify'a gönderilmiş bir siparişte "Beden / seçenek değiştir" yapılır ya da sipariş iptal edilirse hemen söyler ve listeyi tazeler
+       (sunucu ek v16 değişmiş seçeneği Shopify satırına uygular; fark "beden / renk / adet değişti" diye çıkar)
+     - Tek tık yardımına otomatik yenilemeyi ekler (yama.json) */
+function shtOtoHTML(){
+  if(S._pv)return '';
+  var o=S._xo,canli=!!o&&Date.now()-o.at<30000,v=ohExtVer();
+  if(canli&&o.on)return '<div class="sht-note sht-esit on"><span><b>🔄 Otomatik yenileme: AÇIK (bu tarayıcı)</b> Etsy '+o.dk+' dakikada bir kendiliğinden okunuyor'+(o.son?'; son tur '+esc(shpWhen(o.son)):'')+(o.sira?', sıradaki '+esc(shpWhen(o.sira)):'')+'. Tek tık sekmesini kapatma.</span></div>';
+  if(v&&ttExtAt('1.5.0'))return '<div class="sht-note"><span><b>🔄 Otomatik yenileme: KAPALI (bu tarayıcı)</b> Etsy’deki yeni sipariş, iptal ve adres değişikliği ancak 🚀 Tek tık çalışınca gelir. Tek tık sayfasındaki “Otomatik yenile” kutusunu açarsan Chrome açıkken 5, 10 ya da 15 dakikada bir kendiliğinden okunur.</span><button class="sm" data-a="shtoto">🚀 Tek tık’ı aç</button></div>';
+  return '<div class="sht-note"><span><b>🔄 Otomatik yenileme için eklenti 1.5.0 gerekir</b>'+(v?' (kurulu sürüm '+esc(v)+')':' (bu tarayıcıda eklenti yok)')+'. Zip’i indir, eski klasörün üstüne çıkar, <b>chrome://extensions</b> sayfasında eklentinin ↻ simgesine bas, bu sayfayı yenile. Shopify tarafı eklentisiz de sunucuda 5 dakikada bir okunur.</span><a class="btnlink" href="order-hub-yardimcisi.zip" download>Eklentiyi indir</a></div>';
+}
+ACT.shtoto=function(){try{if(ohExtVer())ttOpen();else if(ACT.tthelp)ACT.tthelp();}catch(e){}};
+/* sunucunun Shopify'a en son baktığı an: değişen sipariş olmasa da 5 dakikada bir ilerler (yöneticiye "inc" olarak gelir) */
+function shtSonDenetim(){var D=S.sht.D||{},a=String(D.at||''),b=String(D.inc||'');return b>a?b:a;}
+var __shtCk15=shtChkHTML;
+shtChkHTML=function(){var h=String(__shtCk15.apply(this,arguments)||''),t=shtSonDenetim();if(t)h=h.replace(/Son okuma [^·<]*·/,'Son denetim '+esc(shpWhen(t))+' ·');return h;};
+/* "Kontroller ve ayarlar" bölümüne otomatik yenileme satırı ve özeti */
+var __shtDet15=shtDetHTML;
+shtDetHTML=function(L){
+  var h=__shtDet15.apply(this,arguments);if(!h)return h;
+  try{
+    var o=S._xo,on=!!o&&o.on&&Date.now()-o.at<30000;
+    h=h.replace('<span class="hint">','<span class="hint">🔄 Etsy otomatik yenileme '+(on?'açık':'kapalı')+' · ');
+    var t=shtSonDenetim();if(t)h=h.replace(/ · son okuma [^<]*/,' · son denetim '+esc(shpWhen(t)));
+    if(S.sht.det)h=h.replace(/<\/div><\/div>$/,shtOtoHTML()+'</div></div>');
+  }catch(e){}
+  return h;
+};
+/* gönderilmiş siparişte beden değişikliği ya da iptal: hemen haber ver, sunucudaki denetimi tetikle */
+function shtSentRow(id){var L=(S.sht.D&&S.sht.D.rows)||[];for(var i=0;i<L.length;i++)if(L[i]&&L[i].id===id&&L[i].st==='gonderildi')return L[i];return null;}
+var __shtSave15=saveOrder;
+saveOrder=async function(u){
+  var id=u&&u.id,vr=!!(u&&u.variant!=null),ip=!!(u&&u.status==='cancelled'),r0=null;
+  try{if(id&&(vr||ip)&&shpRole())r0=shtSentRow(id);}catch(e){r0=null;}
+  var r=await __shtSave15.apply(this,arguments);
+  try{
+    if(r0&&!S._pv&&r0.hs!=='delivered'&&r0.sg!=='teslim'&&r0.sg!=='iptal'){
+      toast(ip?'⚠ Bu sipariş Shopify’a gönderilmişti ('+(r0.name||'')+'): Shopify › Sipariş takibi’nden Shopify’da da iptal et'
+              :'⚠ Bu sipariş Shopify’a gönderilmişti ('+(r0.name||'')+'): Shopify › Sipariş takibi’nde “Yeni bilgiyle yeniden aç”a bas, yoksa tedarikçi eski seçeneği hazırlar','err');
+      setTimeout(function(){try{shtLoad(true,true).then(function(){S._shell=null;if(S.view==='shpTakip'&&!busy())render();else drawShell();}).catch(function(){});}catch(e){}},1500);
+    }
+  }catch(e){}
+  return r;
+};
+try{OH_NEWS.push([115,'🔄','Otomatik yenileme ve beden değişikliği','Eklenti 1.5.0 ile Tek tık sayfasında “Otomatik yenile” kutusu geldi: açıkken Etsy 5, 10 ya da 15 dakikada bir kendiliğinden okunur; yeni sipariş, iptal ve adres değişikliği Order Hub’a, hazır siparişler Shopify’a geçer. Shopify’a gitmiş bir siparişte “Beden / seçenek değiştir” yaparsan artık hemen uyarı çıkar ve tek düğmeyle yeni seçenekle yeniden açılır (önceden Shopify’a hep Etsy’deki ilk seçenek gidiyordu).','shpTakip']);}catch(e){}
 </script>
 </body>
 </html>
