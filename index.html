@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-vLwFqDh46FgZndY9F8ee0owrEiHruFf4kLrAGikfu7o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-stGO8A5YyZwuOSxzJGDjDSQXJbNCD0sDMKO0cn1nHss='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:117,oto:1});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:118,oto:1});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -21892,6 +21892,164 @@ CHG.r7stu=async function(x){
 var __r7HR=hrItems;hrItems=function(){var L=__r7HR.apply(this,arguments);try{if(shpRole()&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];
   if(g&&Array.isArray(g[1]))g[1].push(['🧭','Siparişi kim hazırlasın (ajan değiştirme)','Her yeni siparişin kartında ajanlar ve 🛍️ Shopify yan yana durur. Bir şey seçmezsen varsayılan Shopify’dır: 🚀 Tek tık bitince sipariş kendiliğinden geçer. Başka ajan hazırlayacaksa adına bas. Shopify’a gitmiş siparişi, kargoya verilene kadar sipariş ayrıntısından başka ajana çevirebilirsin; Shopify’daki sipariş o anda iptal edilir.',function(){goView('shopify');},'ajan degistir tedarik secimi varsayilan shopify iptal kim hazirlasin agent']);}}catch(e){}return L;};
 try{OH_NEWS.push([117,'🧭','Tedarik seçimi öğrencide de · varsayılan Shopify','Her yeni siparişte kimin hazırlayacağını artık öğrenci de seçer: ajanlar ya da 🛍️ Shopify. Bir şey seçilmezse varsayılan Shopify’dır; 🚀 Tek tık bitince sipariş kendiliğinden geçer. Shopify’a gitmiş sipariş, kargoya verilene kadar sipariş ayrıntısından başka ajana çevrilebilir (Shopify’daki sipariş o anda iptal edilir). Shopify tedarikçisi “Ajanı değiştir” penceresinden ya da teklif panosundan seçilirse sipariş Shopify’a da açılır.','shopify']);}catch(e){}
+
+/* ================= v118 (14.12.2026): 💵 Tedarikçi ücretleri Shopify sayfasında ================= */
+/* Kullanıcı (13.12): "tedarikçinin sitesinde sipariş ücretleri girilecek, o ücretleri Shopify panelinde otomatik olarak gözüküp gelmesi gerekiyor".
+   Tedarikçi ücreti kendi panelinde girer; panelin dışa açık bağlantısı yok. Akış:
+     panel → (yöneticinin Chrome'undaki özel köprü eklentisi okur) → bu sayfa → sunucu ek v22 shopifyCostSave → pano + siparişin maliyeti
+   - Köprü yalnız bu sayfa isteyince okur: yönetici girişi açıkken 10 dakikada bir, ya da "↻ Ücretleri al" ile hemen. Panelde oturum kapalıysa
+     sayfa bunu yazar. Köprünün adresi ve dosyaları bu depoda yoktur (yerel klasör).
+   - Kartta: toplam, ürün + kargo + ek ücret. Ücret girilmemişse "ücret bekleniyor". Üstte toplam ve iki süzgeç.
+   - Siparişin maliyeti (Muhasebe, kâr, "maliyet girilmemiş" listesi) yalnız boşsa dolar; elle girilen maliyet korunur (sunucu karar verir).
+   - Öğrenci mağazalarının ücretini yalnız yönetici görür; "Kontroller ve ayarlar" bölümündeki anahtarla öğrenciye açılabilir (varsayılan kapalı). */
+(function(){var st=document.createElement('style');st.textContent=`
+.sht-uc{display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:var(--f-s);color:var(--ink-2)}
+.sht-uc .tl{font-weight:650}
+.sht-uc b{color:var(--ink);font-size:1.08em;font-variant-numeric:tabular-nums}
+.sht-uct{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:var(--f-s)}
+.sht-uct .tl{font-weight:700}
+.sht-uct .sp{flex:1 1 auto}
+.sht-uct .er{flex:1 1 100%;color:var(--ink);background:var(--amber-bg);border-radius:var(--r-s);padding:6px 10px;line-height:1.45}
+@media (max-width:760px){.sht-uct button{min-height:44px}.sht-uct .sp{display:none}}
+`;document.head.appendChild(st);})();
+S.tuc={busy:false,kod:'',err:'',at:0,son:null};
+var TUC_ARA=10*60000,TUC_SIM={USD:'$',EUR:'€',GBP:'£',CNY:'¥',TRY:'₺'};
+var TUC_KOD={giris:'Tedarikçi panelinde oturum kapalı. Panele bu Chrome’da giriş yap; ücretler 10 dakika içinde kendiliğinden, ↻ ile hemen gelir.',
+  duzen:'Panelin sipariş tablosu tanınmadı (düzeni değişmiş olabilir). Eski ücretler duruyor; köprünün güncellenmesi gerekir.',
+  bos:'Panelde okunacak sipariş bulunamadı.',yavas:'Panel kısa süreliğine sınırladı; bir saat sonra yeniden denenecek.',
+  ag:'Tedarikçi paneline ulaşılamadı; birazdan yeniden denenecek.',zaman:'Köprü yanıt vermedi; sayfayı yenile.',eklenti:'Köprü güncellenmiş; Order Hub sayfasını yenile.',mesgul:'Panel şu an okunuyor.',sunucu:'Ücretler kaydedilemedi'};
+function tucVer(){try{return document.documentElement.dataset.ohKopru||'';}catch(e){return '';}}
+function tucOk(){return S.role==='admin'&&!S._pv&&S.ek>=22;}
+function tucPara(n,c){var s=(Math.round((+n||0)*100)/100).toFixed(2).split('.');return (TUC_SIM[c]||'')+s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+s[1];}
+function tucLs(v){try{if(v)localStorage.setItem('oh_uc',JSON.stringify(v));return JSON.parse(localStorage.getItem('oh_uc')||'{}')||{};}catch(e){return {};}}
+function tucSon(){var u=(S.sht.D||{}).uc;return u&&u.son?u.son:null;}
+/* ücreti merak edilen sipariş: Shopify'a gitmiş, iptal değil, ücreti kesinleşmemiş (panel en az bir kez okunduysa) */
+function tucWait(r){
+  if(!r||r.st!=='gonderildi'||!tucSon()||r.hs==='cancelled')return false;
+  var k=r._s&&r._s.k;if(k==='iptal'||k==='yok')return false;
+  return !(r.uc&&(r.uc.ok||/ptal|cancel/i.test(r.uc.st||'')));
+}
+function tucToplam(L){var T={},n=0;L.forEach(function(r){if(r.uc&&r.uc.ok){n++;T[r.uc.c]=(T[r.uc.c]||0)+(+r.uc.t||0);}});return {n:n,tx:Object.keys(T).map(function(c){return tucPara(T[c],c);}).join(' + ')};}
+
+/* ---------- köprüyle konuşma ---------- */
+function tucAsk(ids){
+  return new Promise(function(res){
+    var rid='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),tm=0;
+    var on=function(e){
+      if(e.source!==window||e.origin!==window.origin)return;var d=e.data||{};
+      if(d.kopru!==1||d.type!=='oh-ucret'||d.rid!==rid)return;
+      clearTimeout(tm);window.removeEventListener('message',on);res(d);};
+    window.addEventListener('message',on);
+    tm=setTimeout(function(){window.removeEventListener('message',on);res({kod:'zaman'});},180000);
+    window.postMessage({toKopru:1,type:'oh-ucret-oku',rid:rid,ids:ids},window.origin);
+  });
+}
+function tucTemiz(x){x=x&&typeof x==='object'?x:{};return {num:String(x.num||''),name:String(x.name||'').slice(0,20),st:String(x.st||'').slice(0,40),cur:String(x.cur||''),items:(Array.isArray(x.items)?x.items:[]).slice(0,40).map(function(i){return {q:+(i&&i.q)||1,p:i?i.p:null};}),ship:x.ship,fee:x.fee,total:x.total};}
+function tucPaint(){try{if(S.view==='shpTakip')shtPaint();}catch(e){}}
+async function tucRun(el){
+  var Z=S.tuc;if(!tucOk()||Z.busy)return null;
+  if(!tucVer()){if(el)ACT.tuckur();return null;}
+  var now=Date.now(),r=null,kod='',err='';Z.busy=true;tucLs({at:now,next:now+TUC_ARA});tucPaint();
+  try{
+    if(!S.sht.D)await shtLoad(false);
+    var L=((S.sht.D&&S.sht.D.rows)||[]).filter(function(q){return q.st==='gonderildi'&&/^\d{8,20}$/.test(q.num||'');});
+    if(L.length){
+      var m=await tucAsk(L.filter(function(q){return !shtDone(q);}).map(function(q){return q.num;}));
+      if(!tucOk())return null;
+      if(!m.ok||!Array.isArray(m.rows)){kod=TUC_KOD[m.kod]?m.kod:'ag';err=String(m.err||'');}
+      else{
+        r=await api('shopifyCostSave',S.pass,{rows:m.rows.slice(0,3000).map(tucTemiz)});
+        Z.son=r;await shtLoad(true);
+        if(r&&(r.wrote||r.cleared))Promise.resolve(reload()).catch(function(){});
+        var tx=[];if(r&&r.yeni&&r.yeni.length)tx.push(r.yeni.length+' siparişin ücreti geldi ('+r.yeni.slice(0,3).map(function(y){return y.name+' '+tucPara(y.t,y.c);}).join(', ')+(r.yeni.length>3?'…':'')+')');
+        if(r&&r.chg&&r.chg.length)tx.push(r.chg.length+' ücret değişti');
+        if(tx.length)toast('💵 '+tx.join(' · '));
+        else if(el)toast('💵 Panel okundu: yeni ücret yok'+(r&&r.wait?' ('+r.wait+' sipariş ücret bekliyor)':''));
+      }
+    }
+  }catch(e){kod='sunucu';err=String((e&&e.message)||e);}
+  finally{
+    Z.busy=false;Z.kod=kod;Z.err=err;Z.at=Date.now();
+    tucLs({at:Z.at,next:Z.at+(kod==='yavas'?60*60000:TUC_ARA),kod:kod});
+    if(kod&&el)toast('⚠ '+TUC_KOD[kod]+(kod==='sunucu'&&err?': '+err:''),'err');
+    tucPaint();
+  }
+  return r;
+}
+/* yönetici girişi açıkken 10 dakikada bir (birden çok Order Hub sekmesi açıksa yalnız biri okur) */
+function tucTick(){try{if(!tucOk()||S.tuc.busy||!tucVer()||Date.now()<(+tucLs().next||0))return;tucRun(false);}catch(e){}}
+try{clearInterval(S._tucIv);S._tucIv=setInterval(tucTick,60000);setTimeout(tucTick,20000);}catch(e){}
+
+/* ---------- sayfa ---------- */
+function tucTopHTML(){
+  var D=S.sht.D||{},L=shtRowsAll(),t=tucToplam(L),f=S.sht.f;
+  var b=function(k,n,tx){return '<button class="sht-dob'+(f===k?' on':'')+'" data-a="shtf" data-f="'+k+'"><b>'+n+'</b> '+tx+'</button>';};
+  if(S.role!=='admin')return t.n&&shpRole()?'<div class="sht-uct"><span class="tl">💵 Tedarikçi ücretleri</span>'+b('ucretvar',t.n,'sipariş · toplam '+esc(t.tx))+'</div>':'';
+  if(!tucOk()||!D.set)return '';
+  var Z=S.tuc,v=tucVer(),son=tucSon(),w=L.filter(tucWait).length,kod=Z.kod||(Z.at?'':tucLs().kod||'');
+  if(!v&&!son)return '<div class="sht-note"><span><b>💵 Tedarikçi ücretleri henüz bağlı değil.</b> Tedarikçi siparişin ücretini kendi panelinde girince buraya kendiliğinden gelmesi için bu Chrome’a bir kez özel köprü eklentisi kurulur.</span><button class="sm" data-a="tuckur">Nasıl kurulur?</button></div>';
+  return '<div class="sht-uct"><span class="tl">💵 Tedarikçi ücretleri</span>'
+    +(son?(t.n?b('ucretvar',t.n,'siparişin ücreti geldi · toplam '+esc(t.tx)):'<span>henüz girilmiş ücret yok</span>')+(w?b('ucret',w,'sipariş ücret bekliyor'):''):'<span>panel henüz okunmadı</span>')
+    +'<span class="sp"></span>'+(son?'<span class="hint">son okuma '+esc(shpWhen(son.at))+'</span>':'')
+    +(v?'<button class="sm" data-a="tucal"'+(Z.busy?' disabled':'')+'>'+(Z.busy?'Panel okunuyor…':'↻ Ücretleri al')+'</button>':'<span class="hint">bu tarayıcıda köprü yok</span><button class="sm" data-a="tuckur">Nasıl kurulur?</button>')
+    +(v&&kod&&TUC_KOD[kod]&&!Z.busy?'<div class="er">⚠ '+esc(TUC_KOD[kod])+(kod==='sunucu'&&Z.err?': '+esc(Z.err):'')+'</div>':'')+'</div>';
+}
+function tucLineHTML(r){
+  if(!r||r.st!=='gonderildi')return '';
+  var u=r.uc,adm=S.role==='admin';
+  if(u&&u.ok){
+    var kir=['ürün '+tucPara(u.p,u.c)];if(+u.s||!+u.f)kir.push('kargo '+tucPara(u.s,u.c));if(+u.f)kir.push('ek ücret '+tucPara(u.f,u.c));
+    return '<div class="sht-uc"><span class="tl">💵 Tedarikçi ücreti</span><b>'+esc(tucPara(u.t,u.c))+'</b><span>'+esc(kir.join(' + '))+'</span>'
+      +(adm&&u.man?'<span class="chip y" title="Siparişin maliyeti elle girilmiş; üstüne yazılmadı">siparişte farklı maliyet var</span>':'')
+      +(adm&&shtOwner(r.store)&&!((S.sht.D||{}).uc||{}).stu?'<span class="hint">yalnız sen görürsün</span>':'')+'</div>';
+  }
+  if(!adm)return '';
+  if(u&&/ptal|cancel/i.test(u.st||''))return r.hs==='cancelled'||(r._s&&r._s.k==='iptal')?'':'<div class="sht-uc"><span class="chip r">tedarikçi panelinde iptal</span></div>';
+  if(!tucWait(r))return '';
+  return '<div class="sht-uc"><span class="tl">💵 Ücret bekleniyor</span>'+(u&&+u.p>0?'<span>şimdilik '+esc(tucPara(u.t,u.c))+', tedarikçi tamamlamadı</span>':u&&+u.f>0?'<span>ek ücret '+esc(tucPara(u.f,u.c))+' girilmiş</span>':'')+'</div>';
+}
+function tucAyarHTML(){
+  var D=S.sht.D||{},u=D.uc;if(!tucOk()||!D.set||!u)return '';
+  return '<div class="sht-note sht-esit'+(u.stu?' on':'')+'"><span><b>💵 Tedarikçi ücretleri öğrencilere: '+(u.stu?'AÇIK':'KAPALI')+'</b> '
+    +(u.stu?'Her öğrenci kendi siparişinin ücretini görür; maliyet siparişine yazılır ve kâr hesabına girer.':'Öğrenci mağazalarının ücretini yalnız sen görürsün. Açarsan her öğrenci yalnız kendi siparişinin ücretini görür ve maliyet siparişine yazılır.')
+    +'</span><button class="sm" data-a="tucstu" data-on="'+(u.stu?'0':'1')+'">'+(u.stu?'Kapat':'Aç')+'</button></div>';
+}
+var __tucTop=shtTopHTML;shtTopHTML=function(){var h=__tucTop.apply(this,arguments);try{h+=tucTopHTML();}catch(e){}return h;};
+var __tucTrk=shtTrkHTML;shtTrkHTML=function(r){var h=__tucTrk.apply(this,arguments);try{h+=tucLineHTML(r);}catch(e){}return h;};
+var __tucIn=shtIn;shtIn=function(r,f){if(f==='ucret')return tucWait(r);if(f==='ucretvar')return !!(r.uc&&r.uc.ok);return __tucIn.apply(this,arguments);};
+SHT_EKF.ucret='Tedarikçinin ücretini girmediği siparişler';SHT_EKF.ucretvar='Ücreti gelen siparişler';
+var __tucDet=shtDetHTML;shtDetHTML=function(){var h=__tucDet.apply(this,arguments);try{if(h&&S.sht.det)h=h.replace(/<\/div><\/div>$/,tucAyarHTML()+'</div></div>');}catch(e){}return h;};
+
+/* ---------- işlemler ---------- */
+ACT.tucal=function(){if(S.tuc.busy){toast('Panel zaten okunuyor');return;}tucRun(true);};
+ACT.tuckur=function(){
+  if(S.role!=='admin')return;
+  modal('<h2>💵 Tedarikçi ücretlerini bağla</h2><p>Tedarikçinin panelinde dışa açık bir bağlantı yok; ücretleri, panele giriş yaptığın Chrome’daki küçük bir köprü eklentisi okur. Panelde yalnız okur, hiçbir düğmeye basmaz.</p>'
+    +'<ol class="tt-steps"><li>Tedarikçi paneline <b>giriş yaptığın Chrome</b>’da adres çubuğuna <b>chrome://extensions</b> yaz.</li><li>Sağ üstte <b>Geliştirici modu</b> açık olsun.</li>'
+    +'<li><b>Paketlenmemiş öğe yükle</b> → Order Hub dosyalarının durduğu klasördeki <b>order-hub-ucret-koprusu</b> klasörünü seç.</li><li>Bu sayfayı yenile. Ücretler 10 dakikada bir kendiliğinden, <b>↻ Ücretleri al</b> ile hemen gelir.</li></ol>'
+    +'<p class="hint">Bu eklenti yalnız senin içindir; öğrencilere verilmez. Order Hub o Chrome’da açık ve yönetici girişiyle durduğu sürece okur; gelen ücretleri öteki cihazlarda da görürsün.</p>'
+    +'<div class="kv"><button class="pri" data-a="close">Tamam</button></div>');
+};
+async function tucStuGo(on){
+  if(!tucOk()||S.sht.busy)return;S.sht.busy='ucret';
+  try{var r=await api('shopifyCostStu',S.pass,!!on),D=S.sht.D;if(D&&D.uc)D.uc.stu=!!(r&&r.on);
+    toast(r&&r.on?'💵 Ücretler öğrencilere açıldı'+(r.wrote?' · '+r.wrote+' siparişe maliyet yazıldı':''):'Ücretler öğrencilere kapatıldı'+(r&&r.cleared?' · '+r.cleared+' siparişten geri alındı':''));
+    if(r&&(r.wrote||r.cleared))Promise.resolve(reload()).catch(function(){});}
+  catch(e){oops(String((e&&e.message)||e));}
+  finally{S.sht.busy='';shtPaint();}
+}
+ACT.tucstu=function(x){
+  if(!tucOk())return;
+  if(x.dataset.on!=='1'){tucStuGo(false);return;}
+  modal('<h2>Ücretler öğrencilere açılsın mı?</h2><p>Her öğrenci <b>yalnız kendi siparişlerinde</b> tedarikçinin girdiği ücreti (ürün, kargo, toplam) görür. Aynı tutar siparişin maliyetine yazılır; öğrencinin kâr ve muhasebe hesabına girer.</p><p>Öğrenciye başka bir tutar söylüyorsan açma. Kapatınca yazılan maliyetler geri alınır.</p>'
+    +'<div class="kv"><button class="pri" data-a="tucstugo">Aç</button><button data-a="close">Vazgeç</button></div>');
+};
+ACT.tucstugo=function(){try{closeModal(true);}catch(e){}tucStuGo(true);};
+
+/* ---------- yardım, yenilikler ---------- */
+var __tucHR=hrItems;hrItems=function(){var L=__tucHR.apply(this,arguments);try{if(S.role==='admin'&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];
+  if(g&&Array.isArray(g[1]))g[1].push(['💵','Tedarikçinin girdiği sipariş ücretleri','Tedarikçi siparişin ücretini kendi panelinde girince Shopify › Sipariş takibi’nde kartın altında ürün, kargo, ek ücret ve toplam görünür; tutar siparişin maliyetine de yazılır (elle girdiğin maliyete dokunulmaz). Bunun için panele giriş yaptığın Chrome’a bir kez köprü eklentisi kurulur; sonra 10 dakikada bir kendiliğinden okunur.',function(){goView('shpTakip');},'ucret fiyat maliyet tedarikci panel kopru']);}}catch(e){}return L;};
+try{OH_NEWS.push([118,'💵','Tedarikçi ücretleri Shopify sayfasında','Tedarikçi siparişin ücretini kendi panelinde girince Shopify › Sipariş takibi’nde kendiliğinden görünür: ürün, kargo, ek ücret, toplam. Yeni ya da değişen ücret bildirim olarak gelir; tutar siparişin maliyetine yazılır, elle girdiğin maliyete dokunulmaz. İlk kez için sayfadaki “Nasıl kurulur?” adımını yap.','shpTakip','a']);}catch(e){}
 </script>
 </body>
 </html>
