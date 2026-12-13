@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-BGlYw3pi4vV9R5RNtSBtmzutMZZwIuMjs/HevA2oobQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-ezpfBh6jbbnrnFWm5UsuLhaRMw14WKzh1aDwGd/jgl0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19266,13 +19266,13 @@ function tyBar(){
   try{if(!tyOk())return '';var L=tyList(),N=L.filter(function(x){return x.yeni;});if(!N.length)return '';
     var g=N.filter(function(x){return x.il[0]==='g';}).length,nums=tyNums(N).slice(0,40);
     return '<div class="ty-bar" role="status"><span class="ty-i">🆕</span><span class="ty-x"><b>'+N.length+' yeni takip numarası çıktı · Etsy’de henüz yok</b>'
-      +'Dropsure’da takip no var, Etsy’ye girilmedi.'+(g?' '+g+' tanesinde ilerleme görünüyor, Etsy’ye girilebilir.':' 17TRACK’te ilerlemeye bak; uçak, gümrük ya da varış görünüyorsa Etsy’ye gir.')+(L.length>N.length?' <span class="hint">(toplam bekleyen '+L.length+')</span>':'')+'</span>'
+      +'Takip no çıktı (Dropsure ya da Shopify), Etsy’ye girilmedi.'+(g?' '+g+' tanesinde ilerleme görünüyor, Etsy’ye girilebilir.':' 17TRACK’te ilerlemeye bak; uçak, gümrük ya da varış görünüyorsa Etsy’ye gir.')+(L.length>N.length?' <span class="hint">(toplam bekleyen '+L.length+')</span>':'')+'</span>'
       +'<span class="ty-a"><a class="trk" href="'+esc(kg17(nums))+'" target="_blank" rel="noopener" data-tyack="1">🚚 17TRACK’te aç ('+nums.length+')</a><button class="pri" data-a="tyac">📦 Paneli aç</button><button data-a="tyok">Gördüm</button></span></div>';
   }catch(e){return '';}
 }
 function tyPanel(){
   var L=tyList(),N=L.filter(function(x){return x.yeni;}).length,nums=tyNums(L);
-  if(!L.length){modal('<h2>📦 Etsy’ye girilecek takip numaraları</h2><div class="dc-ok">Etsy’ye girilmemiş takip numarası yok. Dropsure senkronundan sonra yenileri burada çıkar.</div><div class="kv" style="justify-content:flex-end"><button class="pri" data-a="close">Tamam</button></div>');return;}
+  if(!L.length){modal('<h2>📦 Etsy’ye girilecek takip numaraları</h2><div class="dc-ok">Etsy’ye girilmemiş takip numarası yok. Dropsure senkronundan ya da Shopify’dan takip no gelince yenileri burada çıkar.</div><div class="kv" style="justify-content:flex-end"><button class="pri" data-a="close">Tamam</button></div>');return;}
   var rows=L.map(function(x){var o=x.o,c=kgCarrier(x.trk[0],o.carrier,kgCC(o)),r=tySeen(x),il=x.il,cls=il[0]==='g'?'g':il[0]==='w'?'':'';
     return '<tr'+(x.yeni?' class="ty-new"':'')+'><td>'+(x.yeni?'<span class="dc-tag r">🆕 yeni</span> ':'')+'<b>#'+esc(o.etsyOrderId||o.id)+'</b> '+flag(o.country)
       +'<div class="hint">'+(S.role==='admin'?esc(o.store)+' · ':'')+(x.days!=null?'takip '+(x.days?x.days+' gün önce':'bugün')+' geldi':'')+'</div>'+(x.e.st==='notrk'?'<div class="hint">Etsy’de gönderildi, takip yok: “Add a package”</div>':'')+'</td>'
@@ -19824,7 +19824,7 @@ function shpBg(){
     if(!Z)return;if(Z.old){Z._oldAt=Date.now();return;}
     if(!Z.L)return;
     var n=shpErrN();
-    if(n&&n!==Z._errSeen){Z._errSeen=n;toast('🛍️ Shopify: '+n+' sipariş gönderilemedi · '+(S.role==='admin'?'Finans':'Mağazam')+' › Shopify','err');}
+    if(n&&n!==Z._errSeen){Z._errSeen=n;toast('🛍️ Shopify: '+n+' sipariş gönderilemedi · sol menü › Shopify › Gönderim ve bağlantı','err');}
     if(!n)Z._errSeen=0;
     if((Z.L.rows||[]).length){S._shell=null;if(!busy()&&(VIEWS[S.view]||S.view==='shopify'))render();else drawShell();}
   }).catch(function(){});
@@ -19845,7 +19845,7 @@ var __shpPP=palPages;palPages=function(){var r=__shpPP.apply(this,arguments);try
   kw:'shopify tedarik tedarikci supplier siparis gonder indirim sku dropsure magaza baglanti client secret deneme',run:function(){goView('shopify');}});}catch(e){}return r;};
 var __shpHR=hrItems;hrItems=function(){var L=__shpHR.apply(this,arguments);try{if(shpRole()&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];
   if(g&&Array.isArray(g[1]))g[1].push(['🛍️','Shopify tedarik','Seçtiğin Etsy siparişini tedarikçinin gördüğü Shopify mağazasına %100 indirimli sipariş olarak açar: alıcı, adres, ürün, seçenek ve SKU ile.',function(){goView('shopify');},'shopify tedarik tedarikci siparis gonder sku indirim']);}}catch(e){}return L;};
-try{OH_NEWS.push([109,'🛍️','Shopify tedarik akışı','Yeni tedarikçi için: Etsy siparişini tek tuşla Shopify mağazana %100 indirimli sipariş olarak açarsın (alıcı adı, adres, ürün, seçenek ve hiç boş kalmayan SKU ile). Sipariş başına sen seçersin: Shopify ya da Dropsure. Shopify’a giden sipariş Ivy’nin panelinden çıkar ve Tek tık (1.3.0) onu Dropsure’a çekmez. Yöneticide Finans › Shopify, öğrencide Mağazam › Shopify.','shopify']);}catch(e){}
+try{OH_NEWS.push([109,'🛍️','Shopify tedarik akışı','Yeni tedarikçi için: Etsy siparişini tek tuşla Shopify mağazana %100 indirimli sipariş olarak açarsın (alıcı adı, adres, ürün, seçenek ve hiç boş kalmayan SKU ile). Sipariş başına sen seçersin: Shopify ya da Dropsure. Shopify’a giden sipariş Ivy’nin panelinden çıkar ve Tek tık (1.3.0) onu Dropsure’a çekmez. Sol menüde Shopify › Gönderim ve bağlantı.','shopify']);}catch(e){}
 /* ================= v110 (12.12.2026): 🧭 Tedarik seçimi her siparişte (ajanlar + Shopify tedarikçisi) · Shopify'da öğrenci adı ================= */
 /* Kullanıcı (12.12): gelen her siparişte seçenekler ajanlar (varsayılan ajan + eklenen öteki ajanlar) ve Shopify tedarikçisi olarak
    görünsün; Shopify'a giden siparişlerden yöneticinin kendi mağazaları dışındakiler "STUDENT(öğrenci adı)(mağaza adı)" diye görünsün.
@@ -20736,6 +20736,437 @@ try{
 var __otHR=hrItems;hrItems=function(){var L=__otHR.apply(this,arguments);try{if(shpRole()&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];
   if(g&&Array.isArray(g[1]))g[1].push(['⚡','Otomatik Shopify geçişi','🚀 Tek tık bitince Dropsure’da ödenmemiş, ayrıntısı okunmuş yeni siparişler kendiliğinden Shopify’a geçer. Beden eşleşmesi eksik olan gönderilmez; nedeni Shopify sayfasında yazar.',function(){goView('shopify');},'otomatik gecis shopify tek tik otomasyon kendiliginden']);}}catch(e){}return L;};
 try{OH_NEWS.push([112,'⚡','Tek tık’tan sonra otomatik Shopify geçişi','🚀 Tek tık bitince Dropsure’da ödenmemiş yeni siparişler kendiliğinden Shopify’a geçer; düğmeye basmak gerekmez (Dropsure’da ödenmiş olan atlanır, beden eşleşmesi eksik olan gönderilmez). Shopify’da ürün seçeneği artık tedarikte verilecek bedeni gösterir; Etsy’de seçilen bilgi satırı olarak kalır. Shopify siparişlerini Order Hub’da gören ajan hesabı seçilebilir: o ajan ile 🛍️ Shopify tek seçenektir. Açık duran sekme artık yeni sürüm yayınlanınca kendini yeniler. Eklenti 1.4.0: Tek tık Dropsure olmadan da çalışır.','shopify']);}catch(e){}
+/* ================= v113 (13.12.2026): 📦 Shopify sipariş takibi · sol menüde ayrı "Shopify" bölümü ================= */
+/* Kullanıcı (13.12): "siparişleri tek tek Shopify'dan takibim zor olacak … ne fotoğraf gözüküyor ne hangi mağaza … öğrenciler Shopify'a
+   girip siparişin gidip gitmediğini göremiyor … Order Hub üzerinden tamamen Shopify diye bir menü (sol panele): Etsy'de gelen siparişin
+   Shopify'da tekabül ettiği sipariş no, hangi ürün olduğu, ilerleme, gelen kargo kodu … öğrenciler kendi ürünlerini görecek, ben hepsini
+   göreceğim ve seçebileceğim … hem de 2 defa kontrolü olur Shopify siparişlerinin".
+   - Sunucu ek v14: shopifyBoard (yönetici bütün mağazalar, öğrenci yalnız kendi mağazaları) Shopify'a ayrılmış her siparişi Order Hub'daki
+     ürün bilgisi (ad, seçenek, adet, fotoğraf) ve Shopify'daki durumla (hazırlanıyor / kargoya verildi / yolda / teslim / iptal, takip no,
+     Shopify satırları) döndürür. Alıcı adı ve adresi bu sayfaya hiç gelmez. Sunucu Shopify'ı 30 dakikada bir kendisi okur.
+   - Shopify'da takip no çıkınca sunucu onu Order Hub siparişine yazar (orada boşsa): kargo radarı ve "Etsy'ye girilecek takip no" şeridi
+     Shopify siparişleri için de çalışır.
+   - Sol menü: "Shopify" (yönetici ve öğrenci). Sekmeler: 📦 Sipariş takibi (bu blok) ve 🛍️ Gönderim ve bağlantı (v109 sayfası; Finans ve
+     Mağazam altından buraya taşındı).
+   - Çift kontrol: (1) her sipariş Shopify'da tek tek doğrulanır (bulunamadı / iptal / etiket uyuşmuyor / takip no farklı / gecikiyor);
+     (2) yöneticide ters kontrol (shopifyCross): Shopify'daki açık siparişler sayılır, çift açılmış ya da karşılıksız sipariş listelenir.
+   - Tek tık: Shopify adımının satırına takip özeti eklenir (kaç sipariş hazırlanıyor / kargoda / uyarı). */
+(function(){var st=document.createElement('style');st.textContent=`
+.sht-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin:0 0 12px}
+.sht-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
+.sht-tile b{font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.sht-tile span{font-size:var(--f-s);color:var(--ink-2);font-weight:600}
+.sht-tile.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sht-tile.w b{color:var(--red)}
+.sht-chk{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);font-size:var(--f-s);line-height:1.5}
+.sht-chk.ok{border-color:var(--green);background:var(--green-bg)}
+.sht-chk.bad{border-color:var(--red);background:var(--red-bg)}
+.sht-chk ul{flex:1 1 100%;margin:2px 0 0;padding-left:18px}
+.sht-chk .sp{flex:1 1 auto}
+.sht-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.sht-tools select,.sht-tools input{min-height:40px}
+.sht-tools input{flex:1 1 220px;min-width:0}
+.sht-c{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-left:5px solid var(--line);border-radius:var(--r);background:var(--surface);margin:0 0 8px}
+.sht-c.k-hata,.sht-c.k-iptal,.sht-c.k-yok{border-left-color:var(--red)}
+.sht-c.k-sira,.sht-c.k-hazir{border-left-color:var(--amber-hi,var(--amber))}
+.sht-c.k-kargo,.sht-c.k-yolda{border-left-color:var(--blue)}
+.sht-c.k-teslim{border-left-color:var(--green)}
+.sht-c .th{width:64px;height:64px;border-radius:var(--r-s);object-fit:cover;flex:none;display:grid;place-items:center;background:var(--surface-3);color:var(--mute)}
+.sht-b{flex:1 1 260px;min-width:0}
+.sht-t{font-weight:650;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sht-m{display:flex;gap:4px 10px;flex-wrap:wrap;align-items:center;color:var(--ink-2);font-size:var(--f-s);margin-top:4px}
+.sht-m b{color:var(--ink);font-weight:650}
+.sht-ids{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:var(--f-s)}
+.sht-ids .ar{color:var(--mute)}
+.sht-sn{font:700 var(--f-s) var(--mono);color:var(--ink);padding:4px 8px;border-radius:var(--r-s);background:var(--surface-2);border:1px solid var(--line);text-decoration:none;display:inline-flex;gap:4px;align-items:center;min-height:28px}
+.sht-sn.no{font-weight:600;color:var(--ink-2);border-style:dashed}
+.sht-steps{list-style:none;display:flex;margin:12px 0 0;padding:0;font-size:12px;line-height:1.3;color:var(--ink-2);max-width:560px}
+.sht-steps li{flex:1 1 0;min-width:0;position:relative;padding:16px 2px 0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sht-steps li::before{content:'';position:absolute;top:2px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--surface);border:2px solid var(--mute);box-sizing:border-box;z-index:1}
+.sht-steps li::after{content:'';position:absolute;top:6px;right:50%;width:100%;height:2px;background:var(--line)}
+.sht-steps li:first-child::after{display:none}
+.sht-steps li.d{color:var(--ink)}
+.sht-steps li.d::before{background:var(--green);border-color:var(--green)}
+.sht-steps li.d::after,.sht-steps li.c::after,.sht-steps li.x::after{background:var(--green)}
+.sht-steps li.c{color:var(--ink);font-weight:700}
+.sht-steps li.c::before{background:var(--amber-hi,var(--amber));border-color:var(--amber-hi,var(--amber))}
+.sht-steps li.x{color:var(--red);font-weight:700}
+.sht-steps li.x::before{background:var(--red);border-color:var(--red)}
+.sht-steps .b{display:none}
+.sht-trk{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:var(--f-s)}
+.sht-trk .tl{font-weight:650;color:var(--ink-2)}
+.sht-tn{font-size:var(--f-s);color:var(--ink);min-height:32px}
+.sht-w{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:var(--f-s);line-height:1.45}
+.sht-w li{padding:6px 10px;border-radius:var(--r-s);background:var(--amber-bg);color:var(--ink);word-break:break-word}
+.sht-w li.r{background:var(--red-bg)}
+.sht-li{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:2px;font-size:var(--f-s);color:var(--ink-2)}
+.sht-li li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sht-li .lh{font-weight:650}
+.sht-li b{color:var(--ink)}
+.sht-li code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--surface-3);padding:1px 6px;border-radius:6px;cursor:pointer}
+.sht-r{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:0 0 auto;max-width:190px}
+.sht-r .chip{white-space:nowrap}
+.sht-note{margin:0 0 12px;padding:10px 12px;border:1px dashed var(--line);border-radius:var(--r);font-size:var(--f-s);display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
+@media (max-width:760px){.sht-c{flex-wrap:wrap}.sht-b{flex:1 1 60%}.sht-r{flex:1 1 100%;max-width:none;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}.sht-r button{min-height:44px}
+  .sht-tiles{grid-template-columns:repeat(3,1fr)}.sht-tools select,.sht-tools input{min-height:44px;flex:1 1 100%}.sht-steps{font-size:11px}.sht-steps .a{display:none}.sht-steps .b{display:inline}.sht-r{order:-1}.sht-h{min-height:64px}.sht-ids,.sht-steps,.sht-trk,.sht-w,.sht-li{margin-left:-76px}.sht-tn,.sht-sn,.sht-ids .ono{min-height:44px}.sht-li li{white-space:normal}}
+`;document.head.appendChild(st);})();
+/* sol menü simgesi (alışveriş çantası): var olan simge sayfasına eklenir */
+(function(){try{var b=document.getElementById('i-box');if(!b||!b.parentNode||document.getElementById('i-bag'))return;var NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'symbol'),p=document.createElementNS(NS,'path');
+  s.setAttribute('id','i-bag');s.setAttribute('viewBox','0 0 24 24');p.setAttribute('d','M5 8h14l1 12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 8V7a3 3 0 0 1 6 0v1');s.appendChild(p);b.parentNode.appendChild(s);}catch(e){}})();
+
+/* ---------- veri ---------- */
+S.sht={D:null,at:0,err:'',old:false,busy:'',f:'aktif',q:'',st:'*',lim:60,_p:null,_auto:0,_ix:{warn:0,hot:false,sent:0}};
+try{if(OH_READ.indexOf('shopifyBoard')<0)OH_READ.push('shopifyBoard');}catch(e){}
+var SHT_ADIM=['Order Hub','Shopify’da','Kargoya verildi','Yolda','Teslim'],SHT_KISA=['Hub','Shopify','Kargo','Yolda','Teslim'];
+
+function shtFulOk(r){return ((r&&r.ful)||[]).filter(function(f){return f&&!/^(CANCELLED|ERROR|FAILURE)$/.test(String(f.s||''));});}
+function shtNum(v){return String(v==null?'':v).replace(/\s+/g,'').toUpperCase();}
+function shtShopNums(r){var L=[];shtFulOk(r).forEach(function(f){(f.t||[]).forEach(function(t){var n=shtNum(t&&t.n);if(n&&L.indexOf(n)<0)L.push(n);});});return L;}
+function shtHubNums(r){return String((r&&r.ht)||'').split(/[\s,;]+/).map(shtNum).filter(Boolean);}
+function shtNums(r){var L=shtHubNums(r);shtShopNums(r).forEach(function(n){if(L.indexOf(n)<0)L.push(n);});return L;}
+function shtDue(r){try{if(!r||!r.by)return null;var d=daysTo(r.by);return d==null||isNaN(d)?null:d;}catch(e){return null;}}
+function shtOwner(st){
+  if(S.role!=='admin')return '';
+  try{var L=(S.mentor&&S.mentor.students)||[];for(var i=0;i<L.length;i++){var s=L[i];if(!s||s.status==='archived')continue;if([s.store].concat(s.stores||[]).indexOf(st)>=0)return String(s.name||s.id||'öğrenci');}}catch(e){}
+  return '';
+}
+function shtOrder(id){var L=S.orders||[];for(var i=0;i<L.length;i++)if(L[i]&&L[i].id===id)return L[i];return null;}
+/* k: hata | sira | hazir | kargo | yolda | teslim | iptal | yok · n: ilerleme çubuğunda ulaşılan adım (0-4) */
+function shtStage(r){
+  if(r.st==='hata')return {k:'hata',n:0,lb:'gönderilemedi',c:'r'};
+  if(r.st!=='gonderildi')return {k:'sira',n:0,lb:'sırada',c:'y'};
+  var sg=r.sg||'',hs=r.hs||'';
+  if(sg==='iptal')return {k:'iptal',n:1,lb:'Shopify’da iptal',c:'r'};
+  if(sg==='yok')return {k:'yok',n:1,lb:'Shopify’da bulunamadı',c:'r'};
+  if(sg==='teslim'||hs==='delivered')return {k:'teslim',n:4,lb:'teslim edildi',c:'g'};
+  if(sg==='yolda')return {k:'yolda',n:3,lb:'yolda',c:'b'};
+  if(sg==='kargo'||sg==='kismi'||hs==='shipped'||shtNums(r).length)return {k:'kargo',n:2,lb:sg==='kismi'?'kısmen kargoda':'kargoya verildi',c:'b'};
+  if(sg==='beklet')return {k:'hazir',n:1,lb:'Shopify’da bekletiliyor',c:'y'};
+  return {k:'hazir',n:1,lb:sg?'hazırlanıyor':'Shopify’da · durumu okunuyor',c:'y'};
+}
+/* [renk (r|y), metin] */
+function shtWarn(r){
+  var W=[],now=Date.now(),sg=r.sg||'',hs=r.hs||'',sent=Date.parse(r.sent)||0,gun=function(t){return Math.floor((now-t)/864e5);};
+  if(r.st==='hata'){W.push(['r','Shopify’a gönderilemedi'+(r.tries>1?' ('+r.tries+'. deneme)':'')+': '+(hs==='cancelled'?'Etsy’de iptal edilmiş':(r.err||'neden yazılmamış'))]);return W;}
+  if(r.st!=='gonderildi'){
+    if(hs==='cancelled')W.push(['r','Etsy’de iptal edilmiş; Shopify’a gönderilmeyecek']);
+    else if(sent&&now-sent>30*60000)W.push(['y','Yarım saatten uzun süredir sırada: “Gönderim ve bağlantı” sekmesinden “Şimdi gönder”e bas']);
+    return W;
+  }
+  if(sg==='yok')W.push(['r','Bu sipariş Shopify’da bulunamadı (silinmiş olabilir): tedarikçi göremez']);
+  if(sg==='iptal'&&hs!=='cancelled')W.push(['r','Shopify’da iptal edilmiş ama Etsy siparişi açık: tedarikçi bu siparişi hazırlamaz']);
+  if(hs==='cancelled'&&sg&&sg!=='iptal'&&sg!=='yok')W.push(['r','Etsy’de iptal edildi ama Shopify’da hâlâ açık: tedarikçiye haber ver']);
+  if(r.tagok==='0')W.push(['y','Shopify siparişinin etiketi bu siparişle eşleşmiyor (yanlış siparişe bağlı olabilir)']);
+  var hn=shtHubNums(r),sn=shtShopNums(r);
+  if(hn.length&&sn.length&&!sn.some(function(n){return hn.indexOf(n)>=0;}))W.push(['y','Order Hub’daki takip no ('+hn.slice(0,2).join(', ')+') Shopify’dakinden ('+sn.slice(0,2).join(', ')+') farklı']);
+  if((sg==='hazir'||sg==='beklet')&&hs!=='cancelled'&&!hn.length){
+    var d=shtDue(r);
+    if(d!=null&&d<0)W.push(['r','Son gönderim günü '+(-d)+' gün geçti, hâlâ kargoya verilmedi']);
+    else if(d!=null&&d<=1)W.push(['y','Son gönderim günü '+(d===0?'bugün':'yarın')+', hâlâ kargoya verilmedi']);
+    else if(sent&&gun(sent)>=5)W.push(['y',gun(sent)+' gündür Shopify’da, hâlâ kargoya verilmedi']);
+  }
+  return W;
+}
+function shtDone(r){var k=r._s.k;return k==='teslim'||(r.hs==='cancelled'&&(k==='iptal'||k==='sira'||k==='hata'));}
+function shtIn(r,f){
+  var k=r._s.k;
+  if(f==='hepsi')return true;
+  if(f==='aktif')return !shtDone(r);
+  if(f==='uyari')return r._w.length>0&&!shtDone(r);
+  if(shtDone(r)&&f!=='teslim')return false;
+  if(f==='sira')return k==='sira'||k==='hata';
+  if(f==='hazir')return k==='hazir';
+  if(f==='kargo')return k==='kargo'||k==='yolda';
+  if(f==='teslim')return k==='teslim';
+  return false;
+}
+function shtIndex(){
+  var Z=S.sht,L=(Z.D&&Z.D.rows)||[],w=0,ws=0,hot=false,sent=0;
+  L.forEach(function(r){
+    r._s=shtStage(r);r._w=shtWarn(r);r._h='';
+    if(r.st==='gonderildi')sent++;
+    if(r._w.length&&!shtDone(r)){w++;if(r.st==='gonderildi')ws++;if(r._w.some(function(x){return x[0]==='r';}))hot=true;}
+  });
+  Z._ix={warn:w,warnSent:ws,hot:hot,sent:sent};
+}
+async function shtLoad(force,refresh){
+  if(!shpRole())return null;
+  var Z=S.sht;
+  if(!force&&!refresh&&Z.D&&Date.now()-Z.at<60000)return Z;
+  if(Z._p)return Z._p;
+  Z._p=(async function(){
+    try{
+      if(!(S.ek>=14)){try{await ekCaps(true);}catch(e){}}
+      if(!(S.ek>=14)){Z.old=true;return Z;}
+      Z.old=false;
+      var d=await api('shopifyBoard',S.pass,{refresh:!!refresh&&!S._pv});
+      Z.D=d&&typeof d==='object'?d:{rows:[]};if(!Array.isArray(Z.D.rows))Z.D.rows=[];
+      Z.at=Date.now();Z.err='';shtIndex();
+    }catch(e){Z.err=String((e&&e.message)||e);}
+    finally{Z._p=null;}
+    return Z;
+  })();
+  return Z._p;
+}
+function shtSyncText(sy){
+  if(!sy)return '';
+  if(sy.skip)return 'Az önce yenilendi; '+(sy.wait||60)+' sn sonra yeniden okunabilir';
+  if(sy.busy)return 'Sunucu şu an Shopify’ı okuyor; liste birazdan güncellenir';
+  if(sy.err&&!sy.n)return 'Shopify okunamadı: '+sy.err;
+  var p=['Shopify’dan '+(sy.n||0)+' sipariş okundu'];
+  if(sy.upd)p.push(sy.upd+' siparişte değişiklik');
+  if(sy.trk)p.push(sy.trk+' yeni takip no siparişe yazıldı');
+  if(sy.left)p.push(sy.left+' sipariş bir sonraki turda');
+  if(sy.err)p.push(sy.err);
+  return p.join(' · ');
+}
+/* yeni takip no yazıldıysa sipariş listesi de tazelenir (kargo radarı ve sipariş kartları için) */
+function shtAfter(sy){
+  try{if(sy&&sy.trk>0)Promise.resolve(reload()).catch(function(){});}catch(e){}
+}
+/* sayfa açılınca: liste bayatsa Shopify bir kez arka planda okunur */
+function shtAuto(){
+  var Z=S.sht,D=Z.D;
+  if(!D||!D.set||Z._p||Z.busy||S._pv)return;
+  if(Date.now()-(Z._auto||0)<5*60000)return;
+  var L=(D.rows||[]).filter(function(r){return r.st==='gonderildi'&&!shtDone(r);});
+  if(!L.length)return;
+  if(!L.some(function(r){return !r.ck;})&&Date.now()-(Date.parse(D.at)||0)<20*60000)return;
+  Z._auto=Date.now();Z.busy='oto';
+  shtLoad(true,true).then(function(){
+    Z.busy='';var sy=Z.D&&Z.D.sync;shtAfter(sy);
+    if(sy&&sy.trk)toast('📦 '+shtSyncText(sy));
+    S._shell=null;if(S.view==='shpTakip'&&!busy())render();else drawShell();
+  },function(){Z.busy='';});
+}
+
+/* ---------- sayfa ---------- */
+function shtRows(){
+  var Z=S.sht,L=((Z.D&&Z.D.rows)||[]).slice(),q=String(Z.q||'').trim().toLowerCase().replace(/^#/,'');
+  if(Z.st==='~own')L=L.filter(function(r){return !shtOwner(r.store);});
+  else if(Z.st==='~stu')L=L.filter(function(r){return !!shtOwner(r.store);});
+  else if(Z.st!=='*')L=L.filter(function(r){return r.store===Z.st;});
+  if(q)L=L.filter(function(r){
+    if(!r._h)r._h=[r.no,r.name,r.p,r.v,r.store,shtNums(r).join(' '),(r.items||[]).map(function(x){return [x.s,x.t,x.v].join(' ');}).join(' ')].join(' ').toLowerCase();
+    return r._h.indexOf(q)>=0;});
+  var ORD={hata:0,sira:1,yok:2,iptal:2,hazir:3,kargo:4,yolda:5,teslim:6};
+  return L.sort(function(a,b){
+    var x=ORD[a._s.k]-ORD[b._s.k];if(x)return x;
+    if(ORD[a._s.k]<=3)return String(a.by||'9999').localeCompare(String(b.by||'9999'))||String(a.cr||'').localeCompare(String(b.cr||''));
+    return String(b.ch||b.sent||'').localeCompare(String(a.ch||a.sent||''));
+  });
+}
+function shtStoreSel(){
+  var Z=S.sht,by={},all=((Z.D&&Z.D.rows)||[]);
+  all.forEach(function(r){by[r.store]=(by[r.store]||0)+1;});
+  var K=Object.keys(by).sort(function(a,b){return a.localeCompare(b);});
+  if(Z.st!=='*'&&Z.st.charAt(0)!=='~'&&!by[Z.st])Z.st='*';
+  if(K.length<2){Z.st='*';return '';}
+  var adm=S.role==='admin',own=K.filter(function(k){return !shtOwner(k);}),stu=K.filter(function(k){return !!shtOwner(k);});
+  if(Z.st.charAt(0)==='~'&&!(adm&&own.length&&stu.length))Z.st='*';
+  var sel=function(v){return Z.st===v?' selected':'';},cnt=function(A){return A.reduce(function(a,k){return a+by[k];},0);};
+  var o='<option value="*"'+sel('*')+'>Bütün mağazalar ('+all.length+')</option>';
+  if(adm&&own.length&&stu.length)o+='<option value="~own"'+sel('~own')+'>Kendi mağazalarım ('+cnt(own)+')</option><option value="~stu"'+sel('~stu')+'>Öğrenci mağazaları ('+cnt(stu)+')</option>';
+  o+=K.map(function(k){var w=adm?shtOwner(k):'';return '<option value="'+esc(k)+'"'+sel(k)+'>'+esc(k)+(w?' · 🎓 '+esc(w):'')+' ('+by[k]+')</option>';}).join('');
+  return '<select data-c="shtst" aria-label="Mağaza seç">'+o+'</select>';
+}
+function shtStepsHTML(r){
+  var s=r._s,bad=s.k==='hata'||s.k==='iptal'||s.k==='yok',cur=s.k==='sira'||s.k==='hazir';
+  return '<ol class="sht-steps" aria-label="İlerleme: '+esc(s.lb)+'">'+SHT_ADIM.map(function(a,i){
+    var c=i<s.n?'d':i===s.n?(bad?'x':cur?'c':'d'):'';
+    return '<li'+(c?' class="'+c+'"':'')+(i===s.n?' aria-current="step"':'')+'><span class="a">'+esc(a)+'</span><span class="b">'+esc(SHT_KISA[i])+'</span></li>';}).join('')+'</ol>';
+}
+function shtTrkHTML(r){
+  var nums=shtNums(r),k=r._s.k;
+  if(!nums.length)return (k==='kargo'||k==='yolda')?'<div class="sht-trk"><span class="hint">Kargoya verildi; takip no henüz yazılmamış</span></div>':'';
+  var url={},car='',est='';
+  shtFulOk(r).forEach(function(f){if(!est&&f.est)est=f.est;(f.t||[]).forEach(function(t){var n=shtNum(t&&t.n);if(n&&t.u&&!url[n])url[n]=t.u;if(!car&&t&&t.c&&!/^other$/i.test(t.c))car=String(t.c);});});
+  car=String(r.hc||'').replace(/^Dropsure · /,'')||car;
+  var h='<span class="tl">Takip no</span>'+nums.slice(0,4).map(function(n){
+    return '<button class="ono sht-tn" data-copy="'+esc(n)+'" title="Takip no · kopyala">'+esc(n)+'</button>'+(url[n]&&su(url[n])!=='#'?'<a class="trk" href="'+su(url[n])+'" target="_blank" rel="noopener">kargo sayfası ↗</a>':'');}).join('');
+  try{h+='<a class="trk" href="'+esc(kg17(nums.slice(0,4)))+'" target="_blank" rel="noopener">17TRACK ↗</a>';}catch(e){}
+  if(car)h+='<span class="hint">'+esc(car)+'</span>';
+  if(est&&k!=='teslim')h+='<span class="hint">tahmini teslim '+esc(fmtDate(est))+'</span>';
+  if(r.ht&&r.hs!=='cancelled'){try{var o=shtOrder(r.id);if(o)h+=kgEtsy(o).st==='ok'?'<span class="chip g">Etsy’de takip no var ✓</span>':'<span class="chip y">Etsy’ye henüz girilmedi</span>';}catch(e){}}
+  return '<div class="sht-trk">'+h+'</div>';
+}
+function shtLinesHTML(r){
+  var L=r.items||[];if(!L.length)return '';
+  return '<ul class="sht-li"><li class="lh">Shopify’daki sipariş satırları</li>'+L.slice(0,4).map(function(x){
+    var v=x.v&&x.v!=='Default Title'?x.v:'';
+    return '<li><b>'+esc(x.q||1)+' ×</b> '+esc(x.t||'')+(v?' · <b>'+esc(v)+'</b>':'')+(x.s?' · <code data-copy="'+esc(x.s)+'" title="SKU · kopyala">'+esc(x.s)+'</code>':'')+'</li>';}).join('')
+    +(L.length>4?'<li>+'+(L.length-4)+' satır daha</li>':'')+'</ul>';
+}
+function shtCardHTML(r){
+  var s=r._s,adm=S.role==='admin',o=shtOrder(r.id),own=adm?shtOwner(r.store):'',multi=adm||(S.stores&&S.stores.length>1);
+  var vr=r.v?String(vClean(r.v)).replace(/\s*\[SKU [^\]]+\]/g,''):'';
+  var u=adm&&r.num?shpAdminUrl(r.num):'';
+  var sn=r.name?(u?'<a class="sht-sn" href="'+su(u)+'" target="_blank" rel="noopener" title="Shopify’da aç">Shopify '+esc(r.name)+' '+ic('ext','sm')+'</a>':'<span class="sht-sn" title="Shopify sipariş no">Shopify '+esc(r.name)+'</span>')
+    :'<span class="sht-sn no">Shopify’da henüz yok</span>';
+  var due='';try{if(s.k==='hazir'||s.k==='sira'||s.k==='hata')due=dueBadge({shipBy:r.by,status:'ordered',agentNote:''});}catch(e){due='';}
+  var w=r._w.length?'<ul class="sht-w">'+r._w.map(function(x){return '<li'+(x[0]==='r'?' class="r"':'')+'>⚠ '+esc(x[1])+'</li>';}).join('')+'</ul>':'';
+  var act='';
+  if(o)act+='<button class="sm" data-a="hord" data-id="'+esc(r.id)+'">Siparişi aç</button>';
+  if(s.k==='hata'||s.k==='sira')act+='<button class="sm" data-v="shopify">Gönderim sekmesi</button>';
+  return '<div class="sht-c k-'+s.k+'" data-oid="'+esc(r.id)+'">'
+    +(r.img?'<img class="th" src="'+esc(thumb(r.img,160))+'" alt="" loading="lazy" decoding="async" data-gizle>':'<span class="th">'+ic('box')+'</span>')
+    +'<div class="sht-b"><div class="sht-h"><div class="sht-t">'+(esc(r.p)||'—')+'</div>'
+    +'<div class="sht-m">'+(vr?'<b>'+esc(vr)+'</b>':'')+'<span>×'+esc(r.q||1)+'</span>'+(r.cc?'<span>'+flag(r.cc)+'</span>':'')+(multi?'<span>'+esc(r.store)+(own?' · 🎓 '+esc(own):'')+'</span>':'')+(r.cr?'<span>'+esc(fmtDate(r.cr))+'</span>':'')+'</div></div>'
+    +'<div class="sht-ids"><button class="ono" data-copy="'+esc(r.no)+'" title="Etsy sipariş no · kopyala">Etsy #'+esc(r.no)+'</button><span class="ar" aria-hidden="true">→</span>'+sn
+    +(r.st==='gonderildi'&&r.sent?'<span class="hint">'+esc(shpWhen(r.sent))+'’de gönderildi</span>':'')+due+'</div>'
+    +shtStepsHTML(r)+shtTrkHTML(r)+w+shtLinesHTML(r)+'</div>'
+    +'<div class="sht-r"><span class="chip '+s.c+'">'+esc(s.lb)+'</span>'+act+'</div></div>';
+}
+/* 1. kontrol: Order Hub'ın gönderdiği her sipariş Shopify'da doğrulandı mı */
+function shtChkHTML(L){
+  var D=S.sht.D||{},S1=L.filter(function(r){return r.st==='gonderildi';}),ok=S1.filter(function(r){return r.ck&&r.sg!=='yok';}).length,yok=S1.filter(function(r){return r.sg==='yok';}).length,bek=S1.length-ok-yok;
+  if(!S1.length)return '';
+  var t='<b>'+(yok?'⚠':bek?'⏳':'✓')+' Kontrol:</b> <span>Order Hub’ın gönderdiği '+S1.length+' siparişin '+ok+' tanesi Shopify’da doğrulandı'+(yok?' · <b>'+yok+' tanesi bulunamadı</b>':'')+(bek?' · '+bek+' tanesi henüz okunmadı':'')+'</span>';
+  var when=D.at?'<span class="hint">Son okuma '+esc(shpWhen(D.at))+' · sunucu 30 dakikada bir kendisi bakar</span>':'<span class="hint">Shopify henüz okunmadı</span>';
+  return '<div class="sht-chk'+(yok?' bad':!bek?' ok':'')+'">'+t+'<span class="sp"></span>'+when+'</div>';
+}
+/* 2. kontrol (yönetici): Shopify tersinden sayılır */
+function shtXHTML(){
+  if(S.role!=='admin')return '';
+  var D=S.sht.D||{},c=D.chk,btn='<button class="sm" data-a="shtx"'+(S.sht.busy?' disabled':'')+'>'+(c?'Yeniden say':'Şimdi say')+'</button>';
+  if(!D.set)return '';
+  if(!c)return '<div class="sht-chk"><b>Ters kontrol:</b> <span>Shopify’daki açık siparişler henüz sayılmadı (sunucu 6 saatte bir sayar).</span><span class="sp"></span>'+btn+'</div>';
+  var n=(c.dup||[]).length+(c.orphan||[]).length,when='<span class="hint">'+esc(shpWhen(c.at))+(c.partial?' · sipariş çok olduğu için yalnız son 400 sayıldı':'')+'</span>';
+  if(!n)return '<div class="sht-chk ok"><b>✓ Ters kontrol:</b> <span>Shopify’daki '+(c.open||0)+' açık siparişin hepsi Order Hub’da bir siparişle eşleşiyor; çift açılmış sipariş yok.</span><span class="sp"></span>'+when+btn+'</div>';
+  var li=(c.dup||[]).map(function(d){return '<li>Etsy #'+esc(d.no||'?')+' için <b>iki açık Shopify siparişi</b> var: '+esc((d.names||[]).join(', '))+(d.cur?' · Order Hub’ın bildiği '+esc(d.cur):'')+'. Fazla olanı Shopify’da iptal et, yoksa tedarikçi iki kez hazırlar.</li>';})
+    .concat((c.orphan||[]).map(function(x){
+      return '<li>Shopify '+esc(x.name)+(x.no?' (Etsy #'+esc(x.no)+')':'')+': '+(x.why==='hub'?'Order Hub’da Shopify’a gönderilmiş böyle bir sipariş yok':x.why==='st'?'Shopify’da açık ama Order Hub’da “gönderilmedi” görünüyor (gönderim sürüyorsa birkaç dakikada düzelir)':'Order Hub bu sipariş için '+esc(x.cur||'başka bir numara')+' numarasını biliyor')+'.</li>';}));
+  return '<div class="sht-chk bad"><b>⚠ Ters kontrol: '+n+' konu</b><span class="sp"></span>'+when+btn+'<ul>'+li.join('')+'</ul></div>';
+}
+/* henüz Shopify'a geçmemiş yeni siparişler (gönderim sekmesinin işi) */
+function shtPendHTML(){
+  try{
+    if(typeof bkScan!=='function')return '';
+    var was=S._bkInc,T;S._bkInc=false;try{T=bkScan().all||{};}finally{S._bkInc=was;}
+    var n=(T.ready||0)+(T.nodet||0);if(!n)return '';
+    return '<div class="sht-note"><span><b>'+n+' yeni sipariş henüz Shopify’a geçmedi.</b> '+(T.nodet?T.nodet+' tanesinin adres ayrıntısı eksik (Etsy’de siparişi açıp 🚀 Tek tık’ı çalıştır). ':'')+'🚀 Tek tık hazır olanları kendiliğinden geçirir.</span><button class="sm" data-v="shopify">Gönderim sekmesi</button></div>';
+  }catch(e){return '';}
+}
+function shtBodyHTML(){
+  var Z=S.sht,L=shtRows(),F=[['aktif','Aktif'],['sira','Sırada'],['hazir','Hazırlanıyor'],['kargo','Kargoda'],['teslim','Teslim edildi'],['uyari','Uyarı'],['hepsi','Hepsi']];
+  if(!F.some(function(f){return f[0]===Z.f;}))Z.f='aktif';
+  var cnt={};F.forEach(function(f){cnt[f[0]]=L.filter(function(r){return shtIn(r,f[0]);}).length;});
+  var tiles='<div class="sht-tiles" role="tablist" aria-label="Aşamaya göre süz">'+F.map(function(f){
+    return '<button class="sht-tile'+(Z.f===f[0]?' on':'')+((f[0]==='uyari'||f[0]==='sira')&&cnt[f[0]]&&(f[0]==='uyari'||L.some(function(r){return r._s.k==='hata';}))?' w':'')+'" role="tab" aria-selected="'+(Z.f===f[0])+'" data-a="shtf" data-f="'+f[0]+'"><b>'+cnt[f[0]]+'</b><span>'+f[1]+'</span></button>';}).join('')+'</div>';
+  var rows=L.filter(function(r){return shtIn(r,Z.f);}),all=((Z.D&&Z.D.rows)||[]).length;
+  var list;
+  if(!all)list=emptyBox('box','Shopify’a giden sipariş henüz yok','Yeni siparişler 🚀 Tek tık’tan sonra kendiliğinden Shopify’a geçer; geçen her sipariş burada Etsy ve Shopify numarası, ürünü ve aşamasıyla görünür.','<button data-v="shopify">Gönderim sekmesini aç</button>');
+  else if(!rows.length)list=emptyBox('box',Z.q?'Aramaya uyan sipariş yok':'Bu aşamada sipariş yok',Z.q?'Etsy no, Shopify no, takip no, SKU ya da ürün adıyla ara.':'Üstteki kutulardan başka bir aşama seç.');
+  else list=rows.slice(0,Z.lim).map(shtCardHTML).join('')+(rows.length>Z.lim?'<div class="kv" style="justify-content:center"><button data-a="shtmore">Daha fazla göster ('+(rows.length-Z.lim)+')</button></div>':'');
+  return shtChkHTML(L)+tiles+list;
+}
+function shtPaint(){var b=document.getElementById('sht_body');if(b)b.innerHTML=shtBodyHTML();}
+function shtRefBtn(){var Z=S.sht;return '<button data-a="shtref" id="sht_ref"'+(Z.busy?' disabled':'')+'>'+(Z.busy?'Shopify okunuyor…':'↻ Shopify’dan yenile')+'</button>';}
+VIEW.shpTakip=async function(){
+  if(!shpRole())return '';
+  var Z=S.sht,adm=S.role==='admin';
+  await Promise.all([shtLoad(false),Promise.resolve().then(function(){return shpLoad(false,false,true);}).catch(function(){})]);
+  if(Z.D&&!Z.old)shtAuto();                                               /* bayatsa arka planda okunur; düğme "okunuyor" görünür */
+  var head=vhead('📦 Shopify sipariş takibi',adm?'Shopify’a giden bütün siparişler tek ekranda: Etsy ve Shopify numarası, ürün, mağaza, tedarikçinin geldiği aşama ve kargo takip numarası.'
+    :'Shopify’a geçen siparişlerin: Etsy ve Shopify numarası, ürün, tedarikçinin geldiği aşama ve kargo takip numarası. Shopify’a girmen gerekmez.',shtRefBtn())+subtabsHTML();
+  if(Z.old)return head+emptyBox('alert','Sunucu güncellemesi bekleniyor','Shopify takibi Order Hub sunucusunun yeni sürümünü ister (ek 14). Sunucu güncellenince bu sayfa açılır.','<button class="pri" data-a="shtref">Yeniden dene</button>');
+  if(!Z.D)return head+emptyBox('alert','Shopify takibi okunamadı',esc(Z.err||''),'<button class="pri" data-a="shtref">Yeniden dene</button>');
+  var sel=shtStoreSel(),D=Z.D;
+  return head+(Z.err?'<div class="shp-msg warn" style="margin-bottom:12px">⚠ Son yenileme başarısız ('+esc(Z.err)+'); eski liste gösteriliyor.</div>':'')
+    +(D.set?'':'<div class="shp-msg warn" style="margin-bottom:12px">⚠ Shopify bağlantısı kurulu değil; aşağıdaki bilgiler güncellenmez.</div>')
+    +(D.sync&&D.sync.err&&!D.sync.skip?'<div class="shp-msg warn" style="margin-bottom:12px">⚠ '+esc(shtSyncText(D.sync))+'</div>':'')
+    +shtXHTML()+shtPendHTML()
+    +(D.rows.length?'<div class="sht-tools">'+sel+'<input type="search" id="sht_q" data-i="shtq" placeholder="Ara: Etsy no, Shopify no, takip no, SKU, ürün" aria-label="Siparişlerde ara" value="'+esc(Z.q)+'" autocomplete="off"></div>':'')
+    +'<div id="sht_body">'+shtBodyHTML()+'</div>';
+};
+
+/* ---------- işlemler ---------- */
+ACT.shtf=function(x){S.sht.f=x.dataset.f||'aktif';S.sht.lim=60;shtPaint();};
+ACT.shtmore=function(){S.sht.lim+=60;shtPaint();};
+CHG.shtst=function(x){S.sht.st=String(x.value||'*');S.sht.lim=60;shtPaint();};
+INP.shtq=function(x){S.sht.q=String(x.value||'').slice(0,80);S.sht.lim=60;shtPaint();};
+ACT.shtref=async function(){
+  var Z=S.sht;if(Z.busy){toast('Shopify zaten okunuyor; liste birazdan güncellenir');return;}
+  Z.busy='el';
+  try{var b=document.getElementById('sht_ref');if(b){b.disabled=true;b.textContent='Shopify okunuyor…';}}catch(e){}
+  try{
+    if(Z.old||!(S.ek>=14)){try{await ekCaps(true);}catch(e){}}
+    await shtLoad(true,true);
+    var sy=Z.D&&Z.D.sync;
+    if(Z.err)oops('Shopify takibi okunamadı: '+Z.err);
+    else if(S._pv)toast('Önizlemede Shopify’dan yenileme yapılmaz; liste sunucudaki son durumu gösterir');
+    else if(sy){var tx=shtSyncText(sy);if(tx)toast('📦 '+tx,sy.err&&!sy.n&&!sy.skip?'err':'');shtAfter(sy);}
+  }finally{Z.busy='';S._shell=null;render();}
+};
+ACT.shtx=async function(){
+  var Z=S.sht;if(S.role!=='admin'||Z.busy||!Z.D)return;
+  Z.busy='x';
+  try{
+    var r=await api('shopifyCross',S.pass,true);
+    if(r&&r.err)oops('Ters kontrol yapılamadı: '+r.err);
+    else if(r){Z.D.chk=r;var n=(r.dup||[]).length+(r.orphan||[]).length;toast(n?'⚠ Ters kontrol: '+n+' konu bulundu':'✓ Ters kontrol temiz: '+(r.open||0)+' açık Shopify siparişi eşleşiyor',n?'err':'');}
+  }catch(e){oops(String((e&&e.message)||e));}
+  finally{Z.busy='';render();}
+};
+
+/* ---------- Tek tık: Shopify adımının satırına takip özeti ---------- */
+function shtSummary(store){
+  var L=((S.sht.D&&S.sht.D.rows)||[]).filter(function(r){return (!store||r.store===store)&&!shtDone(r);});
+  if(!L.length)return '';
+  var c={sira:0,hazir:0,kargo:0},w=0;
+  L.forEach(function(r){var k=r._s.k;if(k==='sira'||k==='hata')c.sira++;else if(k==='hazir')c.hazir++;else if(k==='kargo'||k==='yolda')c.kargo++;if(r._w.length)w++;});
+  var p=[];if(c.sira)p.push(c.sira+' sırada');if(c.hazir)p.push(c.hazir+' hazırlanıyor');if(c.kargo)p.push(c.kargo+' kargoda');if(w)p.push(w+' uyarı');
+  return p.length?'Shopify takibi: '+p.join(', '):'';
+}
+var __shtO=OHX_AL['oh-shp-oto'];
+async function shtXOto(d){
+  var r=await __shtO.apply(this,arguments);
+  try{
+    if(!shpRole()||S._pv||!r||typeof r!=='object')return r;
+    S._vrX=(S._vrX||0)+1;
+    try{
+      var st=String((d&&d.store)||'');if((S.stores||[]).map(String).indexOf(st)<0)st=S.role==='student'&&S.stores&&S.stores.length===1?String(S.stores[0]):'';
+      await Promise.race([shtLoad(true,true),new Promise(function(res){setTimeout(res,25000);})]);
+      var sy=S.sht.D&&S.sht.D.sync,tx=shtSummary(st);shtAfter(sy);
+      if(sy&&sy.trk)tx=(tx?tx+' · ':'')+sy.trk+' yeni takip no geldi';
+      if(tx)r.msg=(r.msg?r.msg+' · ':'')+'📦 '+tx;
+      S._shell=null;try{if(S.view==='shpTakip'&&!busy())render();else drawShell();}catch(e2){}
+    }finally{S._vrX--;S._vrT=Date.now();}
+  }catch(e){}
+  return r;
+}
+try{if(typeof __shtO==='function')OHX_AL['oh-shp-oto']=shtXOto;}catch(e){}
+
+/* ---------- arka planda: menü rozeti için liste (Shopify'a istek gitmez) ---------- */
+function shtBg(){
+  var Z=S.sht;
+  if(!shpRole()||Z._p||Z.busy)return;
+  if(Z.D&&Date.now()-Z.at<10*60000)return;
+  if(Z.old&&Date.now()-(Z._oldAt||0)<30*60000)return;
+  shtLoad(true).then(function(z){if(!z)return;if(z.old){z._oldAt=Date.now();return;}if(z.D){S._shell=null;if(S.view==='shpTakip'&&!busy())render();else drawShell();}}).catch(function(){});
+}
+var __shtAL=applyLoad;applyLoad=function(){var r=__shtAL.apply(this,arguments);
+  try{clearTimeout(S._shtT);S._shtT=setTimeout(function(){try{shtBg();}catch(e){}},5200);}catch(e){}return r;};
+
+/* ---------- gezinme: sol menüde "Shopify" ---------- */
+try{[['admin','orders'],['student','shop']].forEach(function(p){var N=NAVS[p[0]];if(!N||N.some(function(x){return x[0]==='shopify';}))return;
+  var i=N.map(function(x){return x[0];}).indexOf(p[1]);N.splice(i>=0?i+1:N.length,0,['shopify','bag','Shopify']);});SPACE_FIRST.shopify='shpTakip';}catch(e){}
+try{if(!STU_VIEWS.includes('shpTakip'))STU_VIEWS.push('shpTakip');}catch(e){}
+var __shtVV=validView;validView=function(v){if(v==='shpTakip')return shpRole();return __shtVV.apply(this,arguments);};
+var __shtSO=spaceOf;spaceOf=function(v){if((v==='shpTakip'||v==='shopify')&&shpRole())return 'shopify';return __shtSO.apply(this,arguments);};
+var __shtST=subTabs;subTabs=function(sp){
+  if(sp==='shopify'&&shpRole()){var ix=S.sht._ix||{},e=0;try{e=shpErrN();}catch(e2){}return [['shpTakip','📦 Sipariş takibi',ix.warnSent||0],['shopify','🛍️ Gönderim ve bağlantı',e]];}
+  var r=__shtST.apply(this,arguments);
+  try{if(shpRole()&&(sp==='finance'||sp==='shop')&&Array.isArray(r))r=r.filter(function(x){return x[0]!=='shopify';});}catch(e3){}
+  return r;};
+var __shtNB=navBadge;navBadge=function(id){
+  if(id==='shopify'){try{var ix=S.sht._ix||{},n=S.sht.D?(ix.warn||0):shpErrN();return [n,!!ix.hot||(!S.sht.D&&n>0)];}catch(e){return [0,false];}}
+  return __shtNB.apply(this,arguments);};
+var __shtPP=palPages;palPages=function(){var r=__shtPP.apply(this,arguments);try{if(shpRole())r.push({k:'page',ic:ic('truck'),label:'Shopify sipariş takibi (Etsy no ↔ Shopify no, ürün, aşama, kargo takip no)',
+  kw:'shopify takip siparis takibi kargo takip no tracking tedarikci asama ilerleme etsy shopify eslesme cift kontrol',run:function(){goView('shpTakip');}});}catch(e){}return r;};
+var __shtHR=hrItems;hrItems=function(){var L=__shtHR.apply(this,arguments);try{if(shpRole()&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];
+  if(g&&Array.isArray(g[1]))g[1].push(['📦','Shopify sipariş takibi','Sol menüde Shopify: Shopify’a giden her siparişin Etsy ve Shopify numarası, ürünü, tedarikçinin geldiği aşama ve kargo takip numarası. Sunucu Shopify’ı 30 dakikada bir okur; takip no çıkınca siparişe kendisi yazar.',function(){goView('shpTakip');},'shopify takip siparis kargo takip no asama tedarikci eslesme kontrol']);}}catch(e){}return L;};
+try{OH_NEWS.push([113,'📦','Shopify sipariş takibi (sol menü)','Sol menüde yeni “Shopify” bölümü: Shopify’a giden her sipariş Etsy numarası ↔ Shopify numarası, ürün fotoğrafı, seçenek, mağaza, aşama (hazırlanıyor, kargoya verildi, yolda, teslim) ve kargo takip numarasıyla tek ekranda. Öğrenci yalnız kendi mağazasını görür, Shopify’a girmesi gerekmez. Tedarikçi takip no yazınca sunucu onu siparişe kendisi işler ve bildirim yollar. Shopify’da bulunamayan, iptal edilen, çift açılan ya da geciken sipariş uyarı olarak çıkar.','shpTakip']);}catch(e){}
 </script>
 </body>
 </html>
