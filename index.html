@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-2ybBybErpuPULVEG0zOp+q46RqfMtE0GyRj2GeATLwQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-fvsg758q6LEU/kvBhfUkKNG3YY9dmtXJ7pPqtaeLGZQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:115,oto:1});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:116,oto:1});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -21484,6 +21484,146 @@ saveOrder=async function(u){
   return r;
 };
 try{OH_NEWS.push([115,'🔄','Otomatik yenileme ve beden değişikliği','Eklenti 1.5.0 ile Tek tık sayfasında “Otomatik yenile” kutusu geldi: açıkken Etsy 5, 10 ya da 15 dakikada bir kendiliğinden okunur; yeni sipariş, iptal ve adres değişikliği Order Hub’a, hazır siparişler Shopify’a geçer. Shopify’a gitmiş bir siparişte “Beden / seçenek değiştir” yaparsan artık hemen uyarı çıkar ve tek düğmeyle yeni seçenekle yeniden açılır (önceden Shopify’a hep Etsy’deki ilk seçenek gidiyordu).','shpTakip']);}catch(e){}
+
+/* ================= v116 (13.12.2026): 🤝 Shopify sipariş takibi tedarik ajanına da açık ================= */
+/* Kullanıcı (13.12 sabah, sipariş takibi ekran görüntüsüyle): bu sayfa Shopify siparişlerini hazırlayan tedarik ajanının hesabında da görünsün.
+   Sunucu (ek v18) panoyu yalnız Shopify siparişlerinin atandığı ajana açar (başka ajan AUTH alır) ve ona yalnız kendine atanmış, Shopify'a
+   açılmış siparişleri döndürür. Bu blok:
+     - ajan girişinde shopifyAgInfo ile "bu ajan Shopify ajanı mı" diye sorar; evetse sol menüye "Shopify" ekler (Siparişler'in altına)
+     - sayfayı ajan için sade çizer: yapılacaklar çubuğu, mağaza seçimi, arama, kutular, kartlar; "Gönderim ve bağlantı" sekmesi,
+       "Kontroller ve ayarlar", düzeltme düğmeleri ve Etsy'ye takip girişi listesi ajanda yoktur
+     - değişiklik kutusunun metni ajana göre yazılır ("hazırlama, mağaza sahibi düzeltecek"); kartta Shopify siparişine bağlantı vardır
+   Ajan ek olarak hiçbir veri görmez: bu siparişler zaten onun sipariş listesindedir. */
+function shtAgent(){return S.role==='agent'&&S._shtAg===true;}
+function shtCan(){return shpRole()||shtAgent();}
+try{if(OH_READ.indexOf('shopifyAgInfo')<0)OH_READ.push('shopifyAgInfo');}catch(e){}
+function shtAgNav(){
+  try{
+    var N=NAVS.agent;if(!N)return;
+    var i=N.findIndex(function(x){return x[0]==='shopify';});
+    if(shtAgent()&&i<0){var j=N.findIndex(function(x){return x[0]==='orders';});N.splice(j<0?N.length:j+1,0,['shopify','bag','Shopify']);S._shell=null;drawShell();try{shtBg();}catch(e){}}
+    else if(!shtAgent()&&i>=0){N.splice(i,1);S._shell=null;drawShell();}
+  }catch(e){}
+}
+/* ajan girişinde bir kez: sunucu yeni mi (ek 18), bu ajan Shopify ajanı mı */
+function shtAgCheck(force){
+  if(S.role!=='agent'){S._shtAgP=null;if(S._shtAg){S._shtAg=false;shtAgNav();}return Promise.resolve(false);}
+  if(S._shtAgP&&!force)return S._shtAgP;
+  S._shtAgP=(async function(){
+    try{var st=await api('status');S.ek=+(st&&st.ek)||0;}catch(e){return !!S._shtAg;}
+    if(!(S.ek>=18)){S._shtAg=false;shtAgNav();return false;}
+    try{var r=await api('shopifyAgInfo',S.pass);S._shtAg=!!(r&&r.me);}catch(e){S._shtAg=false;}
+    shtAgNav();
+    return !!S._shtAg;
+  })();
+  return S._shtAgP;
+}
+var __shtAL16=applyLoad;
+applyLoad=function(){var r=__shtAL16.apply(this,arguments);try{shtAgCheck(false);}catch(e){}return r;};
+
+/* ---------- yetki denetimleri: yönetici, öğrenci ve Shopify ajanı ---------- */
+shtLoad=async function(force,refresh){
+  if(!shtCan())return null;
+  var Z=S.sht;
+  if(!force&&!refresh&&Z.D&&Date.now()-Z.at<60000)return Z;
+  if(Z._p)return Z._p;
+  Z._p=(async function(){
+    try{
+      if(!(S.ek>=14)){try{await ekCaps(true);}catch(e){}}
+      if(!(S.ek>=14)){Z.old=true;return Z;}
+      Z.old=false;
+      var d=await api('shopifyBoard',S.pass,{refresh:!!refresh&&!S._pv});
+      Z.D=d&&typeof d==='object'?d:{rows:[]};if(!Array.isArray(Z.D.rows))Z.D.rows=[];
+      Z.at=Date.now();Z.err='';shtIndex();
+    }catch(e){Z.err=String((e&&e.message)||e);}
+    finally{Z._p=null;}
+    return Z;
+  })();
+  return Z._p;
+};
+shtBg=function(){
+  var Z=S.sht;
+  if(!shtCan()||Z._p||Z.busy)return;
+  if(Z.D&&Date.now()-Z.at<10*60000)return;
+  if(Z.old&&Date.now()-(Z._oldAt||0)<30*60000)return;
+  shtLoad(true).then(function(z){if(!z)return;if(z.old){z._oldAt=Date.now();return;}if(z.D){S._shell=null;if(S.view==='shpTakip'&&!busy())render();else drawShell();}}).catch(function(){});
+};
+shtTick=function(){
+  try{
+    var Z=S.sht;
+    if(S.view!=='shpTakip'||document.hidden||!S.role||!shtCan()||Z._p||Z.busy||Z.old||!Z.D||busy())return;
+    if(Date.now()-Z.at<4*60000)return;
+    shtLoad(true).then(function(z){if(!z||!z.D||S.view!=='shpTakip'||busy())return;shtPaint();try{S._shell=null;drawShell();}catch(e){}}).catch(function(){});
+  }catch(e){}
+};
+try{clearInterval(S._shtIv);S._shtIv=setInterval(function(){shtTick();},60000);}catch(e){}
+var __shtVV16=validView;validView=function(v){if(v==='shpTakip'&&shtAgent())return true;return __shtVV16.apply(this,arguments);};
+var __shtSO16=spaceOf;spaceOf=function(v){if(v==='shpTakip'&&shtAgent())return 'shopify';return __shtSO16.apply(this,arguments);};
+var __shtST16=subTabs;subTabs=function(sp){if(sp==='shopify'&&shtAgent())return [];return __shtST16.apply(this,arguments);};
+
+/* ---------- ajan görünümünde olmayanlar ---------- */
+var __shtFx16=shtFixOk;shtFixOk=function(){return S.role!=='agent'&&__shtFx16.apply(this,arguments);};
+var __shtPn16=shtPendN;shtPendN=function(){return S.role==='agent'?0:__shtPn16.apply(this,arguments);};
+var __shtEd16=shtEtsyDue;shtEtsyDue=function(r){return S.role==='agent'?false:__shtEd16.apply(this,arguments);};
+var __shtDt16=shtDetHTML;shtDetHTML=function(){return S.role==='agent'?'':__shtDt16.apply(this,arguments);};
+/* düzeltme onay penceresi ajanda hiç açılmaz (düğmesi de çizilmez; sunucu da reddeder) */
+var __shtAf16=ACT.shtfix;ACT.shtfix=function(){if(S.role==='agent')return;return __shtAf16.apply(this,arguments);};
+/* değişiklik metni: ajan siparişi hazırlayan taraftır */
+var __shtKt16=shtKodText;
+shtKodText=function(k,late){
+  if(S.role!=='agent')return __shtKt16.apply(this,arguments);
+  if(k==='iptal')return late?'Bu sipariş Etsy’de iptal edildi ama kargoya verilmiş görünüyor.':'Bu sipariş Etsy’de iptal edildi: hazırlama, kargoya verme.';
+  if(k==='adres')return 'Alıcının adresi değişti; Shopify’daki adres henüz eski.';
+  if(k==='satir')return 'Müşterinin bedeni, rengi ya da adedi değişti; Shopify’daki satır eski.';
+  if(k==='link')return 'Ürünün tedarik linki değişti; Shopify siparişinde eski link var.';
+  if(k==='ozel')return 'Kişiselleştirme metni değişti; Shopify’da eski metin var.';
+  return String(k);
+};
+var __shtCh16=shtChgHTML;
+shtChgHTML=function(r){
+  var h=__shtCh16.apply(this,arguments);
+  if(S.role!=='agent'||!h)return h;
+  try{
+    var c=shtChg(r);if(!c)return h;
+    var ip=c.c.indexOf('iptal')>=0,sor=c.late?'<div><b>Mağaza sahibine hemen haber ver.</b></div>'
+      :ip?'<div>Mağaza sahibi Shopify’daki siparişi iptal edecek.</div>'
+      :'<div><b>Bu siparişi hazırlamadan önce bekle:</b> mağaza sahibi Shopify’daki siparişi düzeltecek. Düzeltince bu kutu kalkar.</div>';
+    h=h.replace(/<div>Shopify’da artık değiştirilemez: <b>tedarikçiye hemen haber ver<\/b>\.<\/div>/,'').replace(/<\/ul>/,'</ul>'+sor);
+  }catch(e){}
+  return h;
+};
+/* kart: ajan mağazayı görür ve Shopify siparişine bağlantı alır */
+var __shtCd16=shtCardHTML;
+shtCardHTML=function(r){
+  var h=__shtCd16.apply(this,arguments);
+  if(!shtAgent())return h;
+  try{
+    var D=S.sht.D||{},shop=String(D.shop||''),num=String(r.num||'');
+    /* mağaza adı kartta zaten yazıyorsa (birden çok mağazası olan oturum) ikinci kez eklenmez */
+    h=h.replace(/(<div class="sht-m">)([\s\S]*?)(<\/div>)/,function(m,a,b,c){return (b.indexOf('data-agst')>=0||b.indexOf('<span>'+esc(r.store)+'</span>')>=0)?m:a+b+'<span data-agst="1">'+esc(r.store)+'</span>'+c;});
+    if(/^[a-z0-9][a-z0-9-]{1,60}$/.test(shop)&&/^\d{5,20}$/.test(num)&&r.name)
+      h=h.replace('<span class="sht-sn" title="Shopify sipariş no">Shopify '+esc(r.name)+'</span>','<a class="sht-sn" href="https://admin.shopify.com/store/'+shop+'/orders/'+num+'" target="_blank" rel="noopener" title="Shopify’da aç">Shopify '+esc(r.name)+' '+ic('ext','sm')+'</a>');
+  }catch(e){}
+  return h;
+};
+/* sayfa: ajan için sade */
+var __shtVw16=VIEW.shpTakip;
+VIEW.shpTakip=async function(){
+  if(!shtAgent())return __shtVw16.apply(this,arguments);
+  var Z=S.sht;
+  await shtLoad(false);
+  if(Z.D&&!Z.old)shtAuto();
+  var head=vhead('📦 Shopify sipariş takibi','Sana atanan, Shopify’a açılmış siparişler: Etsy ve Shopify numarası, ürün, aşama, kargo takip numarası. Etsy’de iptal edilen ya da sonradan değişen sipariş kırmızı kutuyla işaretlenir.',shtRefBtn());
+  if(Z.old||!Z.D)return head+emptyBox('alert','Shopify takibi okunamadı',esc(Z.err||'Sunucu yanıt vermedi; biraz sonra yeniden dene.'),'<button class="pri" data-a="shtref">Yeniden dene</button>');
+  var D=Z.D;
+  if(!D.rows.length)return head+emptyBox('box','Sana atanmış Shopify siparişi yok','Mağaza sahibi yeni sipariş gönderdikçe burada görünür.');
+  return head+(Z.err?'<div class="shp-msg warn" style="margin-bottom:12px">⚠ Son yenileme başarısız ('+esc(Z.err)+'); eski liste gösteriliyor.</div>':'')
+    +(D.sync&&D.sync.err&&!D.sync.skip?'<div class="shp-msg warn" style="margin-bottom:12px">⚠ '+esc(shtSyncText(D.sync))+'</div>':'')
+    +'<div id="sht_top">'+shtTopHTML()+'</div>'
+    +'<div class="sht-tools">'+shtStoreSel()+'<input type="search" id="sht_q" data-i="shtq" placeholder="Ara: Etsy no, Shopify no, takip no, SKU, ürün" aria-label="Siparişlerde ara" value="'+esc(Z.q)+'" autocomplete="off"></div>'
+    +'<div id="sht_body">'+shtBodyHTML()+'</div>';
+};
+try{OH_NEWS.push([116,'🤝','Shopify takibi tedarik ajanında da','Shopify siparişlerini hazırlayan ajan artık kendi girişinde sol menüde “Shopify” görür: ona atanmış siparişlerin Etsy ve Shopify numarası, aşaması, takip numarası ve değişiklik uyarıları. Düzeltme düğmeleri, bağlantı ayarları ve otomatik eşitleme yalnız sende kalır.','shpTakip','a']);}catch(e){}
 </script>
 </body>
 </html>
