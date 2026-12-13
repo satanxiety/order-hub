@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-fvsg758q6LEU/kvBhfUkKNG3YY9dmtXJ7pPqtaeLGZQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-vLwFqDh46FgZndY9F8ee0owrEiHruFf4kLrAGikfu7o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:116,oto:1});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:117,oto:1});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -19572,7 +19572,7 @@ function shpConnHTML(){
   var Z=S.shp,st=Z.st||{},adm=S.role==='admin';
   if(!adm){
     return '<div class="card shp-conn"><h3>🛍️ Shopify '+(st.set?'<span class="chip g">bağlı ✓</span>':'<span class="chip y">henüz bağlı değil</span>')+'</h3><p class="hint" style="margin:0">'
-      +(st.set?'“Shopify’a gönder” dediğin sipariş mentörünün Shopify mağazasına STUDENT(adın)(mağazan) adıyla açılır. Seçmediğin siparişler eski akışta (Dropsure) kalır.'
+      +(st.set?'Yeni siparişlerin 🚀 Tek tık bitince mentörünün Shopify mağazasına STUDENT(adın)(mağazan) adıyla açılır. Başka ajan hazırlayacaksa siparişte onun adını seç.'
               :'Mentörün Shopify mağazasını bağlayınca siparişlerini buradan gönderebilirsin. Şimdilik siparişler eski akışta (Dropsure) kalır.')+'</p></div>';
   }
   if(!st.set||Z.form){
@@ -19606,11 +19606,11 @@ function shpRowHTML(x){
     a='<button data-a="shpsend" data-id="'+id+'"'+(can?'':' disabled title="'+esc(why)+'"')+'>🛍️ Shopify’a gönder</button><button class="ghost" data-a="shpclr" data-id="'+id+'">Seçimi kaldır</button>';
   }else if(g==='sirada'){
     s+='<span class="chip y">⏳ sırada</span>'+(r&&r.at?'<span class="nt">'+esc(shpWhen(r.at))+'</span>':'');
-    a='<button class="pri" data-a="shprun" data-id="'+id+'">Şimdi gönder</button><button data-a="shpds" data-id="'+id+'">Vazgeç, Dropsure’da kalsın</button><button class="ghost" data-a="shpprev" data-id="'+id+'">Önizle</button>';
+    a='<button class="pri" data-a="shprun" data-id="'+id+'">Şimdi gönder</button><button data-a="shpds" data-id="'+id+'">Vazgeç, ajanda kalsın</button><button class="ghost" data-a="shpprev" data-id="'+id+'">Önizle</button>';
   }else if(g==='hata'){
     var cn=(o.status||'')==='cancelled';
     s+='<span class="chip r">✗ gönderilemedi'+(r&&r.tries?' · '+r.tries+'. deneme':'')+'</span><span class="er">'+esc(cn?'Etsy’de iptal edilmiş':(r&&r.err)||'')+'</span>';
-    a=(cn?'':'<button class="pri" data-a="shprun" data-id="'+id+'">Yeniden dene</button>')+'<button data-a="shpds" data-id="'+id+'">Dropsure’a çevir</button>'+(det&&!cn?'<button class="ghost" data-a="shpprev" data-id="'+id+'">Önizle</button>':'');
+    a=(cn?'':'<button class="pri" data-a="shprun" data-id="'+id+'">Yeniden dene</button>')+'<button data-a="shpds" data-id="'+id+'">Ajanda kalsın</button>'+(det&&!cn?'<button class="ghost" data-a="shpprev" data-id="'+id+'">Önizle</button>':'');
   }else{
     var u=shpAdminUrl(r&&r.num);
     s+='<span class="chip g">✓ Shopify '+esc((r&&r.name)||'')+'</span>'+(r&&r.at?'<span class="nt">'+esc(shpWhen(r.at))+'</span>':'')+(r&&r.err?'<span class="nt">ⓘ '+esc(r.err)+'</span>':'');
@@ -19626,11 +19626,11 @@ function shpRowHTML(x){
 }
 function shpBarHTML(){
   var n=Object.keys(S.shp.sel).length;if(!n)return '';
-  return '<b>'+n+' sipariş seçili</b><button class="pri" data-a="shpbulk" data-k="shopify">🛍️ Shopify’a gönder</button><button data-a="shpbulk" data-k="dropsure">Dropsure’da kalsın</button><button class="ghost" data-a="shpnone">Seçimi temizle</button>';
+  return '<b>'+n+' sipariş seçili</b><button class="pri" data-a="shpbulk" data-k="shopify">🛍️ Shopify’a gönder</button><button data-a="shpbulk" data-k="dropsure">Ajanda kalsın</button><button class="ghost" data-a="shpnone">Seçimi temizle</button>';
 }
 function shpBarPaint(){var b=document.getElementById('shp_bar');if(!b)return;var h=shpBarHTML();b.innerHTML=h;b.hidden=!h;}
 function shpListHTML(){
-  var Z=S.shp,G=shpGroups(),c=shpCount(G),F=[['bekle','Seçim bekleyen'],['sirada','Sırada'],['hata','Gönderilemeyen'],['gitti','Shopify’da'],['dropsure',S.role==='admin'?'Ajanda kalacak':'Dropsure’da kalacak']];
+  var Z=S.shp,G=shpGroups(),c=shpCount(G),F=[['bekle','Seçim bekleyen'],['sirada','Sırada'],['hata','Gönderilemeyen'],['gitti','Shopify’da'],['dropsure','Ajanda kalacak']];
   if(!F.some(function(f){return f[0]===Z.f;}))Z.f='bekle';
   var rows=G.filter(function(x){return x.g===Z.f;});
   Object.keys(Z.sel).forEach(function(id){if(!rows.some(function(x){return x.o.id===id;}))delete Z.sel[id];});
@@ -19638,11 +19638,11 @@ function shpListHTML(){
   var tools='';
   if((Z.f==='bekle'||Z.f==='dropsure')&&rows.length>1)tools+='<button class="sm" data-a="shpall">Hepsini seç</button>';
   if((Z.f==='sirada'||Z.f==='hata')&&rows.length&&Z.L&&Z.L.set)tools+='<button class="sm pri" data-a="shprunall">'+(Z.f==='hata'?'Hepsini yeniden dene':'Sıradakileri şimdi gönder')+'</button>';
-  var empty={bekle:['Seçim bekleyen sipariş yok','Yeni Etsy siparişleri senkrondan sonra burada çıkar. Her sipariş için “Shopify’a gönder” ya da “Dropsure’da kalsın” de.'],
+  var empty={bekle:['Seçim bekleyen sipariş yok','Yeni Etsy siparişleri senkrondan sonra burada çıkar. Bir şey seçmezsen 🚀 Tek tık bitince kendiliğinden Shopify’a geçer; başka ajan hazırlayacaksa siparişte onun adına bas.'],
     sirada:['Sırada bekleyen yok','Shopify’a gönder dediğin sipariş birkaç saniye içinde açılır; açılamayan “Gönderilemeyen”e düşer.'],
     hata:['Gönderilemeyen sipariş yok','Bir sorun olursa nedeni burada yazar.'],
-    gitti:['Son 30 günde Shopify’a giden sipariş yok',''],dropsure:S.role==='admin'?['Ajanda kalacak diye işaretlenen sipariş yok','Bir siparişte ajan seçince burada çıkar.']:['Dropsure’da kalacak diye işaretlenen sipariş yok','']}[Z.f];
-  var info=Z.f==='bekle'?'<p class="hint" style="margin:0 0 10px">“Shopify’a gönder” deyince sipariş <b>hemen</b> tedarikçinin gördüğü Shopify mağazasına açılır (alıcı adı, adres, ürün, seçenek, SKU, %100 indirim) ve Ivy’nin panelinden çıkar. Geri alınamaz; emin değilsen önce “Önizle”.</p>':'';
+    gitti:['Son 30 günde Shopify’a giden sipariş yok',''],dropsure:['Ajanda kalacak diye işaretlenen sipariş yok','Bir siparişte ajan seçince burada çıkar.']}[Z.f];
+  var info=Z.f==='bekle'?'<p class="hint" style="margin:0 0 10px">Buradaki siparişlerin varsayılan tedariki <b>Shopify</b>’dır: 🚀 Tek tık bitince kendiliğinden geçerler; beklemeden göndermek için 🛍️ düğmesine bas. Sipariş tedarikçinin gördüğü Shopify mağazasına açılır (alıcı adı, adres, ürün, seçenek, SKU, %100 indirim) ve öteki ajanların panelinden çıkar. Başka ajan hazırlayacaksa adına bas. Shopify’a giden sipariş, kargoya verilene kadar sipariş ayrıntısından başka ajana çevrilebilir. Emin değilsen önce “Önizle”.</p>':'';
   return '<div class="shp-top">'+seg+tools+(Z.note?'<span class="hint" id="shp_note">'+esc(Z.note)+'</span>':'<span class="hint" id="shp_note"></span>')+'</div>'+info
     +'<div class="shp-bar" id="shp_bar"'+(shpBarHTML()?'':' hidden')+'>'+shpBarHTML()+'</div>'
     +(rows.length?rows.slice(0,150).map(shpRowHTML).join('')+(rows.length>150?'<p class="hint">İlk 150 sipariş gösteriliyor ('+rows.length+').</p>':''):emptyBox('box',esc(empty[0]),esc(empty[1])));
@@ -19651,7 +19651,7 @@ VIEW.shopify=async function(){
   if(!shpRole())return '';
   var Z=S.shp;
   await shpLoad(false);
-  var head=vhead('🛍️ Shopify tedarik','Seçtiğin siparişler tedarikçinin gördüğü Shopify mağazasına %100 indirimli sipariş olarak açılır. Seçmediklerin eski akışta (Dropsure, Ivy) kalır.','<button data-a="shpref">↻ Yenile</button>')+subtabsHTML();
+  var head=vhead('🛍️ Shopify tedarik','Yeni siparişler 🚀 Tek tık bitince kendiliğinden tedarikçinin gördüğü Shopify mağazasına açılır (%100 indirimli sipariş). Başka ajan hazırlayacaksa siparişte onun adını seç.','<button data-a="shpref">↻ Yenile</button>')+subtabsHTML();
   if(Z.old)return head+emptyBox('alert','Sunucu güncellemesi bekleniyor','Shopify akışı Order Hub sunucusunun yeni sürümünü ister (ek 8). Sunucu güncellenince bu sayfa açılır.','<button class="pri" data-a="shpref">Yeniden dene</button>');
   if(!Z.L)return head+emptyBox('alert','Shopify bilgisi alınamadı',esc(Z.err||''),'<button class="pri" data-a="shpref">Yeniden dene</button>');
   return head+(Z.err?'<div class="shp-msg warn" style="margin-bottom:12px">⚠ Son yenileme başarısız ('+esc(Z.err)+'); eski liste gösteriliyor.</div>':'')+shpConnHTML()+shpListHTML();
@@ -19727,7 +19727,7 @@ ACT.shpbulk=async function(x){
     var by={};shpGroups().forEach(function(g){by[g.o.id]=g.o;});
     var okIds=ids.filter(function(id){return by[id]&&shpHasDet(by[id]);}),no=ids.length-okIds.length;
     if(!okIds.length){toast('Seçilenlerin adres ayrıntısı yok: önce 🚀 Tek tık’ı çalıştır','err');return;}
-    if(!(await ask(okIds.length+' sipariş Shopify’a gönderilsin mi?',{hint:'Tedarikçinin gördüğü Shopify mağazasına hemen açılır ve geri alınamaz.'+(no?' Ayrıntısı olmayan '+no+' sipariş atlanır.':''),yes:'Gönder'})))return;
+    if(!(await ask(okIds.length+' sipariş Shopify’a gönderilsin mi?',{hint:'Tedarikçinin gördüğü Shopify mağazasına hemen açılır. Kargoya verilene kadar sipariş ayrıntısından başka ajana çevrilebilir.'+(no?' Ayrıntısı olmayan '+no+' sipariş atlanır.':''),yes:'Gönder'})))return;
     shpMark(okIds,'shopify');
   }else shpMark(ids,'dropsure');
 };
@@ -20182,7 +20182,7 @@ ACT.bkgo=async function(x){
   shpSay('');
   var sc=bkScan(),ids=sc.ids.slice(0,300),A=sc.all;
   if(!ids.length){toast('Geçirilecek hazır sipariş yok','err');bkPaint();return;}
-  var hint='Her sipariş Shopify mağazana hemen açılır (alıcı, adres, ürün, seçenek, SKU, %100 indirim) ve geri alınamaz. Bu siparişleri Dropsure’da ödeme.'
+  var hint='Her sipariş Shopify mağazana hemen açılır (alıcı, adres, ürün, seçenek, SKU, %100 indirim). Kargoya verilene kadar tek tek sipariş ayrıntısından başka ajana çevrilebilir. Bu siparişleri Dropsure’da ödeme.'
     +(A.paid?' Dropsure’da ödenmiş '+A.paid+' sipariş atlanır.':'')+(A.nodet?' Ayrıntısı okunmamış '+A.nodet+' sipariş atlanır.':'')+(A.kept?' Bir ajana bırakılmış '+A.kept+' sipariş atlanır.':'')
     +(sc.dsErr.length?' DİKKAT: '+sc.dsErr.join(', ')+' için Dropsure listesi okunamadı; bu mağazada ödenmiş sipariş denetlenemedi.':'')
     +(sc.ids.length>300?' Bu turda ilk 300 sipariş gider; kalanı için yeniden bas.':'');
@@ -21624,6 +21624,274 @@ VIEW.shpTakip=async function(){
     +'<div id="sht_body">'+shtBodyHTML()+'</div>';
 };
 try{OH_NEWS.push([116,'🤝','Shopify takibi tedarik ajanında da','Shopify siparişlerini hazırlayan ajan artık kendi girişinde sol menüde “Shopify” görür: ona atanmış siparişlerin Etsy ve Shopify numarası, aşaması, takip numarası ve değişiklik uyarıları. Düzeltme düğmeleri, bağlantı ayarları ve otomatik eşitleme yalnız sende kalır.','shpTakip','a']);}catch(e){}
+/* ================= v117 (13.12.2026): 🧭 Tedarik seçimi öğrencide de · varsayılan Shopify · Shopify'a gitmiş siparişte ajan değiştirme ================= */
+/* Kullanıcı (13.12): "Öğrenciler ajanını değiştiremiyor. Artık varsayılan siparişler (Shopify tedarikçisi) olacak ve siparişlerde ajan
+   değiştirme seçeneği olsun; (o tedarikçi) seçildiğinde otomatik olarak Shopify'a düşsün."
+   - Tedarik şeridi artık öğrencide de çıkar (kart, sipariş ayrıntısı, Shopify sayfası). Öğrencinin ajan listesi sunucudan gelir
+     (ek v20: shopifyList().agents = varsayılan ajan + açık ek ajanlar; yalnız kimlik ve ad).
+   - Varsayılan: kararı verilmemiş yeni siparişte (ajan boş, "ajanda kalacak" işareti yok, Dropsure'da ödenmemiş) şerit artık varsayılan
+     ajanı seçili göstermez; "🛍️ Shopify · varsayılan" görünür ve sipariş Tek tık bitince kendiliğinden geçer (v112'deki otomatik geçiş;
+     çift tedarik olmasın diye Dropsure kuralları aynen durur). Beklemeden göndermek için düğmeye basılır.
+   - Ajan seçimi tek uçtan gider (ek v20 orderRoute): ajan yazılır, "ajanda kalacak" kararı kaydedilir, sıradaysa Shopify sırasından alınır.
+   - Shopify'da açılmış sipariş kargoya verilene kadar sipariş ayrıntısından başka ajana çevrilebilir: onay sorulur, Shopify'daki sipariş
+     iptal edilir (alıcıya bildirim yok), sipariş "yeni"ye dönüp seçilen ajana geçer. Kargoya verildiyse sunucu reddeder.
+   - Shopify ajanı nereden seçilirse seçilsin (teklif panosu, "Ajanı değiştir" penceresi) sipariş Shopify'a da açılır; "yeni" olmayan
+     siparişte çift sipariş olmasın diye önce onay sorulur, kargoya verilmiş sipariş Shopify'a açılmaz.
+   - Öğrencinin listesi güvenli taraftan başlar (sunucu ek v21): öğrenci varsayılan ajan ile Shopify arasında seçer; ek ajanları
+     öğrenciye yönetici açar (Shopify sayfası › toplu geçiş kartındaki kutular). Açık duran bir deneme ajanı öğrenciye görünmesin diye.
+   Sunucu eskiyse (ek < 20): yönetici eski yolla (shopifyMark + saveOrder) kaydeder; öğrenci yalnız varsayılan ajanı seçebilir. */
+(function(){var st=document.createElement('style');st.textContent=`
+.rt .seg button.shp.def{box-shadow:inset 0 0 0 1.5px var(--green);color:var(--ink)}
+.rt .seg button .rt-d{font-size:.82em;font-weight:600;margin-left:6px;color:var(--ink-2)}
+@media (max-width:760px){.rt{min-width:0}.rt .seg button{white-space:normal;min-width:0;line-height:1.25}}
+`;document.head.appendChild(st);})();
+
+/* ---------- 1) ajan kaynağı: yönetici load()'dan, öğrenci shopifyList().agents'tan ---------- */
+function rt7Src(){
+  if(S.role==='admin')return agList();
+  var L=S.shp&&S.shp.L&&S.shp.L.agents;
+  return Array.isArray(L)&&L.length?L:[{id:'',name:'Ivy',def:true}];
+}
+function rt7Name(id){id=String(id==null?'':id);var a=rt7Src().filter(function(x){return x&&String(x.id||'')===id;})[0];return a&&a.name?String(a.name):(id?'Ajan':'Ivy');}
+function rt7Row(o){return ((S.shp&&S.shp._by)||{})[o.id]||null;}
+var __r7RA=rtAgents;rtAgents=function(o){
+  if(S.role!=='student')return __r7RA.apply(this,arguments);
+  var cur=String((o&&o.agent)||''),own=rtShpAg();
+  var A=rt7Src().filter(function(a){return a&&a.id!=='shopify'&&!a.sys&&!a.off&&(!own||String(a.id||'')!==own);}).map(function(a){return {id:String(a.id||''),name:String(a.name||'Ajan'),def:!!a.def};});
+  if(cur&&!rtIsShpAg(cur)&&!A.some(function(a){return a.id===cur;}))A.push({id:cur,name:'Ajan'});
+  return A;
+};
+rtShow=function(o){return shpRole()&&!!o&&(o.status||'new')==='new'&&String(o.archived)!=='true';};
+var __r7Why=rtWhy;rtWhy=function(o){
+  var w=__r7Why.apply(this,arguments);
+  try{if(w&&S.role==='student'&&S.shp&&S.shp.L&&!S.shp.L.set)return 'Shopify henüz bağlı değil; bağlanınca bu seçenek açılır';}catch(e){}
+  return w;
+};
+
+/* ---------- 2) varsayılan ve "Shopify'da açık" durumları ---------- */
+/* kararı verilmemiş yeni sipariş: toplu/otomatik geçişin "hazır" saydığı kuralla aynı (bkScan); ayrıntı eksikse de varsayılan Shopify'dır */
+function rt7Def(o){
+  var Z=S.shp||{};if(Z.old||!Z.L||!Z.L.set||!o||!o.etsyOrderId)return false;
+  var r=rt7Row(o),ag=String(o.agent||''),shpAg=!!ag&&rtIsShpAg(ag);
+  if(r&&r.sec==='shopify')return false;
+  if((r&&r.sec==='dropsure'&&!shpAg)||(ag&&!shpAg))return false;
+  try{if(typeof bkPaid==='function'&&bkPaid(o))return false;}catch(e){}
+  return true;
+}
+function rt7DefNote(o,wide,why){
+  if(why)return wide?'⚡ Varsayılan Shopify: adres ve ürün ayrıntısı okununca (🚀 Tek tık) kendiliğinden geçer.':'⚡ Tek tık çalışınca kendiliğinden geçer';
+  var on=true;try{if(typeof otOn==='function')on=!!otOn();}catch(e){}
+  if(!on)return wide?'ⓘ Varsayılan Shopify, ama otomatik geçiş bu cihazda kapalı: göndermek için 🛍️ düğmesine bas.':'ⓘ otomatik geçiş kapalı · göndermek için bas';
+  return wide?'⚡ Varsayılan: 🚀 Tek tık bitince kendiliğinden Shopify’a geçer. Beklemeden göndermek için 🛍️ düğmesine, başka ajan hazırlayacaksa adına bas.':'⚡ Tek tık’ta kendiliğinden geçer';
+}
+/* Shopify'da açılmış, hâlâ "sipariş verildi" durumunda ve takip numarası çıkmamış sipariş: ayrıntıda ajan değiştirme şeridi */
+function rt7Sw(o){
+  if(!shpRole()||!o||String(o.archived)==='true'||!(S.ek>=20))return false;
+  if((o.status||'new')!=='ordered'||String(o.tracking||'').trim())return false;
+  var r=rt7Row(o);return !!(r&&r.sec==='shopify'&&r.st==='gonderildi');
+}
+
+/* ---------- 3) şerit ---------- */
+rtHTML=function(o,wide){
+  var yeni=rtShow(o),sw=!yeni&&rt7Sw(o);
+  if(!yeni&&!(sw&&wide))return '';
+  var adm=S.role==='admin',cur=rtOf(o),id=esc(o.id),b=S._rtBusy[o.id]||'',son=cur.k==='shp',gitti=son&&cur.st==='gitti';
+  var can=gitti&&S.ek>=20&&!String(o.tracking||'').trim(),lock=gitti&&!can,def=!son&&rt7Def(o),why=son?'':rtWhy(o),own=rtShpAg();
+  var h=rtAgents(o).map(function(a){var on=cur.k==='a'&&cur.id===a.id&&!def;
+    return '<button type="button" aria-pressed="'+on+'" class="'+(on?'on':'')+(lock?' off':'')+(b==='a:'+a.id?' wait':'')+'" data-a="rtset" data-id="'+id+'" data-r="a:'+esc(a.id)+'"'+(lock?' aria-disabled="true"':'')+'>'+(on?'✓ ':'')+esc(a.name)+'</button>';}).join('');
+  h+='<button type="button" aria-pressed="'+son+'" class="shp'+(son?' on':def?' def':'')+(why?' off':'')+(b==='shp'?' wait':'')+'" data-a="rtset" data-id="'+id+'" data-r="shp"'+(why?' aria-disabled="true" title="'+esc(why)+'"':'')+'>'
+    +(son?'✓ ':'')+'🛍️ '+esc(rtShpName())+(def?'<small class="rt-d">varsayılan</small>':'')+'</button>';
+  var n='';
+  if(b)n='<span class="rt-n">'+(b==='shp'?'gönderiliyor…':b==='sw'?'Shopify siparişi iptal ediliyor…':'kaydediliyor…')+'</span>';
+  else if(son)n=gitti?'<span class="rt-n">✓ Shopify '+esc((cur.r&&cur.r.name)||'')+'</span>'
+    :cur.st==='hata'?'<span class="rt-n r">✗ gönderilemedi'+(wide&&cur.r&&cur.r.err?': '+esc(cur.r.err):' · yeniden denemek için bas')+'</span>'
+    :'<span class="rt-n">⏳ sırada</span>';
+  else if(def)n='<span class="rt-n">'+esc(rt7DefNote(o,wide,why))+'</span>';
+  else if(wide&&why)n='<span class="rt-n">ⓘ '+esc(why)+'</span>';
+  if(!b&&!son&&!def&&adm&&own&&String(o.agent||'')===own)n+='<span class="rt-n">ⓘ '+esc(rtShpAgName()||'seçili ajan')+' hesabına atanmış ama Shopify’a henüz gitmedi: 🛍️ Shopify’a bas</span>';
+  var hl='';
+  if(wide){
+    if(gitti)hl=can?'Bu sipariş Shopify’da açık. Başka bir ajan seçersen Shopify’daki sipariş iptal edilir (kargoya verilmediyse) ve sipariş o ajana geçer.'
+      :'Bu sipariş Shopify’da açık; tedarikçisi buradan değiştirilemez.';
+    else{
+      var stu=adm?rtStu(o.store):'';
+      hl=(adm?'Seçtiğin ajan dışındakiler bu siparişi göremez.'+(own?' Shopify’a giden siparişi Order Hub’da yalnız <b>'+esc(rtShpAgName()||'seçili ajan')+'</b> hesabı görür.':'')+' '
+          :'Siparişini kimin hazırlayacağını buradan seçersin. ')
+        +esc(rtShpName())+' seçilince sipariş hemen Shopify mağazasına açılır'
+        +(S.ek>=20?'; kargoya verilene kadar sipariş ayrıntısından başka ajana çevirebilirsin (Shopify’daki sipariş iptal edilir).':' ve geri alınamaz.')
+        +(stu?' Shopify’da <b>'+esc(stu)+'</b> adıyla görünür.':'');
+    }
+  }
+  var bl='';try{if(yeni&&typeof bidLineHTML==='function')bl=bidLineHTML(o,wide)||'';}catch(e){}
+  return '<div class="rt'+(wide?' wide':'')+'" data-rt="'+id+'"><span class="rt-k">Tedarik</span><div class="seg" role="group" aria-label="Bu siparişi kim hazırlasın">'+h+'</div>'+n
+    +(hl?'<div class="rt-h">'+hl+'</div>':'')+bl+'</div>';
+};
+
+/* ---------- 4) seçim ---------- */
+async function rt7Ek(){if(S.ek>=20)return true;try{await ekCaps(true);}catch(e){}return S.ek>=20;}
+/* yeni (ya da Shopify sırasındaki) siparişi bir ajana verir: tek sunucu çağrısı */
+async function rt7Route(o,ag,cur){
+  var Z=S.shp,id=o.id,was=String(o.agent||''),wasShp=cur.k==='shp',r0=Z._by[id]?Object.assign({},Z._by[id]):null,nm=rt7Name(ag);
+  if(!wasShp&&was===ag&&r0&&r0.sec==='dropsure')return;                     /* zaten bu ajanda ve kararı kayıtlı */
+  S._rtBusy[id]='a:'+ag;
+  o.agent=ag;S._cs=null;                                                     /* iyimser: ekranda hemen değişir */
+  Z._by[id]=Object.assign({hubId:id,store:o.store,no:o.etsyOrderId},r0||{},{sec:'dropsure',st:'',err:''});
+  rtPaint(id);
+  var ok=false;
+  try{
+    await api('orderRoute',S.pass,id,ag);
+    ok=true;toast('👤 '+nm+' hazırlayacak ✓');
+    try{cacheSave();}catch(e){}
+  }catch(e){
+    o.agent=was;if(r0)Z._by[id]=r0;else delete Z._by[id];
+    oops('Kaydedilemedi: '+String((e&&e.message)||e));
+  }finally{
+    delete S._rtBusy[id];S._cs=null;rtPaint(id);
+    if(!ok||wasShp){Z.at=0;try{await shpLoad(true,false,true);}catch(e){}if(!ok){try{await reload();}catch(e){}}}
+    rtPaint(id);
+    if(S.view==='shopify'&&!busy())render();
+    if(ok)softSync(wasShp?1200:3000);
+  }
+}
+/* Shopify'da açılmış siparişi bir ajana çevirir: onay → sunucu Shopify siparişini iptal eder, sipariş "yeni"ye döner */
+async function rt7Switch(o,ag){
+  var Z=S.shp,id=o.id,nm=rt7Name(ag);
+  var yes=await ask('Shopify siparişi iptal edilip “'+nm+'” hazırlasın mı?',
+    {hint:'Bu sipariş Shopify’da açık. Onaylarsan Shopify’daki sipariş iptal edilir (alıcıya bildirim gitmez), sipariş Order Hub’da “yeni”ye döner ve '+nm+' hesabına geçer. Tedarikçi siparişi kargoya verdiyse değişiklik yapılmaz. Ürünü çoktan satın almış olabilir: ona ayrıca haber ver.',yes:'Evet, '+nm+' hazırlasın'});
+  if(!yes)return;
+  S._rtBusy[id]='sw';rtPaint(id);
+  try{
+    var r=await api('orderRoute',S.pass,id,ag);
+    toast('👤 '+nm+' hazırlayacak ✓ · Shopify siparişi '+String((r&&r.how)||'iptal edildi'));
+  }catch(e){oops('Değiştirilemedi: '+String((e&&e.message)||e));}
+  finally{
+    delete S._rtBusy[id];
+    Z.at=0;try{await shpLoad(true,false,true);}catch(e){}
+    try{if(S.sht)S.sht.at=0;}catch(e){}
+    try{await reload();}catch(e){}
+    S._cs=null;rtPaintAll();
+    if(!busy())render();
+  }
+}
+ACT.rtset=async function(x,e){
+  try{if(e&&e.stopPropagation)e.stopPropagation();}catch(_){}
+  if(!shpRole())return;
+  var id=x.dataset.id,r=String(x.dataset.r||''),o=(S.orders||[]).find(function(q){return q.id===id;});
+  if(!o||S._rtBusy[id]||!(rtShow(o)||rt7Sw(o)))return;
+  if(S._pv){toast('Önizlemede tedarik seçimi değiştirilmez','err');return;}
+  if(r.slice(0,2)==='a:'&&rtIsShpAg(r.slice(2)))r='shp';                    /* Shopify ajanı nereden seçilirse seçilsin Shopify'a gider */
+  var Z=S.shp,cur=rtOf(o),gitti=cur.k==='shp'&&cur.st==='gitti';
+  if(Z.busy){toast('Bir Shopify gönderimi sürüyor; bitince yeniden dene');return;}
+  if(r==='shp'){
+    if(gitti){toast('✓ Bu sipariş zaten Shopify’da');return;}
+    if(cur.k==='shp'){
+      if(cur.st!=='hata'){toast('🛍️ Zaten sırada; birkaç saniye içinde gönderilir');return;}
+      S._rtBusy[id]='shp';rtPaint(id);
+      try{await shpRunIds([id]);}finally{delete S._rtBusy[id];rtPaint(id);}
+      return;
+    }
+    if(!Z.L&&!Z.old){try{await shpLoad(false,false,true);}catch(_){}}
+    var why=rtWhy(o);if(why){toast(why,'err');return;}
+    S._rtBusy[id]='shp';rtPaint(id);
+    try{await shpMark([id],'shopify');}finally{delete S._rtBusy[id];rtPaint(id);}
+    return;
+  }
+  if(r.slice(0,2)!=='a:')return;
+  var ag=r.slice(2);
+  if(!rtAgents(o).some(function(a){return a.id===ag;}))return;
+  var yeniSrv=await rt7Ek();
+  if(gitti){
+    if(!yeniSrv||String(o.tracking||'').trim()){toast('Bu sipariş Shopify’da açıldı; tedarikçisi buradan değiştirilemez','err');return;}
+    await rt7Switch(o,ag);return;
+  }
+  if(yeniSrv){await rt7Route(o,ag,cur);return;}
+  if(S.role==='admin'){await rtAgent(o,ag,cur);return;}                     /* eski sunucu: yönetici eski yolla */
+  if(ag!==''){toast('Ajan seçimi için sunucu güncellemesi bekleniyor; birazdan yeniden dene','err');return;}
+  S._rtBusy[id]='a:';rtPaint(id);
+  try{await shpMark([id],'dropsure');}finally{delete S._rtBusy[id];rtPaint(id);}
+};
+/* teklif panosu: Shopify ajanının teklifi de seçilebilir (seçilince sipariş Shopify'a gider) */
+try{if(typeof bidPickable==='function'){var __r7BP=bidPickable;bidPickable=function(o,b){try{if(rtShow(o)&&b&&rtIsShpAg(b.agent)&&!rtWhy(o))return true;}catch(e){}return __r7BP.apply(this,arguments);};}}catch(e){}
+
+/* ---------- 5) "Ajanı değiştir" penceresi ("yeni" olmayan sipariş, yönetici): Shopify ajanı seçilirse sipariş Shopify'a da açılır ---------- */
+var __r7OA=ACT.oagentset;ACT.oagentset=async function(x){
+  var id='',ag='',o=null,r=null,go=false;
+  try{
+    id=x.dataset.id;ag=String(x.dataset.ag||'');o=(S.orders||[]).find(function(q){return q.id===id;});r=o?rt7Row(o):null;
+    go=!!o&&S.role==='admin'&&!S._pv&&ag!==''&&rtIsShpAg(ag)&&!(r&&r.sec==='shopify');
+  }catch(e){go=false;}
+  if(!go)return __r7OA.apply(this,arguments);
+  var st=o.status||'new';
+  if(['shipped','delivered','cancelled'].indexOf(st)>=0||String(o.tracking||'').trim()||String(o.archived)==='true'){
+    var q=await __r7OA.apply(this,arguments);
+    toast('ⓘ Sipariş kargoda ya da kapanmış olduğu için Shopify’a açılmadı; yalnız Order Hub’daki ajanı değişti');
+    return q;
+  }
+  var Z=S.shp;
+  if(!Z.L&&!Z.old){try{await shpLoad(false,false,true);}catch(_){}}
+  var why=rtWhy(o);if(why){toast('Shopify’a açılamadı: '+why,'err');return;}
+  if(Z.busy){toast('Bir Shopify gönderimi sürüyor; bitince yeniden dene');return;}
+  var paid=false;try{paid=typeof bkPaid==='function'&&!!bkPaid(o);}catch(e){}
+  if(st!=='new'||paid){
+    var yes=await ask('Bu sipariş Shopify’a da açılsın mı?',
+      {hint:'Sipariş “'+t('st_'+st)+'” durumunda'+(paid?' ve Dropsure’da ödenmiş görünüyor':'')+'. Başka bir ajan ya da Dropsure üzerinden çoktan verildiyse Shopify’a açmak çift sipariş demektir. Onaylarsan sipariş Shopify mağazasına açılır ve Shopify tedarikçisinin hesabına geçer.',yes:'Evet, Shopify’a aç'});
+    if(!yes)return;
+  }
+  try{closeModal(true);}catch(e){}
+  S._rtBusy[id]='shp';rtPaint(id);
+  try{await shpMark([id],'shopify');}
+  finally{delete S._rtBusy[id];try{await reload();}catch(e){}rtPaint(id);if(!busy())render();}
+};
+
+/* ---------- 6) Shopify sayfası: öğrencinin satırlarında da aynı şerit ---------- */
+var __r7Row=shpRowHTML;shpRowHTML=function(x){
+  var h=__r7Row.apply(this,arguments);
+  try{
+    if(S.role==='student'&&x&&x.o&&(x.g==='bekle'||x.g==='dropsure')&&rtShow(x.o)){
+      var o=x.o,i=h.lastIndexOf('</div></div><div class="shp-a">');
+      if(i>0)h=h.slice(0,i).split('<span class="chip b">Dropsure’da kalacak</span>').join('')+'</div>'+rtHTML(o,false)+'</div>'
+        +(shpHasDet(o)?'<div class="shp-a"><button class="ghost" data-a="shpprev" data-id="'+esc(o.id)+'">Önizle</button></div>':'')+'</div>';
+    }
+  }catch(e){}
+  return h;};
+/* öğrencide de: Shopify bilgisi ya da ajan listesi değişince açık şeritler kendiliğinden güncellenir (yöneticide v110 yapıyor) */
+function rt7Sig(){var L=(S.shp&&S.shp.L&&S.shp.L.agents)||[];return rtSig()+'~'+(S.shp&&S.shp.L?String(S.shp.L.agent||''):'')+'~'+L.map(function(a){return String(a.id||'')+':'+String(a.name||'');}).join('|');}
+var __r7SL=shpLoad;shpLoad=function(){
+  var s0=rt7Sig(),p=__r7SL.apply(this,arguments);
+  try{if(p&&p.then)p.then(function(){if(S.role==='student'&&rt7Sig()!==s0)rtPaintAll();}).catch(function(){});}catch(e){}
+  return p;};
+
+/* ---------- 7) yönetici: öğrencilerin seçebileceği ek ajanlar (sunucu ek v21; varsayılan: hiçbiri) ---------- */
+function rt7StuList(){var L=S.shp&&S.shp.L&&S.shp.L.stuAgents;return Array.isArray(L)?L.map(String):[];}
+function rt7StuHTML(){
+  if(S.role!=='admin'||!(S.ek>=21)||!(S.shp&&S.shp.L))return '';
+  var ok=rt7StuList(),own=rtShpAg();
+  var A=agList().filter(function(a){return a&&a.id&&a.id!=='shopify'&&!a.sys&&!a.off&&a.id!==own;});
+  if(!A.length)return '';
+  return '<div class="ot-s"><b>Öğrencilerin seçebileceği ek ajanlar</b> <span class="hint">(işaretsiz ajanı öğrenci göremez; öğrenci her zaman '+esc(rt7Name(''))+' ile 🛍️ Shopify arasında seçebilir)</span></div>'
+    +A.map(function(a){return '<label><input type="checkbox" data-c="r7stu" data-id="'+esc(a.id)+'"'+(ok.indexOf(String(a.id))>=0?' checked':'')+'> <span>'+esc(a.name)+'</span></label>';}).join('');
+}
+var __r7OB=otBoxHTML;otBoxHTML=function(){
+  var h=__r7OB.apply(this,arguments);
+  try{var x=rt7StuHTML(),i=h.lastIndexOf('</div>');if(x&&i>0)h=h.slice(0,i)+x+h.slice(i);}catch(e){}
+  return h;};
+CHG.r7stu=async function(x){
+  if(S.role!=='admin'||S._pv){bkPaint();return;}
+  var Z=S.shp,id=String((x.dataset&&x.dataset.id)||''),L=rt7StuList().filter(function(k){return k!==id;});
+  if(!id)return;
+  if(x.checked)L.push(id);
+  try{
+    var r=await api('orderRouteStu',S.pass,L);
+    if(Z.L)Z.L.stuAgents=(r&&Array.isArray(r.ids))?r.ids:L;
+    toast(x.checked?'👤 Öğrenciler artık bu ajanı da seçebilir':'Bu ajan öğrenci seçiminden kaldırıldı');
+  }catch(e){oops('Kaydedilemedi: '+String((e&&e.message)||e));}
+  bkPaint();
+};
+
+/* ---------- 8) yardım, yenilikler ---------- */
+var __r7HR=hrItems;hrItems=function(){var L=__r7HR.apply(this,arguments);try{if(shpRole()&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];
+  if(g&&Array.isArray(g[1]))g[1].push(['🧭','Siparişi kim hazırlasın (ajan değiştirme)','Her yeni siparişin kartında ajanlar ve 🛍️ Shopify yan yana durur. Bir şey seçmezsen varsayılan Shopify’dır: 🚀 Tek tık bitince sipariş kendiliğinden geçer. Başka ajan hazırlayacaksa adına bas. Shopify’a gitmiş siparişi, kargoya verilene kadar sipariş ayrıntısından başka ajana çevirebilirsin; Shopify’daki sipariş o anda iptal edilir.',function(){goView('shopify');},'ajan degistir tedarik secimi varsayilan shopify iptal kim hazirlasin agent']);}}catch(e){}return L;};
+try{OH_NEWS.push([117,'🧭','Tedarik seçimi öğrencide de · varsayılan Shopify','Her yeni siparişte kimin hazırlayacağını artık öğrenci de seçer: ajanlar ya da 🛍️ Shopify. Bir şey seçilmezse varsayılan Shopify’dır; 🚀 Tek tık bitince sipariş kendiliğinden geçer. Shopify’a gitmiş sipariş, kargoya verilene kadar sipariş ayrıntısından başka ajana çevrilebilir (Shopify’daki sipariş o anda iptal edilir). Shopify tedarikçisi “Ajanı değiştir” penceresinden ya da teklif panosundan seçilirse sipariş Shopify’a da açılır.','shopify']);}catch(e){}
 </script>
 </body>
 </html>
