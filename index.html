@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-NnZqspnCgz7NNavPTNzoLjvdasNiJBzUUHOwsbq3qzw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-dQ0US9K2+8T2AeUO/mmQbnDDu+9NGG3OZSeRvuiBQKg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:122,oto:1});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:123,oto:1});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -23158,6 +23158,156 @@ try{if(typeof AK_BY!=='undefined'&&AK_BY.para&&Array.isArray(AK_BY.para.b)){var 
 var __yzPP=palPages;palPages=function(){var r=__yzPP.apply(this,arguments);
   try{r.forEach(function(x){if(x&&x.k==='page'&&/^Ödeme günleri/.test(String(x.label||''))&&String(x.kw||'').indexOf('saat kacta')<0)x.kw=String(x.kw||'')+' saat kacta yatar hangi saat hafta sonu cumartesi pazar onceki odemeler bankaya ne zaman gecer rezerv yuzde 50 45 gun reserve exposure';});}catch(e){}return r;};
 try{OH_NEWS.push([122,'🕒','Para hangi gün, saat kaçta yatar?','Ödeme günleri sayfasında yeni kart: Etsy’nin gönderdiği gün ve saat (hafta içi, 15:00 civarı), hafta sonu ve tatiller, bankaya en geç geçiş günü ve önceki ödemelerin listesi. Rezerv kartı yenilendi: mağazanın bugünkü rezerv oranı, ne zaman değiştiği, paranın hangi siparişlerde beklediği ve nasıl erken açılacağı yazıyor. Etsy oranı değiştirirse (ör. %30’dan %50’ye) hesap yeni oranı kendiliğinden kullanıyor.','odeme']);}catch(e){}
+/* ================= v123 (14.12.2026): bütün menüler, sayfalar ve iletiler Türkçe / İngilizce / Çince ================= */
+/* Sözlükler: dil-en.json ve dil-zh.json { v, s:{'Türkçe':'çeviri'}, k:[['{1} sipariş','{1} orders','sipariş']] }
+   Üretimi: md/ilerleme/hub/dil/ (cikar.js → suz.js → hazirla.js → derle_dil.js). Yeni metin yazan her sürüm sözlüğe de ekler. */
+var DL={lang:'',p:null,s:null,ix:null,gev:[],h:new Map()};
+var DL_AY=[['Ocak','Oca','Jan',1],['Şubat','Şub','Feb',2],['Mart','Mar','Mar',3],['Nisan','Nis','Apr',4],['Mayıs','May','May',5],['Haziran','Haz','Jun',6],['Temmuz','Tem','Jul',7],['Ağustos','Ağu','Aug',8],['Eylül','Eyl','Sep',9],['Ekim','Eki','Oct',10],['Kasım','Kas','Nov',11],['Aralık','Ara','Dec',12]];
+var DL_AYM={};DL_AY.forEach(function(a){DL_AYM[a[0]]=a;DL_AYM[a[1]]=a;});
+var DL_AYR='(Ocak|Oca|Şubat|Şub|Mart|Mar|Nisan|Nis|Mayıs|May|Haziran|Haz|Temmuz|Tem|Ağustos|Ağu|Eylül|Eyl|Ekim|Eki|Kasım|Kas|Aralık|Ara)(?![A-Za-zÇĞİÖŞÜçğıöşü])';
+var DL_GA=new RegExp('(\\d{1,2})(?:[–-](\\d{1,2}))?\\.? '+DL_AYR+'(?: (\\d{4}))?(?:’[a-zçğıöşü]{1,5}(?![A-Za-zçğıöşü]))?','g'),DL_AYL=new RegExp('(^|[ (·])'+DL_AYR+' (\\d{4})','g');
+var DL_GUN={Pazartesi:['Monday','周一'],Salı:['Tuesday','周二'],Çarşamba:['Wednesday','周三'],Perşembe:['Thursday','周四'],Cuma:['Friday','周五'],Cumartesi:['Saturday','周六'],Pazar:['Sunday','周日'],Pzt:['Mon','周一'],Sal:['Tue','周二'],Çar:['Wed','周三'],Per:['Thu','周四'],Cum:['Fri','周五'],Cmt:['Sat','周六'],Paz:['Sun','周日']};
+/* 14 Ara 2026 → 14 Dec 2026 / 2026年12月14日 */
+function dlTarih(s){
+  if(!/\d/.test(s))return s;var zh=S.lang==='zh';
+  var r=s.replace(/(^|[\s(·:+−-])%(\d+(?:[.,]\d+)?)(?![\w%])/g,'$1$2%').replace(/(\d%?)’[a-zçğıöşü]{1,5}(?![A-Za-zçğıöşü])/g,'$1').replace(DL_GA,function(z,g,g2,a,y){var m=DL_AYM[a];return zh?(y?y+'年':'')+m[3]+'月'+g+(g2?'–'+g2:'')+'日':g+(g2?'–'+g2:'')+' '+m[2]+(y?' '+y:'');})
+    .replace(DL_AYL,function(z,b,a,y){var m=DL_AYM[a];return b+(zh?y+'年'+m[3]+'月':m[2]+' '+y);});
+  if(r!==s)r=r.replace(/(^|[ (·,])(Pazartesi|Salı|Çarşamba|Perşembe|Cuma|Cumartesi|Pazar|Pzt|Sal|Çar|Per|Cum|Cmt|Paz)(?=$|[ ).,:;])/g,function(z,b,g){return b+DL_GUN[g][zh?1:0];});
+  return r;
+}
+function dlAyir(s){
+  var a=(/^[^A-Za-z0-9ÇĞİÖŞÜçğıöşü(“"‘’'%$€₺#+-]+/.exec(s)||[''])[0],r=s.slice(a.length),b=(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü)”"’'%$€₺.!?:…;,+-]+$/.exec(r)||[''])[0];
+  return [a,r.slice(0,r.length-b.length),b];
+}
+var DL_HRF=/[A-Za-zÇĞİÖŞÜçğıöşü]|(?:^|[\s(+−-])%\d/;
+var DL_SOZ=/[A-Za-zÇĞİÖŞÜçğıöşü]+/g;
+function dlSozluk(J){
+  var M=new Map(),IX=new Map(),G=[];Object.keys(J.s||{}).forEach(function(k){M.set(k,J.s[k]);});
+  (J.k||[]).forEach(function(k){var o={t:k[0],c:k[1],n:k[0].replace(/\{\d+\}/g,'').length,r:null};if(!k[2])G.push(o);else{var l=IX.get(k[2]);if(!l)IX.set(k[2],l=[]);l.push(o);}});
+  DL.s=M;DL.ix=IX;DL.gev=G;DL.w=new Set(String(J.w||'').split(' '));DL.h=new Map();return M.size+(J.k||[]).length;
+}
+/* "{1} Müfredat": baştaki yer simge olabilir (ekranda yalnız "Müfredat" kalır), o yüzden isteğe bağlıdır */
+function dlReg(o){if(o.r)return o.r;var b=/^\{\d+\} /.exec(o.t),t=b?o.t.slice(b[0].length):o.t;
+  var L=t.split(/\{\d+\}/),R=L.map(function(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}),q=R[0];
+  for(var i=1;i<R.length;i++)q+=(/\($/.test(L[i-1])&&/^\)/.test(L[i])?'((?:[^()]|\\([^()]*\\))*)':'([\\s\\S]*?)')+R[i];   /* ayraç içindeki yer: iç ayraçlar dengeli */
+  return (o.r=new RegExp('^'+(b?'(?:([\\s\\S]*?) )?':'')+q+'$'));}
+var DL_TRX=/[çğıöşüÇĞİÖŞÜ]/;
+/* metinde Türkçe kaldı mı: Türkçe harf ya da sözlüğün Türkçe sözcük listesi (w) */
+function dlKac(s){return (s.match(DL_SOZ)||[]).filter(function(x){return DL_TRH.test(x);}).length;}
+var DL_TRH={test:function(s){if(DL_TRX.test(s))return true;if(!DL.w||!DL.w.size)return false;var L=s.match(DL_SOZ)||[];for(var i=0;i<L.length;i++)if(DL.w.has(L[i].toLowerCase()))return true;return false;}};
+function dlKalip(s,d,g0){                                             /* g0: yere " · " içeren parça düşen kalıbı da kabul et */
+  var nk=!g0&&s.indexOf(' · ')>0;
+  var C=DL.gev.slice(),g={};(s.match(DL_SOZ)||[]).forEach(function(w){if(g[w])return;g[w]=1;var l=DL.ix.get(w);if(l)C.push.apply(C,l);});
+  if(!C.length)return null;C.sort(function(a,b){return b.n-a.n;});var yedek=null;
+  for(var i=0;i<C.length;i++){var o=C[i];if(o.n>s.length+1)continue;var m=dlReg(o).exec(s);if(!m)continue;if(nk&&o.t.indexOf(' · ')<0&&m.some(function(x,j){return j>0&&x&&x.indexOf(' · ')>=0;}))continue;
+    var temiz=true,out=o.c.replace(/\{(\d+)\}/g,function(z,n){var v=m[+n];if(v==null)return '';if(!v||!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(v))return v;var q=d<3?dlMetin(v,d+1):v;if(DL_TRH.test(q))temiz=false;return q;});
+    out=out.replace(/^[ ·:：]+/,'');if(temiz)return out;if(yedek==null&&o.n>=6)yedek=out;}
+  return yedek;
+}
+function dlAlt(x,d,a,b){var r=dlMetin(x,d+1);return r===x?null:a+r+b;}
+/* "Destansı Parlak Koli Kesici" gibi sözlükteki öbeklerden kurulan ad: her parçası bulunuyorsa çevir */
+function dlObek(c){
+  var W=c.split(' ');if(W.length<2||W.length>7||!DL_TRH.test(c))return null;var O=[],i=0;
+  while(i<W.length){var n=Math.min(5,W.length-i),b=null;for(;n>0;n--){b=DL.s.get(W.slice(i,i+n).join(' '));if(b!=null)break;}if(b==null)return null;O.push(b);i+=n;}
+  return O.join(S.lang==='zh'?'':' ');
+}
+/* kişi ve mağaza adları sözlükteki bir sözcüğe benzese de çevrilmez */
+function dlAd(s){
+  var n=Date.now();if(!DL.ad||n-DL.adT>15000){DL.adT=n;var A=new Set(),e=function(x){x=String(x||'').trim();if(x.length>1){A.add(x);A.add(x.split(' ')[0]);}};
+    try{(S.stores||[]).forEach(function(x){e(x&&x.name||x);});Object.keys(typeof SHOPS==='object'&&SHOPS||{}).forEach(e);var m=S.mentor||{},L=Array.isArray(m.students)?m.students:[];L.concat(m.me||[],S.me||[]).forEach(function(x){if(!x)return;e(x.name);e(x.store);});e(S.name);}catch(x){}DL.ad=A;}
+  return DL.ad.has(s);
+}
+/* tam metin → simgesiz çekirdek → noktalamasız → kalıp → parçalar; bulunamazsa null */
+function dlBul(s,d,g0){
+  var M=DL.s,h=M.get(s);if(h!=null)return h;
+  var p=dlAyir(s),c=p[1];if(!c)return null;
+  if(c!==s){h=M.get(c);if(h!=null)return p[0]+h+p[2];}
+  var q=/^(.*?[A-Za-zÇĞİÖŞÜçğıöşü0-9)’”%])([:.…!?,;]+)$/.exec(c);if(q){h=M.get(q[1]);if(h!=null)return p[0]+h+(S.lang==='zh'?q[2].replace(/:/g,'：').replace(/\.$/,'。'):q[2])+p[2];}
+  h=dlKalip(c,d,g0);if(h!=null&&!DL_TRH.test(h))return p[0]+h+p[2];
+  /* "+ Yeni yıl", "1. Veri sorumlusu", "(tahmini)", "Hazırlık 26 Eyl", "39 sipariş kaydı" */
+  var y=null,m;if(d<4){
+    if((m=/^([+−–-] ?|\d+[.)] )(\S[\s\S]*)$/.exec(c)))y=dlAlt(m[2],d,m[1],'');
+    if(y==null&&(m=/^([(“"‘])([^()“”"‘]+)([)”"’])$/.exec(c)))y=dlAlt(m[2],d,m[1],m[3]);
+    if(y==null&&(m=/^([^\d(]+?) ([+−–(-]?[\d$₺€%][\s\S]*)$/.exec(c))&&M.has(m[1]))y=M.get(m[1])+' '+dlMetin(m[2],d+1);
+    if(y==null&&(m=/^([+−–-]?[$₺€%]?\d[\d.,:%₺$€]*) ([^\d][\s\S]*)$/.exec(c))&&!DL_AYM[m[2]]&&M.has(m[2]))y=m[1]+' '+M.get(m[2]);}
+  if(y==null&&h==null&&d<2)y=dlObek(c);
+  if(y!=null)return p[0]+y+p[2];
+  return h==null?null:p[0]+h+p[2];
+}
+/* sözlükte sayılı adlar çoğul: "1 orders" → "1 order" */
+function dlTekil(s){return s.replace(/(^|[\s(·+~/])1 ((?:[a-z-]+ )?)(people|[a-z]{2,}[^s\W\d]s)(?![\w’'-])( (?:are|were|have|need|do|wait|remain|go)\b)?/g,function(z,a,b,c,f){f=f?' '+({are:'is',were:'was',have:'has',need:'needs','do':'does',wait:'waits',remain:'remains',go:'goes'})[f.slice(1)]:'';if(c==='people')return a+'1 '+b+'person'+f;if(/^(always|plus|status|across|perhaps|this|was|has|does|less)$/.test(c)||/^(of|in|at|on|to|and) /.test(b))return z;return a+'1 '+b+(/ies$/.test(c)&&c.length>4?c.slice(0,-3)+'y':/(ss|x|ch|sh)es$/.test(c)?c.slice(0,-2):c.slice(0,-1))+f;});}
+function dlMetin(s,d){
+  d=d||0;if(!DL.s)return s;var ck=s;if(DL.h.has(ck))return DL.h.get(ck);
+  var v=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),t=v[2].replace(/\s+/g,' '),r=null;
+  if(t&&DL_HRF.test(t)){
+    r=dlBul(t,d);
+    if(r==null&&/\n/.test(v[2])){var ç=v[2].split('\n'),y=ç.map(function(x){return dlMetin(x,d+1);});if(y.join()!==ç.join())r=y.join('\n');}
+    if(r==null||DL_TRH.test(r))[' · ',' · ',' | ',' — ',' › ',', '].some(function(a){
+      if(t.indexOf(a)<0)return false;var L=t.split(a),n=0,Y=L.map(function(x){var q=d<3?dlMetin(x,d+1):x;if(q!==x)n++;return q;});if(!n||(a===', '&&n<L.length&&!/\d/.test(t)))return false;
+      var b=Y.join(a);if(r==null||!DL_TRH.test(b)){r=b;return true;}if(dlKac(b)<dlKac(r))r=b;return false;});
+    if((r==null||DL_TRH.test(r))&&t.indexOf(' · ')>0){var g=dlBul(t,d,1);if(g!=null&&(r==null||!DL_TRH.test(g)))r=g;}
+    if(r==null&&d<2&&/[.!?:] \S/.test(t)){var P=t.split(/(?<=[.!?:…]) /),n2=0,Y2=P.map(function(x){var q=dlMetin(x,d+1);if(q!==x)n2++;return q;});if(P.length>1&&n2)r=Y2.join(' ');}
+    r=r==null?dlTarih(t):dlTarih(r);if(r===t)r=null;else if(d===0&&S.lang==='en')r=dlTekil(r);
+  }
+  r=r==null?s:v[1]+r+v[3];if(DL.h.size>20000)DL.h.clear();DL.h.set(ck,r);return r;
+}
+agTr=function(s){if(dlAd(s))return null;var i=S.lang==='zh'?2:1,h=AGM[s];if(Array.isArray(h))return h[i];
+  if(s.length<400){var ck=i+s;if(AGH[ck]===undefined){var o=null;for(var j=0;j<AGK.length;j++){var k=AGK[j],m=k[0].exec(s);if(!m)continue;
+    o=typeof k[i]==='function'?k[i].apply(null,m):k[i].replace(/\$(\d)/g,function(z,n){var v=m[+n]==null?'':m[+n];return k[3]?(AGM[v]?AGM[v][i]:dlMetin(v,1)):dlTarih(v);});break;}AGH[ck]=o;}
+    if(AGH[ck]!=null)return AGH[ck];}
+  if(!DL.s)return null;var r=dlMetin(s,0);return r===s?null:r;};
+
+/* ---------- sayfa taraması: asıl Türkçe metin düğümde saklanır, dil değişince oradan çevrilir ---------- */
+DL_AT=['title','placeholder','aria-label','alt','label'];
+/* takvimde "14" ile "Ara" ayrı düğümlerde durur: yanında sayı olan yalnız ay adı aydır, "ara" (arama) değil */
+function dlAyi(n,t){var m=DL_AYM[t],e=n.parentNode;if(!m||!e||/^(BUTTON|A|OPTION|LABEL)$/.test(e.nodeName))return null;
+  for(var i=0;i<2&&e&&e.nodeType===1;i++,e=e.parentNode){var x=e.textContent;if(x.length<=26&&/\d/.test(x))return S.lang==='zh'?m[3]+'月':m[2];}return null;}
+function dlDugum(n){
+  var v=n.nodeValue;if(n.__o!=null&&v===n.__c)v=n.__o;if(!DL_HRF.test(v))return;
+  var t=v.trim(),r=dlAyi(n,t)||agTr(t);if(r==null||r===t){if(n.__o!=null&&n.nodeValue!==v){n.nodeValue=v;}n.__o=null;return;}
+  var y=v.replace(t,function(){return r;});n.__o=v;n.__c=y;if(n.nodeValue!==y)n.nodeValue=y;
+}
+function dlOz(n,ad){
+  var a=n.getAttribute(ad);if(!a)return;var h=n.__a||(n.__a={}),e=h[ad],v=e&&a===e[1]?e[0]:a;if(!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(v))return;
+  var r=agTr(v.trim());if(r==null)return;h[ad]=[v,r];if(a!==r)n.setAttribute(ad,r);
+}
+agCevir=function(n){
+  if(!n)return;if(n.nodeType===3){var u=n.parentNode;if(u&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(u.nodeName))return;dlDugum(n);return;}
+  if(n.nodeType!==1||/^(SCRIPT|STYLE|IFRAME|CANVAS)$/.test(n.tagName)||n.hasAttribute('data-dl0')||dlKisi(n))return;
+  if(n.tagName==='OPTION'&&!n.hasAttribute('value'))n.setAttribute('value',n.textContent.trim());        /* değeri yazısından gelen seçenek: çeviri kaydı bozmasın */
+  for(var j=0;j<DL_AT.length;j++)dlOz(n,DL_AT[j]);
+  if(n.tagName==='TEXTAREA')return;
+  for(var c=n.firstChild;c;c=c.nextSibling)agCevir(c);
+};
+/* kişilerin yazdığı metin (sohbet balonu, ajana not ve cevabı) çevrilmez */
+function dlKisi(e){var c=e.classList;return !!c&&(c.contains('bub')||c.contains('rep'));}
+function dlYasak(n){for(var e=n&&(n.nodeType===1?n:n.parentNode);e&&e.nodeType===1;e=e.parentNode)if(e.hasAttribute('data-dl0')||dlKisi(e))return true;return false;}
+/* Türkçeye dönünce saklanan asıl metinleri geri koy */
+function dlGeri(){
+  var w=document.createTreeWalker(document.body,5),n;while((n=w.nextNode())){
+    if(n.nodeType===3){if(n.__o!=null){if(n.nodeValue===n.__c)n.nodeValue=n.__o;n.__o=null;}}
+    else if(n.__a){Object.keys(n.__a).forEach(function(k){if(n.getAttribute(k)===n.__a[k][1])n.setAttribute(k,n.__a[k][0]);});n.__a=null;}}
+}
+dlYukle=function(){
+  var L=S.lang;if(!L||L==='tr')return Promise.resolve(0);if(DL.lang===L&&DL.p)return DL.p;
+  DL.lang=L;DL.s=null;DL.h=new Map();AGH={};
+  DL.p=fetch('dil-'+(L==='zh'?'zh':'en')+'.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(J){if(!J||S.lang!==L){if(!J)DL.p=null;return 0;}var n=dlSozluk(J);AGH={};dlTara();return n;}).catch(function(){DL.p=null;return 0;});
+  return DL.p;
+};
+dlKur=function(){
+  if(!dlAcik()){if(S._agOb){S._agOb.disconnect();S._agOb=null;try{dlGeri();}catch(e){}}return;}
+  dlTara();dlYukle();if(S._agOb)return;
+  S._agOb=new MutationObserver(function(L){if(!dlAcik())return;try{L.forEach(function(m){
+    if(m.type==='attributes'){if(m.target.nodeType===1&&!dlYasak(m.target))dlOz(m.target,m.attributeName);return;}
+    if(m.type==='characterData'){if(m.target.nodeValue!==m.target.__c&&!dlYasak(m.target))agCevir(m.target);return;}
+    if(dlYasak(m.target))return;m.addedNodes.forEach(function(n){if(n.isConnected)agCevir(n);});});}catch(e){}});
+  S._agOb.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:DL_AT});
+};
+/* tarayıcının kendi soru pencereleri */
+['confirm','alert','prompt'].forEach(function(k){var e=window[k];if(typeof e!=='function')return;window[k]=function(m){var a=[].slice.call(arguments);try{if(dlAcik()&&typeof m==='string')a[0]=dlMetin(m,0);}catch(x){}return e.apply(window,a);};});
+try{dlKur();}catch(e){}
+var __v123PP=palPages;palPages=function(){var r=__v123PP.apply(this,arguments);try{[['tr','Türkçe','turkce turkish dil'],['en','English','ingilizce english language dil'],['zh','中文','cince chinese language dil']].forEach(function(x){if(S.lang!==x[0])r.push({k:'page',ic:ic('sliders'),label:'Dil: '+x[1],kw:'dil language '+x[2],run:function(){setLang(x[0]);}});});}catch(e){}return r;};
+try{OH_NEWS.push([123,'🌐','Order Hub artık üç dilde','Bütün menüler, sayfalar, düğmeler ve uyarılar Türkçe, İngilizce ve Çince. Dili Ayarlar › Görünüm bölümünden seçersin; seçim bu tarayıcıda kalır. Ürün adları, müşteri bilgileri ve mesajlar olduğu gibi kalır.','settings','']);}catch(e){}
 </script>
 </body>
 </html>
