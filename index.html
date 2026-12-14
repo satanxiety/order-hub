@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-NCtKn0WOXm6INOsP1C/JV2J66FfrllpJGRl6uaRoFCU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-wgXNj9l+Tw3JhpBB4o+hdmglugh+0Lh6wdY7IwEVIKY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:120,oto:1});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:121,oto:1});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -22590,7 +22590,7 @@ function seSkHTML(r){
   return '<ul class="sht-sk" aria-label="Tedarikçinin alacağı seçenekler">'+r.sk.slice(0,12).map(function(x){
     if(!x.p)return '<li class="no"><span>⚠ <b>SKU eşleşmesi yok</b>'+(x.e?': '+esc(x.e):'')+'</span>'+(can&&x.l?'<button class="sm" data-a="seopen" data-lid="'+esc(x.l)+'">SKU gir</button>':'')+'</li>';
     return x.p.map(function(p){return '<li>'+(p.g?'<img src="'+esc(seThumb(p.g))+'" alt="" loading="lazy" decoding="async">':'<span class="ph">'+ic('box')+'</span>')+'<div class="x"><div class="k"><span>SKU</span><code data-copy="'+esc(p.k)+'" title="SKU · kopyala">'+esc(p.k)+'</code><b>×'+esc(p.q||1)+'</b></div><b>'+esc([p.c,p.s].filter(Boolean).join(' / ')||'Tek seçenek')+'</b>'+(p.n?'<span>'+esc(p.n)+'</span>':'')
-      +'<span class="k">'+(x.e?'<span class="hint">Etsy: '+esc(x.e)+'</span>':'')+(su(p.u)!=='#'?'<a class="trk" href="'+su(p.u)+'" target="_blank" rel="noopener">ürün sayfası ↗</a>':'')+'</span></div></li>';}).join('');}).join('')+'</ul>';
+      +'<span class="k">'+(x.e?'<span class="hint">Etsy: '+esc(x.e)+'</span>':'')+(su(p.u)!=='#'?'<a class="trk" href="'+su(p.u)+'" target="_blank" rel="noopener">ürün sayfası ↗</a>':'')+'</span>'+seAltHTML(p)+'</div></li>';}).join('');}).join('')+'</ul>';
 }
 /* SKU bölümü tamsa eski "Shopify'daki satırlar" listesi gizlenir (aynı bilgiyi eski adlarla tekrar ediyordu); değişiklik kutusu kalır */
 var __seLn=shtLinesHTML;shtLinesHTML=function(r){
@@ -22619,6 +22619,286 @@ function seSup(v,tx){
     if(/核对|按图|第\s*\d|下单|备注|身高|体重|建议|左右|以内|斤|不要|≈|order|check/i.test(p))return false;
     return (p.match(/[㐀-鿿]+/g)||[]).some(function(h){return /款|领|袜|帽|套|裤|裙|版|绒|长|短|厚|薄/.test(h)&&String(v).indexOf(h)<0;});});
 }
+/* ================= v121 (14.12.2026): 👥 Ortak ekip hesabı · üç dilli katman (TR / EN / 中文) · yedek üreticiler takip kartında =================
+   Kullanıcı (14.12): Shopify siparişlerini hazırlayan ajanın çalışanları için toplu bir kullanıcı olsun; birden çok kişi aynı anda girebilsin,
+   ajanın gördüğünü görsün, giriş kendiliğinden Çince olsun. Ayrıca: "bütün Order Hub'ın bütün menüleri tr/en/ch olmalı".
+   - Sunucu ek v25: agentEkip. Ekip hesabı ajan oturumuna çevrilir; load yanıtında { ekip: true, dil: 'zh' } gelir.
+   - Dil tarayıcı başına bir kez ayarlanır; kişi sonradan dili değiştirirse o kalır. Aynı tarayıcıda başka hesap açılırsa eski dil geri gelir.
+   - Dil katmanı: eski sayfaların çoğu yalnız Türkçe yazılmıştı. Dil Türkçe değilse ekrandaki bilinen Türkçe metinler (sözlük ve kalıplar)
+     İngilizceye ya da Çinceye çevrilir. Ajan sayfalarının sözlüğü bu blokta; sitenin kalanı için dil.json (varsa) istenince okunur.
+     Ürün adı, SKU, adres gibi veriler sözlükte olmadığından değişmez. Yeni sayfa yazan: metnini sözlüğe üç dilde ekle. */
+(function(){var st=document.createElement('style');st.textContent=`
+.sht-alt{margin-top:6px;padding:8px 10px;border-radius:var(--r-s);border:1px dashed var(--line);background:var(--surface);display:grid;gap:6px}
+.sht-alt>b{font-size:var(--f-s)}
+.sht-alt .k>span:first-child{font-weight:700;color:var(--ink)}
+.ek-b{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.ek-b .pt-form{margin-top:8px}
+.ek-msg{white-space:pre-wrap;padding:12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface-2);font-size:var(--f-s);line-height:1.6;overflow-wrap:anywhere;margin:8px 0}
+@media (max-width:760px){.sht-alt .trk{min-height:44px;display:inline-flex;align-items:center}.ek-b button,.ek-b select,.ek-b input{min-height:44px}}
+`;document.head.appendChild(st);})();
+
+/* ---------- yedek üreticiler (takip kartı) ---------- */
+function seAltHTML(p){
+  var A=(p&&Array.isArray(p.a)?p.a:[]).slice(0,3);if(!A.length)return '';
+  return '<div class="sht-alt"><b>Stok yoksa sormadan, sırayla bunlardan al:</b>'+A.map(function(a,i){
+    return '<div class="k"><span>Yedek '+(i+1)+'</span><code data-copy="'+esc(a.k)+'" title="SKU · kopyala">'+esc(a.k)+'</code><span>'+esc([a.c,a.s].filter(Boolean).join(' / '))+'</span>'+(su(a.u)!=='#'?'<a class="trk" href="'+su(a.u)+'" target="_blank" rel="noopener">ürün sayfası ↗</a>':'')+'</div>';}).join('')+'</div>';
+}
+
+/* ---------- ekip hesabının dili ---------- */
+function agDil(d){
+  if(!d||S._pv)return;var m=store.get('oh_dil_o');
+  if(d.role==='agent'&&d.ekip===true&&T[d.dil]){
+    if(m)return;
+    store.set('oh_dil_o',(store.get('oh_lang')||'-')+'>'+d.dil);
+    if(S.lang!==d.dil){S.lang=d.dil;applyLang();S._shell=null;}
+    store.set('oh_lang',d.dil);
+  }else if(m){
+    var p=String(m).split('>');store.del('oh_dil_o');
+    if(store.get('oh_lang')===p[1]&&p[0]!==p[1]){
+      if(T[p[0]]){store.set('oh_lang',p[0]);S.lang=p[0];}
+      else{store.del('oh_lang');var n=(navigator.language||'').toLowerCase();S.lang=n.indexOf('zh')===0?'zh':n.indexOf('tr')===0?'tr':'en';}
+      applyLang();S._shell=null;
+    }
+  }
+}
+
+/* ---------- dil katmanı: [Türkçe, İngilizce, Çince] ---------- */
+var AGS=[
+['📦 Shopify sipariş takibi','📦 Shopify order tracking','📦 Shopify 订单跟踪'],
+['Sana atanan, Shopify’a açılmış siparişler: Etsy ve Shopify numarası, ürün, aşama, kargo takip numarası. Etsy’de iptal edilen ya da sonradan değişen sipariş kırmızı kutuyla işaretlenir.','Orders assigned to you and opened in Shopify: Etsy and Shopify number, product, stage, tracking number. An order that was cancelled on Etsy or changed later is marked with a red box.','分配给你们、已在 Shopify 建立的订单：Etsy 和 Shopify 订单号、产品、进度、快递单号。Etsy 已取消或后来有改动的订单会用红框标出。'],
+['Shopify okunuyor…','Reading Shopify…','正在读取 Shopify…'],
+['↻ Shopify’dan yenile','↻ Refresh from Shopify','↻ 从 Shopify 刷新'],
+['Shopify takibi okunamadı','Could not read the order list','订单列表读取失败'],
+['Sunucu yanıt vermedi; biraz sonra yeniden dene.','The server did not answer; try again shortly.','服务器没有响应，请稍后再试。'],
+['Yeniden dene','Try again','重试'],
+['Sana atanmış Shopify siparişi yok','No Shopify orders assigned to you','目前没有分配给你们的 Shopify 订单'],
+['Mağaza sahibi yeni sipariş gönderdikçe burada görünür.','New orders appear here when the shop owner sends them.','店主发来新订单后会显示在这里。'],
+['Ara: Etsy no, Shopify no, takip no, SKU, ürün','Search: Etsy no, Shopify no, tracking no, SKU, product','搜索：Etsy 单号、Shopify 单号、快递单号、SKU、产品'],
+['Siparişlerde ara','Search orders','搜索订单'],
+['Mağaza seç','Choose shop','选择店铺'],
+['Bütün mağazalar','All shops','全部店铺'],
+['Aktif','Active','进行中'],
+['Sırada','Queued','排队中'],
+['Hazırlanıyor','Preparing','备货中'],
+['Kargoda','Shipped','已发货'],
+['Teslim edildi','Delivered','已签收'],
+['Uyarı','Warnings','提醒'],
+['Hepsi','All','全部'],
+['Aşamaya göre süz','Filter by stage','按进度筛选'],
+['gönderilemedi','not sent','发送失败'],
+['sırada','queued','排队中'],
+['Shopify’da iptal','cancelled in Shopify','Shopify 已取消'],
+['Shopify’da bulunamadı','not found in Shopify','Shopify 中找不到'],
+['teslim edildi','delivered','已签收'],
+['yolda','in transit','运输中'],
+['kısmen kargoda','partly shipped','部分发货'],
+['kargoya verildi','shipped','已发货'],
+['Shopify’da bekletiliyor','on hold in Shopify','Shopify 中暂停'],
+['hazırlanıyor','preparing','备货中'],
+['Shopify’da · durumu okunuyor','in Shopify · reading status','已在 Shopify · 正在读取状态'],
+['Shopify’da','In Shopify','已到 Shopify'],
+['Kargoya verildi','Shipped','已发货'],
+['Kargo','Shipped','发货'],
+['Yolda','In transit','运输中'],
+['Teslim','Delivered','签收'],
+['Shopify sipariş no','Shopify order no','Shopify 订单号'],
+['Shopify’da aç','Open in Shopify','在 Shopify 打开'],
+['Shopify’da henüz yok','Not in Shopify yet','还没到 Shopify'],
+['Etsy sipariş no · kopyala','Etsy order no · copy','Etsy 订单号 · 点击复制'],
+['Takip no · kopyala','Tracking no · copy','快递单号 · 点击复制'],
+['SKU · kopyala','SKU · copy','SKU · 点击复制'],
+['Takip no','Tracking no','快递单号'],
+['kargo sayfası ↗','carrier page ↗','快递网页 ↗'],
+['Kargoya verildi; takip no henüz yazılmamış','Shipped; tracking number not entered yet','已发货，还没有填写快递单号'],
+['Etsy’de takip no var ✓','Tracking no is on Etsy ✓','Etsy 已有快递单号 ✓'],
+['Etsy’ye henüz girilmedi','Not entered on Etsy yet','还没有录入 Etsy'],
+['Siparişi aç','Open order','打开订单'],
+['Shopify’daki sipariş satırları','Order lines in Shopify','Shopify 订单明细'],
+['Tedarikçinin alacağı seçenekler','Options to buy','需要购买的规格'],
+['Tek seçenek','Only option','唯一规格'],
+['ürün sayfası ↗','product page ↗','产品页面 ↗'],
+['SKU eşleşmesi yok','No SKU match yet','还没有匹配 SKU'],
+['Stok yoksa sormadan, sırayla bunlardan al:','Out of stock? Buy from these in order, no need to ask us:','主供应商没货时，不用问我们，按顺序买备用：'],
+['Şimdi yapılacaklar:','To do now:','现在要处理：'],
+['siparişte değişiklik ya da iptal','orders changed or cancelled','个订单有改动或取消'],
+['sipariş gönderilemedi ya da sırada','orders not sent or queued','个订单发送失败或排队中'],
+['siparişin son gönderim günü geldi','orders are at their ship-by date','个订单已到最晚发货日'],
+['takip no Etsy’ye girilecek','tracking numbers to enter on Etsy','个快递单号要录入 Etsy'],
+['✓ Senden beklenen bir şey yok.','✓ Nothing to do right now.','✓ 目前没有需要处理的事。'],
+['Sunucu Shopify’ı 5 dakikada bir okuyor, değişiklikleri 10 dakikada bir denetliyor.','The server reads Shopify every 5 minutes and checks changes every 10 minutes.','系统每 5 分钟读取一次 Shopify，每 10 分钟检查一次改动。'],
+['Süzgeci kaldır','Clear filter','取消筛选'],
+['Tedarikçi bu siparişleri henüz kargoya vermedi; geç gönderim Etsy puanını düşürür, tedarikçiye sor.','These orders are not shipped yet; late shipping lowers the Etsy score.','这些订单还没有发货；晚发货会影响 Etsy 评分。'],
+['Aramaya uyan sipariş yok','No matching orders','没有找到订单'],
+['Bu listede sipariş yok','No orders in this list','这个列表没有订单'],
+['Bu aşamada sipariş yok','No orders at this stage','这个阶段没有订单'],
+['Etsy no, Shopify no, takip no, SKU ya da ürün adıyla ara.','Search by Etsy no, Shopify no, tracking no, SKU or product name.','可按 Etsy 单号、Shopify 单号、快递单号、SKU 或产品名搜索。'],
+['Üstteki kutulardan başka bir aşama seç.','Choose another stage above.','请在上方选择其他阶段。'],
+['⚠ Kargoya verildikten sonra değişti','⚠ Changed after shipping','⚠ 发货后有改动'],
+['⚠ Etsy’de iptal edildi','⚠ Cancelled on Etsy','⚠ Etsy 已取消'],
+['⚠ Gönderildikten sonra değişti','⚠ Changed after it was sent','⚠ 发送后有改动'],
+['Bu sipariş Etsy’de iptal edildi ama kargoya verilmiş görünüyor.','This order was cancelled on Etsy but looks already shipped.','这个订单在 Etsy 已取消，但显示已经发货。'],
+['Bu sipariş Etsy’de iptal edildi: hazırlama, kargoya verme.','This order was cancelled on Etsy: do not prepare or ship it.','这个订单在 Etsy 已取消：不要备货，不要发货。'],
+['Alıcının adresi değişti; Shopify’daki adres henüz eski.','The buyer’s address changed; the address in Shopify is still the old one.','买家地址已更改，Shopify 里还是旧地址。'],
+['Müşterinin bedeni, rengi ya da adedi değişti; Shopify’daki satır eski.','The size, colour or quantity changed; the line in Shopify is the old one.','尺码、颜色或数量已更改，Shopify 里还是旧的。'],
+['Ürünün tedarik linki değişti; Shopify siparişinde eski link var.','The product link changed; Shopify still shows the old link.','产品链接已更改，Shopify 里还是旧链接。'],
+['Kişiselleştirme metni değişti; Shopify’da eski metin var.','The personalisation text changed; Shopify still shows the old text.','定制文字已更改，Shopify 里还是旧文字。'],
+['Mağaza sahibine hemen haber ver.','Tell the shop owner right away.','请马上通知店主。'],
+['Mağaza sahibi Shopify’daki siparişi iptal edecek.','The shop owner will cancel the order in Shopify.','店主会在 Shopify 取消这个订单。'],
+['Bu siparişi hazırlamadan önce bekle:','Wait before preparing this order:','请先不要备货：'],
+['mağaza sahibi Shopify’daki siparişi düzeltecek. Düzeltince bu kutu kalkar.','the shop owner will correct the order in Shopify. This box disappears when it is fixed.','店主会在 Shopify 修改订单，改好后这个提示会消失。'],
+['Bu sipariş Shopify’da bulunamadı (silinmiş olabilir): tedarikçi göremez','This order was not found in Shopify (it may have been deleted)','Shopify 中找不到这个订单（可能已删除）'],
+['Shopify’da iptal edilmiş ama Etsy siparişi açık: tedarikçi bu siparişi hazırlamaz','Cancelled in Shopify but still open on Etsy','Shopify 已取消，但 Etsy 订单还在'],
+['Etsy’de iptal edildi ama Shopify’da hâlâ açık: tedarikçiye haber ver','Cancelled on Etsy but still open in Shopify: do not prepare or ship it','Etsy 已取消但 Shopify 还开着：不要备货，不要发货'],
+['Shopify siparişinin etiketi bu siparişle eşleşmiyor (yanlış siparişe bağlı olabilir)','The tag of the Shopify order does not match this order','Shopify 订单标签与此订单不一致'],
+['Sunucu şu an Shopify’ı okuyor; liste birazdan güncellenir','The server is reading Shopify; the list will update shortly','系统正在读取 Shopify，列表马上更新'],
+['⚠ Kontrol:','⚠ Check:','⚠ 检查：'],
+['✓ Kontrol:','✓ Check:','✓ 检查：'],
+['⏳ Kontrol:','⏳ Check:','⏳ 检查：'],
+['Hub','Hub','系统'],
+['Yükleniyor…','Loading…','加载中…'],
+['Kapat','Close','关闭'],
+['Tamam','OK','好'],
+['Vazgeç','Cancel','取消']
+];
+/* kalıplar: $1 $2 … aynen kalır; sondaki 1: yakalanan parça da sözlükte aranır */
+var AGK=[
+[/^Yedek (\d+)$/,'ALT $1','备用 $1 (ALT $1)'],
+[/^Order Hub · sürüm (.+)$/,'Order Hub · version $1','Order Hub · 版本 $1'],
+[/^İlerleme: (.+)$/,'Progress: $1','进度：$1',1],
+[/^(.+)’de gönderildi$/,'sent $1','$1 已发送'],
+[/^(.+)’de fark edildi$/,'noticed $1','$1 发现'],
+[/^tahmini teslim (.+)$/,'estimated delivery $1','预计送达 $1'],
+[/^Bütün mağazalar \((\d+)\)$/,'All shops ($1)','全部店铺 ($1)'],
+[/^\+(\d+) satır daha$/,'+$1 more lines','还有 $1 行'],
+[/^Daha fazla göster \((\d+)\)$/,'Show more ($1)','显示更多 ($1)'],
+[/^Değişiklik ya da iptal \((\d+)\)$/,'Changed or cancelled ($1)','改动或取消 ($1)'],
+[/^Son gönderim günü gelenler \((\d+)\)$/,'At ship-by date ($1)','到最晚发货日 ($1)'],
+[/^Etsy’ye girilecek takip no \((\d+)\)$/,'Tracking numbers for Etsy ($1)','要录入 Etsy 的单号 ($1)'],
+[/^⚠ Son gönderim günü (\d+) gün geçti, hâlâ kargoya verilmedi$/,'⚠ Ship-by date passed $1 days ago, still not shipped','⚠ 已超过最晚发货日 $1 天，还没有发货'],
+[/^⚠ Son gönderim günü bugün, hâlâ kargoya verilmedi$/,'⚠ Ship-by date is today, still not shipped','⚠ 今天是最晚发货日，还没有发货'],
+[/^⚠ Son gönderim günü yarın, hâlâ kargoya verilmedi$/,'⚠ Ship-by date is tomorrow, still not shipped','⚠ 明天是最晚发货日，还没有发货'],
+[/^⚠ (\d+) gündür Shopify’da, hâlâ kargoya verilmedi$/,'⚠ In Shopify for $1 days, still not shipped','⚠ 到 Shopify 已 $1 天，还没有发货'],
+[/^⚠ Order Hub’daki takip no \((.+)\) Shopify’dakinden \((.+)\) farklı$/,'⚠ Tracking no in Order Hub ($1) differs from Shopify ($2)','⚠ Order Hub 的单号 ($1) 与 Shopify ($2) 不一致'],
+[/^⚠ (Bu sipariş Shopify’da bulunamadı.+|Shopify’da iptal edilmiş ama.+|Etsy’de iptal edildi ama Shopify’da.+|Shopify siparişinin etiketi.+)$/,'⚠ $1','⚠ $1',1],
+[/^Order Hub’ın gönderdiği (\d+) siparişin (\d+) tanesi Shopify’da doğrulandı( ·)?$/,'$2 of $1 orders confirmed in Shopify$3','已发送 $1 个订单，其中 $2 个已在 Shopify 确认$3'],
+[/^(\d+) tanesi bulunamadı$/,'$1 not found','$1 个找不到'],
+[/^· (\d+) tanesi henüz okunmadı$/,'· $1 not read yet','· $1 个还没读取'],
+[/^Son (?:okuma|denetim) (.+?) · sunucu 5 dakikada bir değişenlere, 30 dakikada bir hepsine bakar$/,'Last check $1 · changes every 5 minutes, everything every 30 minutes','上次检查 $1 · 每 5 分钟检查改动，每 30 分钟检查全部'],
+[/^⚠ Son yenileme başarısız \((.*)\); eski liste gösteriliyor\.$/,'⚠ Last refresh failed ($1); showing the previous list.','⚠ 刷新失败（$1），显示的是之前的列表。'],
+[/^(?:📦 |✓ |⚠ )?Az önce yenilendi; (\d+) sn sonra yeniden okunabilir$/,'Just refreshed; you can refresh again in $1 s','刚刚刷新过，$1 秒后可以再刷新'],
+[/^(?:📦 |✓ |⚠ )?Shopify okunamadı: (.+)$/,'Could not read Shopify: $1','Shopify 读取失败：$1'],
+[/^(📦 |✓ |⚠ |)Shopify’dan (\d+) sipariş okundu(.*)$/,function(m,p,n,r){return p+n+' orders read from Shopify'+agParca(r,1);},function(m,p,n,r){return p+'已从 Shopify 读取 '+n+' 个订单'+agParca(r,2);}]
+];
+function agParca(s,i){
+  var K=[[/^(\d+) siparişte değişiklik$/,' changed',' 个有变化'],[/^(\d+) yeni takip no siparişe yazıldı$/,' new tracking numbers',' 个新快递单号'],[/^(\d+) sipariş bir sonraki turda$/,' in the next round',' 个下次读取'],[/^⚠ (\d+) siparişte yeni değişiklik$/,' newly changed orders',' 个订单有新改动']];
+  return String(s||'').split(' · ').map(function(x){x=x.trim();if(!x)return '';for(var j=0;j<K.length;j++){var m=K[j][0].exec(x);if(m)return ' · '+m[1]+K[j][i];}return ' · '+x;}).join('');
+}
+var AGM={};AGS.forEach(function(x){AGM[x[0]]=x;});
+/* dil.json: { v, s: { 'Türkçe': ['English','中文'] }, k: [['kalıp gövdesi','English $1','中文 $1']] } */
+function dlEkle(J){
+  if(!J||typeof J!=='object')return 0;var n=0;
+  Object.keys(J.s||{}).forEach(function(k){var v=J.s[k];if(!AGM[k]&&Array.isArray(v)&&v[0]&&v[1]){AGM[k]=[k,v[0],v[1]];n++;}});
+  (J.k||[]).forEach(function(k){try{AGK.push([new RegExp('^(?:'+k[0]+')$'),k[1],k[2],k[3]||0]);n++;}catch(e){}});
+  return n;
+}
+function dlYukle(){
+  if(S._dlP||!S.lang||S.lang==='tr')return S._dlP||Promise.resolve(0);
+  S._dlP=fetch('dil.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(J){var n=dlEkle(J);AGH={};if(n)dlTara();return n;}).catch(function(){S._dlP=null;return 0;});
+  return S._dlP;
+}
+var AGH={};                                                                          /* kalıp sonuçları önbelleği (aynı metin yeniden taranmasın) */
+function agTr(s){
+  var i=S.lang==='zh'?2:1,h=AGM[s];if(h)return h[i];if(s.length>400)return null;
+  var ck=i+s;if(AGH[ck]!==undefined)return AGH[ck];var out=null;
+  for(var j=0;j<AGK.length;j++){var k=AGK[j],m=k[0].exec(s);if(!m)continue;
+    out=typeof k[i]==='function'?k[i].apply(null,m):k[i].replace(/\$(\d)/g,function(z,n){var v=m[+n]==null?'':m[+n];return k[3]&&AGM[v]?AGM[v][i]:v;});break;}
+  AGH[ck]=out;return out;
+}
+function dlAcik(){return !!S.lang&&S.lang!=='tr';}
+var DL_AT=['title','placeholder','aria-label'];
+function agCevir(n){
+  if(!n)return;
+  if(n.nodeType===3){var v=n.nodeValue,t=v.trim();if(!t||!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(t))return;var r=agTr(t);if(r!=null&&r!==t)n.nodeValue=v.replace(t,function(){return r;});return;}
+  if(n.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA|SVG|svg)$/.test(n.tagName)||n.hasAttribute('data-dl0'))return;
+  for(var j=0;j<DL_AT.length;j++){var a=n.getAttribute(DL_AT[j]);if(a){var q=agTr(a.trim());if(q!=null&&q!==a)n.setAttribute(DL_AT[j],q);}}
+  for(var c=n.firstChild;c;c=c.nextSibling)agCevir(c);
+}
+function dlTara(){if(!dlAcik())return;try{agCevir(document.body);}catch(e){}}
+function dlKur(){
+  if(!dlAcik())return;dlTara();dlYukle();
+  if(S._agOb)return;
+  S._agOb=new MutationObserver(function(L){if(!dlAcik())return;try{L.forEach(function(m){
+    if(m.type==='characterData')agCevir(m.target);
+    else if(m.type==='attributes'){var a=m.target.getAttribute(m.attributeName),r=a?agTr(a.trim()):null;if(r!=null&&r!==a)m.target.setAttribute(m.attributeName,r);}
+    else m.addedNodes.forEach(agCevir);});}catch(e){}});
+  S._agOb.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:DL_AT});
+}
+var __v121AL=applyLoad;
+applyLoad=function(d){
+  try{agDil(d);}catch(e){}
+  var r=__v121AL.apply(this,arguments);
+  try{S.ekipHesap=!!(d&&d.role==='agent'&&d.ekip===true);dlKur();}catch(e){}
+  return r;
+};
+var __v121SL=setLang;setLang=function(){var r=__v121SL.apply(this,arguments);try{dlKur();}catch(e){}return r;};
+/* davet bağlantısı: …/order-hub/#zh giriş sayfasını Çince açar */
+(function(){try{
+  var h=/^#(zh|en|tr)$/.exec(location.hash||'');
+  if(h&&T[h[1]]){store.set('oh_lang',h[1]);S.lang=h[1];applyLang();S._shell=null;history.replaceState(null,'',location.pathname+location.search);if(S.role)render();else if(document.getElementById('lgf'))loginView();}
+  dlKur();
+}catch(e){}})();
+/* ekip hesabında telefon bildirimi ayarı yoktur (asıl ajanın adresi değişmesin) */
+var __v121NS=AFTER.settings;AFTER.settings=function(){if(S.ekipHesap){var w=document.getElementById('nsetw'),c=w&&w.closest('.card');if(c)c.remove();return;}return __v121NS?__v121NS.apply(this,arguments):undefined;};
+
+/* ---------- yönetici: 👥 ortak ekip hesabı (Ayarlar › Tedarik ajanları) ---------- */
+var EKIP={D:null};
+function ekipAd(u){return (agList().filter(function(a){return a.id===u;})[0]||{}).name||'?';}
+function ekipLink(){return 'https://satanxiety.github.io/order-hub/#zh';}
+function ekipHTML(){
+  var D=EKIP.D,L=D.ekip||[],A=agList().filter(function(a){return !a.off;}),as=D.asil||'',ad=ekipAd(as);
+  var h='<h3>👥 Ortak ekip hesabı</h3><p class="hint">Ajanın çalışanları için tek kullanıcı: aynı anda istediğin kadar kişi girer, ajanın gördüğü sayfaları aynen görür, sayfa Çince açılır. Ajan seçim listelerinde görünmez, sipariş almaz.</p>';
+  if(L.length)h+=dcT(['Hesap','Kullanıcı adı','Kimin ekibi','Açık oturum','Durum',''],L.map(function(e){
+    return '<tr><td><b>'+esc(e.name)+'</b></td><td>'+esc(e.user)+'</td><td>'+esc(ekipAd(e.u))+'</td><td>'+(e.n||0)+'</td><td>'+(e.off?'<span class="dc-tag r">kapalı</span>':'<span class="dc-tag g">açık</span>')+'</td><td><div class="kv" style="margin:0"><button class="sm pri" data-a="ekdavet" data-id="'+esc(e.id)+'">Davet metni</button><button class="sm" data-a="ekoff" data-id="'+esc(e.id)+'" data-off="'+(e.off?'0':'1')+'">'+(e.off?'Aç':'Kapat')+'</button></div></td></tr>';}),'')
+    +'<p class="hint" style="margin-top:8px">Şifre <b>Ayarlar › Kullanıcılar</b>’da bu hesabın satırında; oradan değiştirirsen ekibin bütün oturumları kapanır.</p>';
+  h+='<details'+(L.length?'':' open')+'><summary>'+(L.length?'Başka ekip hesabı aç':'Ekip hesabı aç')+'</summary><div class="pt-form"><label class="f">Hesabın adı<input id="ek_ad" maxlength="40" value="'+esc(L.length?'':(ad==='?'?'':ad+' Ekibi').slice(0,40))+'"></label><label class="f">Kullanıcı adı<input id="ek_us" maxlength="32" placeholder="örn. ekip2026" autocomplete="off"></label>'
+    +'<label class="f">Kimin ekibi<select id="ek_u">'+A.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===as?' selected':'')+'>'+esc(a.name)+(a.id===as&&as?' (Shopify ajanı)':'')+'</option>';}).join('')+'</select></label><label class="f">İlk açılış dili<select id="ek_l"><option value="zh" selected>中文</option><option value="en">English</option><option value="tr">Türkçe</option></select></label><button class="pri" data-a="ekadd">Hesabı aç</button></div><p class="hint" style="margin-top:8px">Şifreyi sunucu rastgele üretir.</p></details>';
+  return h;
+}
+async function ekipCiz(){
+  var f=document.getElementById('ag_name');if(!f||S.role!=='admin')return;
+  var b=document.getElementById('ekip_b');
+  if(!b){var k=f.closest('.pt-form').parentNode;b=document.createElement('div');b.id='ekip_b';b.className='ek-b';b.innerHTML='<p class="hint">Yükleniyor…</p>';k.insertBefore(b,k.lastElementChild);}
+  try{EKIP.D=await api('agentEkip',S.pass,{});}catch(e){var m=String((e&&e.message)||e);b.innerHTML=/Unknown function/.test(m)?'':'<h3>👥 Ortak ekip hesabı</h3><p class="hint">'+esc(m)+'</p>';return;}
+  if(document.body.contains(b))b.innerHTML=ekipHTML();
+}
+var __v121AG=ACT.agents;ACT.agents=async function(){var r=await __v121AG.apply(this,arguments);try{await ekipCiz();}catch(e){}return r;};
+ACT.ekadd=async function(x){
+  if(S.role!=='admin'||S._pv)return;var v=function(i){return String((document.getElementById(i)||{}).value||'').trim();},n=v('ek_ad'),u=v('ek_us');
+  if(!n){oops('Hesabın adını yaz');return;}if(!/^[A-Za-z0-9._-]{3,32}$/.test(u)){oops('Kullanıcı adı 3–32 karakter: İngilizce harf, rakam, nokta, tire');return;}
+  x.disabled=true;
+  try{EKIP.D=await api('agentEkip',S.pass,{yeni:{name:n,user:u,u:v('ek_u'),l:v('ek_l')}});toast('Ekip hesabı açıldı ✓ · şifresi Ayarlar › Kullanıcılar’da');var b=document.getElementById('ekip_b');if(b)b.innerHTML=ekipHTML();}
+  catch(e){x.disabled=false;oops(String((e&&e.message)||e));}
+};
+ACT.ekoff=async function(x){
+  if(S.role!=='admin'||S._pv)return;var off=x.dataset.off==='1';
+  if(off&&!await ask('Ekip hesabı kapatılsın mı?',{hint:'Açık oturumların hepsi hemen kapanır; istediğinde yeniden açabilirsin.',yes:'Kapat',danger:true}))return;
+  x.disabled=true;try{EKIP.D=await api('agentEkip',S.pass,{id:x.dataset.id,off:off});var b=document.getElementById('ekip_b');if(b)b.innerHTML=ekipHTML();}catch(e){x.disabled=false;oops(String((e&&e.message)||e));}
+};
+function ekipMetin(e){
+  return '你好！这是订单系统 Order Hub 的团队账号，大家共用一个账号，可以多人同时登录。\n\n1. 打开下一条消息里的链接（建议用 Chrome）\n2. 用户名：'+e.user+'\n3. 密码：\n\n登录后点左边的“Shopify”：每个订单都有 SKU、颜色、尺码、产品链接、快递单号。\n主供应商没货时，直接买 ALT 1，再没货买 ALT 2，不用问我们。\n红框的订单表示已取消或有改动，请先不要备货。';
+}
+ACT.ekdavet=function(x){
+  var e=((EKIP.D&&EKIP.D.ekip)||[]).filter(function(a){return a.id===x.dataset.id;})[0];if(!e)return;
+  modal('<h2>Davet metni (Çince)</h2><p class="hint">İki ayrı mesaj gönder: önce metin, sonra yalnız bağlantı. Bağlantının yanına başka bir şey yazma; yazı bağlantıya yapışırsa sayfa açılmaz. Şifreyi <b>Ayarlar › Kullanıcılar</b>’dan alıp “密码：” satırına ekle.</p>'
+    +'<b>1. mesaj</b><div class="ek-msg" data-dl0="1">'+esc(ekipMetin(e))+'</div><button data-a="ekcopy" data-k="m" data-id="'+esc(e.id)+'">📋 Metni kopyala</button>'
+    +'<div style="height:16px"></div><b>2. mesaj</b><div class="ek-msg" data-dl0="1">'+esc(ekipLink())+'</div><button data-a="ekcopy" data-k="l" data-id="'+esc(e.id)+'">📋 Bağlantıyı kopyala</button>'
+    +'<details class="hint" style="margin-top:14px"><summary>Metnin Türkçesi</summary><div data-dl0="1" style="white-space:pre-wrap;margin-top:6px">Merhaba! Bu, sipariş sistemimiz Order Hub’ın ekip hesabı; herkes aynı hesabı kullanır, aynı anda birden çok kişi girebilir.\n1. Sonraki mesajdaki bağlantıyı aç (Chrome önerilir)\n2. Kullanıcı adı\n3. Şifre\nGirince soldan “Shopify”a bas: her siparişte SKU, renk, beden, ürün bağlantısı ve takip no var.\nAsıl üreticide stok yoksa doğrudan ALT 1’i, o da yoksa ALT 2’yi al, bize sorma.\nKırmızı kutulu sipariş iptal ya da değişmiş demektir; hazırlama.</div></details>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:14px"><button data-a="agents">Geri</button><button class="pri" data-a="close">Tamam</button></div>',{cls:'wide'});
+};
+ACT.ekcopy=function(x){var e=((EKIP.D&&EKIP.D.ekip)||[]).filter(function(a){return a.id===x.dataset.id;})[0];if(e)copyText(x.dataset.k==='l'?ekipLink():ekipMetin(e));};
+
+var __v121PP=palPages;palPages=function(){var r=__v121PP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('sliders'),label:'Ortak ekip hesabı (ajanın çalışanları)',kw:'ekip hesap calisan ajan cince kullanici ortak toplu davet',run:function(){ACT.agents();}});}catch(e){}return r;};
+try{OH_NEWS.push([121,'👥','Ajanın çalışanları için ortak hesap','Ayarlar › Tedarik ajanları penceresinde yeni bölüm: ajanın ekibi için tek kullanıcı açarsın; aynı anda birden çok kişi girer, ajanın gördüğünü görür, sayfalar Çince açılır. Shopify takip sayfası artık Çince ve İngilizce de var. Yedek üretici girilmiş ürünlerde kartta “Stok yoksa sırayla bunlardan al” bölümü çıkar.','settings','a']);}catch(e){}
 </script>
 </body>
 </html>
