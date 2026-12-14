@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-keAcVecLRCpjFWLBIDrrhsUiaogtcAijYBieeJEaWmE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-NCtKn0WOXm6INOsP1C/JV2J66FfrllpJGRl6uaRoFCU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:119,oto:1});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:120,oto:1});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -22261,7 +22261,8 @@ function seFill(p,T,ci,si){
   var g=ci>=0?T.c[ci][1]:'';if(g)p.g=g;return !!h;
 }
 /* eşleşme notundaki hedef metin → tablodaki sıra. Sırayla: tam eşit, parantezsiz eşit, tek sonuçlu içerme. "第3个", "≈", "CN " önekleri ve açıklama parantezi atılır. */
-function seBul(L,tx){
+function seBul(L,tx){var x=seBulHam(L,tx);return x>=0&&seSup(L[x],tx)?-1:x;}
+function seBulHam(L,tx){
   var N=L.map(function(v){return seN(v).replace(/[［【]/g,'[').replace(/[］】]/g,']').replace(/（/g,'(').replace(/）/g,')');});
   var tek=function(h){var A=[];N.forEach(function(v,i){if(h(v))A.push(i);});return A.length===1?A[0]:-1;};
   var kis=function(v){return v.replace(/[\[(].*$/,'').trim();};
@@ -22610,6 +22611,14 @@ var __sePP=palPages;palPages=function(){var r=__sePP.apply(this,arguments);try{i
 var __seHR=hrItems;hrItems=function(){var L=__seHR.apply(this,arguments);try{if(shpRole()&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];
   if(g&&Array.isArray(g[1]))g[1].push(['🔖','SKU eşleşmeleri','Sol menüde Shopify › SKU eşleşmeleri: müşterinin Etsy’de seçtiği her seçenek için tedarikçinin alacağı SKU kodu, renk, beden ve fotoğraf. 1688 sayfasını “SKU oku” yer imiyle okutup fotoğraftan seçebilir ya da eksikleri Claude’a doldurtabilirsin. Zorunluluk açıkken eşleşmesi olmayan sipariş gönderilmez.',function(){goView('skuEs');},'sku eslesme kod 1688 secenek renk beden claude zorunlu']);}}catch(e){}return L;};
 try{OH_NEWS.push([119,'🔖','SKU eşleşmeleri: tedarikçi tam olarak neyi alacak','Shopify bölümünde yeni sekme: her ürünün her seçeneği için 1688 linki, SKU kodu, renk, beden ve fotoğraf bir kez girilir; yeni siparişler tedarikçiye o seçeneğin kendi fotoğrafı ve SKU koduyla gider. “SKU oku” yer imiyle seçenekleri fotoğraftan seçebilir, eksikleri Claude’a doldurtabilirsin. Takip kartında da alınacak seçenek fotoğrafıyla görünür.','skuEs']);}catch(e){}
+/* ================= v120 (14.12.2026) =================
+   SKU eşleşmesi, "✨ Boşları tamamla": notta parantez içinde ayırt edici söz varsa (yakalı, takım, kısa, kadife gibi)
+   ve bulunan seçenekte o söz yoksa eşleşme YAPILMAZ. Örnek: 咖色（翻领款） → 咖色【主推】 yanlıştı; yanlış ürün gideceğine boş kalsın. */
+function seSup(v,tx){
+  return (String(tx).match(/[（(【\[［][^）)】\]］]*[）)】\]］]/g)||[]).some(function(p){
+    if(/核对|按图|第\s*\d|下单|备注|身高|体重|建议|左右|以内|斤|不要|≈|order|check/i.test(p))return false;
+    return (p.match(/[㐀-鿿]+/g)||[]).some(function(h){return /款|领|袜|帽|套|裤|裙|版|绒|长|短|厚|薄/.test(h)&&String(v).indexOf(h)<0;});});
+}
 </script>
 </body>
 </html>
