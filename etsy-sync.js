@@ -69,14 +69,20 @@
       } catch (e) { return ''; }
     };
   })();
-  async function readEtsy() {
-    const base = '/api/v3/ajax/bespoke/shop/' + shop + '/mission-control/orders/data?filters%5Bbuyer_id%5D=all&filters%5Bchannel%5D=all&filters%5Bcompleted_status%5D=all&filters%5Bcompleted_date%5D=all&filters%5Bdestination%5D=all&filters%5Bship_date%5D=all&filters%5Bshipping_label_eligibility%5D=false&filters%5Bshipping_label_status%5D=all&filters%5Bhas_buyer_notes%5D=false&filters%5Bis_marked_as_gift%5D=false&filters%5Bis_personalized%5D=false&filters%5Bhas_shipping_upgrade%5D=false&filters%5Bmessage_status%5D=all&filters%5Border_state_id%5D=all&search_terms=&sort_by=order_date&sort_order=asc&objects_enabled_for_normalization%5Border_state%5D=true';
+  /* v115 (eklenti 1.5.0): opt.max verilirse yalnız en yeni max sipariş okunur (otomatik yenileme turu: az istek, Etsy'yi yormaz) */
+  async function readEtsy(opt) {
+    let max = opt && +opt.max > 0 ? Math.max(50, +opt.max) : 0;
+    const mk = (yon) => '/api/v3/ajax/bespoke/shop/' + shop + '/mission-control/orders/data?filters%5Bbuyer_id%5D=all&filters%5Bchannel%5D=all&filters%5Bcompleted_status%5D=all&filters%5Bcompleted_date%5D=all&filters%5Bdestination%5D=all&filters%5Bship_date%5D=all&filters%5Bshipping_label_eligibility%5D=false&filters%5Bshipping_label_status%5D=all&filters%5Bhas_buyer_notes%5D=false&filters%5Bis_marked_as_gift%5D=false&filters%5Bis_personalized%5D=false&filters%5Bhas_shipping_upgrade%5D=false&filters%5Bmessage_status%5D=all&filters%5Border_state_id%5D=all&search_terms=&sort_by=order_date&sort_order=' + yon + '&objects_enabled_for_normalization%5Border_state%5D=true';
+    let base = mk(max ? 'desc' : 'asc');
     let A = [], off = 0, total = 0;
     do {
-      const res = await fetch(base + '&limit=50&offset=' + off);
+      let res = await fetch(base + '&limit=50&offset=' + off);
+      if (!res.ok && max && off === 0 && res.status !== 401 && res.status !== 403) { max = 0; base = mk('asc'); res = await fetch(base + '&limit=50&offset=' + off); }   /* sıralama isteği kabul edilmediyse eski yol: hepsi */
       if (!res.ok) throw new Error('Etsy ' + res.status + ' (logged out?)');
       const r = (await res.json()).orders_search;
       total = r.total_count; A.push(...r.orders); off += 50; if (!r.orders.length) break;
+      if (max && off === 50 && r.orders.length > 1 && +r.orders[0].order_date < +r.orders[r.orders.length - 1].order_date) max = 0;   /* Etsy sıralama isteğini dikkate almadıysa hepsi okunur */
+      if (max && A.length >= max) break;
       say('reading Etsy… ' + A.length + '/' + total);
     } while (off < total);
     return A.map(o => {
@@ -167,7 +173,12 @@
     const html = await (await fetch('/your/account/payments')).text();
     const money = key => { const m = html.match(new RegExp('"' + key + '":\\{"amount":(-?\\d+),"divisor":(\\d+)')); return m ? +m[1] / +m[2] : null; };
     const str = key => (html.match(new RegExp('"' + key + '":"([^"]{0,40})"')) || [])[1] || '';
+    /* v122: rezerv oranı, süresi ve Etsy'nin yeniden bakacağı günler; sayfada yoksa null */
+    const num = key => { const m = html.match(new RegExp('"' + key + '":(\\d+(?:\\.\\d+)?)')); return m ? +m[1] : null; };
+    const inR = (html.match(/"inReserve":(true|false)/) || [])[1];
+    const res = inR ? { on: inR === 'true', pct: num('exposurePercentage'), days: num('exposureWindowLength'), end: str('exposureEndDateFormatted'), hold: num('disbursementDelayDays'), holdEnd: str('disbursementHoldEndDateFormatted') } : null;
     return {
+      res,
       total: money('currentBalance'), current: money('availableBalance'), pending: money('pendingBalance'),
       pendingFees: money('pendingFees'), pendingSales: money('pendingSalesAmount'), depositMinimum: money('depositMinimum'),
       schedule: str('disbursementFrequency'), cardProblem: /unable to charge the card/i.test(html)

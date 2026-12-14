@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-wgXNj9l+Tw3JhpBB4o+hdmglugh+0Lh6wdY7IwEVIKY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-NnZqspnCgz7NNavPTNzoLjvdasNiJBzUUHOwsbq3qzw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -15180,7 +15180,7 @@ function ogDK(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0
 ogPlan=function(data,o){o=o||{};var L=(data&&data.ledger)||[],bk=ogBack(data),at=bk.at||+o.now||Date.now(),now=+o.now||Date.now(),R=ogRates(data,at);
   var a0=bk.bAv!=null?bk.bAv:bk.end;
   var ads=o.ads!=null&&o.ads!==''&&isFinite(+o.ads)?Math.max(0,+o.ads):R.ads,nw=o.nw!=null&&o.nw!==''&&isFinite(+o.nw)?Math.max(0,+o.nw):R.nw;
-  var lst=ogR2((nw+R.ren)*R.fee),cost=ogR2(ads+lst),firm=at+R.lag*OG_DAY,cover=ogR2(R.npd*(1-OG_RES)),late=Math.max(0,ogR2(cost-cover)),k=cost>0?late/cost:0;
+  var lst=ogR2((nw+R.ren)*R.fee),cost=ogR2(ads+lst),firm=at+R.lag*OG_DAY,cover=ogR2(R.npd*(1-rzCur(data))),late=Math.max(0,ogR2(cost-cover)),k=cost>0?late/cost:0;
   var src=(data&&data.pending&&data.pending.length)?data.pending:L.filter(function(x){return x&&x.pen&&x.cat==='sale';}),parts=[],seen={};
   src.forEach(function(x){if(!x||(x.cat&&x.cat!=='sale'))return;var key=String(x.rid||'')+'|'+x.d;if(seen[key])return;seen[key]=1;
     ogRelParts(x).forEach(function(p){if(p.st==='current')return;parts.push({t:Math.max(p.t,at),amt:p.amt,res:p.res,rid:String(x.rid||''),sd:ogT(x.d),pc:p.pc});});});
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:121,oto:1});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:122,oto:1});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -22899,6 +22899,265 @@ ACT.ekcopy=function(x){var e=((EKIP.D&&EKIP.D.ekip)||[]).filter(function(a){retu
 
 var __v121PP=palPages;palPages=function(){var r=__v121PP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('sliders'),label:'Ortak ekip hesabı (ajanın çalışanları)',kw:'ekip hesap calisan ajan cince kullanici ortak toplu davet',run:function(){ACT.agents();}});}catch(e){}return r;};
 try{OH_NEWS.push([121,'👥','Ajanın çalışanları için ortak hesap','Ayarlar › Tedarik ajanları penceresinde yeni bölüm: ajanın ekibi için tek kullanıcı açarsın; aynı anda birden çok kişi girer, ajanın gördüğünü görür, sayfalar Çince açılır. Shopify takip sayfası artık Çince ve İngilizce de var. Yedek üretici girilmiş ürünlerde kartta “Stok yoksa sırayla bunlardan al” bölümü çıkar.','settings','a']);}catch(e){}
+/* ================= v122 (14.12.2026): 🕒 Para hangi gün, saat kaçta yatar · 🔒 rezerv oranı mağazanın kendi kaydından =================
+   Kullanıcı (14.12): bir mağazada "%50 rezerv" çıktı; ödeme günleri değişti mi, para hangi saatte gelir, öncekiler ne zaman yatmış, hafta sonu
+   yatıyor mu, hepsi Order Hub'da görünsün. Araştırma 44 (md/ilerleme/hub/arastirma/44-rezerv-orani-ve-odeme-saati.md), canlı Etsy kaydı:
+   - Etsy rezerv oranını mağaza mağaza değiştiriyor (bir mağazada 10 Aralık'ta %30'dan %50'ye). Değişiklik yalnız o andan sonraki satışlara
+     uygulanır; eski satış kendi oranında kalır. Süre 45 gün; takip numarasında hareket doğrulanınca rezerv erken açılır (kayıtta satıştan
+     13–21 gün sonra).
+   - Ödeme günü ve saati değişmedi: 10 gerçek ödemenin hepsi hafta içi, 15:01–15:26 (Türkiye saati). Hafta sonu ödeme yok.
+   Düzeltilen hesap: (1) geçmişteki tek parça satış ve yeni siparişlerin beklenen payı sabit %30 yerine mağazanın o tarihteki oranıyla;
+   (2) parası hiç serbest kalmamış satış iptal edilince gelen "regulatory operating fee credit" çekilebilir bakiyeye sayılmaz (kuruş farkı buydu).
+   Metinler üç dilde (y3). Sunucu değişmez; senkron (etsy-sync.js) bakiyeyle birlikte rezerv oranını ve gözden geçirme tarihini de getirir. */
+(function(){var st=document.createElement('style');st.textContent=`
+.yz{margin-bottom:var(--s4)}
+.yz h3{margin-bottom:8px}
+.yz-now{padding:10px 12px;border-radius:var(--r-s);background:var(--green-bg);font-weight:650;line-height:1.45;margin-bottom:10px}
+.yz-now.off{background:var(--surface-2)}
+.yz-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:0 0 12px}
+.yz-g>div{background:var(--surface-2);border-radius:var(--r-s);padding:10px 12px;min-width:0}
+.yz-g small{display:block;color:var(--mute);line-height:1.4}
+.yz-g b{display:block;font-size:16px;line-height:1.35;margin:2px 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.yz-t{list-style:none;margin:6px 0 0;padding:0}
+.yz-t li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line-2);line-height:1.4}
+.yz-t li:last-child{border-bottom:0}
+.yz-t li>span{min-width:0;overflow-wrap:anywhere}
+.yz-t li small{display:block;color:var(--mute)}
+.yz-t li>b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rz-s+.rz-s{border-top:1px solid var(--line-2);margin-top:14px;padding-top:14px}
+.rz-s p{margin:6px 0;line-height:1.5}
+`;document.head.appendChild(st);})();
+
+/* ---------- v122 rezerv oranı (saf) ---------- */
+/* bir satışın rezerv yüzdesi; okunamıyorsa null. Rezerv parçası görünmüyor ama eed doluysa rezerv açılmış demektir, oran okunamaz.
+   Kısmi iade oranı bozar (%5, %12 gibi): 5'in katına oturmayan ve %10'un altındaki değer sayılmaz. */
+function rzPct(x){var ml=(x&&x.ml)||[],n=0,r=0;if(!ml.length)return null;
+  ml.forEach(function(m){var a=ogNum(m&&m.amt);n+=a;if(m&&m.res)r+=a;});if(!(n>0))return null;
+  if(!(r>0))return ogT(x.eed)>0?null:0;
+  var p=r/n*100,q=Math.round(p/5)*5;return q>=10&&Math.abs(p-q)<=0.6?q:null;}
+function rzRows(data){var out=[],seen={},ref={};
+  ((data&&data.ledger)||[]).forEach(function(x){if(x&&x.cat==='refund'&&x.rid)ref[String(x.rid)]=1;});
+  [(data&&data.ledger)||[],(data&&data.pending)||[]].forEach(function(A){A.forEach(function(x){if(!x||(x.cat&&x.cat!=='sale'))return;
+    var t=ogT(x.d),k=String(x.rid||'')+'|'+x.d;if(!t||seen[k])return;seen[k]=1;if(x.rid&&ref[String(x.rid)])return;
+    var p=rzPct(x);if(p==null)return;out.push({t:t,p:p,edd:ogT(x.edd),eed:ogT(x.eed),net:ogNum(x.net)});});});
+  return out.sort(function(a,b){return a.t-b.t;});}
+/* oranın değiştiği dönemler: [{from, pct, n, net}]. Rezervin kalktığını (0) kabul etmek için üst üste en az iki rezervsiz satış gerekir. */
+function rzHist(data){var R=rzRows(data),H=[];
+  R.forEach(function(r,i){var l=H[H.length-1];
+    if(l&&l.pct===r.p){l.n++;l.net=ogR2(l.net+r.net);return;}
+    if(l&&l.pct>0&&r.p===0&&!(R[i+1]&&R[i+1].p===0))return;
+    H.push({from:r.t,pct:r.p,n:1,net:r.net});});
+  return H;}
+function rzMed(a){if(!a.length)return 0;a=a.slice().sort(function(p,q){return p-q;});return a[Math.floor(a.length/2)];}
+/* "March 10", "10 Mart" → verinin alındığı andan sonraki ilk o gün (UTC öğle) */
+function rzEnd(s,at){var m=String(s||'').match(/([A-Za-zÇĞİÖŞÜçğıöşü]{3})[A-Za-zÇĞİÖŞÜçğıöşü]*\.?\s+(\d{1,2})/),mo,d;
+  if(m){mo=OG_MON[m[1].toLowerCase()];d=+m[2];}
+  if(mo==null){m=String(s||'').match(/(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü]{3})/);if(m){mo=OG_MON[m[2].toLowerCase()];d=+m[1];}}
+  if(mo==null||!(d>=1&&d<=31))return 0;var y=new Date(at||Date.now()).getUTCFullYear(),t=Date.UTC(y,mo,d,12);
+  return t<(at||0)-OG_DAY?Date.UTC(y+1,mo,d,12):t;}
+/* bugünkü durum: {known, pct, days rezerv süresi, hold ilk bekleme, from, prev, n, net, end, hEnd}; oran Etsy'nin sayfasından (balance.res)
+   gelirse o geçerli */
+function rzNow(data){var H=rzHist(data),l=H[H.length-1]||null,pv=H.length>1?H[H.length-2]:null,b=data&&data.balance,e=b&&b.res,at=+(data&&data.at)||Date.now();
+  var o={known:!!l,pct:l?l.pct:null,from:l?l.from:0,prev:pv?pv.pct:null,n:l?l.n:0,net:l?l.net:0,hist:H,days:0,hold:0,end:0,hEnd:0};
+  var R=rzRows(data).filter(function(r){return r.t>at-60*OG_DAY;});
+  o.hold=rzMed(R.filter(function(r){return r.edd>r.t;}).map(function(r){return Math.ceil((r.edd-r.t)/OG_DAY);}));
+  o.days=rzMed(R.filter(function(r){return r.p>0&&r.eed>r.t;}).map(function(r){return Math.ceil((r.eed-r.t)/OG_DAY);}));
+  if(e&&typeof e==='object'){var p=e.on===false?0:+e.pct;
+    if(isFinite(p)&&p>=0&&p<=100&&(e.on===false||e.pct!=null)){if(o.pct!==p){o.prev=o.pct;o.pct=p;o.from=0;o.n=0;o.net=0;}o.known=true;}
+    if(+e.days>0)o.days=+e.days;if(+e.hold>0)o.hold=+e.hold;o.end=p>0?rzEnd(e.end,at):0;o.hEnd=rzEnd(e.holdEnd,at);}
+  return o;}
+/* yeni siparişlerin beklenen payı için bugünkü oran (0–1); kayıt yoksa eski varsayım */
+function rzCur(data){var r=null;try{r=rzNow(data);}catch(e){}return r&&r.known&&r.pct!=null?r.pct/100:OG_RES;}
+/* t anındaki satışın rezerv oranı (0–1). Rezervi açılmış tek parça satış için: o dönemin oranı; dönem rezervsizse en yakın rezervli dönem */
+function rzAt(H,t){var c=null,b=null;(H||[]).forEach(function(h){if(h.from<=t)c=h;if(h.pct>0&&(!b||Math.abs(h.from-t)<Math.abs(b.from-t)))b=h;});
+  return c&&c.pct>0?c.pct/100:b?b.pct/100:OG_RES;}
+var RZ_P=typeof WeakMap==='function'?new WeakMap():null;
+function rzMark(data){if(!RZ_P)return;var H=null;((data&&data.ledger)||[]).forEach(function(x){
+  if(!x||x.cat!=='sale'||(x.ml||[]).length!==1||!(x.eed>x.edd))return;if(!H)H=rzHist(data);RZ_P.set(x,rzAt(H,ogT(x.d)));});}
+/* parası hiç serbest kalmamış satışın iadesi bakiyeyi değiştirmez; o iadeyle gelen düzenleme ücreti iadesi de değiştirmez */
+function rzFix(data){var L=(data&&data.ledger)||[],no=ogNoMl(L),rf=L.filter(function(x){return x&&x.cat==='refund'&&x.rid&&no[String(x.rid)];}).map(function(x){return {t:ogT(x.d),u:0};});
+  if(!rf.length)return data;
+  var L2=L.filter(function(x){if(!x||x.cat==='sale'||x.cat==='refund'||!(ogNum(x.net)>0)||!/regulatory operating fee/i.test(String(x.t||'')))return true;
+    var t=ogT(x.d),h=rf.filter(function(r){return !r.u&&t>=r.t-6e4&&t-r.t<=2*36e5;})[0];if(!h)return true;h.u=1;return false;});
+  return L2.length===L.length?data:Object.assign({},data,{ledger:L2});}
+var __rzRP=ogRelParts;
+ogRelParts=function(x){var r=RZ_P&&x&&typeof x==='object'?RZ_P.get(x):null;if(r==null||r===OG_RES)return __rzRP(x);
+  var ml=(x.ml||[]),edd=ogT(x.edd),eed=ogT(x.eed);if(!(ml.length===1&&ml[0]&&ml[0].st==='current'&&!ml[0].res&&edd>0&&eed>edd))return __rzRP(x);
+  var a=ogNum(ml[0].amt),v=ogR2(a*r);return [{t:edd,amt:ogR2(a-v),res:false,st:'current',pc:Math.round((1-r)*100)},{t:eed,amt:v,res:true,st:'current',pc:Math.round(r*100)}];};
+var __rzB=ogBack;ogBack=function(data){var d=data;try{rzMark(data);d=rzFix(data);}catch(e){d=data;}return __rzB(d);};
+var __rzW=ogWin;ogWin=function(data,t0,t1){var d=data;try{d=rzFix(data);}catch(e){d=data;}return __rzW(d,t0,t1);};
+
+/* ---------- v122 ödeme saati ve günü (saf) ---------- */
+var YZ_TZ='Europe/Istanbul';
+function yzWd(t){return new Date(t).getUTCDay();}
+function yzBiz(day){var w=yzWd(day),h=ogHolOf(day);return w>0&&w<6&&!(h&&h.firm);}
+/* t'den sonraki n. iş günü (UTC gün başı) */
+function yzAdd(t,n){var d=ogDay(t);while(n>0){d+=OG_DAY;if(yzBiz(d))n--;}return d;}
+function yzMin(t){var p=new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:YZ_TZ}).split(':');return (+p[0]%24)*60+ +p[1];}
+function yzHM(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+/* gerçek ödemelerin özeti: kaç ödeme, kaçı hafta sonu, en erken ve en geç saat (Türkiye) */
+function yzHours(deps){var m=[],w=0;(deps||[]).forEach(function(d){if(!d||!(d.t>0))return;m.push(yzMin(d.t));var x=yzWd(d.t);if(x===0||x===6)w++;});
+  return {n:m.length,wk:w,a:m.length?Math.min.apply(null,m):null,b:m.length?Math.max.apply(null,m):null};}
+/* bugünün durumu: sent gönderildi | soon bugün gelecek | late saati geçti, veri eski | wk hafta sonu | hol tatil | none bugün ödeme yok */
+function yzToday(P,now){var d=ogDay(now),T=d+OG_DEP,dep=((P&&P.bk&&P.bk.deps)||[]).filter(function(x){return ogDay(x.t)===d;})[0];
+  var nx=((P&&P.pay)||[]).filter(function(p){return ogDay(p.t)>d;})[0]||null;
+  if(dep)return {st:'sent',t:dep.t,amt:dep.amt,nx:nx};
+  var pay=((P&&P.pay)||[]).filter(function(p){return ogDay(p.t)===d;})[0],w=yzWd(d),h=ogHolOf(d);
+  if(pay)return {st:now<T+30*6e4?'soon':'late',t:pay.t,amt:pay.amt,nx:nx};
+  return {st:w===0||w===6?'wk':h&&h.firm?'hol':'none',nx:nx};}
+/* Veri 15:00 ile ödemenin gerçekten düştüğü an (15:01–15:26) arasında alındıysa ödeme kayıtta yoktur ama bugün gelecektir: plan, verinin
+   15:00'ten hemen önce alındığını varsayar (14.12: yoksa bugünkü 15.125 ₺ yarına yazılıyordu). 15:40'tan sonra alınan kayıtta yoksa gelmemiştir. */
+function yzAt(data){var at=+(data&&data.at)||0,d=at?ogDay(at):0,T=d+OG_DEP;if(!at||at<T||at>=T+40*6e4)return data;
+  if(((data&&data.ledger)||[]).some(function(x){return x&&x.cat==='deposit'&&ogDay(ogT(x.d))===d;}))return data;
+  return Object.assign({},data,{at:T-6e4});}
+/* bugünkü ödeme 15:30'a kadar "sıradaki" sayılır (kayda düştüyse plan zaten onu yazmaz) */
+var __yzOP=ogPlan;ogPlan=function(data,o){var P=__yzOP.call(this,yzAt(data),o);
+  ((P&&P.pay)||[]).forEach(function(p){if(p.past&&P.now<p.t+30*6e4)p.past=false;});return P;};
+/* önümüzdeki 30 günün tatilleri: [{day, n, firm, to sonraki iş günü}] */
+function yzHols(now,cur){var out=[],d0=ogDay(now);for(var i=0;i<=30;i++){var d=d0+i*OG_DAY,w=yzWd(d),h=ogHolOf(d,cur);if(!h||w===0||w===6)continue;out.push({day:d,n:h.n,firm:!!h.firm,to:yzAdd(d,1)});}return out;}
+/* rezervdeki para hangi hafta açılır (kendi süresi dolunca): [{a, b, amt, n}], pazartesiden pazara */
+function yzWeeks(parts){var by={};(parts||[]).forEach(function(p){if(!p||!p.res)return;var d=ogDay(p.t),a=d-((yzWd(d)+6)%7)*OG_DAY,g=by[a]||(by[a]={a:a,b:a+6*OG_DAY,amt:0,n:0});g.amt=ogR2(g.amt+p.amt);g.n++;});
+  return Object.keys(by).map(function(k){return by[k];}).sort(function(x,y){return x.a-y.a;});}
+/* rezervdeki siparişler kargo durumuna göre: wait kargoya verilmemiş ya da takip no yok, trk takip no var, unk Order Hub'da kaydı yok */
+function yzSplit(parts,OM){var o={wait:{n:0,amt:0},trk:{n:0,amt:0},unk:{n:0,amt:0}};
+  (parts||[]).forEach(function(p){if(!p||!p.res)return;var r=OM&&OM[p.rid],k=!r?'unk':(r.tracking&&/^(shipped|delivered)$/.test(String(r.status||''))?'trk':'wait');o[k].n++;o[k].amt=ogR2(o[k].amt+p.amt);});return o;}
+
+/* ---------- v122 metin ve tarih (üç dil) ---------- */
+function y3(tr,en,zh){return S.lang==='en'?en:S.lang==='zh'?zh:tr;}
+function yzLoc(){return y3('tr-TR','en-GB','zh-CN');}
+/* o.utc: gün başı (UTC) değeri; o.w===false: haftanın günü yazılmaz; o.s: kısa */
+function yzD(t,o){o=o||{};var q={day:'numeric',month:o.s?'short':'long',timeZone:o.utc?'UTC':YZ_TZ};if(o.w!==false)q.weekday=o.s?'short':'long';return new Date(t).toLocaleDateString(yzLoc(),q);}
+function yzT(t){return yzHM(yzMin(t));}
+function yzP(n){return y3('%'+n,n+'%',n+'%');}
+function yzNxt(nx,f){return nx?y3(' Sıradaki ödeme: ',' Next deposit: ',' 下次付款：')+yzD(nx.t)+' · ~'+yzT(nx.t)+' · ~'+f(nx.amt):'';}
+/* ana sayfa: saat 15:30'u geçince bugünkü ödeme listeden düşer; burada söylenir */
+function yzHomeToday(L,now){var a=[],w=0;L.forEach(function(s){if(s.plan.paused)return;var r=yzToday(s.plan,now),f=ogF(s.cur);
+    if(r.st==='sent')a.push(s.store+' '+f(r.amt)+' '+y3('gönderildi ('+yzT(r.t)+')','sent ('+yzT(r.t)+')','已发出（'+yzT(r.t)+'）'));
+    else if(r.st==='late'){w=1;a.push(s.store+' ~'+f(r.amt));}});
+  return a.length?y3('Bugünkü ödeme: ','Today’s deposit: ','今天的付款：')+a.join(' · ')+(w?y3('. 15:00–15:30 arasında gönderilmiş olmalı; kesin tutar için Etsy’den güncelle.','. It should have been sent between 15:00 and 15:30 (Türkiye time); refresh from Etsy for the exact amount.','。应该已在 15:00–15:30（土耳其时间）发出；请从 Etsy 刷新查看准确金额。'):''):'';}
+function yzHolN(n){return S.lang==='tr'||!S.lang?n:n==='Yılbaşı'?y3(n,'New Year’s Day','元旦'):n==='Noel'?y3(n,'Christmas Day','圣诞节'):y3(n,'public holiday in Türkiye','土耳其公共假日');}
+function yzTodayTxt(P,now,f){var r=yzToday(P,now);
+  if(r.st==='sent')return [1,y3('Bugünkü ödeme gönderildi: saat '+yzT(r.t)+', '+f(r.amt)+'.','Today’s deposit was sent at '+yzT(r.t)+': '+f(r.amt)+'.','今天的付款已发出：'+yzT(r.t)+'，'+f(r.amt)+'。')+yzNxt(r.nx,f)];
+  if(r.st==='soon')return [1,y3('Bugün saat 15:00–15:30 arasında ~'+f(r.amt)+' gönderilecek.','About '+f(r.amt)+' will be sent today between 15:00 and 15:30 (Türkiye time).','今天 15:00–15:30（土耳其时间）会发出约 '+f(r.amt)+'。')];
+  if(r.st==='late')return [1,y3('Bugünkü ~'+f(r.amt)+' 15:00 civarında gönderilmiş olmalı. Kesin tutar için Etsy’den güncelle.','Today’s ~'+f(r.amt)+' should have been sent around 15:00. Refresh from Etsy for the exact amount.','今天约 '+f(r.amt)+' 应该已在 15:00 左右发出。请从 Etsy 刷新查看准确金额。')];
+  if(r.st==='wk')return [0,y3('Bugün hafta sonu: Etsy ödeme göndermez.','It is the weekend: Etsy sends no deposits today.','今天是周末：Etsy 不发付款。')+yzNxt(r.nx,f)];
+  if(r.st==='hol')return [0,y3('Bugün tatil: Etsy ödeme göndermez.','Today is a holiday: Etsy sends no deposits.','今天是假日：Etsy 不发付款。')+yzNxt(r.nx,f)];
+  return [0,y3('Bugün ödeme yok.','No deposit today.','今天没有付款。')+yzNxt(r.nx,f)];}
+
+/* ---------- v122 kart: para hangi gün, saat kaçta yatar ---------- */
+function yzSched(L){var k={};L.forEach(function(s){k[s.plan.kind]=1;});var a=Object.keys(k),x=a.length===1?a[0]:'';
+  return x==='daily'?y3('Hafta içi her gün (pazartesi–cuma)','Every weekday (Monday–Friday)','每个工作日（周一至周五）'):x==='weekly'?y3('Her pazartesi','Every Monday','每周一')
+    :x==='biweekly'?y3('İki haftada bir pazartesi','Every other Monday','每两周的周一'):x==='monthly'?y3('Ayın ilk pazartesi','First Monday of the month','每月第一个周一'):y3('Mağazanın ödeme planına göre','According to each shop’s deposit schedule','按各店铺的付款计划');}
+function yzCard(L,E,now){var act=L.filter(function(s){return !s.plan.paused;});if(!act.length)return '';
+  var many=L.length>1,deps=[];E.forEach(function(s){(s.plan.bk.deps||[]).forEach(function(d){deps.push(d);});});
+  var H=yzHours(deps),nx=null,td=ogDay(now),sent={};act.forEach(function(s){if((s.plan.bk.deps||[]).some(function(d){return ogDay(d.t)===td;}))sent[s.store]=1;
+    (s.plan.pay||[]).forEach(function(p){if(ogDay(p.t)<td||(ogDay(p.t)===td&&sent[s.store]))return;if(!nx||p.t<nx.t)nx=p;});});
+  var st=act.map(function(s){var r=yzTodayTxt(s.plan,now,ogF(s.cur));return '<div class="yz-now'+(r[0]?'':' off')+'">'+(many?esc(s.store)+': ':'')+esc(r[1])+'</div>';}).join('');
+  var box=function(l,b,s){return '<div><small>'+esc(l)+'</small><b>'+esc(b)+'</b><small>'+esc(s)+'</small></div>';};
+  var hr=H.n?(H.a===H.b?yzHM(H.a):yzHM(H.a)+'–'+yzHM(H.b)):'~15:00';
+  var bk=nx?yzD(yzAdd(nx.t,5),{utc:1}):'';
+  var g='<div class="yz-g">'
+    +box(y3('Hangi gün','Which day','哪一天'),yzSched(act),y3('Etsy’de seçili ödeme planı','Deposit schedule chosen on Etsy','Etsy 上设置的付款计划'))
+    +box(y3('Saat kaçta','What time','几点'),hr,H.n?y3('Türkiye saati; şimdiye kadarki '+H.n+' gerçek ödemeden','Türkiye time; from '+H.n+' real deposits so far','土耳其时间；根据至今 '+H.n+' 笔实际付款'):y3('Türkiye saati; henüz kendi ödemen yok','Türkiye time; no deposits of your own yet','土耳其时间；还没有实际付款'))
+    +box(y3('Hafta sonu','Weekend','周末'),y3('Gönderilmez','Nothing is sent','不发付款'),(H.n>=3&&!H.wk?y3('Bugüne kadar hafta sonu hiç ödeme gelmedi. ','No weekend deposit so far. ','至今周末没有付款。'):'')+y3('Cumartesi ve pazar serbest kalan para sonraki ödeme gününde gider.','Money released on Saturday or Sunday goes out on the next deposit day.','周六、周日解冻的钱在下一个付款日发出。'))
+    +box(y3('Banka hesabına geçişi','Arrival at your bank','到账时间'),y3('1–5 iş günü','1–5 business days','1–5 个工作日'),nx?y3('Sıradaki ödeme için en geç: '+bk,'Next deposit, at the latest: '+bk,'下一笔最晚：'+bk):y3('Gönderim gününden sonra sayılır.','Counted from the day it is sent.','从发出日起算。'))+'</div>';
+  var hh=yzHols(now,act[0].cur).map(function(h){var a=yzD(h.to,{utc:1});return '<li>'+esc(yzD(h.day,{utc:1})+' ('+yzHolN(h.n)+'): ')+esc(h.firm?y3('ödeme gönderilmez; sonraki ödeme günü '+a+'.','no deposit; the next deposit day is '+a+'.','不发付款；下一个付款日是 '+a+'。'):y3('gönderim gecikebilir; gelmezse '+a+' günü bak.','it may be late; if it does not come, check on '+a+'.','可能延迟；如果没到，请在 '+a+' 查看。'))+'</li>';}).join('');
+  var rows=[];L.forEach(function(s){(s.plan.bk.deps||[]).forEach(function(d){rows.push({t:d.t,amt:d.amt,s:s});});});rows.sort(function(a,b){return b.t-a.t;});
+  var li=function(r){var b=yzD(yzAdd(r.t,5),{utc:1,s:1});return '<li><span>'+esc(yzD(r.t))+' · '+esc(yzT(r.t))+(many?' · '+esc(r.s.store):'')+'<small>'+esc(y3('bankada en geç '+b,'at the bank by '+b,'最晚 '+b+' 到账'))+'</small></span><b>'+esc(ogF(r.s.cur)(r.amt))+'</b></li>';};
+  var old=Math.min(rows.length,16)-4;
+  var past=rows.length?'<ul class="yz-t">'+rows.slice(0,4).map(li).join('')+'</ul>'+(old>0?'<details><summary>'+esc(y3('Daha eski '+old+' ödeme',old+' older deposits','更早的 '+old+' 笔付款'))+'</summary><ul class="yz-t">'+rows.slice(4,16).map(li).join('')+'</ul></details>':'')
+    :'<p class="hint">'+esc(y3('Henüz gönderilmiş ödeme yok.','No deposits sent yet.','还没有发出过付款。'))+'</p>';
+  return '<div class="card yz"><h3>'+esc(y3('🕒 Para hangi gün, saat kaçta yatar?','🕒 Which day and time does the money arrive?','🕒 钱哪天、几点到？'))+'</h3>'+st+g
+    +(hh?'<p style="margin:0"><b>'+esc(y3('Yaklaşan tatiller','Upcoming holidays','即将到来的假日'))+'</b></p><ul class="og-why" style="margin-bottom:12px">'+hh+'</ul>':'')
+    +'<p style="margin:0"><b>'+esc(y3('Önceki ödemeler (Etsy’nin gönderdiği gün ve saat)','Previous deposits (day and time Etsy sent them)','以往付款（Etsy 发出的日期和时间）'))+'</b></p>'+past+'</div>';}
+
+/* ---------- v122 kart: rezerv (v79 kartının yerine) ---------- */
+function rzSince(r){return r.from?yzD(r.from,{w:false}):'';}
+ogResCard=function(L,F){var h='',many=L.length>1;
+  L.forEach(function(s){if(s.plan.paused)return;var r=rzNow(s.data),f=ogF(s.cur),resv=s.plan.resv;if(!(r.pct>0)&&!(resv>0.5))return;
+    var d=r.days||45,hd=r.hold||14,x='<div class="rz-s">'+(many?'<b>'+esc(s.store)+'</b>':''),sn=rzSince(r);
+    if(r.pct>0){var ch=r.prev!=null&&r.prev!==r.pct&&r.from,a=ogR2(1000*(100-r.pct)/100),b=ogR2(1000-a);
+      x+='<p><b>'+esc(y3('Yeni satışların '+ogPc(r.pct)+' '+d+' gün bekliyor',yzP(r.pct)+' of each new sale is held for '+d+' days','每笔新销售的 '+yzP(r.pct)+' 会保留 '+d+' 天'))+'</b>'
+        +(ch?' · '+esc(r.prev>0?y3(sn+' satışlarından beri; önce '+yzP(r.prev)+' idi','since sales on '+sn+'; it was '+yzP(r.prev)+' before','从 '+sn+' 的销售开始；之前是 '+yzP(r.prev)):y3(sn+' satışlarından beri; önce rezerv yoktu','since sales on '+sn+'; there was no reserve before','从 '+sn+' 的销售开始；之前没有保留')):'')+'</p>';
+      x+='<p>'+esc(y3('Örnek: yeni bir satıştan ücretler düşünce 1.000 kalıyorsa, '+a+' tutarı '+hd+' gün sonra, '+b+' tutarı '+d+' gün sonra serbest kalır. Eski siparişler satıldıkları günkü oranda kalır.','Example: if a new sale leaves 1,000 after fees, '+a+' is released after '+hd+' days and '+b+' after '+d+' days. Older orders keep the rate of the day they were sold.','例：一笔新销售扣费后剩 1,000，其中 '+a+' 在 '+hd+' 天后解冻，'+b+' 在 '+d+' 天后解冻。旧订单保持售出当天的比例。'))+'</p>';}
+    if(resv>0.5){var sp=yzSplit(s.plan.parts,ogOrd(s.store)),w=yzWeeks(s.plan.parts);
+      x+='<p><b>'+esc(y3('Şu an rezervde: '+f(resv),'In reserve now: '+f(resv),'目前保留中：'+f(resv)))+'</b></p><ul class="yz-t">'
+        +(sp.wait.n?'<li><span>'+esc(y3(sp.wait.n+' sipariş henüz yolda değil',sp.wait.n+' orders are not on the way yet',sp.wait.n+' 个订单还没有发出'))+'<small>'+esc(y3('Paket yola çıkıp takip no Etsy’ye girilince, Etsy hareketi görürse erken açılır.','Released early once the parcel is moving, the tracking number is on Etsy and Etsy sees the movement.','包裹发出、单号录入 Etsy 且 Etsy 看到物流后会提前解冻。'))+'</small></span><b>'+esc(f(sp.wait.amt))+'</b></li>':'')
+        +(sp.trk.n?'<li><span>'+esc(y3(sp.trk.n+' siparişin takip numarası var',sp.trk.n+' orders have a tracking number',sp.trk.n+' 个订单有快递单号'))+'<small>'+esc(y3('Etsy henüz hareketi doğrulamamış ya da ilk '+hd+' gün dolmamış. Takip no Etsy’de kayıtlı mı, kargo firması doğru seçili mi, bak.','Etsy has not confirmed movement yet, or the first '+hd+' days are not over. Check that the number is on Etsy and the carrier is correct.','Etsy 还没确认物流，或前 '+hd+' 天还没到。请检查单号是否已录入 Etsy、快递公司是否正确。'))+'</small></span><b>'+esc(f(sp.trk.amt))+'</b></li>':'')
+        +(sp.unk.n?'<li><span>'+esc(y3(sp.unk.n+' siparişin Order Hub’da kaydı yok',sp.unk.n+' orders are not in Order Hub',sp.unk.n+' 个订单不在 Order Hub 中'))+'</span><b>'+esc(f(sp.unk.amt))+'</b></li>':'')+'</ul>';
+      x+='<details style="margin-top:8px"><summary>'+esc(y3('Hiç erken açılmazsa hangi hafta gelir?','If nothing is released early, which week does it come?','如果没有提前解冻，哪一周到？'))+'</summary><ul class="yz-t">'
+        +w.slice(0,12).map(function(g){return '<li><span>'+esc(yzD(g.a,{utc:1,w:false})+' – '+yzD(g.b,{utc:1,w:false}))+'<small>'+esc(y3(g.n+' sipariş',g.n+' orders',g.n+' 个订单'))+'</small></span><b>'+esc(f(g.amt))+'</b></li>';}).join('')+'</ul></details>';}
+    var ev=[];if(r.end)ev.push(y3('rezerv ','reserve ','保留 ')+yzD(r.end,{utc:1,w:false}));if(r.hEnd)ev.push(y3(hd+' günlük ilk bekleme ','first '+hd+'-day wait ','前 '+hd+' 天等待期 ')+yzD(r.hEnd,{utc:1,w:false}));
+    if(ev.length)x+='<p>'+esc(y3('Etsy’nin yeniden değerlendireceği tarihler: ','Etsy will review on: ','Etsy 重新评估日期：')+ev.join(' · '))+'</p>';
+    h+=x+'</div>';});
+  if(!h)return '';
+  return '<div class="card og-res yz"><h3>'+esc(y3('🔒 Rezerv: satış parasının bekleyen bölümü','🔒 Reserve: the part of your sales that is held','🔒 保留金：销售款中暂扣的部分'))+'</h3>'+h
+    +'<p class="hint" style="margin-top:10px">'+esc(y3('Etsy’ye göre rezervin sebepleri: sipariş ya da iadenin birden artması, takip numarasının eksik olması, kargonun geç kalması. Star Seller mağazaya rezerv konmaz; çoğu mağazada 90 gün içinde kalkar. Takip numarasını yalnız paket gerçekten yola çıkınca gir.','Etsy’s reasons for a reserve: a jump in orders or refunds, missing tracking, late shipping. Star Sellers get no reserve; for most shops it ends within 90 days. Enter a tracking number only when the parcel is really on its way.','Etsy 设置保留的原因：订单或退款突然增加、缺少快递单号、发货晚。Star Seller 店铺没有保留；多数店铺 90 天内取消。只有包裹真正发出后才录入单号。'))+'</p></div>';};
+/* son 30 günde oran değiştiyse sayfanın üstünde tek satır */
+function rzChange(data,now){var r=rzNow(data);return r.known&&r.prev!=null&&r.prev!==r.pct&&r.from>now-30*OG_DAY?r:null;}
+function rzChangeTxt(r){var d=r.days||45,s=rzSince(r);
+  return r.pct===0?y3('Etsy rezervi kaldırdı: '+s+' satışlarından beri para bekletilmiyor (önce '+yzP(r.prev)+')','Etsy removed the reserve: nothing extra is held on sales since '+s+' (it was '+yzP(r.prev)+')','Etsy 取消了保留：从 '+s+' 的销售起不再额外暂扣（之前 '+yzP(r.prev)+'）')
+    :r.prev===0?y3('Etsy rezerv koydu: '+s+' satışlarından beri yeni satışların '+ogPc(r.pct)+' '+d+' gün bekliyor','Etsy added a reserve: '+yzP(r.pct)+' of sales since '+s+' is held for '+d+' days','Etsy 设置了保留：从 '+s+' 起，新销售的 '+yzP(r.pct)+' 保留 '+d+' 天')
+    :y3('Rezerv değişti: '+s+' satışlarından beri yeni satışların '+ogPc(r.pct)+' '+d+' gün bekliyor (önce '+yzP(r.prev)+')','The reserve changed: '+yzP(r.pct)+' of sales since '+s+' is held for '+d+' days (it was '+yzP(r.prev)+')','保留比例变了：从 '+s+' 起，新销售的 '+yzP(r.pct)+' 保留 '+d+' 天（之前 '+yzP(r.prev)+'）');}
+/* birden çok mağazada değişiklik varsa tek satırda toplanır: üstte uyarı yığılmasın */
+function rzShort(C){var P0=function(p){return p?yzP(p):y3('yok','none','无');};return C.map(function(c){return c.s.store+' '+P0(c.r.prev)+' → '+P0(c.r.pct);}).join(' · ');}
+function rzHead(){return y3('Rezerv değişti:','The reserve changed:','保留比例变了：');}
+function rzNotes(L,now){var C=[];
+  L.forEach(function(s){if(s.plan.paused)return;var r=rzChange(s.data,now);if(r)C.push({s:s,r:r});});if(!C.length)return '';
+  C.sort(function(a,b){return b.r.pct-a.r.pct;});var many=L.length>1;
+  var more=function(c){var r=c.r,f=ogF(c.s.cur),ex=ogR2(r.net*(r.pct-r.prev)/100);return r.n&&ex>0.5?y3('Bu oranla '+r.n+' satış geldi; eski orana göre '+f(ex)+' daha uzun bekliyor. ','So far '+r.n+' sales have this rate; '+f(ex)+' more is held than at the old rate. ','目前有 '+r.n+' 笔销售适用此比例，比原比例多暂扣 '+f(ex)+'。'):'';};
+  var h='<details class="og-al"><summary><span>'+(C.length>1?'<b>'+esc(rzHead())+'</b> '+esc(rzShort(C))
+    :(many?'<b>'+esc(C[0].s.store)+':</b> ':'')+esc(rzChangeTxt(C[0].r)))+'</span><span class="og-c">'+ic('right')+'</span></summary><div>';
+  h+=C.length>1?'<ul class="og-why" style="margin-bottom:8px">'+C.map(function(c){return '<li><b>'+esc(c.s.store)+':</b> '+esc(rzChangeTxt(c.r)+(S.lang==='zh'?'。':'. ')+more(c))+'</li>';}).join('')+'</ul>':esc(more(C[0]));
+  return h+esc(y3('Ödeme günü ve saati değişmedi; değişen, her ödemede gelen tutar. Daha eski siparişler eski oranla gelmeye devam eder. Aşağıdaki liste bunu hesaba katıyor.','The deposit day and time did not change; the amount of each deposit does. Older orders keep coming at the old rate. The list below takes this into account.','付款日期和时间没变，变的是每次付款的金额。旧订单仍按原比例到账。下面的列表已计入。'))+'</div></details>';}
+
+/* ---------- v122 sayfaya yerleşim ---------- */
+/* "Nasıl hesaplanıyor?": bekleyen paranın karışık oranı yerine yeni satışların oranı */
+var __yzHC=ogHowCard;
+ogHowCard=function(L){var h=__yzHC.apply(this,arguments);
+  try{var s=L&&L.length===1?L[0]:null,r=s?rzNow(s.data):null;if(!r||!r.known||!r.hold)return h;var p=r.pct||0,d=r.days||45;
+    var t=p>0?y3('Etsy her satışın parasını önce bekletir. Bu mağazada yeni satışın '+ogPc(100-p)+' '+r.hold+' gün sonra sabah 08:00’de, '+ogPc(p)+' (rezerv) '+d+' gün sonra ya da Etsy kargo hareketini görünce serbest kalıyor. Eski satışlar satıldıkları günkü oranda kalır.','Etsy holds the money of every sale first. In this shop '+yzP(100-p)+' of a new sale is released after '+r.hold+' days at 08:00, and '+yzP(p)+' (reserve) after '+d+' days or when Etsy sees the parcel moving. Older sales keep the rate of the day they were sold.','Etsy 会先保留每笔销售款。本店新销售的 '+yzP(100-p)+' 在 '+r.hold+' 天后 08:00 解冻，'+yzP(p)+'（保留金）在 '+d+' 天后或 Etsy 看到物流后解冻。旧销售保持售出当天的比例。')
+      :y3('Etsy her satışın parasını önce bekletir. Bu mağazada rezerv yok: yeni satışın tamamı '+r.hold+' gün sonra sabah 08:00’de serbest kalıyor.','Etsy holds the money of every sale first. This shop has no reserve: a new sale is released in full after '+r.hold+' days at 08:00.','Etsy 会先保留每笔销售款。本店没有保留金：新销售在 '+r.hold+' 天后 08:00 全部解冻。');
+    h=h.replace(/<li>Etsy her satışın parasını önce bekletir\..*?<\/li>/,function(){return '<li>'+esc(t)+'</li>';});}
+  catch(e){}return h;};
+/* gün dökümünün sonunda bankaya geçiş */
+var __yzSB=ogStoreBlock;
+ogStoreBlock=function(it,OM,first){var h=__yzSB.apply(this,arguments);
+  try{var p=it&&it.p;if(p&&p.t>0){var b=yzD(yzAdd(p.t,5),{utc:1});h=h.replace(/<\/ul><\/div>$/,function(){return '</ul><small class="hint">'+esc(y3('Etsy ~15:00’te gönderir · banka hesabında en geç '+b,'Etsy sends it around 15:00 · at your bank by '+b,'Etsy 约 15:00 发出 · 最晚 '+b+' 到账'))+'</small></div>';});}}
+  catch(e){}return h;};
+var __yzV=VIEW.odeme;
+VIEW.odeme=async function(){var h=await __yzV.apply(this,arguments);
+  try{if(typeof h!=='string'||h.indexOf('class="og-top"')<0||S.role!=='admin'&&S.role!=='student')return h;
+    var SL=ogStoresFor(),sel=S.role==='student'?(SL.own[0]||''):(S.ogStore||'*'),names=S.role==='student'?SL.own:(sel==='*'?SL.own:[sel]);
+    var D=await ogLoad(names),L=D.list;if(!L.length)return h;ogNorm(L,D.fx);
+    /* kendi mağazasında 3'ten az ödeme varsa saat aralığı yöneticinin bütün mağazalarından */
+    var E=L;if(S.role==='admin'&&L.length===1&&SL.own.indexOf(L[0].store)>=0&&(L[0].plan.bk.deps||[]).length<3){var D2=await ogLoad(SL.own);if(D2.list.length)E=D2.list;}
+    var now=Date.now(),T=document.createElement('template');T.innerHTML=h;var top=T.content.querySelector('.og-top');if(!top)return h;
+    var put=function(html,ref){var t=document.createElement('template');t.innerHTML=html;top.parentNode.insertBefore(t.content,ref);};
+    var n=rzNotes(L,now);if(n)put(n,top);
+    var c=yzCard(L,E,now);if(c)put(c,top.nextSibling);
+    return T.innerHTML;}
+  catch(e){return h;}};
+/* yönetici ana sayfası: gün ve saat bilgisi, oran değişikliği */
+var __yzHF=ogHomeFill;
+ogHomeFill=async function(){await __yzHF.apply(this,arguments);
+  try{var c=S._ogHome;if(!c||c.yz||S.role!=='admin'||!c.html)return;c.yz=1;var D=await ogLoad(ogStoresFor().own),now=Date.now(),w='';
+    var C=[],tl=yzHomeToday(D.list,now);D.list.forEach(function(s){if(s.plan.paused)return;var r=rzChange(s.data,now);if(r&&r.from>now-14*OG_DAY)C.push({s:s,r:r});});
+    if(C.length)w+='<div class="box note" style="margin:6px 0 8px">'+esc(C.length===1?C[0].s.store+': '+rzChangeTxt(C[0].r):rzHead()+' '+rzShort(C))+'</div>';
+    if(tl)w+='<div class="yz-now" style="margin:6px 0 8px">'+esc(tl)+'</div>';
+    var k='<button type="button" class="sm" data-v="odeme">',nt='<div class="hint" style="margin-bottom:8px">'+esc(y3('Etsy hafta içi 15:00 civarında gönderir, hafta sonu göndermez; bankaya geçişi 1–5 iş günü.','Etsy sends deposits on weekdays around 15:00, never at weekends; the bank needs 1–5 business days.','Etsy 工作日 15:00 左右付款，周末不付；银行到账需 1–5 个工作日。'))+'</div>';
+    c.html=w+c.html.replace(k,function(){return nt+k;});
+    var el=document.getElementById('og_home');if(el&&S.view==='home'&&S._ogHome===c)el.innerHTML='<h3>💸 Sıradaki Etsy ödemeleri</h3>'+c.html;}
+  catch(e){}};
+
+/* ---------- v122 Akademi, arama, yenilikler ---------- */
+try{if(typeof AK_BY!=='undefined'&&AK_BY.para&&Array.isArray(AK_BY.para.b)){var akP122=AK_BY.para,ix122=-1;
+  akP122.b.forEach(function(x,i){if(ix122<0&&String(x).indexOf('satış parasının bir bölümünü daha uzun tutar (ödeme rezervi)')>=0)ix122=i;});
+  var akT122='• Oran mağazaya göre değişir (%30, %50 gibi) ve Etsy sonradan artırabilir: sipariş ya da iade birden artarsa, takip numarası eksikse, kargo geç kalırsa. Yeni oran yalnız o günden sonraki satışlara uygulanır; ödeme günü ve saati değişmez (hafta içi 15:00 civarı, hafta sonu yok).';
+  if(akP122.b.indexOf(akT122)<0)akP122.b.splice(ix122>=0?ix122+1:akP122.b.length,0,akT122);}}catch(e){}
+var __yzPP=palPages;palPages=function(){var r=__yzPP.apply(this,arguments);
+  try{r.forEach(function(x){if(x&&x.k==='page'&&/^Ödeme günleri/.test(String(x.label||''))&&String(x.kw||'').indexOf('saat kacta')<0)x.kw=String(x.kw||'')+' saat kacta yatar hangi saat hafta sonu cumartesi pazar onceki odemeler bankaya ne zaman gecer rezerv yuzde 50 45 gun reserve exposure';});}catch(e){}return r;};
+try{OH_NEWS.push([122,'🕒','Para hangi gün, saat kaçta yatar?','Ödeme günleri sayfasında yeni kart: Etsy’nin gönderdiği gün ve saat (hafta içi, 15:00 civarı), hafta sonu ve tatiller, bankaya en geç geçiş günü ve önceki ödemelerin listesi. Rezerv kartı yenilendi: mağazanın bugünkü rezerv oranı, ne zaman değiştiği, paranın hangi siparişlerde beklediği ve nasıl erken açılacağı yazıyor. Etsy oranı değiştirirse (ör. %30’dan %50’ye) hesap yeni oranı kendiliğinden kullanıyor.','odeme']);}catch(e){}
 </script>
 </body>
 </html>
