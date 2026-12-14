@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-dQ0US9K2+8T2AeUO/mmQbnDDu+9NGG3OZSeRvuiBQKg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-ZdG2TYGKuBa1oR3Orch1DUeegh8vsX1xD84erBwtXd4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:123,oto:1});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:124,oto:1});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -22194,11 +22194,11 @@ function seCardHTML(x){
   var adm=S.role==='admin',own=adm?shtOwner(x.store):'',multi=adm||(S.stores&&S.stores.length>1);
   var ch=x.k==='bekleyen'?'<span class="chip r">'+x.bl+' sipariş bekliyor</span>':x.k==='tam'?'<span class="chip g">tam</span>':x.k==='eksik'?'<span class="chip y">'+x.mis+' seçim eksik</span>':'<span class="chip">henüz siparişi yok</span>';
   return '<div class="se-l '+(x.k==='bekleyen'?'bad':x.k==='tam'?'ok':x.k==='eksik'?'mis':'')+'">'+(x.img?'<img class="th" src="'+esc(thumb(x.img,160))+'" alt="" loading="lazy" decoding="async" data-gizle>':'<span class="th">'+ic('box')+'</span>')
-    +'<div class="b"><div class="t">'+(esc(x.title)||'İlan '+esc(x.lid))+'</div><div class="m">'+ch+(x.n?'<span>'+x.ok+'/'+x.n+' seçim eşleşti</span>':'')+(x.say?'<span>'+x.say+' sipariş</span>':'')+(multi?'<span>'+esc(x.store)+(own?' · 🎓 '+esc(own):'')+'</span>':'')+(x.sku?'<span>'+esc(x.sku)+'</span>':'')+'</div></div>'
+    +'<div class="b"><div class="t">'+(esc(x.title)||'İlan '+esc(x.lid))+'</div><div class="m">'+ch+(x.n?'<span>'+x.ok+'/'+x.n+' seçim eşleşti</span>':'')+(x.say?'<span>'+x.say+' sipariş</span>':'')+(multi?'<span>'+esc(x.store)+(own?' · 🎓 '+esc(own):'')+'</span>':'')+(x.sku?'<span>'+esc(x.sku)+'</span>':'')+ykChip(x)+'</div></div>'
     +'<button class="'+(x.k==='tam'?'':'pri')+'" data-a="seopen" data-lid="'+esc(x.lid)+'">'+(x.k==='tam'?'Aç':'SKU gir')+'</button></div>';
 }
 function seBodyHTML(){
-  var Z=S.sku,L=seRowsF(),F=[['eksik','Eksik'],['bekleyen','Sipariş bekliyor'],['tam','Tam'],['yeni','Siparişi olmayan'],['hepsi','Hepsi']],cnt={};
+  var Z=S.sku,L=seRowsF(),F=[['eksik','Eksik'],['bekleyen','Sipariş bekliyor'],['tam','Tam'],['yeni','Siparişi olmayan']].concat(ykOk()?[['yedeksiz',y3('Yedeği yok','No backup','无备选')]]:[],[['hepsi','Hepsi']]),cnt={};
   F.forEach(function(f){cnt[f[0]]=L.filter(function(x){return seF(x,f[0]);}).length;});
   if(!F.some(function(f){return f[0]===Z.f;}))Z.f='eksik';
   var tiles='<div class="sht-tiles" role="tablist" aria-label="Duruma göre süz">'+F.map(function(f){return '<button class="sht-tile'+(Z.f===f[0]?' on':'')+(f[0]==='bekleyen'&&cnt[f[0]]?' w':'')+'" role="tab" aria-selected="'+(Z.f===f[0])+'" data-a="sef" data-f="'+f[0]+'"><b>'+cnt[f[0]]+'</b><span>'+f[1]+'</span></button>';}).join('')+'</div>';
@@ -23308,6 +23308,260 @@ dlKur=function(){
 try{dlKur();}catch(e){}
 var __v123PP=palPages;palPages=function(){var r=__v123PP.apply(this,arguments);try{[['tr','Türkçe','turkce turkish dil'],['en','English','ingilizce english language dil'],['zh','中文','cince chinese language dil']].forEach(function(x){if(S.lang!==x[0])r.push({k:'page',ic:ic('sliders'),label:'Dil: '+x[1],kw:'dil language '+x[2],run:function(){setLang(x[0]);}});});}catch(e){}return r;};
 try{OH_NEWS.push([123,'🌐','Order Hub artık üç dilde','Bütün menüler, sayfalar, düğmeler ve uyarılar Türkçe, İngilizce ve Çince. Dili Ayarlar › Görünüm bölümünden seçersin; seçim bu tarayıcıda kalır. Ürün adları, müşteri bilgileri ve mesajlar olduğu gibi kalır.','settings','']);}catch(e){}
+/* ================= v124 (14.12.2026): 🔁 Yedek üreticiler düzenleyicisi =================
+   Kullanıcı (14.12): "bütün ürünlere alternatif üretici bul, sıralamasını güvenilirliğine ve stoğuna göre … Shopify'a, Order Hub'a gitsin;
+   ben uyurken o üreticide yoksa alternatifinden bana sormadan alabilsinler."
+   - Sunucu (ek v25): skuLoad.yed = [[teklif, yedek sayısı, tarih, yöneticinin mi]], skuYedekLoad, skuYedekSave. Sipariş notuna ALT 1 / ALT 2 diye gider.
+   - Burada: ürünün SKU penceresinde her asıl üretici için sıralı yedek listesi (en çok 4), sırayı değiştirme, silme, link ile ekleme,
+     seçeneklerin kendiliğinden eşlenmesi (ykEsle; toplu üretim betiği sku/yedek_uret.js de bunu kullanır), elle düzeltme, Claude'a buldurma.
+   - Bütün metinler üç dilde: y3(türkçe, english, 中文). */
+(function(){var st=document.createElement('style');st.textContent=`
+.yk{border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);margin:0 0 12px;padding:4px 12px}
+.yk-h{display:flex;width:100%;gap:8px;align-items:center;justify-content:space-between;background:none;border:0;padding:8px 0;min-height:44px;font:inherit;font-weight:650;color:var(--ink);text-align:left;cursor:pointer}
+.yk-u{border-top:1px dashed var(--line);padding:10px 0}
+.yk-i{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);margin:8px 0 0;flex-wrap:wrap}
+.yk-n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--ink);color:var(--surface);flex:none}
+.yk-i .b{flex:1 1 220px;min-width:0}.yk-i .t{font-weight:650;overflow-wrap:anywhere}
+.yk-i .m{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center;font-size:var(--f-s);color:var(--ink-2);margin-top:4px}
+.yk-i .kv{margin:0}
+.yk-s{flex:1 1 100%;display:grid;gap:6px;border-top:1px dashed var(--line);padding-top:8px;max-height:340px;overflow:auto}
+.yk-s label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;font-size:var(--f-s);overflow-wrap:anywhere}
+.yk-s select{width:100%;min-height:40px;min-width:0}
+.yk-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.yk-f label{display:flex;flex-direction:column;gap:3px;font-size:var(--f-s);font-weight:600;color:var(--ink-2)}
+.yk-f label.tam{grid-column:1/-1}.yk-f input{min-height:40px;width:100%;min-width:0}
+@media (max-width:760px){.yk button,.yk-s select,.yk-f input{min-height:44px;min-width:44px}.yk-s label{grid-template-columns:1fr}}
+`;document.head.appendChild(st);})();
+
+S.sku.Y={};
+try{if(OH_READ.indexOf('skuYedekLoad')<0)OH_READ.push('skuYedekLoad');}catch(e){}
+
+/* ---------- seçenek eşleme: asıl tablonun her SKU'su → yedek tablonun aynı renk ve beden SKU'su ---------- */
+function ykTek(L){var g={};L.forEach(function(v,i){if(v)g[v]=g[v]===undefined?i:-2;});return g;}          /* değer → sıra; iki kez geçen değer kullanılmaz */
+function ykAyir(v){return (String(v).match(/[㐀-鿿]+/g)||[]).join('').match(/不加绒|加绒|加厚|长款|短款|长袖|短袖|套装|三件|两件|单件|单|上衣|外套|裤|裙|帽|袜|领|围巾|手套|童|男|女|爸|妈/g)||[];}
+function ykRk(v,k){var x=seN(v).replace(/[［【（(\[]/g,'(').replace(/[］】）)\]]/g,')');
+  if(k>0)x=x.replace(/\([^)]*\)/g,' ').replace(/现货|预售|热销|新款|主推|爆款|同款|高品质|优质/g,' ');
+  if(k>1)x=x.replace(/^[a-z0-9#*\-_.\s]+(?=[㐀-鿿])/,'').replace(/咖啡/g,'咖').replace(/藏蓝/g,'藏青').replace(/粉红/g,'粉').replace(/色/g,'');
+  return x.replace(/[\s·.,，、\/\\\-_]+/g,'');}
+function ykBd(v){var x=seN(v).replace(/[［【（(\[].*$/,'').replace(/\s*建议.*$/,'').replace(/\d+\s*-\s*\d+\s*斤.*$/,'').trim()||seN(v),m;
+  if(/均码|one\s*size|均碼/.test(seN(v)))return 'one';
+  if((m=/^(\d)\s*xl$/.exec(x)))return m[1]+'xl';if((m=/^(x{2,6})l$/.exec(x)))return m[1].length+'xl';if((m=/^(x{2,4})s$/.exec(x)))return m[1].length+'xs';
+  if((m=/^(xs|s|m|l|xl)(?![a-z0-9])/.exec(x)))return m[1];
+  if((m=/^(?:童装?|儿童|女童|男童|爬服)?\s*(\d{2,3})\s*(?:cm|码|碼)?$/.exec(x)))return m[1];
+  return x.replace(/\s+/g,'');}
+/* A, B: {c:[[renk, foto]], s:[beden], k:[[renk sırası, beden sırası, SKU, stok]]}; fk: {asıl renk sırası: yedek renk sırası} (fotoğraftan bulunmuşsa) */
+function ykEsle(A,B,fk){
+  var m={},eks=[],ac=A.c.map(function(a){return a[0];}),bc=B.c.map(function(a){return a[0];}),R={},Z={};
+  if(ac.length<=1&&bc.length<=1)R[ac.length?0:-1]=bc.length?0:-1;
+  else{
+    if(fk)Object.keys(fk).forEach(function(i){if(bc[fk[i]]!==undefined)R[i]=+fk[i];});
+    for(var k=0;k<3;k++){var ga=ykTek(ac.map(function(v){return ykRk(v,k);})),gb=ykTek(bc.map(function(v){return ykRk(v,k);}));
+      ac.forEach(function(v,i){if(R[i]!==undefined)return;var q=ykRk(v,k);if(!q||ga[q]!==i||!(gb[q]>=0))return;
+        if(k&&ykAyir(v).sort().join()!==ykAyir(bc[gb[q]]).sort().join())return;R[i]=gb[q];});}
+  }
+  var sa=A.s.map(ykBd),sb=B.s.map(ykBd),ha=ykTek(sa),hb=ykTek(sb);
+  if(sa.length<=1&&sb.length<=1){if(!sa.length||!sb.length||sa[0]===sb[0])Z[sa.length?0:-1]=sb.length?0:-1;}
+  else if(sa.length)sa.forEach(function(v,i){if(ha[v]===i&&hb[v]>=0)Z[i]=hb[v];});
+  A.k.forEach(function(a){var ci=R[a[0]],si=Z[a[1]],h=ci===undefined||si===undefined?null:seCell(B,ci,si);
+    if(h&&h[2])m[a[2]]=[String(h[2]),ci>=0?bc[ci]:'',si>=0?B.s[si]:'',h[3]==null?-1:h[3]];else eks.push(a[2]);});
+  return {m:m,eks:eks,R:R};
+}
+function ykStok(T){var n=0,v=false;((T&&T.k)||[]).forEach(function(a){if(a[3]>=0){n+=a[3];v=true;}});return v?n:'';}
+
+/* ---------- veri ---------- */
+function ykOk(){return S.ek>=25;}
+function ykSay(o){var Z=S.sku,L=Z.D&&Array.isArray(Z.D.yed)?Z.D.yed:[];if(Z._yk!==L||!Z._ym){Z._yk=L;Z._ym={};L.forEach(function(a){Z._ym[a[0]]=a[1]||0;});}return Z._ym[o]||0;}
+function ykUrun(x){var L=[];(x.R||x.rows||[]).forEach(function(r){r.p.forEach(function(p){var o=seOffer(p.u);if(o&&p.k&&L.indexOf(o)<0)L.push(o);});});return L;}
+function ykYok(x){var L=ykUrun(x);return L.length>0&&L.some(function(o){return !ykSay(o);});}
+function ykChip(x){if(!ykOk())return '';var L=ykUrun(x);if(!L.length||ykYok(x))return '';var n=Math.min.apply(null,L.map(ykSay));return '<span class="chip b">🔁 '+y3(n+' yedek üretici',n+(n===1?' backup supplier':' backup suppliers'),n+' 家备选厂家')+'</span>';}
+var __ykF=seF;seF=function(x,f){if(f==='yedeksiz')return ykYok(x);return __ykF.apply(this,arguments);};
+async function ykLoad(L){
+  var Y=S.sku.Y,ist=L.filter(function(o){return ykSay(o)&&!Y[o];});
+  for(var i=0;i<ist.length;i+=20){var r=await api('skuYedekLoad',S.pass,ist.slice(i,i+20));Object.keys(r||{}).forEach(function(o){Y[o]={l:(r[o]&&Array.isArray(r[o].l)?r[o].l:[])};});}
+  L.forEach(function(o){if(!Y[o])Y[o]={l:[]};});
+}
+var __ykRef=ACT.seref;ACT.seref=function(){S.sku.Y={};return __ykRef.apply(this,arguments);};
+function ykN(n){return n===''||n==null?'':Number(n).toLocaleString(yzLoc());}
+/* ilandaki seçimlerin kullandığı asıl SKU'lar */
+function ykKul(E,o){var g={},L=[];E.rows.forEach(function(r){r.p.forEach(function(p){var k=String(p.k||'');if(seOffer(p.u)===o&&k&&!g[k]){g[k]=1;L.push({k:k,ad:[p.c,p.s].filter(Boolean).join(' / ')||seWTx(r.w)});}});});return L;}
+
+/* ---------- pencere ---------- */
+function ykItem(E,o,a,i){
+  var K=ykKul(E,o),ok=K.filter(function(q){return a.m&&a.m[q.k];}),sf=ok.filter(function(q){return a.m[q.k][3]===0;}).length,D=' data-o="'+esc(o)+'" data-n="'+i+'"',ac=E.ykA===o+'|'+a.o,par=[];
+  if(a.f!==''&&a.f!=null)par.push('¥'+ykN(a.f)+(a.kr>0?' + ¥'+ykN(a.kr)+' '+y3('kargo','shipping','运费'):''));
+  if(a.st!==''&&a.st!=null)par.push(y3('stok ','stock ','库存 ')+ykN(a.st));
+  if(a.sat)par.push(y3(ykN(a.sat)+' satış',ykN(a.sat)+' sold','已售 '+ykN(a.sat)));
+  if(a.don)par.push(y3('%'+a.don+' tekrar alım',a.don+'% repeat buyers','回头率 '+a.don+'%'));
+  if(a.yil)par.push(y3(a.yil+' yıllık mağaza',a.yil+'-year shop','开店 '+a.yil+' 年'));
+  return '<div class="yk-i"><span class="yk-n" aria-label="'+y3((i+1)+'. yedek','Backup '+(i+1),'备选 '+(i+1))+'">'+(i+1)+'</span><div class="b"><div class="t">'+(esc(a.u)||y3('Firma adı girilmemiş','No company name','未填写公司名'))+'</div><div class="m">'+par.map(function(v){return '<span>'+esc(v)+'</span>';}).join('')
+    +'<span class="chip '+(ok.length===K.length?'g':ok.length?'y':'r')+'">'+y3(ok.length+'/'+K.length+' seçenek eşleşti',ok.length+'/'+K.length+' options matched','已匹配 '+ok.length+'/'+K.length+' 个选项')+'</span>'+(sf?'<span class="chip y">'+y3(sf+' seçenekte stok yok',sf+(sf===1?' option':' options')+' out of stock',sf+' 个选项无库存')+'</span>':'')
+    +'<a class="trk" href="'+su(seLink(a.o))+'" target="_blank" rel="noopener">'+y3('1688 sayfası ↗','1688 page ↗','1688 页面 ↗')+'</a></div></div>'
+    +'<div class="kv">'+(i?'<button class="sm" data-a="ykup"'+D+' aria-label="'+y3('Yukarı al','Move up','上移')+'" title="'+y3('Yukarı al','Move up','上移')+'">↑</button>':'')+'<button class="sm" data-a="ykac"'+D+' aria-expanded="'+ac+'">'+y3('Seçenekler','Options','选项')+'</button><button class="sm" data-a="ykdel"'+D+' aria-label="'+y3('Yedeği sil','Remove backup','删除备选')+'" title="'+y3('Yedeği sil','Remove backup','删除备选')+'">✕</button></div>'
+    +(ac?ykSecHTML(o,a,i,K):'')+'</div>';
+}
+function ykSecHTML(o,a,i,K){
+  var B=S.sku.T[a.o],h='<div class="yk-s">';
+  if(!B)h+='<div class="hint">'+(S.sku.ed.ykB?y3('Seçenek tablosu okunuyor…','Reading the option table…','正在读取选项表…'):y3('Bu yedeğin seçenek tablosu yok; elle düzeltmek için 1688 sayfasında 🔎 SKU oku yer imine bas ve 📥 Yapıştır ile getir.','No option table for this backup. To edit by hand, press the 🔎 SKU reader bookmarklet on its 1688 page and bring it in with 📥 Paste.','这个备选没有选项表；如需手动修改，请在它的 1688 页面点击“🔎 SKU 读取”书签，再用“📥 粘贴”导入。'))+'</div>';
+  return h+K.map(function(q){var v=a.m&&a.m[q.k],st=v&&v[3]>=0?y3(' · stok ',' · stock ',' · 库存 ')+ykN(v[3]):'';
+    if(!B)return '<label><span>'+esc(q.ad)+'</span><span>'+(v?'→ <b>'+esc([v[1],v[2]].filter(Boolean).join(' / ')||v[0])+'</b>'+esc(st):'<span class="chip y">'+y3('eşleşmedi','not matched','未匹配')+'</span>')+'</span></label>';
+    return '<label><span>'+esc(q.ad)+'</span><select data-c="yksec" data-o="'+esc(o)+'" data-n="'+i+'" data-k="'+esc(q.k)+'"><option value="">'+y3('— bu yedekte yok —','— not at this backup —','— 该备选没有 —')+'</option>'
+      +B.k.slice(0,600).map(function(b){var ad=[b[0]>=0?B.c[b[0]][0]:'',b[1]>=0?B.s[b[1]]:''].filter(Boolean).join(' / ')||b[2];return '<option value="'+esc(b[2])+'"'+(v&&v[0]===String(b[2])?' selected':'')+'>'+esc(ad)+(b[3]>=0?y3(' · stok ',' · stock ',' · 库存 ')+ykN(b[3]):'')+'</option>';}).join('')+'</select></label>';}).join('')+'</div>';
+}
+function ykHTML(E){
+  var L=ykUrun(E);if(!L.length||!ykOk())return '';
+  var Y=S.sku.Y,n=L.reduce(function(a,o){return a+(Y[o]?Y[o].l.length:ykSay(o));},0),ac=!!E.ykO;
+  var h='<div class="yk"><button class="yk-h" data-a="yktog" aria-expanded="'+ac+'"><span>🔁 '+y3('Yedek üreticiler: ','Backup suppliers: ','备选厂家：')+(n||y3('henüz yok','none yet','暂无'))+'</span><span class="hint">'+(ac?y3('Kapat','Close','收起'):y3('Aç','Open','展开'))+'</span></button>';
+  if(!ac)return h+'</div>';
+  h+='<div class="hint">'+y3('Asıl üreticide stok yoksa tedarikçi sana sormadan, bu sırayla yedekten alır. Sıra siparişin Shopify notuna ALT 1, ALT 2 diye yazılır.','If the main supplier is out of stock, the buying agent takes it from these backups in this order, without asking you. The order note on Shopify lists them as ALT 1 and ALT 2.','主供应商缺货时，采购不用问你，按这个顺序从备选厂家购买。Shopify 订单备注里会写成 ALT 1、ALT 2。')+'</div>';
+  if(E.ykE)h+='<div class="se-er">'+esc(E.ykE)+'</div>';
+  return h+L.map(function(o,oi){var y=Y[o],l=y?y.l:[];
+    return '<div class="yk-u"><div class="se-hd"><b>'+y3('Asıl ürün','Main product','主商品')+(L.length>1?' '+(oi+1):'')+' · <a class="trk" href="'+su(seLink(o))+'" target="_blank" rel="noopener">'+y3('1688 sayfası ↗','1688 page ↗','1688 页面 ↗')+'</a></b>'+(y&&l.length<4?'<button class="sm" data-a="ykadd" data-o="'+esc(o)+'">'+y3('＋ Yedek ekle','＋ Add backup','＋ 添加备选')+'</button>':'')+'</div>'
+      +(!y?'<div class="hint">'+y3('Yedekler okunuyor…','Loading backups…','正在读取备选…')+'</div>':l.length?l.map(function(a,i){return ykItem(E,o,a,i);}).join(''):'<div class="hint" style="margin-top:6px">'+y3('Bu ürünün yedeği yok. Aynı ürünü satan başka bir 1688 mağazasının linkini ekle.','No backup for this product yet. Add a link from another 1688 shop that sells the same item.','这个商品还没有备选。请添加另一家销售同款的 1688 店铺链接。')+'</div>')+'</div>';}).join('')
+    +'<div class="kv" style="margin:4px 0 10px;align-items:center"><button class="sm" data-a="ykclaude" data-lid="'+esc(E.lid)+'">🤖 '+y3('Claude ile yedek bul','Find backups with Claude','用 Claude 找备选')+'</button><span class="hint" id="yk_st" role="status"></span></div></div>';
+}
+function ykRe(){var E=S.sku.ed,b=document.getElementById('yk_b');if(E&&b){var s=b.querySelector('.yk-s'),t=s?s.scrollTop:0;b.innerHTML=ykHTML(E);var s2=b.querySelector('.yk-s');if(s2)s2.scrollTop=t;}}
+var __ykEP=seEdPaint;seEdPaint=function(){
+  var a=document.getElementById('sheet'),b=document.getElementById('modal'),x=a?a.scrollTop:0,y=b?b.scrollTop:0;
+  __ykEP.apply(this,arguments);
+  try{var E=S.sku.ed,el=document.getElementById('se_ed'),h=E?ykHTML(E):'';if(!el||!h||!document.getElementById('se_er'))return;
+    var d=document.createElement('div');d.id='yk_b';d.innerHTML=h;el.insertBefore(d,el.querySelector('.se-row')||document.getElementById('se_er'));if(a)a.scrollTop=x;if(b)b.scrollTop=y;}catch(e){}
+};
+var __ykOpen=ACT.seopen;ACT.seopen=async function(x){
+  await __ykOpen.apply(this,arguments);var E=S.sku.ed;if(!E||!ykOk())return;
+  try{await ykLoad(ykUrun(E));E.ykE='';}catch(e){E.ykE=y3('Yedekler okunamadı: ','Could not load the backups: ','无法读取备选：')+String((e&&e.message)||e);}
+  if(S.sku.ed===E)ykRe();
+};
+ACT.yktog=function(){var E=S.sku.ed;if(!E)return;E.ykO=!E.ykO;ykRe();if(E.ykO)ykLoad(ykUrun(E)).then(function(){if(S.sku.ed===E)ykRe();}).catch(function(){});};
+function ykDur(t){var e=document.getElementById('yk_st');if(e)e.textContent=t;}
+/* değişikliği hemen kaydeder; sunucu almazsa eski liste geri gelir */
+async function ykDeg(o,fn){
+  var Z=S.sku,E=Z.ed,y=Z.Y[o];if(!E||!y)return false;
+  if(!seOk()){toast(y3('Önizlemede kayıt yapılmaz','Nothing is saved in preview','预览中不会保存'));ykRe();return false;}
+  if(Z.busy){toast(y3('Önceki kayıt sürüyor, birkaç saniye bekle','The previous save is still running, wait a few seconds','上一次保存还在进行，请稍等几秒'));ykRe();return false;}
+  var es=y.l,l=fn(es.map(function(a){return Object.assign({},a,{m:Object.assign({},a.m)});}));if(!l)return false;
+  y.l=l;Z.busy=true;ykRe();ykDur(y3('Kaydediliyor…','Saving…','正在保存…'));
+  try{var r=await api('skuYedekSave',S.pass,[{o:o,l:l}]);if(!r||!r.saved)throw new Error(y3('Bu ürün senin listende görünmüyor; önce seçimlerin SKU’sunu kaydet','This product is not on your list; save the SKUs of its options first','你的列表里没有这个商品；请先保存各选项的 SKU'));
+    if(Z.D){var Q=(Z.D.yed||[]).filter(function(a){return a[0]!==o;});if(l.length)Q.push([o,l.length,new Date().toISOString(),S.role==='admin'?1:0]);Z.D.yed=Q;}
+    ykRe();ykDur(y3('✓ Kaydedildi','✓ Saved','✓ 已保存'));return true;
+  }catch(e){y.l=es;ykRe();oops(String((e&&e.message)||e));return false;}
+  finally{Z.busy=false;}
+}
+ACT.ykup=function(x){var i=+x.dataset.n;return ykDeg(x.dataset.o,function(l){if(!(i>0)||!l[i])return null;var a=l[i];l[i]=l[i-1];l[i-1]=a;return l;});};
+ACT.ykdel=async function(x){
+  var i=+x.dataset.n,o=x.dataset.o,y=S.sku.Y[o],a=y&&y.l[i];if(!a)return;
+  if(!await ask(y3((i+1)+'. yedek silinsin mi?','Remove backup '+(i+1)+'?','删除第 '+(i+1)+' 个备选？'),{hint:a.u||'',yes:y3('Sil','Remove','删除'),danger:true}))return;
+  if(!S.sku.ed)return;return ykDeg(o,function(l){l.splice(i,1);return l;});
+};
+ACT.ykac=async function(x){
+  var E=S.sku.ed,o=x.dataset.o,a=S.sku.Y[o]&&S.sku.Y[o].l[+x.dataset.n];if(!E||!a)return;var k=o+'|'+a.o;E.ykA=E.ykA===k?'':k;
+  if(E.ykA&&!S.sku.T[a.o]){E.ykB=true;ykRe();try{await seTek([a.o]);}catch(e){}E.ykB=false;if(S.sku.ed!==E)return;}
+  ykRe();
+};
+CHG.yksec=function(x){
+  var o=x.dataset.o,i=+x.dataset.n,k=x.dataset.k,v=x.value;
+  return ykDeg(o,function(l){var a=l[i],B=a&&S.sku.T[a.o],h=B&&v?B.k.filter(function(b){return String(b[2])===v;})[0]:null;if(!a||(v&&!h))return null;
+    if(h)a.m[k]=[String(h[2]),h[0]>=0?B.c[h[0]][0]:'',h[1]>=0?B.s[h[1]]:'',h[3]];else delete a.m[k];return l;});
+};
+ACT.ykadd=function(x){
+  var E=S.sku.ed,el=document.getElementById('se_ed'),o=x.dataset.o;if(!E||!el)return;
+  var I=function(id,l,c,t){return '<label class="'+c+'">'+l+'<input id="'+id+'" autocomplete="off"'+t+'></label>';},n=' inputmode="decimal"';
+  el.innerHTML='<h2>'+y3('＋ Yedek üretici ekle','＋ Add a backup supplier','＋ 添加备选厂家')+'</h2><p>'+y3('Aynı ürünü satan başka bir 1688 mağazasının linkini yapıştır. Önce o sayfada <b>🔎 SKU oku</b> yer imine basıp seçenek tablosunu <b>📥 Yapıştır</b> ile getir; renk ve bedenler kendiliğinden eşleşir.','Paste the link of another 1688 shop that sells the same item. First press the <b>🔎 SKU reader</b> bookmarklet on that page and bring its option table in with <b>📥 Paste</b>; colours and sizes are then matched automatically.','粘贴另一家销售同款的 1688 店铺链接。请先在该页面点击 <b>🔎 SKU 读取</b> 书签，再用 <b>📥 粘贴</b> 导入选项表；颜色和尺码会自动匹配。')+'</p>'
+    +'<div class="yk-f">'+I('yk_u',y3('1688 ürün linki (zorunlu)','1688 product link (required)','1688 商品链接（必填）'),'tam',' inputmode="url" placeholder="https://detail.1688…/offer/….html"')+I('yk_ad',y3('Firma adı','Company name','公司名称'),'','')+I('yk_f',y3('Fiyat (¥)','Price (¥)','价格（¥）'),'',n)+I('yk_kr',y3('Kargo (¥)','Shipping (¥)','运费（¥）'),'',n)+I('yk_sat',y3('Toplam satış','Total sold','总销量'),'',n)+I('yk_don',y3('Tekrar alım (%)','Repeat buyers (%)','回头率（%）'),'',n)+I('yk_yil',y3('Mağaza yaşı (yıl)','Shop age (years)','开店年数'),'',n)+'</div>'
+    +'<div class="se-er" id="se_er2" role="alert"></div><div class="kv"><button class="pri" data-a="ykaddgo" data-o="'+esc(o)+'">'+y3('Ekle','Add','添加')+'</button><button data-a="sebm">🔎 '+y3('SKU oku yer imi','SKU reader bookmarklet','SKU 读取书签')+'</button><button data-a="sepaste">📥 '+y3('Yapıştır','Paste','粘贴')+'</button><button data-a="seback">'+y3('Geri','Back','返回')+'</button></div>';
+  try{document.getElementById('yk_u').focus();}catch(e){}
+};
+ACT.ykaddgo=async function(x){
+  var E=S.sku.ed,o=x.dataset.o,y=S.sku.Y[o],V=function(id){return ((document.getElementById(id)||{}).value||'').trim();},er=function(t){var e=document.getElementById('se_er2');if(e)e.textContent=t;};if(!E||!y)return;
+  var ao=seOffer(V('yk_u')),num=function(id){var v=parseFloat(V(id).replace(/[^\d.,]/g,'').replace(',','.'));return isFinite(v)?v:'';};
+  if(!ao)return er(y3('Geçerli bir 1688 ürün linki yapıştır.','Paste a valid 1688 product link.','请粘贴有效的 1688 商品链接。'));
+  if(ao===o)return er(y3('Bu, asıl üreticinin linki. Başka bir mağazanın linkini yapıştır.','This is the main supplier’s link. Paste a link from another shop.','这是主供应商的链接。请粘贴另一家店铺的链接。'));
+  if(y.l.some(function(a){return a.o===ao;}))return er(y3('Bu yedek listede zaten var.','This backup is already on the list.','这个备选已经在列表里。'));
+  if(y.l.length>=4)return er(y3('En çok 4 yedek eklenebilir.','You can add up to 4 backups.','最多可添加 4 个备选。'));
+  x.disabled=true;er('');try{await seTek([o,ao]);}catch(e){x.disabled=false;return er(String((e&&e.message)||e));}x.disabled=false;
+  var T=S.sku.T,A=T[o],B=T[ao];
+  if(!B)return er(y3('Bu linkin seçenek tablosu yok. 1688 sayfasında 🔎 SKU oku yer imine bas, 📥 Yapıştır ile kaydet, sonra yeniden ekle.','This link has no option table. Press the 🔎 SKU reader bookmarklet on its 1688 page, save it with 📥 Paste, then add it again.','这个链接没有选项表。请在它的 1688 页面点击“🔎 SKU 读取”书签，用“📥 粘贴”保存，然后重新添加。'));
+  if(!A)return er(y3('Asıl ürünün seçenek tablosu yok. Önce onun 1688 sayfasını 🔎 SKU oku ile okut, 📥 Yapıştır ile kaydet.','The main product has no option table. First read its 1688 page with 🔎 SKU reader and save it with 📥 Paste.','主商品没有选项表。请先用“🔎 SKU 读取”读取它的 1688 页面，再用“📥 粘贴”保存。'));
+  var r=ykEsle(A,B),a={o:ao,u:V('yk_ad').slice(0,60),f:num('yk_f'),kr:num('yk_kr'),st:ykStok(B),sat:num('yk_sat'),don:num('yk_don'),yil:num('yk_yil'),n:'',m:r.m},K=ykKul(E,o),n=K.filter(function(q){return r.m[q.k];}).length;
+  E.ykO=true;E.ykA=n<K.length?o+'|'+ao:'';seEdPaint();
+  if(await ykDeg(o,function(l){l.push(a);return l;}))toast(y3('Yedek eklendi: '+n+'/'+K.length+' seçenek eşleşti','Backup added: '+n+'/'+K.length+' options matched','已添加备选：匹配了 '+n+'/'+K.length+' 个选项'));
+};
+
+/* ---------- Claude ile yedek bulma ---------- */
+function ykClaudeL(){return seRowsF().filter(ykYok).sort(function(a,b){var f=function(x){return x.R.reduce(function(t,r){return t+r.a*1000+r.n;},0);};return f(b)-f(a);});}
+function ykClaudeTx(L){
+  var g={},veri=[];
+  L.forEach(function(x){ykUrun(x).forEach(function(o){if(g[o]||ykSay(o))return;g[o]=1;var p=[];x.R.filter(seRowOk).forEach(function(r){r.p.forEach(function(q){if(seOffer(q.u)===o&&q.k&&!p.some(function(z){return z.sku===q.k;}))p.push({sku:q.k,renk:q.c||'',beden:q.s||'',foto:q.g||''});});});veri.push({urun:String(x.title).slice(0,120),etsy_foto:x.img||'',asil:seLink(o),secenekler:p.slice(0,120)});});});
+  var B='{"yedek":[{"asil":"1688 link","liste":[{"link":"","firma":"","fiyat":0,"kargo":0,"stok":0,"satis":0,"tekrar":0,"yil":0,"secenek":[{"asil_sku":"","sku":"","renk":"","beden":"","stok":0}]}]}],"emin_degil":[{"asil":"","neden":""}]}';
+  var tr=['GÖREV: Aşağıdaki ürünlerin asıl üreticisinde stok bitebilir. Her biri için 1688’de AYNI ürünü satan başka üreticiler bul ve en güvenilirden başlayarak sırala.','','KURALLAR',
+    '1. 1688’de seçenek fotoğrafıyla görsel arama yap (tarayıcıyı kullanabiliyorsan). Aynı fabrika fotoğrafını ya da birebir aynı ürünü satan, BAŞKA bir firmayı seç. Benzeyen ama farklı ürünü alma.',
+    '2. Sıralama: stok, toplam satış, tekrar alım oranı, mağaza yaşı, tek adet satış, 7 gün iade. Fiyatı asılın 1,6 katından pahalı olanı alma. Ürün başına en çok 4 yedek.',
+    '3. Yedeğin sayfasında her seçeneğin SKU kodunu oku: konsolda window.context.result.data.Root.fields.dataJson.skuModel.skuInfoMap içindeki skuId ve canBookCount (stok). Renkleri fotoğraflarından, bedenleri adından eşle.',
+    '4. Stoğu 0 olan ya da emin olmadığın seçeneği yazma. Renk ve beden adını sitedeki gibi (Çince) bırak.',
+    '5. Sayfalar arasında en az 20 saniye bekle. Giriş ekranı ya da doğrulama çıkarsa dur ve bana söyle; çözmeye çalışma.',
+    '6. Hiçbir şey satın alma, sepete ekleme, mesaj gönderme. Yalnız oku.','','SONUÇ BİÇİMİ: yalnız tek bir kod bloğu içinde bu JSON’u ver; ben Order Hub › Shopify › SKU eşleşmeleri › 📥 Yapıştır kutusuna koyacağım.'];
+  var en=['TASK: The main supplier of the products below may run out of stock. For each one, find other suppliers on 1688 that sell the SAME item and rank them, most reliable first.','','RULES',
+    '1. Run an image search on 1688 with the option photo (if you can use the browser). Pick a DIFFERENT company that uses the same factory photo or sells exactly the same item. Do not take look-alikes.',
+    '2. Ranking: stock, total sold, repeat-buyer rate, shop age, single-piece orders, 7-day returns. Skip anything above 1.6 times the main price. At most 4 backups per product.',
+    '3. On the backup’s page read the SKU code of each option: in the console, skuId and canBookCount (stock) inside window.context.result.data.Root.fields.dataJson.skuModel.skuInfoMap. Match colours by photo and sizes by name.',
+    '4. Leave out options with stock 0 or any you are not sure about. Keep colour and size names as written on the site (Chinese).',
+    '5. Wait at least 20 seconds between pages. If a login screen or verification appears, stop and tell me; do not try to solve it.',
+    '6. Do not buy anything, add to cart or send messages. Read only.','','RESULT FORMAT: give only this JSON in a single code block; I will put it into Order Hub › Shopify › SKU mapping › 📥 Paste.'];
+  var zh=['任务：下面这些商品的主供应商可能会缺货。请在 1688 上为每个商品找到销售同款的其他厂家，并按可靠程度从高到低排序。','','规则',
+    '1. 用选项图片在 1688 上以图搜图（如果你能使用浏览器）。选择使用同一工厂图片或销售完全相同商品的另一家公司。不要选只是相似的商品。',
+    '2. 排序依据：库存、总销量、回头率、开店年数、支持一件起批、7 天退货。价格超过主供应商 1.6 倍的不要。每个商品最多 4 个备选。',
+    '3. 在备选商品页面读取每个选项的 SKU 编码：控制台中 window.context.result.data.Root.fields.dataJson.skuModel.skuInfoMap 里的 skuId 和 canBookCount（库存）。颜色按图片匹配，尺码按名称匹配。',
+    '4. 库存为 0 或不确定的选项不要写。颜色和尺码名称保持网站上的中文原文。',
+    '5. 每个页面之间至少等待 20 秒。如果出现登录或验证页面，请停下来告诉我，不要尝试破解。',
+    '6. 不要购买、加入购物车或发送消息，只读取信息。','','结果格式：只在一个代码块里给出这个 JSON；我会把它粘贴到 Order Hub › Shopify › SKU 对应 › 📥 粘贴。'];
+  return (S.lang==='en'?en:S.lang==='zh'?zh:tr).concat([B,'',y3('ÜRÜNLER','PRODUCTS','商品'),JSON.stringify(veri,null,1)]).join('\n');
+}
+ACT.ykclaude=async function(x){
+  await seLoad(false);if(!S.sku.D)return;
+  var E=S.sku.ed;if(E&&E.dirty&&!await ask(y3('Kaydedilmemiş SKU değişiklikleri var; bu pencere düzenlemeyi kapatır.','There are unsaved SKU changes; this window closes the editor.','有未保存的 SKU 修改；打开此窗口会关闭编辑器。'),{yes:y3('Kaydetmeden devam et','Continue without saving','不保存并继续'),no:y3('Geri dön','Go back','返回'),danger:true}))return;
+  var lid=x&&x.dataset.lid,L=(lid?[seOf(lid)].filter(Boolean).filter(ykYok):ykClaudeL()),n=Math.max(1,Math.min(+((x&&x.dataset.n)||5),L.length));
+  if(!L.length){toast(lid?y3('Bu ürünün yedeği zaten var','This product already has a backup','这个商品已有备选'):y3('SKU’su girilmiş bütün ürünlerin yedeği var','Every product with SKUs already has a backup','已填写 SKU 的商品都有备选'));return;}
+  S.sku.ed=null;S._mlock=false;var tx=ykClaudeTx(L.slice(0,n));S.sku._cl=tx;
+  modal('<h2>🤖 '+y3('Claude ile yedek üretici bul','Find backup suppliers with Claude','用 Claude 找备选厂家')+'</h2><ol class="tt-steps"><li>'+y3('<b>Görevi kopyala</b> ve tarayıcıyı kullanabilen Claude’a yapıştır.','<b>Copy the task</b> and paste it into a Claude that can use the browser.','<b>复制任务</b>，粘贴给能使用浏览器的 Claude。')+'</li><li>'+y3('Claude aynı ürünü satan üreticileri sıralayıp bir kod bloğu verir.','Claude ranks suppliers that sell the same item and returns a code block.','Claude 会列出销售同款的厂家并给出一个代码块。')+'</li><li>'+y3('O bloğu <b>📥 Yapıştır</b> kutusuna koy, Kaydet’e bas.','Put that block into the <b>📥 Paste</b> box and press Save.','把代码块放进 <b>📥 粘贴</b> 框，点击保存。')+'</li></ol>'
+    +(lid?'':'<div class="kv" style="align-items:center"><span>'+y3('Kaç ürün:','How many products:','商品数量：')+'</span>'+[3,5,10].filter(function(k,i){return i===0||L.length>[3,5,10][i-1];}).map(function(k){return '<button class="sm'+(Math.min(k,L.length)===n?' pri':'')+'" data-a="ykclaude" data-n="'+k+'">'+Math.min(k,L.length)+'</button>';}).join('')+'<span class="hint">'+y3(L.length+' ürünün yedeği yok',L.length+(L.length===1?' product has no backup':' products have no backup'),L.length+' 个商品没有备选')+'</span></div>')
+    +'<textarea class="se-ta" readonly aria-label="'+y3('Claude görevi','Claude task','Claude 任务')+'">'+esc(tx)+'</textarea><div class="kv"><button class="pri" data-a="seclcp">📋 '+y3('Görevi kopyala','Copy the task','复制任务')+'</button><button data-a="sepaste">📥 '+y3('Yapıştır','Paste','粘贴')+'</button><button data-a="close">'+y3('Kapat','Close','关闭')+'</button></div>',{cls:'wide'});
+};
+/* yapıştırılan metindeki {"yedek":[…]} bölümü */
+function ykOku(tx){
+  var out=[],bl=[],re=/```[a-z]*\s*([\s\S]*?)```/gi,m;tx=String(tx||'');while((m=re.exec(tx)))bl.push(m[1]);if(!bl.length)bl=[tx];
+  bl.forEach(function(b){var i=b.search(/[\[{]/),k=Math.max(b.lastIndexOf('}'),b.lastIndexOf(']')),j=null;if(i<0||k<=i||b.indexOf('yedek')<0)return;try{j=JSON.parse(b.slice(i,k+1));}catch(e){try{j=JSON.parse(b.slice(i,k+1).replace(/[“”]/g,'"').replace(/,\s*([}\]])/g,'$1'));}catch(e2){}}if(j&&Array.isArray(j.yedek))out=out.concat(j.yedek);});
+  return out;
+}
+function ykFrom(L){
+  var list=[],bad=0;
+  L.forEach(function(x){x=x||{};var o=seOffer(x.asil||x.o),l=[],g={};if(!o){bad++;return;}g[o]=1;
+    (Array.isArray(x.liste)?x.liste:[]).slice(0,8).forEach(function(a){a=a||{};var ao=seOffer(a.link||a.o),mm={};if(!ao||g[ao]){bad++;return;}
+      (Array.isArray(a.secenek)?a.secenek:[]).forEach(function(s){s=s||{};var k=String(s.asil_sku||'').trim(),v=String(s.sku||'').trim(),st=parseInt(s.stok,10);if(/^[\w-]{2,40}$/.test(k)&&/^[\w-]{2,40}$/.test(v)&&st!==0)mm[k]=[v,String(s.renk||''),String(s.beden||''),isFinite(st)?st:-1];});
+      if(!Object.keys(mm).length){bad++;return;}g[ao]=1;if(l.length<4)l.push({o:ao,u:String(a.firma||'').slice(0,60),f:a.fiyat,kr:a.kargo,st:a.stok,sat:a.satis,don:a.tekrar,yil:a.yil,n:'',m:mm});});
+    if(l.length)list.push({o:o,l:l});});
+  return {list:list,bad:bad,n:list.reduce(function(a,x){return a+x.l.length;},0)};
+}
+var __ykPr=seParse;seParse=function(tx){var r=__ykPr.apply(this,arguments);try{r.yed=ykOku(tx);if(r.yed.length&&!r.tek.length&&!r.sku.length)r.err='';}catch(e){r.yed=[];}return r;};
+var __ykPs=sePtSay;sePtSay=function(){
+  var a=__ykPs.apply(this,arguments),o=document.getElementById('se_po');if(!a||!o||!a.r.yed||!a.r.yed.length)return a;a.y=ykFrom(a.r.yed);
+  o.insertAdjacentHTML('beforeend',(a.y.n?'<b>✓ '+y3(a.y.list.length+' ürün için '+a.y.n+' yedek üretici',a.y.n+(a.y.n===1?' backup supplier for ':' backup suppliers for ')+a.y.list.length+(a.y.list.length===1?' product':' products'),a.y.list.length+' 个商品的 '+a.y.n+' 家备选厂家')+'</b><br>':'')+(a.y.bad?'<div class="se-er">'+y3('Linki ya da seçenek kodu eksik '+a.y.bad+' yedek alınmayacak.',a.y.bad+(a.y.bad===1?' backup':' backups')+' without a link or option codes will be skipped.','缺少链接或选项编码的 '+a.y.bad+' 个备选将被跳过。')+'</div>':''));
+  return a;};
+var __ykGo=ACT.septgo;ACT.septgo=async function(x){
+  var a=sePtSay(),y=a&&a.y&&a.y.n?a.y:null;if(!y)return __ykGo.apply(this,arguments);
+  if(!seOk()){toast(y3('Önizlemede kayıt yapılmaz','Nothing is saved in preview','预览中不会保存'));return;}var Z=S.sku;if(Z.busy)return;Z.busy=true;try{x.disabled=true;}catch(e){}
+  var n=0,yok=0;
+  try{for(var i=0;i<y.list.length;i+=10){var r=await api('skuYedekSave',S.pass,y.list.slice(i,i+10));n+=r.alt||0;yok+=r.bad||0;}y.list.forEach(function(z){delete Z.Y[z.o];});}
+  catch(e){Z.busy=false;try{x.disabled=false;}catch(e2){}oops(String((e&&e.message)||e));return;}
+  Z.busy=false;toast(y3('✓ '+n+' yedek üretici kaydedildi','✓ '+n+(n===1?' backup supplier saved':' backup suppliers saved'),'✓ 已保存 '+n+' 家备选厂家'));if(yok)oops(y3(yok+' ürün senin listende olmadığı için kaydedilmedi',yok+(yok===1?' product was':' products were')+' not saved: not on your list','有 '+yok+' 个商品不在你的列表中，未保存'));
+  if(a.r.tek.length||a.n)return __ykGo.apply(this,arguments);
+  try{closeModal(true);}catch(e){}await seLoad(true);seAfter();if(x.dataset.lid)ACT.seopen({dataset:{lid:x.dataset.lid}});
+};
+/* liste sayfasının üstündeki düğme */
+var __ykV=VIEW.skuEs;VIEW.skuEs=async function(){var h=await __ykV.apply(this,arguments);return ykOk()&&S.sku.D?h.replace('<button data-a="seclaude">','<button data-a="ykclaude">🔁 '+y3('Yedek üretici bul','Find backups','找备选厂家')+'</button><button data-a="seclaude">'):h;};
+
+/* ---------- yardım ve yenilikler ---------- */
+var __ykHR=hrItems;hrItems=function(){var L=__ykHR.apply(this,arguments);try{if(shpRole()&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];
+  if(g&&Array.isArray(g[1]))g[1].push(['🔁',y3('Yedek üreticiler','Backup suppliers','备选厂家'),y3('SKU eşleşmeleri sayfasında ürünü aç, 🔁 Yedek üreticiler bölümünü genişlet: asıl üreticide stok yoksa tedarikçinin sormadan alacağı mağazalar, sırasıyla. Link ile ekleyebilir, sırayı değiştirebilir ya da Claude’a buldurabilirsin. Sıra siparişin Shopify notuna ALT 1, ALT 2 diye yazılır.','Open a product on the SKU mapping page and expand 🔁 Backup suppliers: the shops the agent buys from, in order and without asking, when the main supplier is out of stock. Add them by link, change the order or let Claude find them. The order note on Shopify lists them as ALT 1 and ALT 2.','在 SKU 对应页面打开商品，展开“🔁 备选厂家”：主供应商缺货时，采购不用询问、按顺序购买的店铺。可以用链接添加、调整顺序，或让 Claude 查找。Shopify 订单备注里会写成 ALT 1、ALT 2。'),function(){goView('skuEs');},'yedek uretici alternatif stok yok tedarikci backup supplier 备选']);}}catch(e){}return L;};
+try{OH_NEWS.push([124,'🔁','Yedek üreticiler: stok yoksa sormadan sıradakinden alınır','SKU eşleşmeleri sayfasında her ürünün yedek üreticileri görünür: firma, fiyat, stok, satış, tekrar alım oranı ve mağaza yaşıyla, güvenilirlik sırasına göre. Sırayı değiştirebilir, link ile yeni yedek ekleyebilir ya da Claude’a buldurabilirsin. Siparişin Shopify notuna da yazılır; tedarikçi sana sormadan sıradakinden alır.','skuEs']);}catch(e){}
 </script>
 </body>
 </html>
