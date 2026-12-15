@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-ZdG2TYGKuBa1oR3Orch1DUeegh8vsX1xD84erBwtXd4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-f5gHSVkGDx1dY0EEZ878EtXQIskEVX3uYf612S973/8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:124,oto:1});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:125,oto:1});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -23562,6 +23562,41 @@ var __ykV=VIEW.skuEs;VIEW.skuEs=async function(){var h=await __ykV.apply(this,ar
 var __ykHR=hrItems;hrItems=function(){var L=__ykHR.apply(this,arguments);try{if(shpRole()&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];
   if(g&&Array.isArray(g[1]))g[1].push(['🔁',y3('Yedek üreticiler','Backup suppliers','备选厂家'),y3('SKU eşleşmeleri sayfasında ürünü aç, 🔁 Yedek üreticiler bölümünü genişlet: asıl üreticide stok yoksa tedarikçinin sormadan alacağı mağazalar, sırasıyla. Link ile ekleyebilir, sırayı değiştirebilir ya da Claude’a buldurabilirsin. Sıra siparişin Shopify notuna ALT 1, ALT 2 diye yazılır.','Open a product on the SKU mapping page and expand 🔁 Backup suppliers: the shops the agent buys from, in order and without asking, when the main supplier is out of stock. Add them by link, change the order or let Claude find them. The order note on Shopify lists them as ALT 1 and ALT 2.','在 SKU 对应页面打开商品，展开“🔁 备选厂家”：主供应商缺货时，采购不用询问、按顺序购买的店铺。可以用链接添加、调整顺序，或让 Claude 查找。Shopify 订单备注里会写成 ALT 1、ALT 2。'),function(){goView('skuEs');},'yedek uretici alternatif stok yok tedarikci backup supplier 备选']);}}catch(e){}return L;};
 try{OH_NEWS.push([124,'🔁','Yedek üreticiler: stok yoksa sormadan sıradakinden alınır','SKU eşleşmeleri sayfasında her ürünün yedek üreticileri görünür: firma, fiyat, stok, satış, tekrar alım oranı ve mağaza yaşıyla, güvenilirlik sırasına göre. Sırayı değiştirebilir, link ile yeni yedek ekleyebilir ya da Claude’a buldurabilirsin. Siparişin Shopify notuna da yazılır; tedarikçi sana sormadan sıradakinden alır.','skuEs']);}catch(e){}
+
+/* ================= v125 (15.12.2026): 💵 Tek tık tedarikçi ücretlerini de alır =================
+   Kullanıcı (15.12): "tedarikçi panelindeki fiyatlara otomasyon yaptın mı, Order Hub'ta Tek tık ile güncellenecek mi".
+   - v118'den beri ücretler köprü eklentisiyle gelir: yönetici girişi açıkken 10 dakikada bir ya da "↻ Ücretleri al" ile.
+   - v125: Tek tık'ın Shopify adımı (oh-shp-oto) bitince, yönetici girişinde ve bu Chrome'da köprü kuruluysa panel hemen okunur (tucRun).
+     Otomatik Tek tık turları paneli yormasın diye son okumadan 2 dakika geçmemişse ya da panel sınırladıysa (yavas) okunmaz.
+   - Köprü yoksa (öğrenci, ajan, öteki Chrome'lar) hiçbir şey değişmez; Tek tık sonucu aynı kalır. */
+var TUC_TEK=2*60000;
+function tucTekOk(){
+  try{
+    if(!tucOk()||!tucVer()||S.tuc.busy)return false;
+    var o=tucLs(),now=Date.now();
+    if(o.kod==='yavas'&&now<(+o.next||0))return false;
+    return now-(+o.at||0)>=TUC_TEK;
+  }catch(e){return false;}
+}
+(function(){
+  try{
+    var al=OHX_AL&&OHX_AL['oh-shp-oto'];if(typeof al!=='function')return;
+    OHX_AL['oh-shp-oto']=async function(d){
+      var r=await al.apply(this,arguments);
+      try{
+        if(tucTekOk()){
+          Promise.resolve(tucRun(null)).catch(function(){});
+          var ek=y3('tedarikçi ücretleri de okunuyor','supplier fees are being read too','也在读取供应商费用');
+          if(r&&typeof r==='object')r.msg=(r.msg?r.msg+' · ':'')+'💵 '+ek;
+        }
+      }catch(e){}
+      return r;
+    };
+  }catch(e){}
+})();
+
+/* ---------- yenilikler (yalnız yönetici: "act:" haberi; düğme köprü kurulum penceresini açar) ---------- */
+try{OH_NEWS.push([125,'💵','Tek tık tedarikçi ücretlerini de getirir','Tek tık’a bastığında, Shopify adımından sonra tedarikçi panelindeki sipariş ücretleri de okunur ve Shopify › Sipariş takibi sayfasına gelir. Ücret köprüsü yalnız panele giriş yaptığın Chrome’da çalışır; Order Hub açıkken 10 dakikada bir kendiliğinden de okur.','act:tuckur']);}catch(e){}
 </script>
 </body>
 </html>
