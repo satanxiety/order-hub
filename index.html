@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-Z2Rh5LRKTiizbdEnQjpEIxPaIx9vT/DvIXIbcn9Z+Gc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-DUN9A9PqyS5kboePM2pvBsZiPIk6tCOWWcS7ppfQxzU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:127,oto:1});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:128,oto:1,lang:S.lang||'tr'});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -20518,7 +20518,7 @@ function otText(q){
   if(q.fail)p.push(q.fail+' gönderilemedi (Shopify sayfasında nedeni yazar)');
   if(q.skip)p.push(q.skip+' atlandı');
   if(q.hold&&q.hold.length)p.push(q.hold.join(', ')+': Dropsure listesi taze değil, ödenmiş sipariş karışmasın diye bekletildi');
-  if(q.held)p.push(q.held+' sipariş bekletildi: son Dropsure listesinde ödenmemiş görünüyordu, sonradan ödenmiş olabilir. Dropsure sekmesi açıkken Tek tık’ı yeniden çalıştır; Dropsure’u artık kullanmıyorsan Tek tık sayfasında “Dropsure kullanıyorum” kutusunu kapat');
+  if(q.held)p.push(q.held+' sipariş bekletildi: son Dropsure listesinde ödenmemiş görünüyordu, sonradan ödenmiş olabilir. Dropsure sekmesi açıkken Tek tık’ı yeniden çalıştır; Dropsure’u artık kullanmıyorsan eklentinin ayarlarında “Dropsure kullanıyorum” seçeneğini kapat');
   return p.join(' · ');
 }
 async function otPump(ids){
@@ -20669,7 +20669,7 @@ function otBoxHTML(){
   }
   if(O.last&&Date.now()-O.last.at<6*3600000){var tx=otText(O.last.q);if(tx)h+='<div class="ot-s">Son otomatik geçiş ('+esc(shpWhen(O.last.at))+'): '+esc(tx)+'</div>';}
   var w=Object.keys(O.wait||{}).filter(function(s){return Date.now()-O.wait[s]<OT_TAZE;});
-  if(w.length)h+='<div class="ot-s">⏳ '+esc(w.join(', '))+': Dropsure’da ödenmemiş görünen siparişler bekliyor. Dropsure sekmesi açıkken Tek tık’ı yeniden çalıştır; Dropsure’u bıraktıysan Tek tık sayfasında “Dropsure kullanıyorum” kutusunu kapat ya da aşağıdaki düğmeyle geçir.</div>';
+  if(w.length)h+='<div class="ot-s">⏳ '+esc(w.join(', '))+': Dropsure’da ödenmemiş görünen siparişler bekliyor. Dropsure sekmesi açıkken Tek tık’ı yeniden çalıştır; Dropsure’u bıraktıysan eklentinin ayarlarında “Dropsure kullanıyorum” seçeneğini kapat ya da aşağıdaki düğmeyle geçir.</div>';
   return '<div class="ot-box">'+h+'</div>';
 }
 var __otBH=bkHTML;bkHTML=function(){
@@ -23893,6 +23893,198 @@ var __sgR127=render;render=function(){var r=__sgR127.apply(this,arguments);try{P
 
 try{OH_NEWS.push([127,'🤖','Buybox planı kendini dolduruyor','Normal gün ve buybox yüzdeleri, kâr tabanı (satış başına 1000 TL), haftalık flaş günü ve önümüzdeki alışveriş günleri bütün mağazaların siparişlerinden hesaplanır; 3 günde bir yenilenir. Kâr hesabı artık ajan ve Shopify tedarikçi maliyetlerini de kullanır. Pazarlama › Buybox planı.','buybox','a']);}catch(e){}
 try{OH_NEWS.push([127,'🧭','Mağazam menüsü sadeleşti','Mağazam’ın üstünde dört grup var: Ürünler, Siparişler, Para ve 🤝 Ortaklık. Gruba dokun, altındaki sekmeler açılır; Ortaklık artık hep görünür.','sOrtak','s']);}catch(e){}
+
+/* ================= v128 (16.12.2026): 🧩 Eklenti 2.0 · Tek tık Order Hub'dan çalışır, eklenti kendini günceller ================= */
+/* Kullanıcı (16.12): "şu chrome addon işini daha güncel sunucu tabanlı güncellemeli daha kapsamlı daha kullanımı kolay birşey haline getir".
+   Eklenti 2.0 sırayı arka planda yürütür (ayrı Tek tık sayfası yok) ve yeni sürümünü bu siteden imzalı paketle kendi kurar.
+   Bu blok sayfanın tarafı:
+     - eklentiyle konuşma: {toExt:1,type:'oh-x',t,rid} → {ext:1,type:'oh-x-r',rid,r}; canlı durum {ext:1,type:'oh-x-d',d} (S.xd)
+     - köşede canlı kart (#xdock): adımlar, giriş gerekiyorsa düğmesi, sonuç; otomatik tur olmadıysa ve eklenti eskiyse küçük uyarı
+     - 🚀 Tek tık düğmeleri 2.0'da sırayı hemen başlatır; 1.4–1.5'te eski sayfayı açar; eklenti yoksa kurulum penceresi
+     - kurulum, yardım ve ayar tek pencerede (xHelp): ACT.tthelp ve ACT.exthelp aynı yeri açar
+   Eklenti durumunda alıcı adı ve adres yoktur; bu blok da göstermez. Ajan girişinde ve önizlemede hiçbir şey çizilmez. */
+(function(){var st=document.createElement('style');st.textContent=`
+#xdock{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(120px + env(safe-area-inset-bottom,0px));z-index:41;width:min(340px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.18);padding:12px 14px;font-size:13.5px;line-height:1.45}
+#xdock[hidden]{display:none}
+#xdock .xd-h{display:flex;gap:8px;align-items:center}#xdock .xd-h b{flex:1;min-width:0;font-size:14.5px}
+#xdock .xd-x{min-width:32px;min-height:32px;padding:0;border:0;background:transparent;color:var(--mute);font-size:18px;line-height:1}
+#xdock .xd-x:hover{color:var(--ink)}
+#xdock p{margin:6px 0 0;overflow-wrap:anywhere}#xdock .kv{margin-top:10px;gap:8px;flex-wrap:wrap}
+#xdock.xd-err{border-color:var(--red)}#xdock.xd-giris,#xdock.xd-warn{border-color:var(--orange)}
+.xs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
+.xs li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:0 9px}
+.xs i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:700 11px/1 system-ui,sans-serif}
+.xs b{font-weight:600}.xs small{grid-column:2;color:var(--mute);font-size:12.5px;overflow-wrap:anywhere}
+.xs .xs-ok i{background:var(--green);border-color:var(--green);color:var(--surface)}.xs .xs-warn i{background:var(--orange);border-color:var(--orange);color:var(--surface)}.xs .xs-err i{background:var(--red);border-color:var(--red);color:var(--surface)}
+.xs .xs-err small{color:var(--red)}
+.xs .xs-run i{border-color:var(--violet);border-right-color:transparent;animation:xdon 1s linear infinite}
+@keyframes xdon{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.xs .xs-run i{animation:none;border-right-color:var(--violet)}}
+.xh-k{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}.xh-k.uy{border-color:var(--orange);background:var(--orange-bg)}
+.xh-k h3{margin:0 0 4px}.xh-k .kv{margin-top:12px;gap:8px;flex-wrap:wrap;align-items:center}
+.xh-a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.xh-n{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;line-height:1.55}
+.xh-o{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.xh-o label{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}.xh-o input{width:20px;height:20px}
+.xh-o select{min-height:36px}
+@media(max-width:760px){#xdock{bottom:calc(182px + env(safe-area-inset-bottom,0px))}#xdock .xd-x{min-width:44px;min-height:44px}}
+`;document.head.appendChild(st);})();
+
+/* ---------- eklentiyle konuşma ---------- */
+S.xd=null;S._xw={};S._xk={run:0,kapali:0,hata:0,surum:'',bas:0};
+function xV2(){return ttExtAt('2.0.0');}
+function xAsk(t,ek){return new Promise(function(res){var rid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),tm=setTimeout(function(){delete S._xw[rid];res({error:'zaman',zaman:1});},20000);
+  S._xw[rid]=function(r){clearTimeout(tm);res(r);};window.postMessage(Object.assign({toExt:1,type:'oh-x',t:t,rid:rid},ek||{}),window.origin);});}
+function xAl(d){
+  var ad={};[1,2,3,4].forEach(function(n){var a=(d.adim||{})[n]||{};ad[n]={s:/^(run|ok|warn|err|skip)$/.test(a.s)?a.s:'',t:String(a.t||'').slice(0,600)};});
+  var o=d.oto||{},g=d.gun||{},s=d.son;
+  S.xd={v:String(d.v||''),is:String(d.is||''),auto:!!d.auto,adim:ad,giris:/^(hub|etsy|ds)$/.test(d.giris)?d.giris:'',msg:String(d.msg||'').slice(0,300),esles:String(d.esles||'').slice(0,300),ds:!!d.ds,yarim:!!d.yarim,
+    son:s&&s.at?{at:+s.at,auto:!!s.auto,c:/^(ok|warn|err)$/.test(s.c)?s.c:'ok',t:String(s.t||'').slice(0,400)}:null,
+    oto:{on:!!o.on,dk:+o.dk||10,son:+o.son||0,sira:+o.sira||0,hata:+o.hata||0},gun:{c:String(g.c||''),v:String(g.v||'').slice(0,20),hata:String(g.hata||'').slice(0,200)},at:Date.now()};
+  if(S.xd.is&&!S.xd.auto&&!S._xk.run){S._xk.run=1;S._xk.kapali=0;}
+  S._xo={on:S.xd.oto.on,dk:S.xd.oto.dk,son:S.xd.oto.son,sira:S.xd.oto.sira,at:Date.now()};
+  xPaint();
+}
+window.addEventListener('message',function(e){
+  if(e.source!==window||e.origin!==window.origin)return;var d=e.data||{};if(d.ext!==1)return;
+  if(d.type==='oh-x-r'){var f=S._xw[d.rid];if(f){delete S._xw[d.rid];f(d.r&&typeof d.r==='object'?d.r:{});}return;}
+  if(d.type==='oh-x-d'&&d.d&&typeof d.d==='object'){try{xAl(d.d);}catch(x){}}
+});
+
+/* ---------- ortak parçalar ---------- */
+function xAdim(n){return n===1?'Etsy → Order Hub':n===2?y3('Dropsure takip ve maliyet','Dropsure tracking and costs','Dropsure 运单与成本'):n===3?y3('Yeni siparişler → Shopify','New orders → Shopify','新订单 → Shopify'):y3('Dropsure adres dosyası','Dropsure address file','Dropsure 地址文件');}
+function xAdimlar(D){var I={ok:'✓',warn:'!',err:'✕',skip:'–',run:''};
+  return '<ul class="xs">'+[1,2,3,4].filter(function(n){return D.ds||(n!==2&&n!==4);}).map(function(n){var a=D.adim[n];return '<li class="xs-'+a.s+'"><i>'+(I[a.s]||'')+'</i><b>'+xAdim(n)+'</b>'+(a.t?'<small data-dl0>'+esc(a.t)+'</small>':'')+'</li>';}).join('')+'</ul>';}
+function xSaat(t){return new Date(t).toLocaleTimeString(yzLoc(),{hour:'2-digit',minute:'2-digit'});}
+function xZip(t,c){return '<a class="'+(c||'btnlink')+'" href="order-hub-yardimcisi.zip" download>'+t+'</a>';}
+function xEskiMi(){return !!ohExtVer()&&!xV2();}
+function xSonra(k,v){try{var o=JSON.parse(store.get('oh_x_sonra')||'{}')||{};if(v!==undefined){o[k]=v;store.set('oh_x_sonra',JSON.stringify(o));}return o[k];}catch(e){return undefined;}}
+
+/* ---------- köşedeki canlı kart ---------- */
+function xDockHTML(){
+  if(!ttOk()||S._pv||!S.role)return null;
+  var D=S.xd,K=S._xk,x='<button class="xd-x" data-a="xkapat" aria-label="'+esc(y3('Kapat','Close','关闭'))+'">×</button>',b=function(a,t,c,ek){return '<button class="'+(c||'sm')+'" data-a="'+a+'"'+(ek||'')+'>'+t+'</button>';};
+  if(D&&xV2()){
+    if(D.is==='giris')return ['giris','<div class="xd-h"><b>'+y3('Giriş gerekiyor','Sign-in needed','需要登录')+'</b>'+x+'</div><p data-dl0>'+esc(D.msg)+'</p><div class="kv">'+b('xgit',y3('O sekmeye git','Go to that tab','前往该标签页'),'sm pri')+b('xdur',y3('Durdur','Stop','停止'))+'</div>'];
+    if(D.is&&!D.auto&&!K.kapali)return ['','<div class="xd-h"><b>'+y3('Siparişler yenileniyor','Refreshing orders','正在刷新订单')+'</b>'+x+'</div>'+(D.is==='hazir'?'<p data-dl0>'+esc(D.msg||y3('Siteler hazırlanıyor…','Getting the sites ready…','正在准备网站…'))+'</p>':xAdimlar(D))+'<div class="kv">'+b('xdur',y3('Durdur','Stop','停止'))+'</div>'];
+    if(!D.is&&K.run&&!K.kapali&&D.son&&!D.son.auto)return [D.son.c==='ok'?'':D.son.c,'<div class="xd-h"><b>'+(D.son.c==='err'?y3('Yenileme tamamlanamadı','The refresh did not finish','刷新未完成'):y3('Yenileme bitti','Refresh finished','刷新完成'))+'</b>'+x+'</div>'+(D.son.c!=='ok'&&[1,2,3,4].some(function(n){return D.adim[n].s;})?xAdimlar(D):'<p data-dl0>'+esc(D.son.t)+'</p>')+(D.esles?'<p class="hint" data-dl0>'+esc(D.esles)+'</p>':'')+'<div class="kv">'+b('xkos',y3('Yeniden yenile','Refresh again','再次刷新'))+'</div>'];
+    if(!D.is&&D.son&&D.son.auto&&D.son.c==='err'&&K.hata!==D.son.at&&Date.now()-D.son.at<6*3600000)return ['err','<div class="xd-h"><b>'+y3('Otomatik yenileme yapılamadı','Automatic refresh failed','自动刷新失败')+'</b>'+x+'</div><p data-dl0>'+esc(D.son.t)+'</p><p class="hint">'+y3('Saat '+xSaat(D.son.at)+'. Eklenti daha seyrek denemeyi sürdürür.','At '+xSaat(D.son.at)+'. The extension keeps trying, less often.','时间 '+xSaat(D.son.at)+'。扩展会以更长的间隔继续尝试。')+'</p><div class="kv">'+b('xkos',y3('Şimdi dene','Try now','立即重试'),'sm pri')+'</div>'];
+    if(!D.is&&D.gun.c==='izin'&&D.gun.v&&xSonra('v')!==D.gun.v)return ['','<div class="xd-h"><b>'+y3('Eklentinin yeni sürümü hazır: ','New extension version ready: ','扩展新版本已就绪：')+esc(D.gun.v)+'</b>'+x+'</div><p>'+y3('Bir kez klasör izni verirsen bundan sonrakileri kendisi kurar.','Give the folder permission once and it installs the next ones by itself.','授权一次文件夹后，以后的版本会自动安装。')+'</p><div class="kv">'+b('xpanel',y3('Güncelle','Update','更新'),'sm pri')+'</div>'];
+    return null;
+  }
+  if(xEskiMi()&&!(+xSonra('e')>Date.now()))return ['warn','<div class="xd-h"><b>'+y3('Eklentinin yeni sürümü çıktı','A new extension version is out','扩展有新版本')+'</b>'+x+'</div><p>'+y3('2.0 arka planda çalışır ve bundan sonra kendini günceller. Sonuncu kez elle kurman gerekiyor, 1 dakika sürer.','Version 2.0 works in the background and updates itself from now on. You install it by hand one last time; it takes a minute.','2.0 版在后台运行，以后会自动更新。这是最后一次手动安装，只需一分钟。')+'</p><div class="kv">'+b('exthelp',y3('Nasıl yapılır?','Show me how','查看步骤'),'sm pri')+'</div>'];
+  return null;
+}
+function xPaint(){
+  try{
+    var el=document.getElementById('xdock'),r=xDockHTML();
+    if(!r){if(el)el.hidden=true;}
+    else{
+      if(!el){el=document.createElement('div');el.id='xdock';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el);}
+      if(el.__h!==r[1]){el.__h=r[1];el.innerHTML=r[1];}el.className=r[0]?'xd-'+r[0]:'';el.hidden=false;
+      clearTimeout(S._xk.t);if(S.xd&&!S.xd.is&&S._xk.run&&S.xd.son&&S.xd.son.c==='ok'&&!S.xd.son.auto)S._xk.t=setTimeout(function(){if(S.xd&&!S.xd.is){S._xk.run=0;xPaint();}},25000);
+    }
+    var c=document.getElementById('xh-canli');if(c){var h=xCanliHTML();if(c.__h!==h&&!c.contains(document.activeElement&&document.activeElement.tagName==='SELECT'?document.activeElement:null)){c.__h=h;c.innerHTML=h;}}
+  }catch(e){}
+}
+
+/* ---------- yardım, kurulum ve ayar penceresi ---------- */
+function xCanliHTML(){
+  var D=S.xd;if(!D)return '<p class="hint">'+y3('Eklentiye bağlanılıyor…','Connecting to the extension…','正在连接扩展…')+'</p>';
+  var o=D.oto,g=D.gun,h='';
+  h+='<h3>'+y3('Eklenti kurulu ✓','Extension installed ✓','扩展已安装 ✓')+' <span class="hint">'+esc(D.v||ohExtVer())+(g.c==='guncel'&&!g.hata?' · '+y3('güncel','up to date','已是最新'):'')+'</span></h3>';
+  if(D.is)h+=(D.msg?'<p data-dl0>'+esc(D.msg)+'</p>':'')+xAdimlar(D);
+  else if(D.son)h+='<p><b data-dl0>'+esc(D.son.t)+'</b><br><span class="hint">'+y3('Son yenileme ','Last refresh ','上次刷新 ')+esc(shpWhen(D.son.at))+(D.son.auto?' · '+y3('otomatik','automatic','自动'):'')+'</span></p>';
+  h+='<div class="kv">'+(D.is?'<button data-a="xdur">'+y3('Durdur','Stop','停止')+'</button>'+(D.is==='giris'?'<button class="pri" data-a="xgit">'+y3('O sekmeye git','Go to that tab','前往该标签页')+'</button>':''):'<button class="pri" data-a="xkos">'+y3('Şimdi yenile','Refresh now','立即刷新')+'</button>')+'<button data-a="xpanel">'+y3('Eklenti ayarları','Extension settings','扩展设置')+'</button></div>';
+  h+='<div class="xh-o"><label><input type="checkbox" data-c="xoto"'+(o.on?' checked':'')+'> <b>'+y3('Otomatik yenile','Automatic refresh','自动刷新')+'</b></label><select data-c="xdk" aria-label="'+y3('Kaç dakikada bir','Every how many minutes','每隔多少分钟')+'">'+[5,10,15,30].map(function(n){return '<option value="'+n+'"'+(o.dk===n?' selected':'')+'>'+y3(n+' dakikada bir','every '+n+' min','每 '+n+' 分钟')+'</option>';}).join('')+'</select><span class="hint">'+(o.on&&o.sira?y3('sıradaki ','next ','下次 ')+xSaat(Math.max(o.sira,Date.now())):y3('Chrome açıkken arka planda çalışır','works in the background while Chrome is open','Chrome 打开时在后台运行'))+'</span></div>';
+  return h;
+}
+function xKurHTML(){
+  var v=ohExtVer(),ad='<code>chrome://extensions</code> <button class="sm" data-a="xkopya">'+y3('Kopyala','Copy','复制')+'</button>';
+  if(v)return '<div class="xh-k uy"><h3>'+y3('Eklentin eski: sürüm '+esc(v),'Your extension is old: version '+esc(v),'您的扩展版本较旧：'+esc(v))+'</h3><p>'+y3('Bu, elle yapacağın son güncelleme.','This is the last update you do by hand.','这是最后一次手动更新。')+'</p><ol class="xh-n">'
+    +'<li>'+xZip(y3('Yeni sürümü indir','Download the new version','下载新版本'),'xh-a')+y3(' ve zip’i aç.',' and extract the zip.','并解压。')+'</li>'
+    +'<li>'+y3('İçindeki <b>order-hub-yardimcisi</b> klasörünü eskisinin üstüne kopyala (dosyaları değiştir de).','Copy the <b>order-hub-yardimcisi</b> folder over the old one (replace the files).','将其中的 <b>order-hub-yardimcisi</b> 文件夹覆盖到旧文件夹（替换文件）。')+'</li>'
+    +'<li>'+y3('Chrome’un sağ üstünde eklenti simgesine <b>bir kez bas</b>. Eklenti kendini yeniler ve kısa bir kurulum sayfası açar.','<b>Click the extension icon once</b> at the top right of Chrome. It renews itself and opens a short setup page.','在 Chrome 右上角<b>点击一次扩展图标</b>。它会自动更新并打开简短的设置页面。')+'</li>'
+    +'<li>'+y3('O sayfadaki iki düğmeye bas: klasörü göster, izni ver. Bundan sonra kendini günceller.','Press the two buttons there: show the folder, give permission. After that it updates itself.','按下该页面的两个按钮：选择文件夹、授权。之后会自动更新。')+'</li></ol></div>';
+  return '<div class="xh-k uy"><h3>'+y3('Bu Chrome’da eklenti yok','The extension is not installed in this Chrome','此 Chrome 未安装扩展')+'</h3><p>'+y3('Her mağazanın kendi Chrome’unda bir kez kurulur, 2 dakika sürer.','Install it once in each shop’s own Chrome; it takes 2 minutes.','在每个店铺自己的 Chrome 中安装一次，约需 2 分钟。')+'</p><ol class="xh-n">'
+    +'<li>'+xZip(y3('Eklentiyi indir','Download the extension','下载扩展'),'xh-a')+y3(', zip’i İndirilenler klasöründe aç. Klasörü sonra silme ya da taşıma.',', extract the zip in your Downloads folder. Do not delete or move the folder later.','，在“下载”文件夹中解压。之后不要删除或移动该文件夹。')+'</li>'
+    +'<li>'+y3('Adres çubuğuna şunu yapıştır: ','Paste this into the address bar: ','在地址栏粘贴：')+ad+'</li>'
+    +'<li>'+y3('Sağ üstten <b>Geliştirici modu</b>nu aç, <b>Paketlenmemiş öğe yükle</b>’ye bas, açtığın <b>order-hub-yardimcisi</b> klasörünü seç.','Turn on <b>Developer mode</b> at the top right, press <b>Load unpacked</b> and choose the <b>order-hub-yardimcisi</b> folder you extracted.','打开右上角的<b>开发者模式</b>，点<b>加载已解压的扩展程序</b>，选择解压出的 <b>order-hub-yardimcisi</b> 文件夹。')+'</li>'
+    +'<li>'+y3('Açılan sayfadaki iki düğmeye bas: klasörü göster, izni ver. Bundan sonra yeni sürümler kendiliğinden gelir.','Press the two buttons on the page that opens: show the folder, give permission. New versions then arrive by themselves.','按下打开页面上的两个按钮：选择文件夹、授权。之后新版本会自动安装。')+'</li></ol></div>';
+}
+function xHelp(){
+  var v2=xV2();
+  modal('<h2 data-dl0>🧩 Order Hub Yardımcısı</h2><p>'+y3('Etsy’deki siparişlerini Order Hub’a getirir, hazır olanları Shopify’a geçirir. Tek düğmeyle ya da kendiliğinden, arka planda.','Brings your Etsy orders to Order Hub and sends ready ones to Shopify. With one button or automatically, in the background.','把 Etsy 订单带入 Order Hub，并将准备好的订单转到 Shopify。一键或自动在后台完成。')+'</p>'
+    +(v2?'<div class="xh-k" id="xh-canli">'+xCanliHTML()+'</div>':xKurHTML())
+    +'<h3>'+y3('Neler yapar?','What does it do?','它能做什么？')+'</h3><ul class="xh-n">'
+    +'<li>'+y3('<b>Etsy → Order Hub:</b> yeni sipariş, iptal, adres değişikliği, finans ve ilanlar.','<b>Etsy → Order Hub:</b> new orders, cancellations, address changes, finances and listings.','<b>Etsy → Order Hub：</b>新订单、取消、地址更改、财务和商品。')+'</li>'
+    +'<li>'+y3('<b>Yeni siparişler → Shopify:</b> tedarik bedeni ve rengiyle açılır.','<b>New orders → Shopify:</b> created with the supplier size and color.','<b>新订单 → Shopify：</b>按供应商尺码和颜色创建。')+'</li>'
+    +'<li>'+y3('<b>Dropsure (isteğe bağlı):</b> takip kodları, maliyetler ve indirilen adres dosyası. Dosya Dropsure’a yüklenmez, sen yüklersin.','<b>Dropsure (optional):</b> tracking numbers, costs and a downloaded address file. The file is not uploaded to Dropsure; you upload it.','<b>Dropsure（可选）：</b>运单号、成本和下载的地址文件。文件不会自动上传到 Dropsure，由你上传。')+'</li>'
+    +'<li>'+y3('<b>Kargo durumu:</b> Kargo radarından 17TRACK açınca sonuçlar kendiliğinden gelir.','<b>Shipping status:</b> open 17TRACK from the Shipping radar and the results arrive by themselves.','<b>物流状态：</b>从物流雷达打开 17TRACK，结果会自动传回。')+'</li>'
+    +'<li>'+y3('<b>Ürün fikri:</b> 1688, Etsy, AliExpress gibi bir ürün sayfasında simgeye bas ya da sağ tıkla.','<b>Product idea:</b> on a product page such as 1688, Etsy or AliExpress, click the icon or right-click.','<b>商品灵感：</b>在 1688、Etsy、AliExpress 等商品页面点击图标或右键。')+'</li></ul>'
+    +'<p class="hint">'+y3('Giriş yapmaz, şifre görmez, ödeme yapmaz. Giriş gerekirse söyler; girişi sen yaparsın, gerisi sürer. Her mağaza kendi Chrome’unda çalışır. Yer imleri de çalışmaya devam eder.','It never signs in, sees passwords or pays. If a sign-in is needed it tells you; you sign in and the rest continues. Each shop runs in its own Chrome. The bookmarks keep working too.','它不会登录、不会查看密码，也不会付款。需要登录时会提示你；你登录后其余继续。每个店铺在自己的 Chrome 中运行。书签也仍然可用。')+'</p>'
+    +(function(){try{return JSON.parse(store.get('oh_tt_log')||'[]').length?'<details id="tt-log"><summary>'+y3('Son sonuçlar (bu tarayıcı)','Latest results (this browser)','最近结果（此浏览器）')+'</summary>'+ttLogHTML(8).replace(/<p class="hint">[\s\S]*?<\/p>$/,'')+'</details>':'';}catch(e){return '';}})()
+    +'<div class="kv" style="justify-content:flex-end">'+(v2?'':'<button data-a="xyenile">'+y3('Kurdum, sayfayı yenile','Installed, reload the page','已安装，刷新页面')+'</button>')+'<button data-a="close">'+y3('Kapat','Close','关闭')+'</button></div>',{cls:'wide'});
+  if(v2&&!S.xd)xAsk('durum').then(function(r){if(r&&r.d)xAl(r.d);});
+}
+ttHelp=xHelp;ACT.tthelp=function(){xHelp();};ACT.exthelp=function(){xHelp();};
+
+/* ---------- işlemler ---------- */
+async function xKos(){
+  if(S._pv){toast(y3('Önizlemede yenileme yapılmaz','No refresh in preview','预览中不能刷新'));return;}
+  S._xk.run=1;S._xk.kapali=0;S._xk.hata=(S.xd&&S.xd.son&&S.xd.son.at)||0;
+  var r=await xAsk('kos');
+  if(r&&r.error){S._xk.run=0;toast(r.zaman?y3('Eklenti yanıt vermedi; bu sayfayı yenile','The extension did not answer; reload this page','扩展没有响应；请刷新此页面'):String(r.error),'err');}
+  else if(!S.xd)toast(y3('🚀 Yenileme başladı','🚀 Refresh started','🚀 已开始刷新'));
+}
+ACT.tektik=function(){if(xV2())xKos();else if(ttExtAt('1.4.0')&&!S._pv)ttOpen();else xHelp();};
+ACT.tektikgo=function(){closeModal();ACT.tektik();};
+ACT.xkos=function(){xKos();};
+ACT.xdur=function(){xAsk('dur');toast(y3('Bu adım bitince durur','It stops when this step ends','此步骤结束后停止'));};
+ACT.xgit=function(){xAsk('git',{k:(S.xd&&S.xd.giris)||'etsy'});};
+ACT.xpanel=function(){xAsk('panel',{ek:S.xd&&S.xd.gun.c==='izin'?'kur':''}).then(function(r){if(r&&r.error)toast(y3('Eklenti yanıt vermedi; bu sayfayı yenile','The extension did not answer; reload this page','扩展没有响应；请刷新此页面'),'err');});};
+ACT.xyenile=function(){location.reload();};
+ACT.xkopya=function(){try{navigator.clipboard.writeText('chrome://extensions').then(function(){toast(y3('Kopyalandı','Copied','已复制'));},function(){});}catch(e){}};
+ACT.xkapat=function(){var D=S.xd,K=S._xk;
+  if(!D||!xV2()){if(xEskiMi())xSonra('e',Date.now()+2*864e5);}
+  else if(D.is)K.kapali=1;
+  else if(K.run)K.run=0;
+  else if(D.son&&D.son.auto&&D.son.c==='err'&&K.hata!==D.son.at)K.hata=D.son.at;
+  else if(D.gun.c==='izin')xSonra('v',D.gun.v);
+  var el=document.getElementById('xdock');if(el&&D&&D.is)el.hidden=true;else xPaint();};
+CHG.xoto=function(x){xAsk('oto',{on:!!x.checked});};
+CHG.xdk=function(x){xAsk('oto',{dk:+x.value});try{x.blur();}catch(e){}};
+
+/* ---------- giriş noktaları ---------- */
+TT_BTN='<button data-a="tektik" title="Etsy siparişlerini getirir, hazır olanları Shopify’a geçirir">🚀 Tek tık</button>';
+var __x128SM=syncModal;syncModal=function(){var p=__x128SM.apply(this,arguments);
+  try{var b=document.getElementById('v106-tt');if(b)b.innerHTML='<span><b>🚀 Tek tık</b> '+y3('Yer imine gerek kalmadan: Etsy siparişleri gelir, hazır olanlar Shopify’a geçer (Chrome eklentisiyle). Yer imi yolu aşağıda.','No bookmark needed: Etsy orders arrive and ready ones go to Shopify (with the Chrome extension). The bookmark way is below.','无需书签：Etsy 订单自动进入，准备好的转到 Shopify（通过 Chrome 扩展）。书签方式见下方。')+'</span><button class="pri" data-a="tektikgo">🚀 Tek tık</button>';}catch(e){}
+  return p;};
+function xKart(){
+  var v=ohExtVer(),v2=xV2(),D=S.xd;
+  return '<div class="card"><h3 data-dl0>🧩 Order Hub Yardımcısı</h3><p class="hint">'+(v2?y3('Chrome eklentisi kurulu ✓ sürüm '+esc(v)+'. Yeni sürümleri kendisi kurar.','Chrome extension installed ✓ version '+esc(v)+'. It installs new versions by itself.','Chrome 扩展已安装 ✓ 版本 '+esc(v)+'。新版本会自动安装。'):v?y3('Eklentin eski (sürüm '+esc(v)+'). 2.0 arka planda çalışır ve kendini günceller.','Your extension is old (version '+esc(v)+'). Version 2.0 works in the background and updates itself.','您的扩展版本较旧（'+esc(v)+'）。2.0 版在后台运行并自动更新。'):y3('Etsy siparişleri tek düğmeyle ya da kendiliğinden gelir. Bu Chrome’da eklenti yok.','Etsy orders arrive with one button or automatically. This Chrome does not have the extension.','Etsy 订单一键或自动进入。此 Chrome 未安装扩展。'))
+    +(v2&&D&&D.oto.on?' '+y3('Otomatik yenileme açık: '+D.oto.dk+' dakikada bir.','Automatic refresh is on: every '+D.oto.dk+' min.','自动刷新已开启：每 '+D.oto.dk+' 分钟。'):'')+'</p><div class="kv">'+(v2?'<button class="pri" data-a="tektik">🚀 Tek tık</button><button data-a="tthelp">'+y3('Aç','Open','打开')+'</button>':'<button class="pri" data-a="tthelp">'+(v?y3('Güncelle','Update','更新'):y3('Kur','Install','安装'))+'</button>')+'</div></div>';
+}
+var __x128ST=VIEW.settings;VIEW.settings=async function(){var h=await __x128ST.apply(this,arguments);
+  try{if(typeof h==='string'&&ttOk()){var i=h.indexOf('<div class="card"><h3>🚀 Tek tık</h3>');if(i>=0){var j=h.indexOf('</div></div>',i);if(j>i)h=h.slice(0,i)+xKart()+h.slice(j+12);}}}catch(e){}
+  return h;};
+/* Shopify › Sipariş takibi › Kontroller ve ayarlar: otomatik yenileme satırı */
+shtOtoHTML=function(){
+  if(S._pv)return '';
+  var o=S._xo,v=ohExtVer(),bas='<b>🔄 '+y3('Etsy otomatik yenileme','Etsy automatic refresh','Etsy 自动刷新')+': ';
+  if(xV2())return '<div class="sht-note'+(o&&o.on?' sht-esit on':'')+'"><span>'+bas+(o&&o.on?y3('AÇIK','ON','开启'):y3('KAPALI','OFF','关闭'))+'</b> '+(o&&o.on?y3(o.dk+' dakikada bir arka planda okunur','read in the background every '+o.dk+' min','每 '+o.dk+' 分钟在后台读取')+(o.son?' · '+y3('son ','last ','上次 ')+xSaat(o.son):'')+(o.sira?' · '+y3('sıradaki ','next ','下次 ')+xSaat(Math.max(o.sira,Date.now())):''):y3('Etsy’deki yeni sipariş, iptal ve adres değişikliği ancak Tek tık’a basınca gelir.','New orders, cancellations and address changes on Etsy arrive only when you press One click.','Etsy 的新订单、取消和地址更改只有点击“一键同步”时才会进入。'))+'</span><button class="sm" data-a="shtoto">'+(o&&o.on?y3('Kapat','Turn off','关闭'):y3('Aç','Turn on','开启'))+'</button></div>';
+  return '<div class="sht-note"><span>'+bas+y3('eklenti 2.0 gerekir','needs extension 2.0','需要扩展 2.0')+'</b> '+(v?y3('Kurulu sürüm '+esc(v)+'.','Installed version '+esc(v)+'.','已安装版本 '+esc(v)+'。'):y3('Bu Chrome’da eklenti yok.','This Chrome does not have the extension.','此 Chrome 未安装扩展。'))+' '+y3('Shopify tarafı eklentisiz de sunucuda 5 dakikada bir okunur.','The Shopify side is read by the server every 5 minutes even without it.','即使没有扩展，服务器也会每 5 分钟读取一次 Shopify。')+'</span><button class="sm" data-a="exthelp">'+(v?y3('Güncelle','Update','更新'):y3('Kur','Install','安装'))+'</button></div>';
+};
+ACT.shtoto=function(){if(!xV2()){xHelp();return;}var on=!(S._xo&&S._xo.on);xAsk('oto',{on:on}).then(function(r){toast(r&&r.ok?(on?y3('Otomatik yenileme açıldı','Automatic refresh is on','自动刷新已开启'):y3('Otomatik yenileme kapandı','Automatic refresh is off','自动刷新已关闭')):y3('Eklenti yanıt vermedi','The extension did not answer','扩展没有响应'));setTimeout(function(){try{if(S.view==='shpTakip')shtPaint();}catch(e){}},500);});};
+var __x128DH=shtDetHTML;shtDetHTML=function(){try{if(xV2()&&S._xo)S._xo.at=Date.now();}catch(e){}return __x128DH.apply(this,arguments);};
+
+/* ---------- açılış ve yoklama ---------- */
+/* eklenti sayfaya ilk durumu kendisi yollar; yollamadıysa (betik sayfadan sonra eklendiyse) bir kez sorulur. Eski sürüm uyarısı girişten sonra çizilir. */
+try{clearInterval(S._xIv);S._xIv=setInterval(function(){try{
+  if(!S.role||document.hidden)return;
+  if(xV2()&&!S.xd&&Date.now()-(S._xk.bas||0)>60000){S._xk.bas=Date.now();xAsk('durum').then(function(r){if(r&&r.d)xAl(r.d);});}
+  if(!S.xd||!S.xd.is)xPaint();
+}catch(e){}},5000);}catch(e){}
+try{OH_NEWS.push([128,'🧩',y3('Eklenti 2.0: tek düğme, arka planda','Extension 2.0: one button, in the background','扩展 2.0：一键，后台运行'),y3('🚀 Tek tık artık ayrı sayfa açmaz: siparişler arka planda yenilenir, adımları bu sayfanın köşesinde görürsün. Otomatik yenileme için de sekme açık tutmak gerekmez. Eklenti bundan sonra kendini günceller; son bir kez elle kurman yeterli.','🚀 One click no longer opens a separate page: orders refresh in the background and you see the steps in the corner of this page. Automatic refresh needs no open tab either. From now on the extension updates itself; you only install it by hand one last time.','🚀 一键同步不再打开单独页面：订单在后台刷新，步骤显示在本页角落。自动刷新也无需保持标签页打开。扩展今后会自动更新；只需最后手动安装一次。'),'act:exthelp']);}catch(e){}
 </script>
 </body>
 </html>
