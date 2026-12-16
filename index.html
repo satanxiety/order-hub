@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-vjw5VGcnVWNeA1CK4MQuQRhOe2IaZJHGmOdx46tQqHE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-Z2Rh5LRKTiizbdEnQjpEIxPaIx9vT/DvIXIbcn9Z+Gc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -7269,13 +7269,13 @@ function bbProdRow(p,r,days,base){
   var m=r.m,x=r.x,e0=bbEff(p,r,null),nb=null;days.some(function(ds){var e=bbEff(p,r,ds);if(e.bb){nb={ds:ds,e:e};return true;}return false;});
   var it=bbItem(p,x.listingId),tag=it&&it.m==='off'?'<span class="bb-tag o">İndirimsiz</span>':it&&it.m==='c'?'<span class="bb-tag c">Özel plan</span>':'<span class="bb-tag">Ortalama</span>';
   if(it&&(it.days||[]).length)tag+=' <span class="bb-tag">+'+it.days.length+' gün</span>';
-  var cell=function(pct,title){if(!m.ok)return '<td class="km-c"'+(title?' title="'+esc(title)+'"':'')+'>%'+pct+'</td>';var rr=bbRun(m,pct,base),col=rr.profit<0?'var(--red)':rr.profit<p.floor?'var(--amber)':'var(--green)';
+  var cell=function(pct,title){if(!m.ok)return '<td class="km-c"'+(title?' title="'+esc(title)+'"':'')+'>%'+pct+'</td>';var rr=bbRun(m,pct,base),col=rr.profit<0?'var(--red)':rr.profit<(m.floor!=null?m.floor:p.floor)?'var(--amber)':'var(--green)';
     return '<td class="km-c"'+(title?' title="'+esc(title)+'"':'')+'>%'+pct+' · <b style="color:'+col+'">'+bbU(rr.profit)+'</b><small>müşteri '+bbU(rr.sale)+'</small></td>';};
   var off=bbOfferOf(p,x),wr=m.ok&&off>e0.pct?bbRun(m,off,base):null;
   return '<tr><td style="min-width:220px;white-space:normal"><div class="km-pi" data-a="bbedit" data-id="'+esc(x.listingId)+'">'+(x.image?'<img src="'+esc(thumb(x.image,120))+'" alt="" loading="lazy">':'<span class="km-ph"></span>')
     +'<span><b>'+esc(String(x.title||'').slice(0,70))+'</b><small>'+esc([x.store,x.sku,r.n?r.n+' sipariş (30 gün)':''].filter(Boolean).join(' · '))+'</small></span></div></td>'
     +'<td class="km-c">'+bbU(m.price)+'</td>'
-    +'<td class="km-c">'+(m.ok?(m.est?'≈':'')+bbU(m.cost+m.ship)+'<small>'+(m.src==='1688'?'1688 fiyatından':m.src==='oran'?'benzer ürün oranıyla':m.n+' Dropsure siparişi')+'</small>':'<span class="hint">maliyet yok</span>')+'</td>'
+    +'<td class="km-c">'+(m.ok?(m.est?'≈':'')+bbU(m.cost+m.ship)+'<small>'+(m.src==='1688'?'1688 fiyatından':m.src==='oran'?'benzer ürün oranıyla':m.n+' gerçek sipariş maliyeti')+'</small>':'<span class="hint">maliyet yok</span>')+'</td>'
 
     +cell(e0.pct)
     +(nb?cell(nb.e.pct,nb.e.ev+' · '+bbFmt(nb.ds,1)):'<td class="km-c"><span class="hint">bu aralıkta yok</span></td>')
@@ -7325,7 +7325,7 @@ async function bbView(){
   var rl=bbReal(30),bad=0,unk=0,estN=0;R0.forEach(function(r){var b=bbBadRow(p,r,days,base);if(b==='low')bad++;else if(b==='unk')unk++;if(r.m.ok&&r.m.src!=='ds')estN++;});
   var kpi='<div class="dc-kpi" style="margin-top:14px"><div><span>Bugün · '+esc(bbFmt(t,1))+'</span><b style="font-size:15px;line-height:1.4">'+(today.join('<br>')||'—')+'</b></div>'
     +'<div><span>Sıradaki buybox günü</span><b style="font-size:17px">'+(nx?esc(nx.ev.n||'Buybox günü'):'—')+'</b><small>'+(nx?esc(bbFmt(nx.ds,1))+' · '+(nx.i===0?'bugün':nx.i+' gün sonra')+(nx.i>0?' · Etsy’de en geç '+esc(bbFmt(bbAdd(nx.ds,-1)))+' kur':''):'Sağdaki karttan gün ekle')+'</small></div>'
-    +'<div><span>Kâr tabanının ($'+p.floor.toFixed(2)+') altında</span><b style="color:'+(bad?'var(--red)':'var(--green)')+'">'+bad+'</b><small>'+R0.length+' aktif ilan, '+H+' günlük plan · '+(R0.length-estN-unk)+' ilan gerçek Dropsure maliyetiyle'+(estN?', '+estN+' tahminle (≈)':'')+(unk?', '+unk+' ilanın maliyeti yok':'')+'</small></div>'
+    +'<div><span>Kâr tabanının ($'+p.floor.toFixed(2)+') altında</span><b style="color:'+(bad?'var(--red)':'var(--green)')+'">'+bad+'</b><small>'+R0.length+' aktif ilan, '+H+' günlük plan · '+(R0.length-estN-unk)+' ilan gerçek sipariş maliyetiyle'+(estN?', '+estN+' tahminle (≈)':'')+(unk?', '+unk+' ilanın maliyeti yok':'')+'</small></div>'
     +'<div><span>Gerçekleşen indirim · 30 gün</span><b>'+(rl?'%'+rl.avg.toFixed(0):'—')+'</b><small>'+(rl?rl.n+' sipariş · %40 ve üstü: '+rl.hi+' (otomatik teklifler dahil)':'sipariş tutarında indirim bilgisi yok')+'</small></div></div>';
   var riskSt=stores.filter(function(st){return R0.some(function(r){return r.x.store===st&&bbEff(p,r,null).pct>0;});});
   var risk=p.mode==='surekli'&&riskSt.length?'<div class="bb-risk"><b>⚠ Sürekli indirim riski</b> ('+esc(riskSt.join(', '))+': normal günlerde de indirim var). Etsy Satıcı El Kitabı (12 Ocak 2026) sürekli indirimden kaçınmayı söylüyor: hep indirimde olan ürünün gerçek fiyatı indirimli fiyat sayılabilir; üstü çizili fiyat ürünün gerçekten, uzun süre satıldığı fiyat olmalı. Geri sayım sayacını tetiklemek için indirimi her gün yeniden başlatmak yasak. AB’de indirim duyurusundaki eski fiyat, son 30 gündeki en düşük fiyat olmalı. Önerim: normal günlerde liste fiyatı, indirim yalnız buybox günlerinde.<button class="sm" data-a="bbmode">Yalnız buybox günleri planına geç</button></div>':'';
@@ -7341,9 +7341,9 @@ async function bbView(){
     +'<div><b style="font-size:13px">Haftalık buybox günleri</b> <span class="hint">altındaki sayı: son 90 günde o gün (ABD doğu saati) gelen sipariş</span><div class="bb-wk" style="margin-top:6px">'
     +[1,2,3,4,5,6,0].map(function(d){var on=p.wk.indexOf(d)>=0;return '<label class="'+(on?'on':'')+'"><input type="checkbox" data-c="bbset" data-k="wk" data-v="'+d+'" '+(on?'checked':'')+' style="position:absolute;opacity:0;pointer-events:none">'+BB_WD[d]+'<small>'+wd[d]+'</small></label>';}).join('')+'</div>'
     +'<label style="margin-top:8px">Haftalık gün % <span class="hint">boşsa buybox %</span><input type="number" min="0" max="90" value="'+esc(p.wkPct)+'" placeholder="'+p.bb+'" data-c="bbset" data-k="wkPct"></label></div>'
-    +'<div><b style="font-size:13px">Mağaza ayarı</b> <span class="hint">boş bırakılan ortalamayı izler</span><div style="overflow-x:auto"><table class="ds-t" style="margin-top:6px"><thead><tr><th>Mağaza</th><th>Normal %</th><th>Buybox %</th><th>Teklif %</th></tr></thead><tbody>'
+    +'<div><b style="font-size:13px">Mağaza ayarı</b> <span class="hint">boş bırakılan ortalamayı izler</span><div style="overflow-x:auto"><table class="ds-t" style="margin-top:6px"><thead><tr><th>Mağaza</th><th>Normal %</th><th>Buybox %</th><th>Teklif %</th><th>Kâr tabanı $</th></tr></thead><tbody>'
     +stores.map(function(st){var o=p.stores[st]||{};var inp=function(k,ph,dis){return '<input type="number" min="0" max="90" style="width:76px" value="'+esc(o[k]==null?'':o[k])+'" placeholder="'+esc(ph)+'" data-c="bbst" data-s="'+esc(st)+'" data-k="'+k+'"'+(dis?' disabled':'')+'>';};
-      return '<tr><td>'+esc(st)+'</td><td>'+inp('base',ev0?'0':String(p.base),ev0)+'</td><td>'+inp('bb',String(p.bb))+'</td><td>'+inp('offer',p.offer===''?'yok':String(p.offer))+'</td></tr>';}).join('')+'</tbody></table></div></div></div>';
+      return '<tr><td>'+esc(st)+(kmStudentStores()[st]?' <span class="bb-tag">'+esc(y3('öğrenci','student','学员'))+'</span>':'')+'</td><td>'+inp('base',ev0?'0':String(p.base),ev0)+'</td><td>'+inp('bb',String(p.bb))+'</td><td>'+inp('offer',p.offer===''?'yok':String(p.offer))+'</td><td><input type="number" min="0" step="0.5" style="width:84px" value="'+esc(o.floor==null?'':o.floor)+'" placeholder="'+esc(String(p.floor))+'" data-c="bbst" data-s="'+esc(st)+'" data-k="floor"></td></tr>';}).join('')+'</tbody></table></div></div></div>';
   /* buybox günleri */
   var sug=bbSugs();S._bbSug=sug;
   var dayList=p.days.map(function(e,i){var past=e.to<t;return '<div class="bb-ev"'+(past?' style="opacity:.55"':'')+'><span><b>'+esc(e.n||'Buybox günü')+'</b><small>'+esc(bbFmt(e.d,1))+(e.to!==e.d?' – '+esc(bbFmt(e.to,1)):'')+' · '+(e.p!==''?'%'+e.p:'buybox %'+p.bb)+' · '+(e.st?esc(e.st):'bütün mağazalar')+(past?' · geçti':'')+'</small></span><button class="sm" data-a="bbdaydel" data-i="'+i+'">Sil</button></div>';}).join('');
@@ -7363,7 +7363,7 @@ async function bbView(){
     +'<div class="card" style="margin-top:16px"><h3>Takvim <span class="hint">hücre: o gün o ürünün indirimi · ★ ve çerçeve: buybox günü · noktalı alt çizgi: kâr tabanına çekildi</span></h3>'+bar+(Rc.length?bbCal(p,Rc,days,evByDay):'<div class="dc-ok">Bu süzgeçte ürün yok.</div>')
     +(R.length>Rc.length||(!S.bbAll&&R.length>60)?'<div class="kv" style="margin-top:8px"><button class="sm" data-a="bball">Hepsini göster ('+R.length+')</button></div>':(S.bbAll&&R.length>40?'<div class="kv" style="margin-top:8px"><button class="sm" data-a="bball">İlk 40’a dön</button></div>':''))+'</div>'
     +'<div class="card" style="margin-top:16px"><h3>Ürün planları <span class="hint">ürüne dokun: kendi planı ve kâr tablosu</span></h3>'+tbl
-    +'<div class="hint" style="margin-top:6px">Kâr = liste fiyatı − indirim − Etsy kesintisi (Finans › Kâr hesaplama ayarları) − ürün maliyeti ve vergi (Dropsure ortalaması) − '+esc(p.cc)+' kargosu − reklam payı ('+bbU(+base.ads||0)+'). ≈: tahmin. O ülkede bu ürünün verisi yoksa ülkenin ortalama kargosu'+(C.ratio?'; 1688 fiyatı varsa × '+C.ratio.toFixed(2)+' (Dropsure / 1688 oranı)':'')+(C.pr?'; Dropsure siparişi hiç olmayan ilanda ürün maliyeti = liste fiyatı × %'+(C.pr*100).toFixed(1)+' (gerçek maliyeti bilinen '+C.prN+' üründe maliyet/fiyat oranının üst çeyreği, ihtiyatlı)':'')+'. İlk siparişin Dropsure maliyeti gelince gerçeğiyle değişir. “Teklifle”: otomatik teklif normal indirimden derinse, teklifi kullanan alıcıda kalan kâr.</div></div>'
+    +'<div class="hint" style="margin-top:6px">Kâr = liste fiyatı − indirim − Etsy kesintisi (Finans › Kâr hesaplama ayarları) − ürün maliyeti ve vergi (gerçek siparişlerin ortalaması: Dropsure, ajan ve Shopify tedarikçi ücreti) − '+esc(p.cc)+' kargosu − reklam payı ('+bbU(+base.ads||0)+'). ≈: tahmin. O ülkede bu ürünün verisi yoksa ülkenin ortalama kargosu'+(C.ratio?'; 1688 fiyatı varsa × '+C.ratio.toFixed(2)+' (Dropsure / 1688 oranı)':'')+(C.pr?'; Dropsure siparişi hiç olmayan ilanda ürün maliyeti = liste fiyatı × %'+(C.pr*100).toFixed(1)+' (gerçek maliyeti bilinen '+C.prN+' üründe maliyet/fiyat oranının üst çeyreği, ihtiyatlı)':'')+'. İlk siparişin Dropsure maliyeti gelince gerçeğiyle değişir. “Teklifle”: otomatik teklif normal indirimden derinse, teklifi kullanan alıcıda kalan kâr.</div></div>'
     +'<div class="card" style="margin-top:16px"><h3>Etsy’de kurulacak indirimler <span class="hint">'+H+' günlük plandan; aynı yüzdeyi alan ilanlar bir arada</span></h3>'
     +'<p class="hint">Etsy API indirim açmaya izin vermiyor; indirimi Etsy’de sen kurarsın: Marketing › Sales and discounts › Run a sale › yüzde, tarih, ilanlar. Etsy’de aynı anda birden çok indirim açık olabilir, aynı ilanda en yüksek indirim geçerli olur; bu yüzden buybox indirimini normal indirimin üstüne ayrıca kurman yeter.</p>'
     +bbSalesHtml(p,R0.filter(function(r){return S.bbSt==='*'||r.x.store===S.bbSt;}),days)+'</div>';
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:126,oto:1});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:127,oto:1});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -23619,6 +23619,280 @@ button.chip.cpy{border:0;font-family:inherit;cursor:copy;line-height:inherit}
 .chip.cpy,.rt-n .cpy{cursor:copy}
 @media (max-width:760px){.sht-op{min-width:44px;min-height:44px}}
 `;document.head.appendChild(st);})();
+/* ================= v127 (16.12.2026): 🤖 Buybox planı verilerden dolar · gruplu Mağazam menüsü ================= */
+/* Kullanıcı (16.12): "buyboxları sen yapacaksın! bütün mağazaların verilerine göre buybox doldur" ve "mağazama girince
+   ortaklık bölümüne giderken ki panel mouse ile sağa sola kaydırılmıyor … bazı öğrenciler ortaklık panelini bulamıyor …
+   çok fazla menü butonu var orda".
+   1) Buybox planı kendini doldurur (🤖 bbAutoMake), bütün mağazaların (öğrenci mağazaları dahil) sipariş ve ilan verisiyle:
+      - Kâr tabanı mağaza başına: kendi mağazalar satış başına 1000 TL (HAFIZA 10; bankanın %2,5 kesintisi dahil, günün
+        kuruyla $), öğrenci mağazaları 10 $; ceket, kaban, blazer, parka, mont türü ilanlarda iki katı. Taban açık (cap):
+        indirim tabanı aşarsa ilan kendi en derin güvenli indirimine çekilir.
+      - Normal gün % = mağazanın son 90 gündeki siparişlerinde gerçekleşen indirimin ortancası (5'e yuvarlı, en çok 40;
+        5'ten az siparişte bütün mağazaların ortancası).
+      - Buybox günü % = ilanların en az %75'inin kâr tabanını koruduğu en derin indirim (5'in katı, normal+5 ile 50 arası).
+      - Haftalık flaş günü = son 90 günde en az sipariş gelen gün (ABD doğu saati; eşitlikte çarşamba, HAFIZA 18).
+      - Buybox günleri = önerilen alışveriş günleri (kargo payıyla öne alınmış); 4 günden uzun pencerede önce ısınma
+        (ortanca normal + 5), son 3 gün derin indirim ("nabız": birkaç gün hafif, sonra kısa derin flaş, HAFIZA 18).
+      - Otomatik güncelleme: plan 3 günde bir Buybox sayfası açılınca yeniden hesaplanır; elle değişiklik otomatiği
+        kapatır, elle silinen otomatik gün geri gelmez (auto.no). Boş plan ilk açılışta kendiliğinden dolar.
+      - Maliyet: hub'daki gerçek sipariş maliyeti (ajan ve Shopify tedarikçi ücreti) de kullanılır; eskiden yalnız Dropsure.
+      - Mağaza listesi artık mentör verisinin yüklenmesine bağlı değil: aktif ilanı olan bütün mağazalar.
+      Etsy API indirim açmaz: indirimi Etsy'de kullanıcı kurar (HAFIZA 18: hiçbir kampanya kullanıcıya gösterilmeden kurulmaz).
+   2) Öğrencinin Mağazam şeridi: 15 sekme tek satırdaydı (kaydırma çubuğu gizli, fareyle kaymıyordu, Ortaklık 14. sırada).
+      Şimdi üstte 4 grup (🛍️ Ürünler, 📦 Siparişler, 💰 Para, 🤝 Ortaklık), altında seçili grubun sekmeleri; satır sarar.
+      Bütün alt sekme şeritleri fareyle de kayar (tekerlek ve sürükleme), seçili sekme görünür alana kayar. */
+
+/* ---------- saf (v127): buybox otomatik plan hesapları ---------- */
+var BB_TL=1000,BB_STU=10,BB_COAT=/\b(coats?|jackets?|blazers?|bombers?|parkas?|puffers?|trench|overcoats?|peacoats?|anoraks?)\b/i;
+function bbQ(a,f){a=(a||[]).filter(function(v){return v!=null&&isFinite(v);}).slice().sort(function(x,y){return x-y;});if(!a.length)return null;return a[Math.min(a.length-1,Math.max(0,Math.floor(a.length*f)))];}
+function bbR5(v){return Math.round(v/5)*5;}
+function bbF5(v){return Math.floor(v/5)*5;}
+function bbFl05(v){return Math.ceil(v*2)/2;}
+/* en az siparişli hafta günü (0 = pazar); eşitlikte çarşamba */
+function bbAutoWk(w){var best=3;for(var i=0;i<7;i++){if((+w[i]||0)<(+w[best]||0))best=i;}return best;}
+/* disc: gerçekleşen indirimler (%), gen: genel ortanca, maxes: ilanların kâr tabanını koruyan en derin indirimi (-1 = indirimsiz bile altında, null = maliyet yok) */
+function bbAutoPct(disc,gen,maxes){
+  disc=disc||[];maxes=maxes||[];
+  var base=disc.length>=5?bbR5(bbQ(disc,0.5)):gen;base=Math.max(0,Math.min(40,+base||0));
+  var known=maxes.filter(function(v){return v!=null;}),q=bbQ(known,0.25),bb=q==null?base+5:bbF5(q);bb=Math.max(base+5,Math.min(50,bb));
+  var p90=disc.length>=5?Math.round(bbQ(disc,0.9)):null;
+  return {base:base,bb:bb,offer:p90!=null&&p90>base?p90:'',low:known.filter(function(v){return v<bb;}).length,lowB:known.filter(function(v){return v<base;}).length,q25:q};
+}
+/* önerilen alışveriş günleri → plan günleri (a:1 = otomatik); no: elle silinmiş otomatik günler ("ad|başlangıç") */
+function bbAutoDays(sug,warm,no){
+  var out=[];no=no||[];
+  (sug||[]).forEach(function(s){
+    var len=Math.round((Date.parse(s.to+'T12:00:00Z')-Date.parse(s.d+'T12:00:00Z'))/864e5)+1;
+    var add=function(e){if(no.indexOf(e.n+'|'+e.d)>=0)return;e.a=1;out.push(e);};
+    if(len<=4)add({n:s.n,d:s.d,to:s.to,p:'',st:''});
+    else{add({n:s.n+' · ısınma',d:s.d,to:bbAdd(s.to,-3),p:warm,st:''});add({n:s.n+' · son 3 gün',d:bbAdd(s.to,-2),to:s.to,p:'',st:''});}
+  });
+  return out;
+}
+/* ---------- saf son ---------- */
+
+(function(){var st=document.createElement('style');st.textContent=`
+.bb-auto{margin-top:14px}.bb-auto h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bb-auto ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;font-size:13px;line-height:1.5}
+.bb-auto .kv{margin-top:10px;flex-wrap:wrap;gap:8px}
+.bb-auto .on-b{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 8px;background:var(--green-bg);color:var(--green);font-weight:600}
+.bb-auto .off-b{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 8px;background:var(--surface-3);color:var(--mute);font-weight:600}
+.sg{margin-bottom:var(--s5)}
+.sg-g{display:flex;flex-wrap:wrap;gap:6px}
+.sg-g button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer}
+.sg-g button small{color:var(--mute);font-weight:500;font-size:12px}
+.sg-g button:hover{border-color:var(--ink-2)}
+.sg-g button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.sg-g button.on small{color:inherit;opacity:.75}
+.sg-g button.sg-o:not(.on){border-color:var(--violet);color:var(--violet)}
+.sg-g .sg-i{font-size:16px;line-height:1}
+.sg .subtabs.sg-s{margin:8px 0 0;flex-wrap:wrap;overflow:visible;width:auto;max-width:100%}
+@media(max-width:560px){.sg-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sg-g button{justify-content:center;min-height:44px;padding:0 8px}}
+@media (hover:hover) and (pointer:fine){.subtabs{scrollbar-width:thin;cursor:grab}.subtabs::-webkit-scrollbar{display:block;height:6px}.subtabs::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}.subtabs.sg-drag{cursor:grabbing;user-select:none}.sg .subtabs.sg-s{cursor:auto}}
+`;document.head.appendChild(st);})();
+
+/* ---------- buybox: plan biçimi (yeni alanlar korunur) ---------- */
+var __bbNo127=bbNorm;bbNorm=function(x){var d=__bbNo127.apply(this,arguments);try{
+  if(!x||typeof x!=='object')return d;
+  var so=x.stores&&typeof x.stores==='object'?x.stores:{};
+  Object.keys(d.stores).forEach(function(s){var f=bbMoneyIn((so[s]||{}).floor);d.stores[s].floor=f==null?'':f;});
+  d.coat=!!x.coat;
+  if(Array.isArray(x.days))d.days=x.days.map(function(e){var n=bbDayNorm(e);if(n&&e&&e.a)n.a=1;return n;}).filter(Boolean).slice(0,200);
+  var a=x.auto;
+  if(a&&typeof a==='object')d.auto={on:!!a.on,at:String(a.at||'').slice(0,30),fx:+a.fx||0,wk:bbNum(a.wk),gen:bbNum(a.gen),warm:bbNum(a.warm),
+    w:(Array.isArray(a.w)?a.w:[]).slice(0,7).map(function(v){return +v||0;}),no:(Array.isArray(a.no)?a.no:[]).map(String).slice(-100),
+    nHub:+a.nHub||0,nDs:+a.nDs||0,
+    why:(Array.isArray(a.why)?a.why:[]).slice(0,40).map(function(r){r=r||{};return {st:String(r.st||'').slice(0,60),stu:!!r.stu,n:+r.n||0,dn:+r.dn||0,med:r.med==null?null:+r.med,
+      base:+r.base||0,bb:+r.bb||0,offer:r.offer===''||r.offer==null?'':+r.offer,fl:+r.fl||0,list:+r.list||0,low:+r.low||0,lowB:+r.lowB||0,q25:r.q25==null?null:+r.q25};})};
+}catch(e){}return d;};
+
+/* ---------- buybox: mağazalar, kâr tabanı, maliyet ---------- */
+/* aktif ilanı olan bütün mağazalar (öğrenciler dahil); eskiden kmOwn'a bağlıydı, mentör verisi yüklenmeden öğrenci mağazaları da görünüyordu */
+bbStores=function(){var act={};(S.cat||[]).forEach(function(x){if(x&&x.store&&x.listingId&&(!x.state||x.state==='active'))act[x.store]=1;});
+  return (S.stores||[]).filter(function(s){if(!act[s]||/^Demo/i.test(s))return false;try{return !(shopMeta(s)||{}).closed;}catch(e){return true;}});};
+function bbFloorOf(p,x){var s=((p&&p.stores)||{})[x&&x.store]||{},f=bbMoneyIn(s.floor);if(f==null)f=+(p&&p.floor)||0;
+  if(p&&p.coat&&BB_COAT.test(String((x&&x.title)||'').split(/,|\||\s[-–—]\s/)[0]))f=f*2;return f;}
+/* gerçek maliyet: Dropsure + hub'daki sipariş maliyeti (ajan ya da Shopify tedarikçi ücreti), yalnız tek ürünlü siparişler */
+bbCostIdx=function(fx){
+  var R=[];try{R=kmRows(fx).filter(function(r){return r.single&&(r.src==='ds'||(r.src==='ivy'&&r.prod+r.ship>0));});}catch(e){}
+  var byOff={},byLid={},cc={},nDs=0,nHub=0;
+  R.forEach(function(r){if(r.src==='ds')nDs++;else nHub++;if(r.off)(byOff[r.off]=byOff[r.off]||[]).push(r);if(r.lid)(byLid[r.lid]=byLid[r.lid]||[]).push(r);(cc[r.cc]=cc[r.cc]||[]).push(r);});
+  var ratios=[];(S.cat||[]).forEach(function(x){var off=bbOff(x),cny=bbNumIn(x.costCny);if(!off||!cny||!byOff[off]||!fx)return;var u=kmUsd(cny,'CNY',fx),p=bbAvg(byOff[off].map(function(r){return r.prod;}));if(u>0&&p>0)ratios.push(p/u);});
+  ratios.sort(function(a,b){return a-b;});
+  /* maliyet / liste fiyatı oranı yalnız kendi ilanlarımızda (v51 ile aynı; öğrenci fiyatları oranı kaydırmasın) */
+  var own=kmOwn(),pr=[];(S.cat||[]).forEach(function(x){if(!x||own.indexOf(x.store)<0)return;var price=bbNumIn(x.price);if(!(price>0))return;var off=bbOff(x),rs=(off&&byOff[off])||byLid[String(x.listingId)]||[];if(!rs.length)return;var pp=bbAvg(rs.map(function(r){return r.prod;}));if(pp>0)pr.push(pp/price);});
+  pr.sort(function(a,b){return a-b;});
+  return {byOff:byOff,byLid:byLid,cc:cc,ratio:ratios.length>=3?ratios[Math.floor(ratios.length/2)]:null,pr:pr.length>=5?pr[Math.min(pr.length-1,Math.floor(pr.length*0.75))]:null,prN:pr.length,n:R.length,nDs:nDs,nHub:nHub};
+};
+var __bbMo127=bbModel;bbModel=function(x,C,fx,p,base){var m=__bbMo127.apply(this,arguments);try{var f=bbFloorOf(p,x);m.floor=f;
+  if(m.ok&&f!==p.floor){m.max=-1;for(var q=90;q>=0;q--){if(bbRun(m,q,base).profit>=f){m.max=q;break;}}}}catch(e){}return m;};
+/* tabana çekilen indirim 5'in katına aşağı yuvarlanır: Etsy'de kurulacak indirim grubu sayısı azalır, kâr tabanı yine korunur */
+var __bbEf127=bbEff;bbEff=function(p,r,ds){var e=__bbEf127.apply(this,arguments);try{if(p&&p.cap&&!e.off){if(e.capped)e.pct=bbF5(e.pct);if(e.base%5)e.base=bbF5(e.base);e.bb=!!e.ev&&e.pct>e.base;}}catch(er){}return e;};
+bbBadRow=function(p,r,days,base){if(!r.m.ok)return 'unk';var f=r.m.floor!=null?r.m.floor:p.floor,seen={};seen[bbEff(p,r,null).pct]=1;days.forEach(function(ds){seen[bbEff(p,r,ds).pct]=1;});
+  return Object.keys(seen).some(function(q){return bbRun(r.m,+q,base).profit<f-1e-9;})?'low':'';};
+
+/* ---------- buybox: otomatik plan ---------- */
+function bbAutoMake(fx){
+  var p0=bbPlan(),p=bbNorm(JSON.parse(JSON.stringify(p0))),base=calcState(),stores=bbStores(),stu=kmStudentStores();
+  var usd=fx&&+fx.USD>0?+fx.USD:0,own=usd?bbFl05(BB_TL/usd/0.975):20;
+  p.floor=own;p.cap=true;p.coat=true;
+  var from=Date.now()-90*864e5,K=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],w=[0,0,0,0,0,0,0],D={},N={},all=[],cc={};
+  (S.orders||[]).forEach(function(o){
+    if(ohArch(o)||o.status==='cancelled'||stores.indexOf(o.store)<0)return;var t=Date.parse(o.created)||0;if(t<from)return;
+    N[o.store]=(N[o.store]||0)+1;
+    var i=K.indexOf(new Date(t).toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}));if(i>=0)w[i]++;
+    var c=String(o.country||'').trim();if(c)cc[c]=(cc[c]||0)+1;
+    var m=String(o.orderValue||'').match(/list \$([\d.,]+), discount \$([\d.,]+)/);
+    if(m){var L=parseFloat(m[1].replace(/,/g,'')),Dd=parseFloat(m[2].replace(/,/g,''));if(L>0&&Dd>=0){var v=Dd/L*100;(D[o.store]=D[o.store]||[]).push(v);all.push(v);}}
+  });
+  var gen=all.length>=5?bbR5(bbQ(all,0.5)):35;gen=Math.max(0,Math.min(40,gen));
+  var topC=Object.keys(cc).sort(function(a,b){return cc[b]-cc[a];})[0];if(topC)p.cc=topC;
+  var wk=bbAutoWk(w);p.wk=[wk];p.wkPct='';
+  var C=bbCostIdx(fx),why=[],bases=[];
+  stores.forEach(function(st){
+    var isStu=!!stu[st],fl=isStu?BB_STU:own,pp=Object.assign({},p,{stores:{}}),maxes=[],n=0;pp.stores[st]={floor:fl};
+    (S.cat||[]).forEach(function(x){if(!x||x.store!==st||!x.listingId||(x.state&&x.state!=='active'))return;n++;var m=bbModel(x,C,fx,pp,base);maxes.push(m.ok?m.max:null);});
+    var r=bbAutoPct(D[st]||[],gen,maxes);
+    p.stores[st]={base:r.base,bb:r.bb,offer:r.offer,floor:isStu?fl:''};bases.push(r.base);
+    why.push({st:st,stu:isStu,n:N[st]||0,dn:(D[st]||[]).length,med:(D[st]||[]).length?Math.round(bbQ(D[st],0.5)):null,base:r.base,bb:r.bb,offer:r.offer,fl:fl,list:n,low:r.low,lowB:r.lowB,q25:r.q25});
+  });
+  var warm=Math.min(50,bbR5(bbQ(bases,0.5)==null?gen:bbQ(bases,0.5))+5);
+  /* günler: geçmiş ve elle eklenenler kalır; gelecekteki otomatik günler yeniden kurulur; elle eklenen günle çakışan öneri atlanır */
+  var t=esToday(0),no=(p0.auto&&p0.auto.no)||[],keep=p.days.filter(function(e){return !e.a||e.to<t;}),sug=[],sv=S.bbP;
+  try{S.bbP=bbNorm(Object.assign({},p0,{days:[]}));sug=bbSugs();}finally{S.bbP=sv;}
+  sug=sug.filter(function(s){return !keep.some(function(e){return !e.a&&e.d<=s.to&&e.to>=s.d;});});
+  p.days=keep.concat(bbAutoDays(sug,warm,no)).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});
+  p.auto={on:true,at:new Date().toISOString(),fx:usd,wk:wk,w:w,gen:gen,warm:warm,why:why,no:no,nHub:C.nHub||0,nDs:C.nDs||0};
+  return p;
+}
+/* Buybox sayfası açılınca: plan boşsa ilk kez, otomatik açıksa 3 günde bir yeniden hesaplar. Sunucudaki plan okunamadıysa yazmaz. */
+async function bbAutoTick(){
+  if(S.role!=='admin')return false;
+  if(!S.cat){try{await loadCatalog();}catch(e){}}
+  if(S.ek===undefined){try{await ekCaps();}catch(e){}}
+  /* öğrenci mağazaları ancak mentör verisi yüklüyken tanınır (kâr tabanı ve etiket) */
+  if(!S.mentor){try{await loadMentor();}catch(e){}}
+  if(bbSrvOk()&&!S._bbPulled){S._bbPulled=1;var pr=await bbPull();if(pr==='local')bbPush();}
+  if(bbSrvOk()&&S.bbRev==null)return false;
+  var p=bbPlan(),a=p.auto,empty=!a&&!p.days.length&&!Object.keys(p.stores).length&&!Object.keys(p.items||{}).length;
+  var stale=!!(a&&a.on&&Date.now()-(Date.parse(a.at)||0)>3*864e5);
+  if((!empty&&!stale)||!(S.cat||[]).length)return false;
+  var fx=null;try{fx=await getFx();}catch(e){}
+  bbSave(bbAutoMake(fx));return true;
+}
+function bbAutoCard(){
+  var p=bbPlan(),a=p.auto;
+  if(!a)return '<div class="card bb-auto"><h3>🤖 '+esc(y3('Planı verilerden doldur','Fill the plan from data','按数据填写计划'))+'</h3><p class="hint">'
+    +esc(y3('Bütün mağazaların siparişlerinden ve ilanlarından normal gün ve buybox yüzdelerini, kâr tabanını, haftalık flaş gününü ve önümüzdeki alışveriş günlerini hesaplar. Elle girdiğin günler kalır.',
+      'Works out the normal-day and buybox percentages, the profit floor, the weekly flash day and the coming shopping days from every shop’s orders and listings. Days you added by hand stay.',
+      '根据所有店铺的订单和商品，计算平日和 buybox 折扣、利润底线、每周闪购日和即将到来的购物日。你手动添加的日期会保留。'))
+    +'</p><div class="kv"><button class="pri" data-a="bbauto">🤖 '+esc(y3('Verilerden doldur','Fill from data','按数据填写'))+'</button></div></div>';
+  var WD=[y3('pazar','Sunday','周日'),y3('pazartesi','Monday','周一'),y3('salı','Tuesday','周二'),y3('çarşamba','Wednesday','周三'),y3('perşembe','Thursday','周四'),y3('cuma','Friday','周五'),y3('cumartesi','Saturday','周六')];
+  var wk=a.wk!=null?a.wk:3,wn=a.w&&a.w.length===7?a.w:null,when=a.at?fmtDate(a.at)+' '+new Date(a.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'';
+  var rows=(a.why||[]).map(function(r){
+    return '<tr><td>'+esc(r.st)+(r.stu?' <span class="bb-tag">'+esc(y3('öğrenci','student','学员'))+'</span>':'')+'</td><td>'+r.n+'</td><td>'+(r.med!=null?'%'+r.med+' <small class="hint">('+r.dn+')</small>':'—')+'</td>'
+      +'<td><b>%'+r.base+'</b></td><td><b>%'+r.bb+'</b></td><td>'+(r.offer!==''?'%'+r.offer:'—')+'</td><td>$'+(+r.fl).toFixed(2)+'</td>'
+      +'<td>'+r.list+'</td><td>'+(r.low?'<span style="color:var(--amber)">'+r.low+'</span>':'0')+(r.lowB?' <small class="hint">· '+esc(y3('normal günde','on normal days','平日'))+' '+r.lowB+'</small>':'')+'</td></tr>';}).join('');
+  var tbl='<div style="overflow-x:auto;margin-top:10px"><table class="ds-t"><thead><tr><th>'+esc(y3('Mağaza','Shop','店铺'))+'</th><th>'+esc(y3('Sipariş · 90 gün','Orders · 90 days','订单 · 90 天'))+'</th><th>'+esc(y3('Gerçekleşen indirim','Actual discount','实际折扣'))+'</th><th>'+esc(y3('Normal %','Normal %','平日 %'))+'</th><th>Buybox %</th><th>'+esc(y3('Teklifle en çok','Most with offers','含优惠最高'))+'</th><th>'+esc(y3('Kâr tabanı','Profit floor','利润底线'))+'</th><th>'+esc(y3('Aktif ilan','Active listings','在售商品'))+'</th><th>'+esc(y3('Tabana çekilen','Held at the floor','按底线限制'))+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  var li=[
+    y3('Kâr tabanı: kendi mağazalarında satış başına en az 1000 TL (bankanın %2,5 kesintisi dahil, plan günündeki kurla $'+(+p.floor).toFixed(2)+'), öğrenci mağazalarında $'+BB_STU+'. Ceket, kaban, blazer, parka ve mont türü ilanlarda iki katı. İndirim bu tabanı aşacaksa o ilan kendi en derin güvenli indirimine çekilir.',
+       'Profit floor: at least 1000 TL per sale in your own shops (bank’s 2.5% cut included, $'+(+p.floor).toFixed(2)+' at the plan day’s rate), $'+BB_STU+' in student shops. Double for coats, jackets, blazers and parkas. If a discount would break the floor, that listing is held at its own deepest safe discount.',
+       '利润底线：自有店铺每单至少 1000 里拉（含银行 2.5% 扣费，按计划当日汇率 $'+(+p.floor).toFixed(2)+'），学员店铺 $'+BB_STU+'。大衣、夹克、西装外套、派克大衣类商品翻倍。折扣若会低于底线，该商品按其最深的安全折扣限制。'),
+    y3('Normal gün: mağazanın son 90 gündeki siparişlerinde gerçekleşen indirimin ortancası (5’e yuvarlı). Siparişi az olan mağazada bütün mağazaların ortancası (%'+a.gen+').',
+       'Normal days: the median discount the shop’s orders of the last 90 days actually had (rounded to 5). Shops with few orders use the median of all shops (%'+a.gen+').',
+       '平日：该店最近 90 天订单实际折扣的中位数（取整到 5）。订单少的店铺用所有店铺的中位数（%'+a.gen+'）。'),
+    y3('Buybox günü: ilanların en az %75’inin kâr tabanını koruduğu en derin indirim (en çok %50).',
+       'Buybox days: the deepest discount at which at least 75% of the listings keep the profit floor (at most 50%).',
+       'Buybox 日：至少 75% 的商品仍能守住利润底线的最深折扣（最多 50%）。'),
+    y3('Haftalık flaş: '+WD[wk]+'. Son 90 günde en az sipariş gelen gün (ABD doğu saati'+(wn?': '+wn.join(' · '):'')+'); ziyaret var, satış az, kısa indirim en çok burada işe yarar.',
+       'Weekly flash: '+WD[wk]+'. The day with the fewest orders in the last 90 days (US Eastern'+(wn?': '+wn.join(' · '):'')+'); visits come but sales lag, so a short sale helps most here.',
+       '每周闪购：'+WD[wk]+'。最近 90 天订单最少的一天（美国东部时间'+(wn?'：'+wn.join(' · '):'')+'）；有访问但成交少，短时折扣最有效。'),
+    y3('Buybox günleri: önümüzdeki alışveriş günleri, Çin’den 10–14 günlük kargo için öne alındı. 4 günden uzun pencerede önce ısınma (%'+a.warm+'), son 3 gün mağazanın buybox yüzdesi.',
+       'Buybox days: the coming shopping days, moved earlier for 10–14 days of shipping from China. Windows longer than 4 days start with a warm-up (%'+a.warm+'), the last 3 days get the shop’s buybox percentage.',
+       'Buybox 日：即将到来的购物日，已为中国发货 10–14 天提前。超过 4 天的窗口先预热（%'+a.warm+'），最后 3 天用店铺的 buybox 折扣。'),
+    y3('Maliyet: kâr hesabı gerçek sipariş maliyetleriyle (Dropsure '+(a.nDs||0)+', ajan ve Shopify tedarikçi ücreti '+(a.nHub||0)+' sipariş). Maliyeti bilinmeyen ilanda benzer ürünlerin oranı kullanılır (≈).',
+       'Cost: profit uses real order costs (Dropsure '+(a.nDs||0)+', agent and Shopify supplier fees '+(a.nHub||0)+' orders). Listings without a known cost use the ratio of similar products (≈).',
+       '成本：利润按真实订单成本计算（Dropsure '+(a.nDs||0)+' 单，代理和 Shopify 供应商费用 '+(a.nHub||0)+' 单）。成本未知的商品按同类商品比例估算（≈）。'),
+    y3('İndirimi Etsy’de sen kurarsın (Etsy API indirim açmıyor); aşağıdaki “Etsy’de kurulacak indirimler” listesi hazır.',
+       'You set the sale up on Etsy (the Etsy API cannot open sales); the “Sales to set up on Etsy” list below is ready.',
+       '折扣需要你在 Etsy 上设置（Etsy API 不能开折扣）；下面的“要在 Etsy 设置的折扣”清单已准备好。')];
+  return '<div class="card bb-auto"><h3>🤖 '+esc(y3('Plan verilerden dolduruldu','Plan filled from data','计划已按数据填写'))+' <span class="hint">'+esc(when)+'</span> '
+    +(a.on?'<span class="on-b">'+esc(y3('Otomatik güncelleme açık','Auto update on','自动更新已开启'))+'</span>':'<span class="off-b">'+esc(y3('Otomatik güncelleme kapalı','Auto update off','自动更新已关闭'))+'</span>')+'</h3>'
+    +'<p class="hint">'+esc(a.on?y3('Plan 3 günde bir, bu sayfa açılınca yeni siparişlerle yeniden hesaplanır. Bir ayarı elle değiştirirsen otomatik güncelleme kapanır; elle sildiğin otomatik gün geri gelmez.','The plan is worked out again every 3 days with new orders when this page opens. Changing a setting by hand turns auto update off; an automatic day you delete does not come back.','每 3 天打开此页时按新订单重新计算。手动修改设置会关闭自动更新；你删除的自动日期不会再出现。')
+      :y3('Bir ayarı elle değiştirdiğin için otomatik güncelleme kapandı. Yeniden doldurursan elle girdiğin yüzdeler verilerle değişir; elle eklediğin günler kalır.','Auto update turned off because you changed a setting by hand. Filling again replaces your percentages with the data; days you added by hand stay.','因你手动修改了设置，自动更新已关闭。重新填写会按数据替换你的折扣；你手动添加的日期会保留。'))+'</p>'
+    +tbl+'<details style="margin-top:8px"><summary>'+esc(y3('Nasıl hesaplandı?','How was it worked out?','如何计算的？'))+'</summary><ul>'+li.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ul></details>'
+    +'<div class="kv"><button class="pri sm" data-a="bbauto">🤖 '+esc(y3('Verilerden yeniden doldur','Fill again from data','按数据重新填写'))+'</button>'
+    +'<button class="sm" data-a="bbautooff">'+esc(a.on?y3('Otomatik güncellemeyi kapat','Turn auto update off','关闭自动更新'):y3('Otomatik güncellemeyi aç','Turn auto update on','开启自动更新'))+'</button></div></div>';
+}
+
+/* ---------- buybox: sayfa ve olaylar ---------- */
+VIEW.buybox=async function(){
+  if(S.role==='admin'){try{await bbAutoTick();}catch(e){}}
+  var h=await bbView();
+  try{if(S.role==='admin'){var k='<div class="bb-grid">',i=h.indexOf(k);if(i>=0)h=h.slice(0,i)+bbAutoCard()+h.slice(i);}}catch(e){}
+  return h;
+};
+ACT.bbauto=async function(){
+  try{if(!S.cat)await loadCatalog();if(!S.mentor){try{await loadMentor();}catch(e){}}var fx=null;try{fx=await getFx();}catch(e){}
+    if(bbSrvOk()&&!S._bbPulled){S._bbPulled=1;var pr=await bbPull();if(pr==='local')bbPush();}
+    bbSave(bbAutoMake(fx));render();toast(y3('🤖 Plan verilerden dolduruldu','🤖 Plan filled from data','🤖 已按数据填写计划'));}
+  catch(e){toast('⚠ '+(e&&e.message||e));}
+};
+ACT.bbautooff=function(){var p=bbPlan();if(!p.auto)return;p.auto.on=!p.auto.on;if(p.auto.on)p.auto.at='';bbSave(p);render();};
+['bbset','bbst'].forEach(function(k){var f=CHG[k];if(typeof f!=='function')return;CHG[k]=function(x){
+  var p=bbPlan(),was=!!(p.auto&&p.auto.on),msg=y3('Otomatik güncelleme kapandı: planı elle değiştirdin. “🤖 Verilerden yeniden doldur” ile yeniden açılır.','Auto update turned off because you edited the plan. “🤖 Fill again from data” turns it back on.','你手动修改了计划，自动更新已关闭。点“🤖 按数据重新填写”可重新开启。');
+  if(was)p.auto.on=false;
+  if(k==='bbst'&&x.dataset.k==='floor'){var s=x.dataset.s,v=bbMoneyIn(x.value);p.stores[s]=p.stores[s]||{base:'',bb:'',offer:''};p.stores[s].floor=v==null?'':v;bbSave(p);render();if(was)toast(msg);return;}
+  var r=f.apply(this,arguments);if(was)toast(msg);return r;};});
+var __bbDD127=ACT.bbdaydel;ACT.bbdaydel=function(x){try{var p=bbPlan(),e=p.days[+x.dataset.i];if(e&&e.a&&p.auto)p.auto.no=(p.auto.no||[]).concat([e.n+'|'+e.d]).slice(-100);}catch(er){}return __bbDD127.apply(this,arguments);};
+
+/* ---------- öğrenci Mağazam: gruplu menü ---------- */
+function sgGroups(){return [
+  ['urun','🛍️',y3('Ürünler','Products','产品'),['sProducts','ilan','foto','sLinks','saglik','huni','paylas']],
+  ['siparis','📦',y3('Siparişler','Orders','订单'),['all','sDs','kmal']],
+  ['para','💰',y3('Para','Money','资金'),['sFin','odeme','muhasebe','sCalc']],
+  ['ortak','🤝',y3('Ortaklık','Partnership','合伙'),['sOrtak']]];}
+S._sgLast=S._sgLast||{};
+function sgShopTabs(){
+  var tabs=subTabs('shop');if(tabs.length<2)return '';
+  var on=function(v){return v===S.view||(v==='all'&&!!VIEWS[S.view]);};
+  var G=sgGroups(),gi={},grp=G.map(function(g){return {id:g[0],ic:g[1],lb:g[2],t:[]};}),other=null;
+  G.forEach(function(g,i){g[3].forEach(function(v){gi[v]=i;});});
+  tabs.forEach(function(t){var i=gi[t[0]];if(i==null){if(!other)other={id:'diger',ic:'➕',lb:y3('Diğer','More','更多'),t:[]};other.t.push(t);}else grp[i].t.push(t);});
+  if(other)grp.push(other);
+  grp=grp.filter(function(g){return g.t.length;});if(!grp.length)return '';
+  var act=grp.find(function(g){return g.t.some(function(t){return on(t[0]);});})||grp[0];
+  var cur=(act.t.find(function(t){return on(t[0]);})||[])[0];if(cur)S._sgLast[act.id]=cur;
+  var top='<div class="sg-g" role="tablist">'+grp.map(function(g){
+    var n=g.t.reduce(function(a,t){return a+(+t[2]||0);},0),last=S._sgLast[g.id],go=last&&g.t.some(function(t){return t[0]===last;})?last:g.t[0][0];
+    return '<button type="button" role="tab" aria-selected="'+(g===act?'true':'false')+'" class="'+(g===act?'on':'')+(g.id==='ortak'?' sg-o':'')+'" data-v="'+esc(go)+'"><span class="sg-i" aria-hidden="true">'+g.ic+'</span>'+esc(g.lb)
+      +(g.t.length>1?'<small>'+g.t.length+'</small>':'')+(n?'<span class="bd">'+n+'</span>':'')+'</button>';}).join('')+'</div>';
+  var sub=act.t.length>1?'<div class="subtabs sg-s">'+act.t.map(function(t){return '<button class="'+(on(t[0])?'on':'')+'" data-v="'+esc(t[0])+'">'+esc(t[1])+(t[2]?'<span class="bd">'+t[2]+'</span>':'')+'</button>';}).join('')+'</div>':'';
+  return '<div class="sg">'+top+sub+'</div>';
+}
+var __sgSH=subtabsHTML;subtabsHTML=function(){try{if(S.role==='student'&&spaceOf(S.view)==='shop'){var h=sgShopTabs();if(h)return h;}}catch(e){}return __sgSH.apply(this,arguments);};
+
+/* ---------- bütün alt sekme şeritleri: tekerlek ve sürükleme ile yatay kayar, seçili sekme görünür ---------- */
+(function(){
+  document.addEventListener('wheel',function(e){
+    var el=e.target&&e.target.closest&&e.target.closest('.subtabs,.chips');if(!el||el.scrollWidth<=el.clientWidth+2)return;
+    if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+    var mx=el.scrollWidth-el.clientWidth,nx=Math.max(0,Math.min(mx,el.scrollLeft+e.deltaY));if(nx===el.scrollLeft)return;
+    el.scrollLeft=nx;e.preventDefault();},{passive:false});
+  var dr=null;
+  document.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0)return;var el=e.target&&e.target.closest&&e.target.closest('.subtabs');
+    if(!el||el.scrollWidth<=el.clientWidth+2)return;dr={el:el,x:e.clientX,s:el.scrollLeft,m:false};});
+  document.addEventListener('pointermove',function(e){if(!dr)return;var dx=e.clientX-dr.x;if(!dr.m&&Math.abs(dx)>6){dr.m=true;dr.el.classList.add('sg-drag');}if(dr.m)dr.el.scrollLeft=dr.s-dx;});
+  var end=function(){if(!dr)return;var was=dr.m,el=dr.el;dr=null;el.classList.remove('sg-drag');
+    if(was){var kill=function(ev){ev.stopPropagation();ev.preventDefault();};document.addEventListener('click',kill,{capture:true,once:true});setTimeout(function(){document.removeEventListener('click',kill,true);},60);}};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+})();
+function sgScrollOn(){try{document.querySelectorAll('.subtabs').forEach(function(el){if(el.scrollWidth<=el.clientWidth+2)return;var b=el.querySelector('button.on');if(!b)return;
+  var l=b.offsetLeft-el.offsetLeft,r=l+b.offsetWidth;if(l<el.scrollLeft||r>el.scrollLeft+el.clientWidth)el.scrollLeft=Math.max(0,l-24);});}catch(e){}}
+var __sgR127=render;render=function(){var r=__sgR127.apply(this,arguments);try{Promise.resolve(r).then(function(){setTimeout(sgScrollOn,0);});}catch(e){}return r;};
+
+try{OH_NEWS.push([127,'🤖','Buybox planı kendini dolduruyor','Normal gün ve buybox yüzdeleri, kâr tabanı (satış başına 1000 TL), haftalık flaş günü ve önümüzdeki alışveriş günleri bütün mağazaların siparişlerinden hesaplanır; 3 günde bir yenilenir. Kâr hesabı artık ajan ve Shopify tedarikçi maliyetlerini de kullanır. Pazarlama › Buybox planı.','buybox','a']);}catch(e){}
+try{OH_NEWS.push([127,'🧭','Mağazam menüsü sadeleşti','Mağazam’ın üstünde dört grup var: Ürünler, Siparişler, Para ve 🤝 Ortaklık. Gruba dokun, altındaki sekmeler açılır; Ortaklık artık hep görünür.','sOrtak','s']);}catch(e){}
 </script>
 </body>
 </html>
