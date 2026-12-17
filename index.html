@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-DUN9A9PqyS5kboePM2pvBsZiPIk6tCOWWcS7ppfQxzU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-RRF+asHKx3eBVEW+7qBJ55NArcIHovZwDtBlh1kOzXs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -4309,7 +4309,7 @@ const dsMoney=x=>{x=String(x==null?'':x).trim();return /^\d{1,5}(\.\d{1,2})?$/.t
 function dsCarrier(trk,cc,line){
   if(/^9[2-5]\d{20}$/.test(trk)||/^(420\d{5})?9[2-5]\d{20}$/.test(trk))return 'USPS';
   if(/^1Z[A-Z0-9]{16}$/.test(trk))return 'UPS';
-  if(/^GF[A-Z]{2}/.test(trk))return 'GOFO Express';
+  if(/^GF[A-Z]{2}/.test(trk))return 'GOFO';
   if(/^SWX/.test(trk))return 'SwiftX';
   if(/^UUS/.test(trk))return 'UniUni';
   if(/^YT\d{16}$/.test(trk))return 'YunExpress';
@@ -5556,7 +5556,7 @@ function kgCarrier(n,car,cc){
   if(/^1Z[A-Z0-9]{16}$/.test(n))return ['UPS','https://www.ups.com/track?tracknum='+e,true];
   if(/^[A-Z]{2}\d{9}GB$/.test(n))return ['Royal Mail','https://www.royalmail.com/track-your-item#/tracking-results/'+e,cc==='GB'||!cc];
   if(/^\d{16}$/.test(n)&&(cc==='CA'||/Canada Post/i.test(car)))return ['Canada Post','https://www.canadapost-postescanada.ca/track-reperage/en#/details/'+e,true];
-  if(/^GF[A-Z]{2}/.test(n))return ['Other · GOFO Express','',true];
+  if(/^GF[A-Z]{2}/.test(n))return ['Other · GOFO','',true];
   if(/^UUS/.test(n))return ['Other · UniUni','',true];
   if(/^SWX/.test(n))return ['Other · SwiftX','',true];
   if(/^YT\d{16}$/.test(n))return ['Other · YunExpress','https://www.yuntrack.com/parcelTracking?id='+e,false];
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:128,oto:1,lang:S.lang||'tr'});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:129,oto:1,lang:S.lang||'tr'});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -24085,6 +24085,13 @@ try{clearInterval(S._xIv);S._xIv=setInterval(function(){try{
   if(!S.xd||!S.xd.is)xPaint();
 }catch(e){}},5000);}catch(e){}
 try{OH_NEWS.push([128,'🧩',y3('Eklenti 2.0: tek düğme, arka planda','Extension 2.0: one button, in the background','扩展 2.0：一键，后台运行'),y3('🚀 Tek tık artık ayrı sayfa açmaz: siparişler arka planda yenilenir, adımları bu sayfanın köşesinde görürsün. Otomatik yenileme için de sekme açık tutmak gerekmez. Eklenti bundan sonra kendini günceller; son bir kez elle kurman yeterli.','🚀 One click no longer opens a separate page: orders refresh in the background and you see the steps in the corner of this page. Automatic refresh needs no open tab either. From now on the extension updates itself; you only install it by hand one last time.','🚀 一键同步不再打开单独页面：订单在后台刷新，步骤显示在本页角落。自动刷新也无需保持标签页打开。扩展今后会自动更新；只需最后手动安装一次。'),'act:exthelp']);}catch(e){}
+
+/* ================= v129 (17.12.2026): 🚚 Taşıyıcı adı "GOFO" ================= */
+/* Etsy "GOFO Express" adını tanımıyor (carrier_id 0, "No tracking", satış parası rezervde kalıyor); "GOFO" yazılınca
+   hareketleri okuyor (carrier_id 397). Hub iki yerde yanlış adı öneriyordu: Dropsure senkronunun yazdığı taşıyıcı
+   (dsCarrier) ve Kargo radarındaki "Etsy'de taşıyıcı" sütunu (kgCarrier). Düzeltme yama.json içinde.
+   Daha önce "GOFO Express" diye kaydedilmiş siparişler ekranda doğru adla görünür. */
+try{(function(){var __kgT129=kgTrkCell;kgTrkCell=function(x){return String(__kgT129.apply(this,arguments)).replace(/GOFO Express/g,'GOFO');};})();}catch(e){}
 </script>
 </body>
 </html>
