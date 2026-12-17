@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-RRF+asHKx3eBVEW+7qBJ55NArcIHovZwDtBlh1kOzXs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-MyVH6uzd5nFDjYJHYOBjPZOI6unHfBZ3To9EdaHnEN0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -2213,7 +2213,7 @@ function thumb(u,size){u=String(u||'');if(!u)return '';
   if(u.indexOf('drive.google.com/thumbnail')>0)return u.replace(/sz=w\d+/,'sz=w'+(size>200?400:160));
   return u;}
 const imgTag=(u,cls,size)=>u?`<img class="${cls}" src="${esc(thumb(u,size||120))}" data-z="${esc(u)}" alt="" loading="lazy" decoding="async">`:`<span class="${cls}">${ic('image')}</span>`;
-const stuStores=()=>new Set(((S.mentor&&S.mentor.students)||[]).map(x=>x.store).filter(Boolean));
+const stuStores=()=>{const o=new Set();omAll().forEach(x=>omStu(x).forEach(k=>o.add(k)));return o;};
 const filesOf=id=>(S.files||[]).filter(f=>f.listingId===id);
 
 /* ---------- yerel önbellek (IndexedDB): sayfa önce son veriyle açılır, sonra arka planda yenilenir ---------- */
@@ -2582,8 +2582,8 @@ function shopInfo(s){
   const cat=(S.cat||[]).filter(x=>x.store===s),act=cat.filter(x=>!x.state||x.state==='active').length;
   const O=S.orders.filter(o=>o.store===s),open=O.filter(o=>OPEN_ST.includes(o.status||'new')).length;
   const last=cat.reduce((m,x)=>Math.max(m,Date.parse(x.updatedAt)||0),0),h=last?(Date.now()-last)/36e5:-1;
-  const m=shopMeta(s),rec=((S.mentor&&S.mentor.students)||[]).find(x=>x.store===s&&x.status!=='archived'),stu=!!rec;
-  return {s,rec,cat,act,draft:cat.filter(x=>x.state==='draft').length,O,open,last,h,m,stu,live:!!(S.lastSync&&S.lastSync.store===s),nolink:cat.filter(x=>(!x.state||x.state==='active')&&!x.links1688).length};
+  const m=shopMeta(s),ortR=omOrt(s),rec=ortR||omAll().find(x=>ydStores(x).indexOf(s)>=0&&x.status!=='archived'),ort=!!ortR,stu=!!rec&&!ort;
+  return {s,rec,ort,cat,act,draft:cat.filter(x=>x.state==='draft').length,O,open,last,h,m,stu,live:!!(S.lastSync&&S.lastSync.store===s),nolink:cat.filter(x=>(!x.state||x.state==='active')&&!x.links1688).length};
 }
 
 /* ---------- Bugün ---------- */
@@ -2947,12 +2947,12 @@ VIEW.shops=async function(){
   await loadCatalog();
   const all=S.stores.map(shopInfo),mine=all.filter(x=>!x.stu),stus=all.filter(x=>x.stu);
   const card=x=>{const st=x.m.closed?['','Kapalı']:x.live?['g','Şu an bağlı']:x.h<0?['r','Henüz bağlanmadı']:x.h>48?['y','Bağlantı eskidi · '+agoTR(x.last)]:['g','Bağlı · '+agoTR(x.last)];
-    return `<div class="shopc ${x.m.closed?'closed':''}"><div class="shoph"><h3>${esc(x.s)}<small>${esc(x.m.niche||(x.rec?'Öğrenci: '+String(x.rec.name||'')+(planName(x.rec)?' · '+planName(x.rec):''):''))}</small></h3><span class="chip ${st[0]}">${esc(st[1])}</span></div>
+    return `<div class="shopc ${x.m.closed?'closed':''}"><div class="shoph"><h3>${esc(x.s)}<small>${x.ort?esc(omCardTag(x))+(x.m.niche?'<br>':''):''}${esc(x.m.niche||(x.rec&&!x.ort?'Öğrenci: '+String(x.rec.name||'')+(planName(x.rec)?' · '+planName(x.rec):''):''))}</small></h3><span class="chip ${st[0]}">${esc(st[1])}</span></div>
       <div class="trio"><div><b>${x.open}</b><span>açık sipariş</span></div><div><b>${x.act}</b><span>aktif ilan</span></div><div><b>${x.draft}</b><span>taslak</span></div></div>
       <div class="hint">${x.m.note?esc(x.m.note):x.cat.length?`Katalogda ${x.cat.length} ilan${x.nolink?` · <b style="color:var(--red)">${x.nolink} aktif ilanın 1688 linki yok</b>`:' · bütün aktif ilanlar linkli'} · ${x.O.length} sipariş kaydı`:'Bu mağazanın Etsy sekmesinde senkron yer imine bir kez basınca siparişler ve ilanlar buraya gelir.'}</div>
-      <div class="kv">${x.m.etsy?`<a class="linkbtn" href="https://www.etsy.com/shop/${esc(x.m.etsy)}" target="_blank" rel="noopener">Etsy vitrini ${ic('ext','sm')}</a>`:x.rec&&x.rec.shopUrl?`<a class="linkbtn" href="${su(x.rec.shopUrl)}" target="_blank" rel="noopener">Etsy vitrini ${ic('ext','sm')}</a>`:''}<button class="sm" data-a="store" data-s="${esc(x.s)}" data-then="todo">Siparişler</button><button class="sm" data-a="store" data-s="${esc(x.s)}" data-then="catalog">Ürünler</button>${x.rec?`<button class="sm" data-v="mentor:${esc(x.rec.id)}">Öğrenci paneli</button>`:''}</div>
+      <div class="kv">${x.m.etsy?`<a class="linkbtn" href="https://www.etsy.com/shop/${esc(x.m.etsy)}" target="_blank" rel="noopener">Etsy vitrini ${ic('ext','sm')}</a>`:x.rec&&x.rec.shopUrl?`<a class="linkbtn" href="${su(x.rec.shopUrl)}" target="_blank" rel="noopener">Etsy vitrini ${ic('ext','sm')}</a>`:''}<button class="sm" data-a="store" data-s="${esc(x.s)}" data-then="todo">Siparişler</button><button class="sm" data-a="store" data-s="${esc(x.s)}" data-then="catalog">Ürünler</button>${x.rec?`<button class="sm" data-v="mentor:${esc(x.rec.id)}">Öğrenci paneli</button>`:''}${omCardBtn(x)}</div>
       ${x.m.id||x.m.sku?`<div class="hint">${x.m.id?'Etsy mağaza no '+x.m.id:''}${x.m.id&&x.m.sku?' · ':''}${x.m.sku?'stok kodu '+esc(x.m.sku):''}</div>`:''}</div>`;};
-  return vhead(esc(t('nv_shops')),'Her mağazanın Order Hub ile bağlantısı, sipariş ve ilan sayıları. Bağlamak için aşağıdaki üç adımı o mağazanın açık olduğu tarayıcıda bir kez yap.',`<button data-a="addStore">${ic('plus')} Mağaza ekle</button>`)+subtabsHTML()
+  return vhead(esc(t('nv_shops')),'Her mağazanın Order Hub ile bağlantısı, sipariş ve ilan sayıları. Bağlamak için aşağıdaki üç adımı o mağazanın açık olduğu tarayıcıda bir kez yap.',`${S.role==='admin'?`<button class="pri" data-a="omAdd">🤝 ${esc(y3('Ortak mağaza ekle','Add a shared shop','添加合伙店铺'))}</button>`:''}<button data-a="addStore">${ic('plus')} Mağaza ekle</button>`)+subtabsHTML()
    +`<div class="shopgrid">${mine.map(card).join('')}</div>
    ${stus.length?`<h3 style="margin:24px 0 12px">Öğrenci mağazaları</h3><div class="shopgrid">${stus.map(card).join('')}</div>`:''}
    <div class="cols"><div class="card"><h3>Bir mağazayı bağlama</h3>
@@ -3641,7 +3641,7 @@ function productSheet(x,tab){
      <label class="full">Beden ve renk eşleşmesi. Ivy siparişte görür (Etsy seçeneği = tedarikçi seçeneği)<textarea id="e_s" rows="4" placeholder="Size: S = M&#10;Size: M = L&#10;Color: Red = 红色">${esc(x.supNote||'')}</textarea></label>
      <label>Maliyet (¥)<input id="e_c" inputmode="decimal" value="${esc(x.costCny||'')}"></label>
      ${stu?'':`<label>Mağaza<select id="e_st">${['',...S.stores].map(v=>`<option value="${esc(v)}" ${String(x.store||'')===v?'selected':''}>${esc(v||'—')}</option>`).join('')}</select></label>`}
-     <label class="full">${stu?'Not (mentorun da görür)':stuStores().has(x.store)?'Not (öğrenci de görür)':'İç not (yalnız yönetici görür)'}<textarea id="e_n" rows="2">${esc(x.note||'')}</textarea></label>
+     <label class="full">${stu?'Not (mentorun da görür)':stuStores().has(x.store)||omOrt(x.store)?'Not (öğrenci de görür)':'İç not (yalnız yönetici görür)'}<textarea id="e_n" rows="2">${esc(x.note||'')}</textarea></label>
      <label class="chk full"><input type="checkbox" id="e_ap" checked> Link değişirse henüz alınmamış siparişlere de uygula${stu?'':' ve Ivy’ye haber ver'}</label></div>
      ${man?'':`<div class="hint" style="margin-top:8px">Ad, fiyat, fotoğraf ve stok kodu Etsy’den gelir; Etsy’de değiştirince senkronla güncellenir.</div>`}
      <div class="kv" style="margin-top:16px;justify-content:space-between">${man&&canFiles()?`<button class="ghost danger" data-a="pdel" data-id="${esc(x.listingId)}">${ic('trash')} Ürünü sil</button>`:'<span></span>'}<span class="kv"><button data-a="close">${esc(t('cancel'))}</button><button class="pri" id="e_save">${ic('check')} ${esc(t('save'))}</button></span></div>`;
@@ -4094,7 +4094,7 @@ VIEW.mentor=async function(){
   if(pn==='wins')return head+winsHTML(true);
   const F=act.map(stuFlags),sum=k=>F.reduce((a,f)=>a+(+f[k]||0),0),late=F.filter(f=>f.late).length;
   const grid=A.map(s=>{const p=progressOf(s),f=stuFlags(s),ords=S.orders.filter(o=>o.store===s.store),open=ords.filter(VIEWS.todo).length,np=(S.cat||[]).filter(x=>x.store===s.store).length;
-    return `<div class="stu" data-sid="${esc(s.id)}"><div class="kv" style="justify-content:space-between;align-items:flex-start"><div><div class="stn">${esc(s.name)}</div><div class="sts">${esc(s.store)}${planName(s)?' · '+esc(planName(s)):''}</div></div><span class="stbadge st-${esc(s.status||'active')}">${STATUS_TR[s.status||'active']}</span></div>
+    return `<div class="stu" data-sid="${esc(s.id)}"><div class="kv" style="justify-content:space-between;align-items:flex-start"><div><div class="stn">${esc(s.name)}</div><div class="sts">${esc(s.store)}${omGrid(s)}${planName(s)?' · '+esc(planName(s)):''}</div></div><span class="stbadge st-${esc(s.status||'active')}">${STATUS_TR[s.status||'active']}</span></div>
       <div class="k" style="margin-top:12px">Yol haritası · %${p.pct}</div>${pbar(p.pct)}
       <div class="stmeta"><span>${f.lastC?esc(f.lastC.week)+' · '+money(f.lastC.revenue):'rapor yok'}</span><span>${ords.length} sipariş${open?` · ${open} açık`:''}</span><span>${np} ürün</span><span>${fmtMin(weekMinutes(s))} bu hafta</span>${s.nextCall?`<span>${esc(fmtDT(s.nextCall))}</span>`:''}</div>
       <div class="kv" style="margin-top:8px">${f.hw?`<span class="chip o">${f.hw} ödev bekliyor</span>`:''}${f.q?`<span class="chip r">${f.q} mesaj</span>`:''}${f.late?`<span class="chip y">${f.days==null?'hiç rapor yok':f.days+' gündür rapor yok'}</span>`:''}${f.bk?`<span class="chip b">${f.bk} randevu talebi</span>`:''}${f.end!=null&&f.end>=0&&f.end<=14?`<span class="chip y">${f.end} gün kaldı</span>`:''}${!f.hw&&!f.q&&!f.late&&!f.bk?'<span class="chip g">her şey yolunda</span>':''}</div></div>`;}).join('');
@@ -5370,7 +5370,7 @@ function stPill(){let b=document.getElementById('stpill');if(S.role!=='student'|
 function stuReset(){S.cat=null;S.files=null;S.fin={};S.dss={};S.ost={};S.pt={};S._bind={};S.kStore=null;S.dscStore=null;S.ptStore=null;S.atlasStore=null;S.finStore=null;S.store='*';if(typeof KURE!=='undefined'){KURE.geo=null;KURE.geoAt=0;}}
 ACT.mystores=()=>{const L=S.myStores||S.stores,cur=S.stores[0];
   modal(`<h2>🏬 Mağazalarım</h2><p class="hint">Hesabın sana ait; altına birden çok Etsy mağazası ekleyebilirsin. Baktığın mağazayı buradan değiştirirsin: siparişler, finans, Atlas ve Kokpit seçili mağazayı gösterir.</p>
-    ${L.map(s=>`<div class="kp-todo" data-a="stswitch" data-s="${esc(s)}"><b class="c">${s===cur?'✓':'🏬'}</b><span><b>${esc(s)}</b><small>${s===cur?'şu an bu mağazaya bakıyorsun':'bu mağazaya geç'}</small></span></div>`).join('')}
+    ${L.map(s=>`<div class="kp-todo" data-a="stswitch" data-s="${esc(s)}"><b class="c">${s===cur?'✓':'🏬'}</b><span><b>${esc(s)}</b><small>${omBen(s)?esc(y3('🤝 mentörünle ortak','🤝 shared with your mentor','🤝 与导师合伙'))+' · ':''}${s===cur?'şu an bu mağazaya bakıyorsun':'bu mağazaya geç'}</small></span></div>`).join('')}
     <h3 style="margin-top:16px">Yeni mağaza ekle</h3>
     <div class="pt-form"><label class="f" style="grid-column:span 2">Etsy mağaza adı<input id="st_new" placeholder="Etsy’de göründüğü gibi, örn. MyNewShopCo" autocomplete="off"></label><button class="pri" data-a="stadd">Ekle</button></div>
     <ol class="hint" style="line-height:1.7;margin-top:10px"><li>Mağaza adını Etsy’deki gibi yaz, Ekle’ye bas.</li><li>O mağazanın Etsy hesabında Shop Manager’ı aç, <b>Etsy senkron</b> yer imine bas.</li><li>İlk senkronda Order Hub o Etsy mağazasını doğru mağazana bağlar; sonraki senkronlar kendiliğinden doğru yere yazılır.</li></ol>
@@ -5577,7 +5577,7 @@ function kgArr(o){
 }
 function kgRule(){return store.get('oh_kg_rule')==='now'?'now':'arr';}
 /* yöneticinin kendi aktif mağazaları: öğrenci mağazası, demo ve kapanmış mağaza sayılmaz */
-function kgOwn(){try{var stu={};Object.values((S.mentor&&S.mentor.students)||{}).forEach(function(x){if(x&&x.store)stu[x.store]=1;});
+function kgOwn(){try{var stu={};omAll().forEach(function(x){omStu(x).forEach(function(k){stu[k]=1;});});
   var L=(S.stores||[]).filter(function(s){var m={};try{m=shopMeta(s)||{};}catch(e){}return !stu[s]&&!/^Demo/i.test(s)&&!m.closed;});return L.length?L:(S.stores||[]);}catch(e){return S.stores||[];}}
 function kgScope(key){if(S.role!=='admin')return function(){return true;};
   var k=key||S.kgStore||'own';if(k==='*')return function(){return true;};
@@ -6117,7 +6117,7 @@ var __x39K17=kg17;kg17=function(nums){return __x39K17(nums).replace('17track.net
 `;document.head.appendChild(st);})();
 
 S.kmStore=null;S.kmPer='all';S.kmShow='ship';S.kmQ='';S.kmEst=store.get('oh_km_est')!=='0';S.kmIvy=store.get('oh_km_ivy')==='1';
-function kmStudentStores(){var m={};try{Object.values((S.mentor&&S.mentor.students)||{}).forEach(function(x){if(x&&x.store)m[x.store]=1;});}catch(e){}return m;}
+function kmStudentStores(){var m={};try{omAll().forEach(function(x){omStu(x).forEach(function(k){m[k]=1;});});}catch(e){}return m;}
 /* yöneticinin kendi mağazaları: kapanmış olanlar da (geçmiş maliyet verisi değerli), öğrenci ve demo hariç */
 function kmOwn(){var stu=kmStudentStores();return (S.stores||[]).filter(function(s){return !stu[s]&&!/^Demo/i.test(s);});}
 function kmMoney(v){var n=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(n)?n:0;}
@@ -6687,7 +6687,7 @@ try{OH_NEWS.push([43,'🔗','Takip numarasını Etsy’ye tek tuşla yaz','Mağa
    olmayan ilanlar "reklama ekle" diye çıkar (06.12'den sonra satanlar en üstte). Etsy Ads'in güncel durumu hub'da yok;
    liste 06.12 temizliğinin sonucudur (md/ilerleme/reklam/reklamda-2026-12-06.json), Etsy'de kontrol edilerek uygulanır.
    Shopify CSV: katalogdaki aktif ilanlardan Shopify'ın ürün içe aktarma biçiminde dosya (başlık, fiyat, görsel, SKU). */
-var RK_SET={at:'2026-12-06',by:{"MiniBoutique":["4623608749","4622144960","4622689989","4622521322","4622514693","4623621090","4623637231","4623623677","4622517656","4622489498","4622151612","4623596201","4623763104"],"Lumiva":["4623150206","4622167140","4621665676","4622479027","4624145219","4621922083","4622147359","4621651663","4621826084","4624145894","4624182428","4624283466","4624286625","4622467159","4622475861","4624287116","4624154230","4624138344","4622508220","4624181724","4622489058","4621660383","4624278213","4624150959","4624158880","4624135594","4624187425","4624194370","4624178383","4624131514","4624279317","4624126611","4624133577"]}};
+var RK_SET={at:'2026-12-17',by:{"MiniBoutique":["4623608749","4623621090","4623623677","4623763104","4622489498","4623121538","4623639208","4623626936","4622829697","4623619156","4622828660","4622016513"],"Lumiva":["4624181724","4621922083","4624145219","4621651663","4623150206","4624278213","4622167140","4622147359","4624158880","4621665676","4622479027","4624150959","4621662334","4624148792","4624275579","4622175560"]}};
 function rkLids(o){var out=[];String((o&&o.productLink)||'').replace(/listing\/(\d{6,})/g,function(m,id){if(out.indexOf(id)<0)out.push(id);return m;});return out;}
 function rkData(){
   var own=kmOwn().filter(function(s){try{return !(shopMeta(s)||{}).closed;}catch(e){return true;}});
@@ -6698,7 +6698,7 @@ function rkData(){
   return own.map(function(st){
     var inAds={};((RK_SET.by[st])||[]).forEach(function(id){inAds[id]=1;});
     var sold=Object.keys(O).map(function(k){return O[k];}).filter(function(r){return r.store===st;});
-    var add=sold.filter(function(r){var c=cat[r.id];return !inAds[r.id]&&(!c||!c.state||c.state==='active');}).sort(function(a,b){return String(b.first).localeCompare(String(a.first));});
+    var add=sold.filter(function(r){var c=cat[r.id];return !inAds[r.id]&&(!c||!c.state||c.state==='active')&&String(r.last)>RK_SET.at;}).sort(function(a,b){return String(b.first).localeCompare(String(a.first));});
     var gone=Object.keys(inAds).filter(function(id){var c=cat[id];return c&&c.state&&c.state!=='active';});
     var keep=Object.keys(inAds).filter(function(id){return gone.indexOf(id)<0;}).map(function(id){return {id:id,o:O[id]||null};});
     return {st:st,add:add,keep:keep,gone:gone,soldN:sold.length,cat:cat};
@@ -6709,15 +6709,15 @@ async function reklamView(){
   var D=rkData(),totAdd=D.reduce(function(a,d){return a+d.add.length;},0);
   var nm=function(c,id){return c?esc(String(c.title||'').slice(0,80)):'<span class="hint">katalogda yok #'+esc(id)+'</span>';};
   var cards=D.map(function(d){var c=d.cat;
-    var aT=dcT(['İlan','Sipariş','İlk sipariş','Son sipariş',''],d.add.map(function(r){var x=c[r.id];var nw=r.first>RK_SET.at;return '<tr><td style="white-space:normal;min-width:220px">'+nm(x,r.id)+'<div class="hint">'+esc((x&&x.sku)||'')+' · #'+esc(r.id)+'</div></td><td>'+r.n+'</td><td>'+esc(fmtDate(r.first))+(nw?' <span class="dc-tag g">06.12’den sonra</span>':'')+'</td><td>'+esc(fmtDate(r.last))+'</td><td><span class="kg-btn"><a href="https://www.etsy.com/listing/'+encodeURIComponent(r.id)+'" target="_blank" rel="noopener">İlan ↗</a><button data-copy="'+esc(r.id)+'">No kopyala</button></span></td></tr>';}),'Sipariş almış her ilan 06.12 reklam listesinde.');
-    var kT=dcT(['İlan','Bu mağazada sipariş'],d.keep.map(function(k){var x=c[k.id];return '<tr><td style="white-space:normal;min-width:220px">'+nm(x,k.id)+'<div class="hint">'+esc((x&&x.sku)||'')+' · #'+esc(k.id)+'</div></td><td>'+(k.o?k.o.n:'<span class="hint">yok (Novelle geçmişiyle kaldı)</span>')+'</td></tr>';}),'Liste boş.');
-    return '<div class="card dc-12"><h3>'+esc(d.st)+' <span class="hint">sipariş almış '+d.soldN+' ilan · 06.12’de reklamda bırakılan '+d.keep.length+'</span></h3>'
+    var aT=dcT(['İlan','Sipariş','İlk sipariş','Son sipariş',''],d.add.map(function(r){var x=c[r.id];var nw=r.first>RK_SET.at;return '<tr><td style="white-space:normal;min-width:220px">'+nm(x,r.id)+'<div class="hint">'+esc((x&&x.sku)||'')+' · #'+esc(r.id)+'</div></td><td>'+r.n+'</td><td>'+esc(fmtDate(r.first))+(nw?' <span class="dc-tag g">'+y3('17.12’den sonra','after 17 Dec','12月17日之后')+'</span>':'')+'</td><td>'+esc(fmtDate(r.last))+'</td><td><span class="kg-btn"><a href="https://www.etsy.com/listing/'+encodeURIComponent(r.id)+'" target="_blank" rel="noopener">İlan ↗</a><button data-copy="'+esc(r.id)+'">No kopyala</button></span></td></tr>';}),y3('Eklenecek ilan yok.','Nothing to add.','没有需要添加的商品。'));
+    var kT=dcT(['İlan','Bu mağazada sipariş'],d.keep.map(function(k){var x=c[k.id];return '<tr><td style="white-space:normal;min-width:220px">'+nm(x,k.id)+'<div class="hint">'+esc((x&&x.sku)||'')+' · #'+esc(k.id)+'</div></td><td>'+(k.o?k.o.n:'<span class="hint">'+y3('yok (eski mağazada sattı)','none (sold in the old shop)','无（在旧店铺售出过）')+'</span>')+'</td></tr>';}),'Liste boş.');
+    return '<div class="card dc-12"><h3>'+esc(d.st)+' <span class="hint">'+y3('sipariş almış '+d.soldN+' ilan · reklamda '+d.keep.length,d.soldN+' listings with orders · '+d.keep.length+' advertised',d.soldN+' 个商品有订单 · '+d.keep.length+' 个在投广告')+'</span></h3>'
       +'<h4 style="margin:6px 0">📣 Reklama eklenecekler <span class="dc-tag '+(d.add.length?'':'g')+'">'+d.add.length+'</span></h4>'+aT
       +(d.add.length?'<div class="kv" style="margin-top:6px"><button class="sm" data-copy="'+esc(d.add.map(function(r){return r.id;}).join(', '))+'">Hepsinin numarasını kopyala</button><a class="trk" href="https://www.etsy.com/your/shops/me/advertising" target="_blank" rel="noopener">Etsy Ads ↗</a></div>':'')
-      +(d.gone.length?'<div class="hint" style="margin-top:8px">06.12 listesindeki '+d.gone.length+' ilan artık aktif değil (reklam kendiliğinden durur): '+d.gone.map(esc).join(', ')+'</div>':'')
-      +'<details style="margin-top:10px"><summary>06.12’de reklamda bırakılan '+d.keep.length+' ilan</summary>'+kT+'</details></div>';}).join('');
-  return vhead('Reklam adayları','Kural (06.12): Etsy Ads’te yalnız sipariş almış ürünler kalır. Sipariş alıp reklam listesinde olmayanlar burada; Etsy Ads’te reklamı aç.','',totAdd)+subtabsHTML()
-    +'<div class="box" style="margin-top:12px">Karşılaştırma 06.12 temizliğinin listesiyle yapılır; Etsy Ads’teki güncel durumu Order Hub göremez. Bir ilanı Etsy Ads’te reklama aldıysan bu sayfa onu 06.12 listesinde sanmaz: listeyi Claude’a güncellet. Ölçüt yalnız bu mağazadaki siparişlerdir (iptaller hariç).</div>'
+      +(d.gone.length?'<div class="hint" style="margin-top:8px">'+y3('Reklam listesindeki '+d.gone.length+' ilan artık aktif değil (reklam kendiliğinden durur)',d.gone.length+' advertised listings are no longer active (their ads stop by themselves)','广告列表中有 '+d.gone.length+' 个商品已下架（广告会自动停止）')+': '+d.gone.map(esc).join(', ')+'</div>':'')
+      +'<details style="margin-top:10px"><summary>'+y3('Reklamda olan '+d.keep.length+' ilan (17.12)',d.keep.length+' advertised listings (17 Dec)','在投广告的 '+d.keep.length+' 个商品（12月17日）')+'</summary>'+kT+'</details></div>';}).join('');
+  return vhead('Reklam adayları',y3('Kural: Etsy Ads’te yalnız satan ve tıklaması satışa dönen ürünler açık kalır. Sipariş alıp reklamda olmayanlar burada.','Rule: only products that sell and turn clicks into orders stay in Etsy Ads. Products with orders that are not advertised are listed here.','规则：Etsy Ads 只保留有销量且点击能转化的商品。有订单但未投广告的商品显示在这里。'),'',totAdd)+subtabsHTML()
+    +'<div class="box" style="margin-top:12px">'+y3('Karşılaştırma 17 Aralık’ta Etsy Ads’te açık bırakılan listeyle yapılır; Order Hub, Etsy Ads’in güncel durumunu göremez. O gün satışlara bakılıp reklama alınmayan ilanlar, yeniden sipariş almadıkça burada çıkmaz. Reklamda değişiklik yaptıysan listeyi Claude’a güncellet.','The comparison uses the list left on in Etsy Ads on 17 December; Order Hub cannot see the current state of Etsy Ads. Listings that were reviewed that day and left out appear here only if they get a new order. If you change your ads, ask Claude to update the list.','对比依据是 12 月 17 日在 Etsy Ads 中保留的列表；Order Hub 无法看到 Etsy Ads 的当前状态。当天评估后未投广告的商品，只有再次获得订单才会出现。如果你修改了广告，请让 Claude 更新列表。')+'</div>'
     +'<div class="dc-grid">'+cards+'</div>';
 }
 VIEW.reklam=function(){return reklamView();};
@@ -19127,7 +19127,7 @@ window.addEventListener('message',function(e){
   if(e.source!==window||e.origin!==window.origin)return;
   var d=e.data||{};if(d.ext!==1||(d.type!=='oh-x-status'&&!OHX_AL[d.type]))return;
   var reply=function(m){try{window.postMessage(Object.assign({type:d.type+'-res',ext:1,rid:d.rid},m),window.origin);}catch(x){}};
-  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:129,oto:1,lang:S.lang||'tr'});return;}
+  if(d.type==='oh-x-status'){reply({ok:true,role:S.role||'',stores:(S.stores||[]).slice(0,20).map(String),ver:130,oto:1,lang:S.lang||'tr'});return;}
   if(!ttOk()){reply({error:'Order Hub’a yönetici ya da öğrenci olarak giriş yap'});return;}
   Promise.resolve().then(function(){return OHX_AL[d.type](d);})
     .then(function(r){reply(Object.assign({ok:true},r||{}));},function(err){reply({error:String((err&&err.message)||err)});});
@@ -19902,7 +19902,7 @@ function rtWhy(o){
 function rtStu(store){
   try{
     var st=(S.mentor&&S.mentor.students)||{},k=Object.keys(st).filter(function(id){var s=st[id]||{};return s.status!=='archived'&&[s.store].concat(s.stores||[]).indexOf(store)>=0;})[0];
-    if(!k)return '';
+    if(!k||omHas(st[k],store))return '';
     var cl=function(v,n){return String(v==null?'':v).replace(/[\u0000-\u001f]+/g,' ').replace(/[<>]/g,'').replace(/[,()]/g,' ').replace(/\s+/g,' ').trim().slice(0,n).trim();};
     return 'STUDENT('+(cl(st[k].name,60)||'isimsiz')+')('+(cl(store,40)||'?')+')';
   }catch(e){return '';}
@@ -24092,6 +24092,108 @@ try{OH_NEWS.push([128,'🧩',y3('Eklenti 2.0: tek düğme, arka planda','Extensi
    (dsCarrier) ve Kargo radarındaki "Etsy'de taşıyıcı" sütunu (kgCarrier). Düzeltme yama.json içinde.
    Daha önce "GOFO Express" diye kaydedilmiş siparişler ekranda doğru adla görünür. */
 try{(function(){var __kgT129=kgTrkCell;kgTrkCell=function(x){return String(__kgT129.apply(this,arguments)).replace(/GOFO Express/g,'GOFO');};})();}catch(e){}
+
+/* ================= v130 (17.12.2026): 🤝 Ortak mağaza ================= */
+/* Yöneticinin bir öğrenciyle birlikte yürüttüğü mağaza. Yalnız yönetici ekler: öğrenciyi seçer, Etsy mağaza adını yazar.
+   Sunucu (ek 27) mağazayı öğrencinin listesine (stores) ve ortak[mağaza] = { at, tur } işaretine yazar. Yönetici tarafında
+   "kendi mağazam" sayılır (finans, Kokpit, kargo, katalog); öğrenci tarafında kendi mağazalarından biridir, öğrenci
+   yalnız o mağazayı görür. Öğrencinin ortak olmayan ikinci mağazası da artık öğrenci mağazası sayılır (eskiden yalnız
+   ilk mağazaya bakılıyordu). Yamalar yama.json içinde. */
+function omHas(s,st){return !!(s&&s.ortak&&typeof s.ortak==='object'&&Object.prototype.hasOwnProperty.call(s.ortak,st));}
+function omAll(){return Object.values((S.mentor&&S.mentor.students)||{}).filter(Boolean);}
+/* öğrencinin yalnız kendine ait mağazaları (ortaklar hariç) */
+function omStu(s){return ydStores(s).filter(function(x){return !omHas(s,x);});}
+/* mağazanın ortağı olan öğrenci; yoksa null (arşivdeki en sonda: yönetici ortaklığı yine kaldırabilsin) */
+function omOrt(st){var L=omAll().filter(function(s){return omHas(s,st)&&ydStores(s).indexOf(st)>=0;});return L.find(function(s){return s.status!=='archived';})||L[0]||null;}
+function omTag(){return '🤝 '+y3('Ortak mağaza','Shared shop','合伙店铺');}
+/* Mağazalar kartı: etiket ve düğmeler */
+function omCardTag(x){return x.ort?omTag()+' · '+y3('Öğrenci','Student','学员')+': '+String(x.rec.name||'')+(x.rec.status==='archived'?' ('+y3('arşivde','archived','已归档')+')':''):'';}
+function omCardBtn(x){
+  if(S.role!=='admin')return '';
+  if(x.ort)return '<button class="sm" data-a="omDef" data-s="'+esc(x.s)+'">🤝 '+y3('Ortaklık defteri','Partnership ledger','合伙账本')+'</button><button class="sm" data-a="omDel" data-s="'+esc(x.s)+'" data-sid="'+esc(x.rec.id)+'">'+y3('Ortaklığı kaldır','Stop sharing','取消合伙')+'</button>';
+  if(x.stu)return '<button class="sm" data-a="omAdd" data-s="'+esc(x.s)+'" data-sid="'+esc(x.rec.id)+'">🤝 '+y3('Ortak yap','Share this shop','设为合伙')+'</button>';
+  return '';
+}
+function omGrid(s){var L=ydStores(s).filter(function(x){return omHas(s,x);});return L.length?' · 🤝 '+esc(L.join(', ')):'';}
+
+/* ---- ekleme penceresi ---- */
+S.om=null;
+ACT.omAdd=async function(x){
+  if(S.role!=='admin')return;
+  await loadMentor();
+  var d=(x&&x.dataset)||{},L=omAll().filter(function(s){return s.status!=='archived';}).sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'tr');});
+  if(!L.length){modal('<h2>🤝 '+y3('Ortak mağaza ekle','Add a shared shop','添加合伙店铺')+'</h2><p>'+y3('Önce öğrenciyi ekle; sonra ortak mağazayı bu pencereden açarsın.','Add the student first, then open the shared shop from this window.','请先添加学员，然后在这里开通合伙店铺。')+'</p><div class="kv" style="justify-content:flex-end"><button data-a="close">'+esc(t('close'))+'</button><button class="pri" data-v="mentor">'+y3('Öğrenciler','Students','学员')+'</button></div>');return;}
+  S.om={sid:d.sid||(L.length===1?L[0].id:''),store:d.s||''};
+  var g=y3(['Bu mağazanın siparişleri, alıcı adı ve adresiyle','Ürünleri, 1688 linkleri ve ürün notları','Satış, kesinti, kâr ve ödeme günleri','Kargo ve tedarik takibi','Bu mağazanın ortaklık defteri'],['Orders of this shop, with buyer name and address','Its products, 1688 links and product notes','Sales, fees, profit and payout days','Shipping and supply tracking','The partnership ledger of this shop'],['本店订单，包括买家姓名和地址','商品、1688 链接和商品备注','销售额、费用、利润和打款日','物流和采购跟踪','本店的合伙账本']),
+    k=y3(['Öteki mağazaların','Öteki öğrenciler','Onun hakkındaki özel notların','Ayarlar, güvenlik ve bağlantılar'],['Your other shops','Other students','Your private notes about them','Settings, security and connections'],['你的其他店铺','其他学员','你写的私人备注','设置、安全和连接']),
+    li=function(A){return '<ul>'+A.map(function(v){return '<li>'+esc(v)+'</li>';}).join('')+'</ul>';};
+  modal('<h2>🤝 '+y3('Ortak mağaza ekle','Add a shared shop','添加合伙店铺')+'</h2><p class="hint">'+y3('Bir öğrencinle birlikte yürüttüğün mağaza. Senin mağazaların arasında durur; öğrenci de kendi hesabında kendi mağazası gibi görür.','A shop you run together with a student. It stays among your own shops; the student sees it in their account as their own shop.','你和学员一起经营的店铺。它算在你自己的店铺里；学员在自己的账号中也把它当作自己的店铺。')+'</p>'
+    +'<div class="grid"><label>'+y3('Öğrenci','Student','学员')+'<select id="om_s"><option value="">'+y3('Öğrenciyi seç','Choose the student','选择学员')+'</option>'+L.map(function(s){return '<option value="'+esc(s.id)+'"'+(s.id===S.om.sid?' selected':'')+'>'+esc(s.name||s.id)+(s.status==='paused'?' ('+y3('durduruldu','paused','已暂停')+')':'')+'</option>';}).join('')+'</select></label>'
+    +'<label>'+y3('Etsy mağaza adı','Etsy shop name','Etsy 店铺名')+'<input id="om_n" value="'+esc(S.om.store)+'" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="'+y3('Etsy’de göründüğü gibi, ör. MyNewShopCo','As it appears on Etsy, e.g. MyNewShopCo','与 Etsy 上一致，例如 MyNewShopCo')+'"></label></div>'
+    +'<div class="om-iki"><div class="om-g"><b>✓ '+y3('Öğrenci görür','The student sees','学员可以看到')+'</b>'+li(g)+'</div><div class="om-k"><b>✕ '+y3('Öğrenci görmez','The student does not see','学员看不到')+'</b>'+li(k)+'</div></div>'
+    +'<p class="hint">'+y3('Var olan bir mağazanın adını yazarsan paylaşmadan önce sana sorar.','If you type the name of an existing shop, you are asked before it is shared.','如果填写的是已有店铺，分享前会先向你确认。')+'</p>'
+    +'<div class="err" id="om_err" role="alert"></div><div class="kv" style="justify-content:flex-end"><button data-a="close">'+esc(t('no'))+'</button><button class="pri" data-a="omGo">🤝 '+y3('Ortak mağaza ekle','Add shared shop','添加合伙店铺')+'</button></div>');
+  var i=$(S.om.sid?'#om_n':'#om_s');if(i)try{i.focus();}catch(e){}
+};
+function omOnay(r,ad){
+  var n=y3(r.siparis+' sipariş, '+r.ilan+' ilan',r.siparis+' orders, '+r.ilan+' listings',r.siparis+' 个订单，'+r.ilan+' 个商品');
+  if(r.onay==='ogrenci')return ask(y3('“'+r.store+'” zaten '+ad+' adlı öğrencinin mağazası. Ortak mağaza yapılsın mı?','“'+r.store+'” already belongs to '+ad+'. Make it a shared shop?','“'+r.store+'” 已是学员 '+ad+' 的店铺。设为合伙店铺吗？'),{yes:y3('Ortak yap','Share it','设为合伙'),hint:y3('Mağaza senin mağazaların arasına geçer ('+n+'). Öğrencinin gördükleri değişmez.','The shop moves to your own shops ('+n+'). What the student sees does not change.','店铺会移到你自己的店铺中（'+n+'）。学员看到的内容不变。')});
+  return ask(y3('“'+r.store+'” senin mağazan. '+ad+' ile paylaşılsın mı?','“'+r.store+'” is your own shop. Share it with '+ad+'?','“'+r.store+'” 是你自己的店铺。要和 '+ad+' 共享吗？'),{danger:true,yes:y3('Evet, paylaş','Yes, share it','是，共享'),hint:y3('Öğrenci bu mağazanın bütün geçmişini görür ('+n+'): alıcı adı ve adresi, maliyetler, 1688 linkleri, ürünlerdeki iç notların, finans ve ortaklık defteri.','The student will see the whole history of this shop ('+n+'): buyer names and addresses, costs, 1688 links, your internal product notes, finance and the partnership ledger.','学员将看到本店的全部历史（'+n+'）：买家姓名和地址、成本、1688 链接、你的内部商品备注、财务和合伙账本。')});
+}
+async function omTazele(){S.mentor=null;await loadMentor(true);await reload();}
+ACT.omGo=async function(x){
+  var sid=($('#om_s')||{}).value||'',ad=String(($('#om_n')||{}).value||'').trim().replace(/\s+/g,' '),er=$('#om_err'),de=function(m){if(er)er.textContent=m;};de('');
+  if(!sid){de(y3('Öğrenciyi seç','Choose the student','请选择学员'));return;}
+  if(!/^[A-Za-z0-9 ._&'-]{3,40}$/.test(ad)){de(y3('Mağaza adı 3–40 karakter olmalı: İngilizce harf, rakam, boşluk. Etsy’deki adı yaz.','The shop name must be 3–40 characters: English letters, digits, spaces. Use the name on Etsy.','店铺名需为 3–40 个字符：英文字母、数字、空格。请填写 Etsy 上的名称。'));return;}
+  var s=omAll().find(function(o){return o.id===sid;})||{},r;x.disabled=true;
+  try{
+    r=await api('ortakEkle',S.pass,{sid:sid,store:ad});
+    if(r&&r.onay){
+      if(!await omOnay(r,String(s.name||''))){x.disabled=false;return;}
+      r=await api('ortakEkle',S.pass,{sid:sid,store:r.store,onay:r.onay});
+    }
+    if(!r||!r.ok)throw new Error(y3('Eklenemedi, yeniden dene','Could not be added, try again','添加失败，请重试'));
+  }catch(e){x.disabled=false;de(omHata(e));return;}
+  closeModal(true);
+  try{await omTazele();}catch(e){oops(e.message||e);}
+  omBitti(r.store,s);
+};
+function omHata(e){var m=String((e&&e.message)||e);return /Unknown function/i.test(m)?y3('Sunucu henüz güncel değil. Sayfayı yenileyip tekrar dene.','The server is not up to date yet. Reload the page and try again.','服务器尚未更新，请刷新页面后重试。'):m;}
+function omBitti(st,s){
+  modal('<h2>✅ '+y3('Ortak mağaza hazır','The shared shop is ready','合伙店铺已就绪')+'</h2><p><b>'+esc(st)+'</b> · '+esc(String(s.name||''))+'</p><ol class="tt-steps"><li>'
+    +y3('<b>Etsy’ye bağla:</b> bu mağazanın Etsy hesabının açık olduğu Chrome’da Order Hub eklentisini ya da Etsy senkron yer imini bir kez çalıştır. Bunu sen ya da öğrenci yapabilir; siparişler ve ilanlar bu mağazaya gelir.','<b>Connect Etsy:</b> in the Chrome where this shop’s Etsy account is open, run the Order Hub extension or the Etsy sync bookmark once. You or the student can do it; orders and listings come into this shop.','<b>连接 Etsy：</b>在已登录本店 Etsy 账号的 Chrome 中，运行一次 Order Hub 扩展或 Etsy 同步书签。你或学员都可以操作；订单和商品会进入本店。')+'</li><li>'
+    +y3('<b>Öğrenci geçiş yapar:</b> hesabına bildirim gitti. Sol alttaki 🏬 düğmesinden bu mağazayı seçer.','<b>The student switches:</b> they got a notification. They pick this shop with the 🏬 button at the bottom left.','<b>学员切换：</b>通知已发送。学员点左下角的 🏬 按钮选择本店。')+'</li><li>'
+    +y3('<b>Payları yaz:</b> ortaklık defterinde kimin yüzde kaç aldığını gir; kim ne ödedi, kim kime borçlu oradan izlenir.','<b>Enter the shares:</b> set each partner’s percentage in the partnership ledger; it tracks who paid what and who owes whom.','<b>填写分成：</b>在合伙账本中填写各自的比例；账本会记录谁付了什么、谁欠谁。')+'</li></ol>'
+    +'<div class="kv" style="justify-content:flex-end"><button data-a="close">'+esc(t('close'))+'</button><button class="pri" data-a="omDef" data-s="'+esc(st)+'">🤝 '+y3('Ortaklık defterini aç','Open the partnership ledger','打开合伙账本')+'</button></div>');
+}
+ACT.omDef=function(x){closeModal(true);S.ptStore=x.dataset.s;goView('ortak');};
+ACT.omDel=async function(x){
+  if(S.role!=='admin')return;
+  var st=x.dataset.s,s=omAll().find(function(o){return o.id===x.dataset.sid;});if(!s||!omHas(s,st))return;
+  var kalir=s.ortak[st].tur==='ogrenci'||s.store===st,ad=String(s.name||'');
+  if(!await ask(y3('“'+st+'” ortaklığı kaldırılsın mı?','Stop sharing “'+st+'”?','取消“'+st+'”的合伙？'),{danger:!kalir,yes:y3('Ortaklığı kaldır','Stop sharing','取消合伙'),hint:kalir?y3('Mağaza '+ad+' adlı öğrencide kalır; senin mağazaların arasından öğrenci mağazalarına geçer. Kayıtlar silinmez.','The shop stays with '+ad+' and moves from your shops to student shops. No records are deleted.','店铺仍归学员 '+ad+'，并从你的店铺移到学员店铺。记录不会删除。'):y3(ad+' bu mağazayı artık göremez. Mağaza ve bütün kayıtları sende kalır.',ad+' will no longer see this shop. The shop and all its records stay with you.',ad+' 将无法再看到本店。店铺和全部记录留在你这里。')}))return;
+  x.disabled=true;
+  try{await api('ortakKaldir',S.pass,{sid:s.id,store:st});toast(y3('Ortaklık kaldırıldı ✓','Sharing stopped ✓','已取消合伙 ✓'));await omTazele();}catch(e){x.disabled=false;oops(omHata(e));}
+};
+
+/* ---- Mağazalar sayfası: öğrenci kayıtları gelmeden çizilmesin (ortak etiketi ona bağlı) ---- */
+var __omVS=VIEW.shops;VIEW.shops=async function(){if(S.role==='admin')try{await loadMentor();}catch(e){}return __omVS.apply(this,arguments);};
+/* ---- öğrenci paneli › Genel: öğrencinin mağazaları ---- */
+function omStuCard(s){
+  var L=ydStores(s);
+  return '<div class="hcard om-kart"><h3>🏬 '+y3('Mağazaları','Shops','店铺')+'</h3>'+L.map(function(st){var o=omHas(s,st);return '<div class="kvrow"><span>'+esc(st)+(o?' <span class="chip b">'+omTag()+'</span>':'')+'</span>'+(o?'<button class="sm" data-a="omDel" data-s="'+esc(st)+'" data-sid="'+esc(s.id)+'">'+y3('Ortaklığı kaldır','Stop sharing','取消合伙')+'</button>':'<button class="sm" data-a="omAdd" data-s="'+esc(st)+'" data-sid="'+esc(s.id)+'">'+y3('Ortak yap','Share this shop','设为合伙')+'</button>')+'</div>';}).join('')
+    +'<div class="kv" style="margin-top:12px"><button class="pri" data-a="omAdd" data-sid="'+esc(s.id)+'">🤝 '+y3('Ortak mağaza ekle','Add a shared shop','添加合伙店铺')+'</button></div></div>';
+}
+var __omGH=genHTML;genHTML=function(s){var h=__omGH.apply(this,arguments);try{if(S.role==='admin'&&s&&s.id)h=omStuCard(s)+h;}catch(e){}return h;};
+/* ---- öğrencinin mağaza penceresi: ortak mağaza etiketi ---- */
+function omBen(st){var m=null;try{m=me();}catch(e){}return omHas(m,st)||omHas(S.me,st);}
+
+/* ---- menü, arama, yenilikler, güvenlik kaydı ---- */
+try{SEC_TR['ortak-magaza']='🤝 Ortak mağaza';}catch(e){}
+var __omPP=palPages;palPages=function(){var r=__omPP.apply(this,arguments);try{if(S.role==='admin')r.push({k:'page',ic:ic('plus'),label:y3('Ortak mağaza ekle (öğrenciyle)','Add a shared shop (with a student)','添加合伙店铺（与学员）'),kw:'ortak magaza ogrenci ekle shared shop partner student 合伙',run:function(){ACT.omAdd({dataset:{}});}});}catch(e){}return r;};
+var __omHR=hrItems;hrItems=function(){var L=__omHR.apply(this,arguments);try{if(S.role==='admin'){var g=L.find(function(x){return x[0]==='Para';}),i=g?g[1].findIndex(function(a){return a&&a[0]==='🤝';}):-1;if(i>=0)g[1].splice(i+1,0,['🏬',y3('Ortak mağaza ekle','Add a shared shop','添加合伙店铺'),y3('Bir öğrenciyle birlikte yürüttüğün mağaza; iki tarafta da görünür.','A shop you run with a student; visible on both sides.','与学员一起经营的店铺，双方都能看到。'),function(){ACT.omAdd({dataset:{}});},'ortak magaza ogrenci shared']);}}catch(e){}return L;};
+try{OH_NEWS.push([130,'🤝',y3('Ortak mağaza','Shared shop','合伙店铺'),y3('Bir öğrenciyle birlikte yürüttüğün mağazayı Mağazalar sayfasındaki “Ortak mağaza ekle” düğmesiyle açarsın: öğrenciyi seç, adı yaz. Mağaza senin mağazaların arasında durur; öğrenci yalnız o mağazayı kendi hesabında görür.','Open a shop you run with a student from the Shops page with “Add a shared shop”: choose the student, type the name. The shop stays among your own; the student sees only that shop in their account.','在“店铺”页面用“添加合伙店铺”开通与学员一起经营的店铺：选择学员，填写名称。店铺算在你自己的店铺里；学员在自己的账号中只看到这家店。'),'shops','a']);}catch(e){}
+try{(function(){var c=document.createElement('style');c.textContent='.om-iki{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 4px}.om-iki>div{border:1px solid var(--line);border-radius:var(--r-l);padding:12px 14px;min-width:0}.om-iki ul{margin:8px 0 0;padding-left:18px;line-height:1.55}.om-g>b{color:var(--green)}.om-k>b{color:var(--red)}.om-kart{margin-bottom:16px}.om-kart .kvrow{align-items:center;gap:10px}@media(max-width:640px){.om-iki{grid-template-columns:1fr}}';document.head.appendChild(c);})();}catch(e){}
 </script>
 </body>
 </html>
