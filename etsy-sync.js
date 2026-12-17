@@ -130,7 +130,10 @@
         special: notes,
         photos: tx.map(t => String(t.product && t.product.image_url_75x75 || '').replace('il_75x75.', 'il_570xN.')).filter(Boolean).join('\n'),
         status,
-        agentNote: f.was_shipped ? 'Etsy: shipped' + (sum ? ' · ' + sum : '') : '',
+        /* 17.12.2026 (eklenti 2.0.1): numara girilip gönderim tarihi ileri yazılınca Etsy siparişi tamamlar ama was_shipped o güne kadar false kalır.
+           Yalnız işaret yazılır; status ve shp değişmez (tedarikçiye henüz gitmemiş sipariş atlanmasın). */
+        agentNote: f.was_shipped ? 'Etsy: shipped' + (sum ? ' · ' + sum : '')
+          : f.is_complete === true && f.can_mark_shipped === false && status !== 'cancelled' ? 'Etsy: shipped · ' + (sum || 'Scheduled') : '',
         /* v109: Shopify'a gönderim için alanlara ayrılmış adres ve ürün satırları; yalnız henüz gönderilmemiş siparişlerde */
         shp: status === 'new' ? {
           a: { name: dec(a.name), l1: dec(a.first_line), l2: dec(a.second_line), city: dec(a.city), state: dec(a.state), zip: dec(a.zip), country: dec(a.country), cc: ccOf(dec(a.country)), phone: dec(a.phone) },
