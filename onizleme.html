@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-STMl58W1gsSUD07MqskLTGPzq+q+sYD0lP+yxp1nsvs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-aQn32NfmZequbBYRHHnDy8HGuU8ZoNJi2z8OVTZvMCw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -24647,6 +24647,8 @@ function oswDraw(){var box=$('#app');if(!box||box.querySelector('.oh-osw'))retur
   try{oswDraw();}catch(e){}
   try{var box=$('#app'),k=S.role+'|'+S.view;if(box&&k!==last){last=k;box.classList.remove('oh-in');void box.offsetWidth;box.classList.add('oh-in');clearTimeout(S._ohIn);S._ohIn=setTimeout(function(){box.classList.remove('oh-in');},700);}}catch(e){}
   return out;};})();
+/* bazı ekranlar (ör. Shopify sipariş takibi) veri gelince #app içini render() dışında yeniden yazar: şerit silinirse geri konur */
+try{new MutationObserver(function(){clearTimeout(S._oswT);S._oswT=setTimeout(function(){try{oswDraw();}catch(e){}},60);}).observe($('#app'),{childList:true});}catch(e){}
 /* ---- görünen ad: Etsy Baronu (arka planda Novelle Order Hub; adres, depolama anahtarları ve sunucu adları değişmez) ---- */
 var OH_AD='Etsy Baronu',OH_FIRMA='Furkan Şenol Şahıs Şirketi';
 function ohAd(){try{document.querySelectorAll('#rail .brand b,#login .brand b').forEach(function(b){if(b.textContent!==OH_AD)b.textContent=OH_AD;});
