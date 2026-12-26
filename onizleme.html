@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-D3w0z0diCZaY0KuSDpCh4rBl72Mp/g76SFQ5oaj8n2Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-6qynSK+CFrClewA9TQYsB/G6ATBzWv4sa/aY/ECqfPI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -25347,6 +25347,31 @@ try{OH_NEWS.push([138,'✅','Kurulum durumu','Stüdyo › Yönetim’in başınd
     return h;};
 })();
 try{OH_NEWS.push([139,'🧹','Küçük düzeltmeler','Ana sayfadaki kargo satırı takip şeridiyle aynı kuralı söylüyor (hareket görünen tamamlanır). Takvim ve kampanyalar’daki indirim listesinin eski kayıt olduğu yazıyor. Satıcı bilgileri formu daha geniş.','home']);}catch(e){}
+
+/* ================= v140 (26.12.2026): ✍️ İlan metni: mevcut ilandan başla ================= */
+/* Katalogda (S.cat) başlık ya da SKU ile arama; seçilen ilanın başlığı "Şu anki başlık" alanına yazılır.
+   Yalnız tarayıcıdaki katalog kullanılır, sunucuya yeni çağrı yok. Katalog boşsa arama kutusu hiç çıkmaz. */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.zk-ara{display:flex;flex-direction:column;gap:4px;margin:-2px 0 10px}.zk-ara:empty{display:none}.zk-ara button{text-align:left;white-space:normal;line-height:1.35}';
+  document.head.appendChild(st);
+  function zkIlanlar(){return (S.cat||[]).filter(function(o){return o&&o.title&&o.listingId&&(!o.state||o.state==='active'||o.state==='draft');});}
+  function kucuk(s){return String(s||'').toLocaleLowerCase('tr');}
+  var y0=zkYazarHTML;
+  zkYazarHTML=function(){var h=y0.apply(this,arguments);
+    try{if(!zkIlanlar().length)return h;
+      return h.replace('<label class="f">Ürün nedir?','<label class="f">Mevcut ilandan başla (isteğe bağlı)<input id="zk_ara" data-i="zkAra" autocomplete="off" maxlength="80" placeholder="İlan başlığından ya da SKU’dan birkaç harf yaz"></label><div id="zk_sonuc" class="zk-ara" aria-live="polite"></div><label class="f">Ürün nedir?');
+    }catch(e){return h;}};
+  INP.zkAra=function(x){var el=$('#zk_sonuc');if(!el)return;var q=kucuk(x.value).trim();
+    if(q.length<2){el.innerHTML='';return;}
+    var L=zkIlanlar().filter(function(o){return kucuk(o.title+' '+(o.sku||'')).indexOf(q)>=0;}).slice(0,6);
+    el.innerHTML=L.length?L.map(function(o){return '<button class="sm" data-a="zkIlan" data-id="'+esc(String(o.listingId))+'">'+esc(String(o.title).slice(0,100))+' <span class="hint">· '+esc(o.store||'')+(o.sku?' · '+esc(o.sku):'')+(o.state==='draft'?' · taslak':'')+'</span></button>';}).join(''):'<span class="hint">Eşleşen ilan yok.</span>';};
+  ACT.zkIlan=function(x){var o=zkIlanlar().find(function(y){return String(y.listingId)===x.dataset.id;});if(!o)return;
+    var f=zkOku();f.baslik=String(o.title).slice(0,300);
+    if(!f.urun)f.urun=String(o.title).split(/[,|–—-]/)[0].trim().slice(0,200);
+    render();toast('Başlık dolduruldu. Malzeme, ölçü ve renkleri sen yaz; ilandan yalnız başlık alındı.');};
+})();
+try{OH_NEWS.push([140,'✍️','İlan metni: mevcut ilandan başla','Stüdyo › İlan metni’nde başlık ya da SKU yazıp ilanını seç; şu anki başlık kendiliğinden dolar, sen yalnız ürün bilgilerini yazarsın.','studyo']);}catch(e){}
 </script>
 </body>
 </html>
