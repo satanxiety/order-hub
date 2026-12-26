@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-6y6tLnyNcmXVaFX1xUsRx1jhyupHiZWkXdp7cIJdf1Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-aQn32NfmZequbBYRHHnDy8HGuU8ZoNJi2z8OVTZvMCw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -24451,6 +24451,216 @@ ACT.obCsv=function(){var d=obFull(S.ptStore);if(!d||!d.end)return;var C=obClose(
 
 try{OH_NEWS.push([131,'🏁','Ortaklığı bitir, tek başına devam et','Ortaklık defterinde “🏁 Ortaklığı bitir”: son günü ve mağazanın kimde kaldığını seç; kapanış hesabı çıkar, geçmiş kayıtlar değişmez. Sonrası tek kişilik gelir-gider defteri: ayın gideri, geliri, kalanı ve her ay sabit giderler. Ortağın hiç yoksa “Tek başıma yürütüyorum” ile aynı defter açılır.','ortak']);}catch(e){}
 try{OH_NEWS.push([131,'🏁','Ortaklığı bitir, tek başına devam et','Ortaklık defterinde “🏁 Ortaklığı bitir”: son günü ve mağazanın kimde kaldığını seç; kapanış hesabı çıkar, geçmiş kayıtlar değişmez. Sonrası tek kişilik gelir-gider defteri: ayın gideri, geliri, kalanı ve her ay sabit giderler. Ortağın hiç yoksa “Tek başıma yürütüyorum” ile aynı defter açılır.','sOrtak']);}catch(e){}
+
+/* ================= v132 (26.12.2026): 👤 Ortaklık bitince hesap devri ================= */
+/* Ortak kullanılan öğrenci hesabında ortaklık bitince (v131 işareti) girişte bir kez "kim giriş yaptı" sorulur.
+   Mağaza kimde kaldıysa: hesap adını (mentör onayıyla), iletişim-kimlik bilgisini, kullanıcı adını ve şifresini günceller.
+   Ayrılan ortak: kayıt formunu doldurur; talep mentöre soru olarak gider (mentorSave q.ask), mentör tek tıkla hesabı açar
+   (student.save + üretilen geçici şifre, ilk girişte kendi şifresini seçer). Sunucu değişmedi; seçim cihazda saklanır
+   (oh_dv_<işaret kimliği>), bu yüzden güvenlik sınırı değildir: eski ortağı asıl kesen şey şifrenin değişmesidir.
+   Yöneticiyle öğrencinin ayrı hesapla paylaştığı “ortak mağaza”da (v130) sorulmaz; orada “Ortaklığı kaldır” kullanılır. */
+var DV_TAG='#OHTALEP';
+function dvC(v,n){return String(v==null?'':v).replace(/[<>\r\n]/g,' ').replace(/\s+/g,' ').trim().slice(0,n||60);}
+function dvText(kind,st,f){
+  var L=kind==='kayit'?['🆕 Yeni hesap talebi · ortaklık bitti ('+st+')','Ad soyad: '+f.name,'Kullanıcı adı: '+f.user,'Telefon: '+(f.phone||'-'),'E-posta: '+(f.email||'-'),'Mağaza adı: '+(f.shop||'-')]
+    :['✏️ Hesap adı değişikliği · ortaklık bitti ('+st+')','Yeni ad soyad: '+f.name];
+  L.push(DV_TAG+' '+kind);return L.join('\n');}
+function dvParse(tx){tx=String(tx||'');var m=tx.match(/#OHTALEP (kayit|ad)\s*$/);if(!m)return null;
+  var o={kind:m[1],name:'',user:'',phone:'',email:'',shop:''},K={'Ad soyad':'name','Yeni ad soyad':'name','Kullanıcı adı':'user','Telefon':'phone','E-posta':'email','Mağaza adı':'shop'};
+  tx.split('\n').forEach(function(l){var i=l.indexOf(': ');if(i<0)return;var k=K[l.slice(0,i)];if(k){var v=l.slice(i+2).trim();o[k]=v==='-'?'':v;}});
+  var s=tx.match(/ortaklık bitti \(([^)]*)\)/);o.store=s?s[1]:'';return o.name?o:null;}
+function dvMine(kind){var m=null;try{m=me();}catch(e){}return ((m&&m.questions)||[]).filter(function(q){var r=q&&dvParse(q.text);return r&&(!kind||r.kind===kind);}).sort(function(a,b){return String(b.at).localeCompare(String(a.at));});}
+
+/* ---------- öğrenci tarafı ---------- */
+S._dv=null;
+async function dvData(){var st=(S.stores&&S.stores[0])||'';if(S.role!=='student'||!st||S._pv)return null;
+  try{if(typeof omBen==='function'&&omBen(st))return null;}catch(e){}
+  try{await ptLoad(st);}catch(e){return null;}
+  var d=obFull(st);if(!d||!Array.isArray(d.entries))return null;obNorm(d);
+  if(!d.end||!obEnded(d,p2Today())||(d.partners||[]).length<2)return null;
+  return {st:st,key:'oh_dv_'+d.end.id,date:d.end.date,keep:(d.partners.find(function(p){return p.id===d.end.keep;})||{}).name||'',left:d.partners.filter(function(p){return p.id!==d.end.keep;}).map(function(p){return p.name;})};}
+async function dvGate(n){n=n||0;
+  if(S.role!=='student'||S._dvDone||S._dvBusy)return;
+  if((S._load&&S._load.mustChange)||$('#modal').classList.contains('on')){if(n<12)setTimeout(function(){dvGate(n+1);},4000);return;}
+  S._dvBusy=true;var v=null;try{v=await dvData();}catch(e){}S._dvBusy=false;
+  if(!v){S._dvDone=true;return;}
+  if($('#modal').classList.contains('on')){if(n<12)setTimeout(function(){dvGate(n+1);},4000);return;}
+  S._dvDone=true;S._dv=v;var f=store.get(v.key);
+  if(f==='keep'||f==='sonra')return;
+  if(f==='left'){if(dvMine('kayit').length)dvWait();else dvReg('');return;}
+  dvWho();}
+(function(){var a0=applyLoad;applyLoad=function(d){a0(d);if(d&&d.role==='student'&&!S._dvDone){clearTimeout(S._dvT);S._dvT=setTimeout(function(){dvGate(0);},2600);}};})();
+function dvRow(a,w,n,ic2,b,s){return '<div class="kp-todo" data-a="'+a+'" data-w="'+esc(w)+'" data-n="'+esc(n||'')+'"><b class="c">'+ic2+'</b><span><b>'+esc(b)+'</b><small>'+esc(s)+'</small></span></div>';}
+function dvWho(){var v=S._dv;if(!v)return;
+  modal('<h2>🏁 Ortaklık bitti</h2><p><b>'+esc(v.st)+'</b> mağazasında ortaklık <b>'+esc(p2Dmy(v.date))+'</b> günü bitti; mağaza <b>'+esc(v.keep)+'</b> adına devam ediyor. Bu hesabı birlikte kullanıyordunuz. Şu an giriş yapan kim?</p>'
+    +dvRow('dvPick','keep',v.keep,'🏬',v.keep,'Mağaza bende kaldı: hesabı kendi adıma güncelleyeceğim')
+    +v.left.map(function(n){return dvRow('dvPick','left',n,'🆕',n,'Ortaklıktan ayrıldım: kendi hesabımı açacağım');}).join('')
+    +'<div class="kv" style="justify-content:flex-end;margin-top:12px"><button data-a="dvLater">Sonra sor</button></div>');}
+ACT.dvLater=function(){closeModal(true);toast('Mağazam › Ortaklık sayfasındaki “Hesap devri” kutusundan açabilirsin');};
+ACT.dvPick=function(x){var v=S._dv;if(!v)return;
+  if(x.dataset.w==='keep'){store.set(v.key,'keep');closeModal(true);dvKeep();}else{closeModal(true);dvReg(x.dataset.n||'');}};
+ACT.dvOpen=async function(x){var v=S._dv;if(!v){try{v=S._dv=await dvData();}catch(e){}}if(!v){oops('Bu mağazada bitmiş bir ortaklık yok');return;}
+  if(x.dataset.w==='keep'){store.set(v.key,'keep');dvKeep();}else if(dvMine('kayit').length&&store.get(v.key)==='left')dvWait();else dvReg(v.left.length===1?v.left[0]:'');};
+
+/* mağaza kimde kaldıysa */
+function dvKeep(){var v=S._dv,m=null;try{m=me();}catch(e){}m=m||{};if(!v)return;
+  var q=dvMine('ad')[0],r=q&&dvParse(q.text),dur=!q?'':q.answer?'Mentör: '+q.answer:'⏳ “'+r.name+'” gönderildi, mentör onayı bekleniyor';
+  modal('<h2>👤 Hesabı kendi adına güncelle</h2><p class="hint">Mağaza sende kaldı. Hesap şu an <b>'+esc(m.name||'')+'</b> adına kayıtlı. Aşağıdakileri sırayla tamamla; bu pencereyi sonra Mağazam › Ortaklık sayfasından yeniden açabilirsin.</p>'
+    +'<div class="grid"><label class="full">Adın soyadın<input id="dv_n" maxlength="60" autocomplete="name" value="'+esc(r&&!q.answer?r.name:'')+'" placeholder="Hesapta görünecek ad"></label></div>'
+    +'<div class="kv" style="margin:8px 0 4px"><button class="pri" data-a="dvName">Adı mentöre gönder</button><span class="hint" id="dv_ns">'+esc(dur)+'</span></div>'
+    +'<p class="hint">Hesap adını mentörün onaylar; onaylayınca panelinde yeni adın görünür.</p>'
+    +dvRow('dvGo','myprofile','','🪪','İletişim ve kimlik bilgileri','Telefon, e-posta ve kimlik bilgisini kendi bilgilerinle değiştir')
+    +dvRow('dvGo','myuser','','🔑','Kullanıcı adı','İstersen yeni bir kullanıcı adı seç')
+    +dvRow('dvGo','mypass','','🔒','Şifreyi değiştir','Eski ortağın bu hesaba giremesin. Önce onun yeni hesap talebini göndermesini bekle: şifre değişince eski bilgilerle giremez')
+    +'<div class="kv" style="justify-content:flex-end;margin-top:12px"><button data-a="close">Kapat</button></div>');}
+ACT.dvGo=function(x){var w=x.dataset.w;closeModal(true);if(typeof ACT[w]==='function')ACT[w](x);};
+ACT.dvName=async function(x){var v=S._dv,n=dvC(($('#dv_n')||{}).value,60),el=$('#dv_ns');if(!v)return;
+  if(n.length<3||n.indexOf(' ')<0){oops('Adını ve soyadını yaz');return;}
+  if(dvMine('ad').some(function(q){var r=dvParse(q.text);return !q.answer&&r.name===n;})){toast('Bu ad zaten gönderildi, onay bekleniyor');return;}
+  x.disabled=true;
+  if(await mSave('q.ask',{text:dvText('ad',v.st,{name:n}),link:''})){toast('Mentörüne gönderildi ✓');if(el)el.textContent='⏳ “'+n+'” gönderildi, mentör onayı bekleniyor';}
+  x.disabled=false;};
+
+/* ayrılan ortak: kayıt formu */
+function dvReg(name){var v=S._dv;if(!v)return;
+  modal('<h2>🆕 Yeni hesabını aç</h2><p class="hint">Bu hesap artık <b>'+esc(v.keep)+'</b> adına devam ediyor. Order Hub’ı kullanmayı sürdürmek için kendi hesabını aç: bilgilerin mentörüne gider, o onaylayınca giriş bilgilerin sana iletilir.</p>'
+    +'<div class="grid"><label class="full">Ad soyad *<input id="dr_n" maxlength="60" autocomplete="name" value="'+esc(name||'')+'"></label>'
+    +'<label>Kullanıcı adı *<input id="dr_u" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ör. aylin.studio"></label>'
+    +'<label>Etsy mağaza adın (varsa)<input id="dr_s" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Etsy’de göründüğü gibi"></label>'
+    +'<label>Telefon (ülke koduyla)<input id="dr_p" type="tel" autocomplete="tel" placeholder="+905321234567"></label>'
+    +'<label>E-posta<input id="dr_e" type="email" autocomplete="email" placeholder="ad@ornek.com"></label></div>'
+    +'<p class="hint">Telefon ya da e-postadan en az biri gerekli. Şifre yazmıyorsun: mentörün geçici bir şifre iletir, ilk girişte kendi şifreni seçersin.</p>'
+    +'<div class="err" id="dr_err" role="alert"></div>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:8px"><button data-a="dvBack">Geri</button><button class="pri" data-a="dvRegGo">Talebi gönder</button></div>');}
+ACT.dvBack=function(){closeModal(true);dvWho();};
+ACT.dvRegGo=async function(x){var v=S._dv,er=$('#dr_err'),de=function(m){if(er)er.textContent=m;};if(!v)return;de('');
+  var f={name:dvC(($('#dr_n')||{}).value,60),user:dvC(($('#dr_u')||{}).value,32),shop:dvC(($('#dr_s')||{}).value,40),phone:dvC(($('#dr_p')||{}).value,24).replace(/[^0-9+]/g,''),email:dvC(($('#dr_e')||{}).value,80)};
+  if(f.name.length<3||f.name.indexOf(' ')<0){de('Adını ve soyadını yaz');return;}
+  if(!/^[A-Za-z0-9._-]{3,32}$/.test(f.user)){de('Kullanıcı adı 3–32 karakter olmalı: İngilizce harf, rakam, nokta, alt çizgi ya da tire');return;}
+  if(f.shop&&!/^[A-Za-z0-9 ._&'-]{3,40}$/.test(f.shop)){de('Mağaza adı 3–40 karakter olmalı: İngilizce harf, rakam, boşluk');return;}
+  if(f.phone&&!/^\+?[0-9]{7,15}$/.test(f.phone)){de('Telefonu ülke koduyla yaz, ör. +905321234567');return;}
+  if(f.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)){de('E-posta adresi geçerli değil');return;}
+  if(!f.phone&&!f.email){de('Telefon ya da e-postadan en az birini yaz');return;}
+  x.disabled=true;
+  if(await mSave('q.ask',{text:dvText('kayit',v.st,f),link:''})){store.set(v.key,'left');closeModal(true);dvWait();}else x.disabled=false;};
+function dvWait(){var v=S._dv,q=dvMine('kayit')[0],r=q&&dvParse(q.text);if(!v||!q){dvReg('');return;}
+  modal('<h2>'+(q.answer?'📬 Mentöründen yanıt geldi':'📨 Talebin mentöründe')+'</h2>'
+    +'<p>Yeni hesap talebin gönderildi (ad: <b>'+esc(r.name)+'</b>, kullanıcı adı: <b>'+esc(r.user)+'</b>).</p>'
+    +(q.answer?'<div class="box info" style="white-space:pre-wrap">Mentör: '+esc(q.answer)+'</div><p class="hint">Hesabın açıldıysa çıkış yap ve yeni kullanıcı adınla gir.</p>':'<p class="hint">Mentörün onaylayınca giriş bilgilerin sana iletilir; ilk girişte kendi şifreni seçersin.</p>')
+    +'<div class="box note">Bu hesap artık '+esc(v.keep)+' adına devam ediyor.</div>'
+    +'<div class="kv" style="justify-content:space-between;margin-top:12px"><button data-a="dvUndo">Yanlış seçtim</button><button class="pri" data-a="dvOut">Çıkış yap</button></div>');
+  S._mlock=true;var b=$('#sheet .sheet-x');if(b)b.remove();}
+ACT.dvUndo=function(){var v=S._dv;if(v)store.del(v.key);closeModal(true);dvWho();};
+ACT.dvOut=async function(){closeModal(true);forget();try{await cache.clear();}catch(e){}try{sess.del('oh_view');}catch(e){}location.reload();};
+/* Mağazam › Ortaklık: bitmiş ortaklıkta “Hesap devri” kutusu */
+(function(){var v0=VIEW.sOrtak;VIEW.sOrtak=async function(){var h=await v0.apply(this,arguments);
+  try{var v=await dvData();if(v){S._dv=v;h=obIns(h,-1,'<div class="card" style="margin-top:16px"><h3>👤 Hesap devri</h3><p class="hint">Ortaklık bitti. Mağaza kimde kaldıysa hesabı kendi adına günceller; ayrılan ortak kendi hesabını açar.</p>'
+    +'<div class="kv"><button data-a="dvOpen" data-w="keep">Bilgilerimi güncelle</button><button data-a="dvOpen" data-w="left">Ayrılan ortağım: yeni hesap aç</button></div></div>');}}catch(e){}
+  return h;};})();
+
+/* ---------- yönetici tarafı: bekleyen talepler ---------- */
+function dvPend(sid){var L=[];try{omAll().forEach(function(s){if(sid&&s.id!==sid)return;(s.questions||[]).forEach(function(q){if(q&&!q.answer){var r=dvParse(q.text);if(r)L.push({s:s,q:q,r:r});}});});}catch(e){}return L;}
+function dvCardHTML(L){if(!L.length)return '';
+  return '<div class="card" style="margin-bottom:16px"><h3>📨 Hesap talepleri ('+L.length+')</h3>'+L.map(function(x){var r=x.r,k=r.kind==='kayit';
+    return '<div class="kvrow" style="align-items:flex-start;gap:10px"><span><b>'+(k?'🆕 Yeni hesap: ':'✏️ Ad değişikliği: ')+esc(r.name)+'</b><br><span class="hint">'+esc(String(x.s.name||''))+' · '+esc(r.store)
+      +(k?' · kullanıcı adı '+esc(r.user)+(r.shop?' · mağaza '+esc(r.shop):'')+(r.phone?' · '+esc(r.phone):'')+(r.email?' · '+esc(r.email):''):'')+'</span></span>'
+      +'<span class="kv" style="flex-wrap:nowrap"><button class="sm pri" data-a="dvOk" data-sid="'+esc(x.s.id)+'" data-q="'+esc(x.q.id)+'">'+(k?'Hesabı aç':'Adı güncelle')+'</button><button class="sm" data-a="dvNo" data-sid="'+esc(x.s.id)+'" data-q="'+esc(x.q.id)+'">Reddet</button></span></div>';}).join('')+'</div>';}
+function dvFind(x){return dvPend(x.dataset.sid).find(function(y){return y.q.id===x.dataset.q;});}
+async function dvAns(req,tx){S.mentor=await api('mentorSave',S.pass,'q.answer',{sid:req.s.id,id:req.q.id,text:tx});}
+var DV_SF=['name','store','shopUrl','contact','program','goalMonthly','weeklyHours','startDate','endDate','nextCall','callLink','focus','status','notes'];
+ACT.dvOk=async function(x){if(S.role!=='admin')return;var req=dvFind(x);if(!req){oops('Talep bulunamadı; sayfayı yenile');return;}var r=req.r,s=req.s;
+  if(r.kind==='ad'){
+    if(!await ask('“'+String(s.name||'')+'” hesabının adı “'+r.name+'” olarak değişsin mi?',{yes:'Adı güncelle',hint:'Yalnız hesap adı değişir; mağaza, kullanıcı adı, şifre ve kayıtlar aynı kalır.'}))return;
+    x.disabled=true;
+    try{var d={};DV_SF.forEach(function(k){d[k]=s[k]==null?'':String(s[k]);});d.name=r.name;d.status=d.status||'active';if(s.user)d.username=s.user;
+      S.mentor=await api('mentorSave',S.pass,'student.save',{sid:s.id,student:d});
+      await dvAns(req,'✓ Hesap adın güncellendi: '+r.name);toast('Hesap adı güncellendi ✓');await reload();}
+    catch(e){x.disabled=false;oops(e.message||e);}
+    return;}
+  S._dvReq=req;
+  modal('<h2>🆕 Yeni hesap aç</h2><p class="hint">'+esc(String(s.name||''))+' hesabından gelen talep ('+esc(r.store)+' ortaklığı bitti). Bilgileri kontrol et; şifre kendiliğinden üretilir ve kişi ilk girişte kendi şifresini seçer.</p>'
+    +'<div class="grid"><label class="full">Ad soyad *<input id="dk_n" maxlength="60" value="'+esc(r.name)+'"></label>'
+    +'<label>Mağaza adı * (Order Hub’da bu adla görünür)<input id="dk_s" maxlength="40" autocomplete="off" spellcheck="false" value="'+esc(r.shop)+'" placeholder="Etsy mağazası yoksa geçici bir ad yaz"></label>'
+    +'<label>Kullanıcı adı *<input id="dk_u" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(r.user)+'"></label>'
+    +'<label class="full">İletişim<input id="dk_c" maxlength="120" value="'+esc([r.phone,r.email].filter(Boolean).join(' · '))+'"></label></div>'
+    +'<div class="err" id="dk_err" role="alert"></div>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:8px"><button data-a="close">Vazgeç</button><button class="pri" data-a="dvMake">Hesabı aç</button></div>');};
+ACT.dvMake=async function(x){if(S.role!=='admin')return;var req=S._dvReq,er=$('#dk_err'),de=function(m){if(er)er.textContent=m;};if(!req)return;de('');
+  var n=dvC(($('#dk_n')||{}).value,60),st=dvC(($('#dk_s')||{}).value,40),u=dvC(($('#dk_u')||{}).value,32),c=dvC(($('#dk_c')||{}).value,120);
+  if(n.length<3){de('Ad soyad gerekli');return;}
+  if(!/^[A-Za-z0-9 ._&'-]{3,40}$/.test(st)){de('Mağaza adı gerekli: 3–40 karakter, İngilizce harf, rakam, boşluk');return;}
+  if(!/^[A-Za-z0-9._-]{3,32}$/.test(u)){de('Kullanıcı adı 3–32 karakter olmalı: İngilizce harf, rakam, nokta, alt çizgi ya da tire');return;}
+  if(omAll().some(function(o){return ydStores(o).indexOf(st)>=0;})||(S.stores||[]).indexOf(st)>=0){de('“'+st+'” adında bir mağaza zaten var; başka bir ad yaz');return;}
+  x.disabled=true;var pw=genPass(),d={};DV_SF.forEach(function(k){d[k]='';});
+  Object.assign(d,{name:n,store:st,contact:c,status:'active',notes:'Ortaklık bitişiyle açıldı ('+req.r.store+', '+p2Dmy(p2Today())+')',username:u,newPass:pw,mustChange:true});
+  try{S.mentor=await api('mentorSave',S.pass,'student.save',{sid:'',student:d});}catch(e){x.disabled=false;de(e.message||String(e));return;}
+  var ns=(S.mentor.students||[]).find(function(o){return o.store===st;}),un=(ns&&ns.user)||u,info=loginInfo({user:un,pw:pw});
+  try{await dvAns(req,'✓ Yeni hesabın açıldı. Kullanıcı adın: '+un+'. Geçici şifreni mentörün iletecek; ilk girişte kendi şifreni seç.');}catch(e){}
+  S._dvReq=null;closeModal(true);
+  modal('<h2>✓ Hesap açıldı</h2><p class="hint">Bu bilgiyi '+esc(n)+' kişisine ilet. Şifre ayrıca Ayarlar › Kullanıcılar’da durur; kişi ilk girişte kendi şifresini seçer.</p><div class="sharebox" style="white-space:pre-wrap">'+esc(info)+'</div>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:8px"><button data-a="close">Kapat</button><button class="pri" data-copy="'+esc(info)+'">'+ic('copy','sm')+' Kopyala</button></div>',{onClose:function(){reload().catch(function(){});}});};
+ACT.dvNo=async function(x){if(S.role!=='admin')return;var req=dvFind(x);if(!req)return;
+  if(!await ask('Bu talep reddedilsin mi?',{yes:'Reddet',danger:true,hint:'Kişiye “talep onaylanmadı” yanıtı gider; hesaplarda bir şey değişmez.'}))return;
+  x.disabled=true;try{await dvAns(req,'✕ Talep onaylanmadı. Ayrıntı için mentörüne yaz.');toast('Reddedildi');render();}catch(e){x.disabled=false;oops(e.message||e);}};
+/* öğrenci paneli › Genel ve yönetici ana sayfası */
+(function(){var g0=genHTML;genHTML=function(s){var h=g0.apply(this,arguments);try{if(S.role==='admin'&&s&&s.id)h=dvCardHTML(dvPend(s.id))+h;}catch(e){}return h;};
+  var h0=VIEW.home;VIEW.home=async function(){var h=await h0.apply(this,arguments);try{if(S.role==='admin'&&S.mentor)h=dvCardHTML(dvPend())+h;}catch(e){}return h;};})();
+try{OH_NEWS.push([132,'👤','Ortaklık bitince hesap devri','Ortak kullanılan hesapta ortaklık bitince girişte kim olduğun sorulur. Mağaza kimde kaldıysa adını, iletişim bilgisini, kullanıcı adını ve şifresini günceller; ayrılan ortak kayıt formunu doldurur, mentör onaylayınca kendi hesabı açılır.','sOrtak']);}catch(e){}
+
+
+/* ================= v132 (26.12.2026): ✨ geçiş animasyonları · 📦 sipariş ekranları tek şeritte ================= */
+/* Yalnız ekleme: görünüm değişince içerik yumuşakça girer, pencereler açılırken büyür, düğmeler basılınca tepki verir.
+   Animasyon bitince iz bırakmaz (fill: backwards) ve “hareketi azalt” ayarında kapalıdır.
+   Sipariş şeridi: Etsy siparişleri, Shopify sekmeleri ve Kargo radarı arasında tek tıkla geçiş; gezinme modeline dokunmaz. */
+(function(){var st=document.createElement('style');st.textContent=`
+@media (prefers-reduced-motion:no-preference){
+@keyframes ohUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ohPop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ohFade{from{opacity:0}to{opacity:1}}
+#app.oh-in>*{animation:ohUp .3s cubic-bezier(.2,.7,.2,1) backwards}
+#app.oh-in>*:nth-child(2){animation-delay:.04s}#app.oh-in>*:nth-child(3){animation-delay:.08s}#app.oh-in>*:nth-child(4){animation-delay:.12s}#app.oh-in>*:nth-child(n+5){animation-delay:.16s}
+.modal.on{animation:ohFade .16s ease backwards}
+.modal.on #sheet{animation:ohPop .24s cubic-bezier(.2,.8,.2,1) backwards}
+#dlg.on .dlg{animation:ohPop .2s cubic-bezier(.2,.8,.2,1) backwards}
+#app .card,#app .hcard{transition:box-shadow .18s ease,border-color .18s ease}
+#app button,#rail .rn,#tabbar button{transition:background-color .15s ease,color .15s ease,border-color .15s ease,box-shadow .15s ease,transform .08s ease}
+#app button:active:not(:disabled),#sheet button:active:not(:disabled),#rail .rn:active,#tabbar button:active{transform:scale(.97)}
+}
+.oh-osw{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 14px;padding:5px;border:1px solid var(--line,#ddd);border-radius:14px;background:var(--surface,#fff)}
+.oh-osw button{border:0;background:transparent;color:inherit;border-radius:10px;padding:8px 13px;min-height:38px;font-weight:600;cursor:pointer}
+.oh-osw button:hover{background:var(--surface-3,#eee)}
+.oh-osw button.on{background:var(--ink,#111);color:var(--surface,#fff)}
+.oh-osw button:focus-visible{outline:2px solid var(--ink,#111);outline-offset:2px}
+.oh-osw .bd{margin-left:6px}
+`;document.head.appendChild(st);})();
+function oswTabs(){var r=S.role;if(r!=='admin'&&r!=='student')return [];
+  var L=[[r==='student'?'all':(SPACE_FIRST.orders||'todo'),'📦 Etsy siparişleri']],seen={};
+  try{(subTabs('shopify')||[]).forEach(function(x){if(x&&x[0]&&validView(x[0]))L.push([x[0],x[0]==='skuEs'||/shopify/i.test(String(x[1]))?x[1]:'Shopify · '+x[1],x[2]]);});}catch(e){}
+  try{if(VIEW.kargo&&validView('kargo'))L.push(['kargo','🚚 Kargo radarı']);}catch(e){}
+  return L.filter(function(x){if(seen[x[0]])return false;seen[x[0]]=1;return true;});}
+function oswDraw(){var box=$('#app');if(!box||box.querySelector('.oh-osw'))return;var L=oswTabs();if(L.length<2)return;
+  var v=S.view,ord=!!VIEWS[v];if(!ord&&!L.some(function(x){return x[0]===v;}))return;
+  var d=document.createElement('nav');d.className='oh-osw';d.setAttribute('aria-label','Sipariş ekranları');
+  d.innerHTML=L.map(function(x,i){var on=i===0?ord:x[0]===v;return '<button type="button" class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+' data-v="'+esc(x[0])+'">'+esc(x[1])+(x[2]?'<span class="bd">'+esc(String(x[2]))+'</span>':'')+'</button>';}).join('');
+  var f=box.firstElementChild;if(f&&f.classList.contains('vh')&&f.nextSibling)box.insertBefore(d,f.nextSibling);else box.insertBefore(d,f);}
+(function(){var r0=render,last='';render=async function(){var out=await r0.apply(this,arguments);
+  try{oswDraw();}catch(e){}
+  try{var box=$('#app'),k=S.role+'|'+S.view;if(box&&k!==last){last=k;box.classList.remove('oh-in');void box.offsetWidth;box.classList.add('oh-in');clearTimeout(S._ohIn);S._ohIn=setTimeout(function(){box.classList.remove('oh-in');},700);}}catch(e){}
+  return out;};})();
+/* bazı ekranlar (ör. Shopify sipariş takibi) veri gelince #app içini render() dışında yeniden yazar: şerit silinirse geri konur */
+try{new MutationObserver(function(){clearTimeout(S._oswT);S._oswT=setTimeout(function(){try{oswDraw();}catch(e){}},60);}).observe($('#app'),{childList:true});}catch(e){}
+/* ---- görünen ad: Etsy Baronu (arka planda Novelle Order Hub; adres, depolama anahtarları ve sunucu adları değişmez) ---- */
+var OH_AD='Etsy Baronu',OH_FIRMA='Furkan Şenol Şahıs Şirketi';
+function ohAd(){try{document.querySelectorAll('#rail .brand b,#login .brand b').forEach(function(b){if(b.textContent!==OH_AD)b.textContent=OH_AD;});
+  var t0=$('#top .tm');if(t0)t0.setAttribute('aria-label',OH_AD);
+  if(document.title.indexOf('Order Hub')>=0)document.title=document.title.replace('Order Hub',OH_AD);
+  var f=$('#lgf');if(f&&!f.querySelector('.oh-firma')){var p=document.createElement('p');p.className='hint oh-firma';p.style.cssText='margin:4px 0 0;text-align:center';p.textContent=OH_AD+' · Novelle Order Hub · '+OH_FIRMA;f.appendChild(p);}}catch(e){}}
+(function(){var d0=drawShell;drawShell=function(){var r=d0.apply(this,arguments);ohAd();return r;};
+  var l0=loginView;loginView=function(){var r=l0.apply(this,arguments);ohAd();return r;};
+  var s0=setTitle;setTitle=function(){var r=s0.apply(this,arguments);ohAd();return r;};
+  ohAd();setTimeout(ohAd,800);})();
+try{OH_NEWS.push([132,'👑','Yeni adımız: Etsy Baronu','Order Hub’ın görünen adı artık Etsy Baronu. Adres, giriş bilgilerin ve bütün kayıtların aynı.','']);}catch(e){}
+try{OH_NEWS.push([132,'✨','Daha akıcı ekranlar, siparişler tek şeritte','Sayfalar ve pencereler yumuşak geçişle açılır. Etsy siparişleri, Shopify ve Kargo radarı ekranlarının üstündeki şeritten tek tıkla birbirine geçersin.','']);}catch(e){}
 </script>
 </body>
 </html>
