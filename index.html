@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-nh55MVUX6D5nBCNslNmT5yok7ihCWOW+0K6lWe9klRc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-CBw4C7idBRm+1nZeRan9YZofS2gdVwlIKBIq8Oi8u0s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -25384,6 +25384,21 @@ try{OH_NEWS.push([140,'✍️','İlan metni: mevcut ilandan başla','Stüdyo ›
     return h;};
 })();
 try{OH_NEWS.push([141,'🏢','Satıcı bilgileri tek yerden','Stüdyo › Yönetim’de kaydettiğin unvan, vergi, adres, telefon, e-posta ve KEP artık kurumsal sayfada kendiliğinden görünüyor; iki ayrı yere yazman gerekmiyor.','studyo']);}catch(e){}
+
+/* ================= v142 (26.12.2026): 🔒 Kayıt formundaki şifre notu güncel ================= */
+/* v135'ten beri sunucu okunur şifre yazmıyor ve döndürmüyor (pwvSet_/pwvGet_ kapalı); kayıt formu ise hâlâ
+   "şifreni yönetici de görebilir" diyordu. Yalnız metin değişir. */
+(function(){
+  var k0=ACT.uyKayit;
+  if(typeof k0!=='function')return;
+  ACT.uyKayit=function(){var r=k0.apply(this,arguments);
+    try{var ps=document.querySelectorAll('#modal p.hint');
+      for(var i=0;i<ps.length;i++){if(ps[i].textContent.indexOf('yönetici de görebilir')>=0){
+        ps[i].textContent='Telefon ya da e-postadan en az biri gerekli. Başka bir yerde (e-posta, banka, Etsy) kullandığın şifreyi seçme. Şifren okunur hâlde saklanmaz; yönetici göremez, unutursan sana yenisini atar.';}}
+    }catch(e){}
+    return r;};
+})();
+try{OH_NEWS.push([142,'🔒','Kayıt formundaki şifre notu düzeltildi','Kayıt formu artık doğru bilgiyi veriyor: şifreler okunur hâlde saklanmaz, yönetici göremez; unutan kişiye yönetici yeni şifre atar.','home']);}catch(e){}
 </script>
 </body>
 </html>
