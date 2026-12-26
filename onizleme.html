@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-c+4LSVqTTPvrPpJ2kNSonOXkpn/nKPowvd+Xg+0e9os='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-sKJlJd+ZeZ/43iWRgKtI8z8X8aISGjCIErqFv7NmExg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -25179,6 +25179,104 @@ try{OH_NEWS.push([136,'✍️','İlan metni ve mağaza analizi','Stüdyo’da ik
   try{if(typeof pvExit==='function'){var px=pvExit;pvExit=async function(){shpSil();return px.apply(this,arguments);};}}catch(e){}
   try{OH_NEWS.forEach(function(n){if(n[0]===135&&typeof n[3]==='string')n[3]=n[3].replace('Oyun en altta','Oyun Ayarlar’ın hemen üstünde');});}catch(e){}
 })();
+
+/* ================= v137 (26.12.2026): 🧾 Paket satın alma · onay kaydı · siparişlerim · yönetici ödeme onayı, cayma ve iade ================= */
+/* Sunucu: Odeme.gs: odemeConfig, odemeAyar, odemeBaslat, odemeIptal, odemeOnayla, odemeCayma, odemeIade.
+   Satış varsayılan olarak kapalıdır; yönetici satıcı bilgilerini ve ödeme talimatını girip açana kadar eski "paketi iste" akışı sürer.
+   Kart bilgisi bu sayfaya hiç yazılmaz. */
+S._od=S._od||{cfg:null,plan:null,istek:'',err:''};
+function odTL(n){return Number(n||0).toLocaleString('tr-TR')+' ₺';}
+function odGun(s){return s?String(s).slice(0,10).split('-').reverse().join('.'):'';}
+var OD_DURUM={bekliyor:'ödeme bekleniyor',odendi:'ödendi',iptal:'iptal edildi',cayma:'cayma bildirildi',iade:'iade edildi'};
+async function odLoad(force){var o=S._od;if(!o.cfg||force){try{o.cfg=await api('odemeConfig',S.pass);o.err='';}catch(e){o.err=sdErr(e);if(!o.cfg)o.cfg=null;}}return o.cfg;}
+
+(function(){var v0=VIEW.studyo;VIEW.studyo=async function(){
+  try{if(sdOk()&&!S._zk.tab&&(S._sd.tab==='paket'||S._sd.tab==='yonetim'))await odLoad();}catch(e){}
+  return v0.apply(this,arguments);};})();
+
+/* ---------- öğrenci: Paket ve kredi ---------- */
+(function(){var p0=sdPaketHTML;sdPaketHTML=function(){var h=p0.apply(this,arguments),c=S._od.cfg;
+  try{if(!c)return h;
+    if(S.role==='student'&&c.acik){
+      h=h.split('data-a="sdPaket"').join('data-a="odAl"').split('>Bu paketi iste<').join('>Satın al<');
+      h=h.replace(/Çevrim içi kartla ödeme henüz açık değil\.[^<]*?tanımlanır\./,'“Satın al” dediğinde sipariş özeti ve ödeme bilgisi açılır. Ödemen onaylanınca paketin ve kredin hesabına tanımlanır. Paket bir aylıktır ve kendiliğinden yenilenmez.');
+    }
+    if(S.role==='student'&&(c.siparisler||[]).length)h+=odSiparisHTML(c);
+  }catch(e){}return h;};})();
+function odSiparisHTML(c){
+  return '<div class="card" style="margin-top:16px"><h3>Siparişlerim</h3>'+c.siparisler.map(function(o){var d14=o.durum==='odendi'&&Date.now()-Date.parse(o.odemeAt)<14*86400000;
+    return '<div class="kvrow" style="gap:10px"><span><b>'+esc(o.planAd)+'</b> · '+odTL(o.tl)+' · '+o.kredi+' kredi<br><span class="hint">'+esc(o.id)+' · '+odGun(o.at)+' · '+esc(OD_DURUM[o.durum]||o.durum)+(o.durum==='odendi'?' ('+odGun(o.odemeAt)+')':'')+'</span></span>'
+     +'<span class="kv" style="flex-wrap:nowrap">'+(o.durum==='bekliyor'?'<button class="sm" data-a="odBilgi">Ödeme bilgisi</button><button class="sm" data-a="odIptal" data-id="'+esc(o.id)+'">İptal et</button>':'')
+     +(d14?'<button class="sm" data-a="odCayma" data-id="'+esc(o.id)+'">Cayma hakkını kullan</button>':'')+'</span></div>';}).join('')+'</div>';}
+function odFirmaHTML(f){return '<div class="kvrow"><span>Satıcı</span><b>'+esc(f.unvan)+'</b></div><div class="kvrow"><span>Adres</span><b style="text-align:right">'+esc(f.adres)+'</b></div>'
+  +'<div class="kvrow"><span>İletişim</span><b style="text-align:right">'+esc(f.eposta)+' · '+esc(f.telefon)+'</b></div><div class="kvrow"><span>Vergi dairesi / no</span><b>'+esc(f.vergi)+'</b></div>'
+  +(f.mersis?'<div class="kvrow"><span>MERSİS</span><b>'+esc(f.mersis)+'</b></div>':'')+(f.kep?'<div class="kvrow"><span>KEP</span><b>'+esc(f.kep)+'</b></div>':'');}
+ACT.odAl=function(x){var c=S._od.cfg,p=(S._sd.cfg.planlar||[]).find(function(y){return y.id===x.dataset.p;});if(!p||!c||!c.acik)return;S._od.plan=p;S._od.istek='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  modal('<h2>🧾 Sipariş özeti</h2><p class="hint">Siparişi onaylamadan önce aşağıdaki bilgileri oku. Bu sayfaya kart bilgisi yazılmaz.</p>'
+   +'<div class="card" style="margin:10px 0"><div class="kvrow"><span>Hizmet</span><b>'+esc(p.ad)+' paketi · '+p.kredi+' üretim kredisi</b></div>'
+   +'<div class="kvrow"><span>Süre</span><b>1 ay · kendiliğinden yenilenmez</b></div>'
+   +'<div class="kvrow"><span>Toplam (KDV dahil)</span><b>'+odTL(p.tl)+'</b></div>'
+   +'<div class="kvrow"><span>Teslim</span><b style="text-align:right">Ödeme onaylanınca kredi hesabına tanımlanır</b></div>'+odFirmaHTML(c.firma)+'</div>'
+   +'<p class="hint"><b>Cayma hakkı:</b> ödemeden sonraki 14 gün içinde hiçbir gerekçe göstermeden cayabilirsin; “Siparişlerim”deki düğme yeterlidir. Kullanmadığın kredinin bedeli, bildiriminden sonraki 14 gün içinde ödediğin yolla iade edilir. '
+   +'<b>Şikâyet:</b> önce satıcıya yaz; çözülmezse Tüketici Hakem Heyeti’ne ya da Tüketici Mahkemesi’ne başvurabilirsin.</p>'
+   +'<label class="uy-chk" style="display:flex;gap:8px;margin-top:8px"><input type="checkbox" id="od_c1"> <span><a class="uy-link" href="kurumsal.html#mesafeli" target="_blank" rel="noopener">Ön bilgilendirme formunu</a> okudum.</span></label>'
+   +'<label class="uy-chk" style="display:flex;gap:8px;margin-top:6px"><input type="checkbox" id="od_c2"> <span><a class="uy-link" href="kurumsal.html#mesafeli" target="_blank" rel="noopener">Mesafeli satış sözleşmesini</a> ve <a class="uy-link" href="kurumsal.html#iade" target="_blank" rel="noopener">iptal ve iade koşullarını</a> kabul ediyorum.</span></label>'
+   +'<label class="uy-chk" style="display:flex;gap:8px;margin-top:6px"><input type="checkbox" id="od_c3"> <span>Bu siparişin <b>ödeme yükümlülüğü</b> doğurduğunu biliyorum.</span></label>'
+   +'<div class="err" id="od_err" role="alert"></div><div class="kv" style="justify-content:flex-end;margin-top:12px"><button data-a="close">Vazgeç</button><button class="pri" data-a="odAlGo">Siparişi onayla ve öde</button></div>');};
+ACT.odAlGo=async function(x){var o=S._od,er=$('#od_err'),c=[1,2,3].map(function(i){return !!($('#od_c'+i)||{}).checked;});
+  if(!(c[0]&&c[1]&&c[2])){if(er)er.textContent='Devam etmek için üç kutuyu da işaretle';return;}
+  x.disabled=true;try{var r=await api('odemeBaslat',S.pass,{plan:o.plan.id,onBilgi:true,sozlesme:true,yukumluluk:true,istekNo:o.istek});
+    await odLoad(true);closeModal(true);render();odBilgiModal(r.siparis,r.talimat);}
+  catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};
+function odBilgiModal(s,talimat){modal('<h2>✅ Siparişin alındı</h2><p>Sipariş no: <b>'+esc(s.id)+'</b> · '+esc(s.planAd)+' · <b>'+odTL(s.tl)+'</b></p>'
+  +'<div class="card" style="margin:10px 0"><h3 style="margin-top:0">Ödeme bilgisi</h3><pre style="white-space:pre-wrap;font:inherit;margin:0">'+esc(talimat||'')+'</pre></div>'
+  +'<p class="hint">Ödeme açıklamasına sipariş numaranı yaz. Ödemen görüldüğünde kredin tanımlanır ve bildirim gelir. Sipariş “Paket ve kredi” sekmesinde durur; ödemediysen oradan iptal edebilirsin.</p>'
+  +'<div class="kv" style="justify-content:flex-end"><button class="pri" data-a="close">Tamam</button></div>');}
+ACT.odBilgi=function(){var c=S._od.cfg||{},s=(c.siparisler||[]).find(function(o){return o.durum==='bekliyor';});if(s)odBilgiModal(s,c.talimat);};
+ACT.odIptal=async function(x){if(!await ask('Bu sipariş iptal edilsin mi?',{yes:'Siparişi iptal et',danger:true,hint:'Ödeme yaptıysan iptal etme; yöneticine yaz.'}))return;
+  x.disabled=true;try{await api('odemeIptal',S.pass,x.dataset.id);await odLoad(true);if(S.role==='admin')S._sd.adm=null;toast('Sipariş iptal edildi');render();}catch(e){x.disabled=false;oops(sdErr(e));}};
+ACT.odCayma=async function(x){if(!await ask('Cayma hakkını kullanmak istiyor musun?',{yes:'Cayma bildir',danger:true,hint:'Bildirimin satıcıya iletilir. Kullanmadığın kredinin bedeli 14 gün içinde iade edilir ve kalan kredin geri alınır.'}))return;
+  x.disabled=true;try{await api('odemeCayma',S.pass,x.dataset.id);await odLoad(true);toast('Cayma bildirimin iletildi');render();}catch(e){x.disabled=false;oops(sdErr(e));}};
+
+/* ---------- yönetici: Yönetim sekmesi ---------- */
+(function(){var y0=sdYonetimHTML;sdYonetimHTML=function(){var h=y0.apply(this,arguments),c=S._od.cfg;
+  try{if(S.role!=='admin'||!S._sd.adm)return h;
+    if(!c)return h+'<div class="card"><h3>Satış ve ödeme</h3><p class="hint">Yüklenemedi'+(S._od.err?': '+esc(S._od.err):'')+'</p><div class="kv"><button data-a="odYenile">Tekrar dene</button></div></div>';
+    h=h.replace(/kapalı \(paket isteği bildirim olarak gelir\)/,c.acik?'açık (sipariş + elle ödeme onayı)':'kapalı (paket isteği bildirim olarak gelir)');
+    var f=c.firma||{},inp=function(k,ad,ph,zor){return '<label class="f">'+ad+(zor?' *':'')+'<input id="of_'+k+'" maxlength="'+(k==='adres'?300:120)+'" placeholder="'+esc(ph||'')+'" value="'+esc(f[k]||'')+'"></label>';};
+    var bek=(c.siparisler||[]).filter(function(o){return o.durum==='bekliyor'||o.durum==='cayma';}),dig=(c.siparisler||[]).filter(function(o){return o.durum!=='bekliyor'&&o.durum!=='cayma';});
+    var satir=function(o){return '<div class="kvrow" style="gap:10px"><span><b>'+esc(o.ad||'')+'</b> · '+esc(o.planAd)+' · '+odTL(o.tl)+'<br><span class="hint">'+esc(o.id)+' · '+odGun(o.at)+' · '+esc(OD_DURUM[o.durum]||o.durum)+(o.ref?' · '+esc(o.ref):'')+(o.not?' · '+esc(o.not):'')+'</span></span>'
+      +'<span class="kv" style="flex-wrap:nowrap">'+(o.durum==='bekliyor'?'<button class="sm pri" data-a="odOnay" data-id="'+esc(o.id)+'" data-n="'+esc((o.ad||'')+' · '+o.planAd+' · '+odTL(o.tl))+'">Ödeme geldi</button><button class="sm" data-a="odIptal" data-id="'+esc(o.id)+'">İptal</button>':'')
+      +((o.durum==='odendi'||o.durum==='cayma')?'<button class="sm" data-a="odIade" data-id="'+esc(o.id)+'">İade et</button>':'')+'</span></div>';};
+    h+='<div class="card"><h3>Paket siparişleri'+(bek.length?' <span class="sd-pill">'+bek.length+' bekliyor</span>':'')+'</h3>'
+      +(bek.length?bek.map(satir).join(''):'<p class="hint">Bekleyen sipariş yok.</p>')
+      +(dig.length?'<details style="margin-top:8px"><summary>Geçmiş ('+dig.length+')</summary>'+dig.slice(0,40).map(satir).join('')+'</details>':'')+'</div>';
+    h+='<div class="card"><h3>Satış ve ödeme ayarları</h3><p class="hint">Satış açıldığında öğrenciler paketi buradan sipariş eder: sipariş özeti, satıcı bilgileri ve üç onay kutusu gösterilir; onaylar tarihle kaydedilir. Ödeme aşağıdaki talimata göre yapılır, sen “Ödeme geldi” deyince kredi yüklenir. '
+      +'Aşağıdaki bilgiler sipariş ekranında alıcıya gösterilir; <a class="uy-link" href="kurumsal.html" target="_blank" rel="noopener">kurumsal sayfadaki</a> bilgilerle aynı olmalı.</p>'
+      +(c.eksik&&c.eksik.length?'<div class="sd-uyari">Satışı açmak için eksik: '+c.eksik.map(esc).join(', ')+'</div>':'')
+      +'<div class="pt-form">'+inp('unvan','Unvan (vergi levhasındaki ad)','',1)+inp('vergi','Vergi dairesi ve numarası','örn. Kadıköy VD · 1234567890',1)+inp('adres','Merkez adresi','',1)+inp('eposta','E-posta','',1)+inp('telefon','Telefon','',1)+inp('kep','KEP adresi','')+inp('mersis','MERSİS no (varsa)','')+'</div>'
+      +'<label class="f">Ödeme talimatı * (alıcıya sipariş sonrası gösterilir)<textarea id="of_talimat" maxlength="800" style="min-height:90px" placeholder="örn. Banka, hesap sahibi unvanı, IBAN; açıklamaya sipariş numarası yazılacak.">'+esc(c.talimat||'')+'</textarea></label>'
+      +'<div class="kv" style="margin-top:10px;flex-wrap:wrap"><button data-a="odKaydet">Bilgileri kaydet</button>'
+      +(c.istenen?'<button data-a="odAc" data-v="0">⏸ Satışı kapat</button>':'<button class="pri" data-a="odAc" data-v="1">▶ Satışı aç</button>')+'</div>'
+      +'<p class="hint" style="margin-top:8px">Açmadan önce: satış yapacağın adres ETBİS’e kayıtlı ve kurumsal sayfadaki satıcı bilgileri dolu olmalı; alan adı taşınması bitmeden satış açılması önerilmez.</p></div>';
+  }catch(e){}return h;};})();
+ACT.odYenile=async function(){await odLoad(true);render();};
+function odForm(){var d={firma:{},talimat:String(($('#of_talimat')||{}).value||'')};['unvan','vergi','adres','eposta','telefon','kep','mersis'].forEach(function(k){var e=$('#of_'+k);if(e)d.firma[k]=e.value;});return d;}
+ACT.odKaydet=async function(x){x.disabled=true;try{S._od.cfg=await api('odemeAyar',S.pass,odForm());toast('Kaydedildi ✓');render();}catch(e){x.disabled=false;oops(sdErr(e));}};
+ACT.odAc=async function(x){var ac=x.dataset.v==='1';
+  if(ac&&!await ask('Paket satışı açılsın mı?',{yes:'Satışı aç',hint:'Öğrenciler paketi sipariş edebilecek. Satıcı bilgilerinin doğru, adresin ETBİS’e kayıtlı olduğundan emin ol.'}))return;
+  x.disabled=true;try{var d=odForm();d.acik=ac;S._od.cfg=await api('odemeAyar',S.pass,d);toast(ac?'Satış açıldı':'Satış kapatıldı');render();}catch(e){x.disabled=false;oops(sdErr(e));}};
+ACT.odOnay=function(x){S._od.kk=x.dataset.id;
+  modal('<h2>💳 Ödeme geldi mi?</h2><p>'+esc(x.dataset.n)+'</p><p class="hint">Onaylayınca paket bir ay açılır ve kredi yüklenir. Parayı hesabında gördükten sonra onayla.</p>'
+   +'<label style="display:block">Dekont / işlem notu (isteğe bağlı)<input id="oo_ref" maxlength="80" style="width:100%"></label>'
+   +'<div class="err" id="oo_err" role="alert"></div><div class="kv" style="justify-content:flex-end;margin-top:10px"><button data-a="close">Vazgeç</button><button class="pri" data-a="odOnayGo">Onayla ve krediyi yükle</button></div>');};
+ACT.odOnayGo=async function(x){var er=$('#oo_err');x.disabled=true;
+  try{await api('odemeOnayla',S.pass,S._od.kk,String(($('#oo_ref')||{}).value||''));closeModal(true);await odLoad(true);toast('Ödeme onaylandı, kredi yüklendi ✓');await sdAdm();}
+  catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};
+ACT.odIade=async function(x){var id=x.dataset.id,p;try{p=await api('odemeIade',S.pass,id,true);}catch(e){oops(sdErr(e));return;}
+  if(!await ask('İade kaydedilsin mi?',{yes:'İadeyi kaydet',danger:true,hint:'Kullanılan kredi: '+p.kullanilan+' · geri alınacak kredi: '+p.geriKredi+' · iade edilecek tutar: '+odTL(p.tutar)+' (ödenen '+odTL(p.tl)+'). Parayı alıcıya gönderdikten sonra kaydet.'}))return;
+  try{await api('odemeIade',S.pass,id,false,'');await odLoad(true);toast('İade kaydedildi ✓');await sdAdm();}catch(e){oops(sdErr(e));}};
+try{OH_NEWS.push([137,'🧾','Paket siparişi altyapısı','Stüdyo › Yönetim’de satıcı bilgileri, ödeme talimatı ve sipariş onayı. Satış sen açana kadar kapalı; açılınca öğrenci sipariş özeti ve üç onayla paket alır.','studyo']);}catch(e){}
 </script>
 </body>
 </html>
