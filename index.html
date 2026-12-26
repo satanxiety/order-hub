@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-WfxDG+crID9CIrgWh4+SmVT2jmEwrabZ+cDzZQN5dV0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-48SaXc37OZ0KyqK92HWfj60aJZ36nuwzXgk+jm1bER4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -25278,6 +25278,47 @@ ACT.odIade=async function(x){var id=x.dataset.id,p;try{p=await api('odemeIade',S
   if(!await ask('İade kaydedilsin mi?',{yes:'İadeyi kaydet',danger:true,hint:'Kullanılan kredi: '+p.kullanilan+' · geri alınacak kredi: '+p.geriKredi+' · iade edilecek tutar: '+odTL(p.tutar)+' (ödenen '+odTL(p.tl)+'). Parayı alıcıya gönderdikten sonra kaydet.'}))return;
   try{await api('odemeIade',S.pass,id,false,'');await odLoad(true);toast('İade kaydedildi ✓');await sdAdm();}catch(e){oops(sdErr(e));}};
 try{OH_NEWS.push([137,'🧾','Paket siparişi altyapısı','Stüdyo › Yönetim’de satıcı bilgileri, ödeme talimatı ve sipariş onayı. Satış sen açana kadar kapalı; açılınca öğrenci sipariş özeti ve üç onayla paket alır.','studyo']);}catch(e){}
+
+/* ================= v138 (26.12.2026): ✅ Kurulum durumu (yönetici) · Stüdyo ekranı daha hızlı açılır ================= */
+/* Stüdyo'nun sunucu çağrıları art arda değil aynı anda yapılır (Yönetim sekmesi 4 çağrı yerine tek bekleme).
+   "Kurulum durumu" kartı: sunucudan okunabilenler kendiliğinden işaretlenir, geri kalanını yönetici elle işaretler (yalnız bu tarayıcıda saklanır). */
+(function(){
+  sdLoad=async function(force){var d=S._sd,j=[],pl=null,yon=S.role==='admin'&&d.tab==='yonetim';
+    if(!d.cfg||force)j.push(api('studioConfig',S.pass).then(function(r){d.cfg=r;}));
+    if(!d.isler||force)j.push(api('studioPoll',S.pass).then(function(r){pl=r;}));
+    if(yon&&(!d.adm||force))j.push(api('studioAdmin',S.pass,{}).then(function(r){d.adm=r;}));
+    if((d.tab==='paket'||d.tab==='yonetim')&&!S._zk.tab&&!S._od.cfg)j.push(odLoad());
+    if(yon&&!S._zk.cfg)j.push(api('zekaConfig',S.pass).then(function(r){S._zk.cfg=r;}).catch(function(){}));
+    await Promise.all(j);
+    if(pl){d.isler=pl.isler||[];if(pl.bakiye!=null&&d.cfg)d.cfg.bakiye=pl.bakiye;}
+    return d;};
+  var st=document.createElement('style');st.textContent='.hz-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line,#eee)}.hz-row:first-of-type{border-top:0}.hz-row .hz-i{flex:0 0 22px;text-align:center}.hz-row small{display:block;opacity:.7;margin-top:2px}.hz-row input{margin-top:3px}';document.head.appendChild(st);
+})();
+var HZ_ELLE=[
+  ['alan','Kendi alan adı alındı ve site oraya taşındı','Bugünkü adres (GitHub Pages) ticari hizmet barındırmaya izin vermiyor. Taşınma planı hazır; alan adını sen alırsın.'],
+  ['kurumsal','Kurumsal sayfadaki satıcı bilgileri dolduruldu','Vergi dairesi/no, merkez adresi, telefon, e-posta, KEP. Şu an yer tutucu yazıyor.'],
+  ['etbis','ETBİS kaydı yapıldı','Elektronik ticaret yapan site satıştan önce ETBİS’e kaydolur (e-Devlet).'],
+  ['odeme','Ödeme kuruluşuyla sözleşme imzalandı','PayTR ya da iyzico (Stripe Türkiye’de hesap açmıyor). O zamana kadar ödeme talimatla (havale/EFT) alınabilir.'],
+  ['aktarim','Yurt dışına veri aktarımı için dayanak hazır','Google, GitHub, fal.ai, Anthropic gibi yurt dışı hizmetler için standart sözleşme ya da uygun başka bir dayanak (KVKK md. 9).'],
+  ['sifre','Eski okunur şifre kayıtları ve kimlik numaraları için karar verildi','Yenileri artık yazılmıyor; eskilerin silinmesi senin onayını bekliyor.'],
+  ['fiyat','Paket fiyatları kesinleşti','Şu anki fiyatlar taslak: 990 / 2.490 / 5.490 ₺.'],
+  ['hukuk','Metinleri bir avukat, vergiyi mali müşavir gördü','KVKK aydınlatma, mesafeli satış, iade metinleri ve KDV/fatura düzeni.']];
+function hzOku(){try{return JSON.parse(localStorage.getItem('oh_hazirlik')||'{}')||{};}catch(e){return {};}}
+(function(){var y0=sdYonetimHTML;sdYonetimHTML=function(){var h=y0.apply(this,arguments);
+  try{var a=S._sd.adm;if(S.role!=='admin'||!a)return h;var od=S._od.cfg,zk=S._zk.cfg,el=hzOku();
+    var oto=[[a.anahtar,'Görsel ve video anahtarı (FAL_KEY)','Apps Script → Proje ayarları → Betik özellikleri. Girilince Stüdyo gerçek üretime geçer.'],
+      [zk?zk.acik:null,'İlan metni ve analiz anahtarı (ANTHROPIC_KEY)','Aynı yere girilir. Girilince “İlan metni” ve “Mağaza analizi” açılır.'],
+      [od?!(od.eksik||[]).length:null,'Satıcı bilgileri ve ödeme talimatı','Aşağıdaki “Satış ve ödeme ayarları” kartından girilir.'+(od&&(od.eksik||[]).length?' Eksik: '+od.eksik.join(', ')+'.':'')],
+      [od?!!od.acik:null,'Paket satışı açık','Bilgiler tamamlanınca aynı karttan açılır. Kapalıyken öğrenci yalnız “paketi iste” der.']];
+    var tamam=oto.filter(function(x){return x[0]===true;}).length+HZ_ELLE.filter(function(x){return el[x[0]];}).length,top=oto.length+HZ_ELLE.length;
+    var kart='<div class="card"><h3>Kurulum durumu <span class="sd-pill">'+tamam+' / '+top+'</span></h3><p class="hint">Sitenin satış yapan kurumsal bir hizmete dönmesi için gerekenler. Üstteki dördü sunucudan okunur; alttakileri tamamladıkça sen işaretlersin (işaretler yalnız bu tarayıcıda durur).</p>'
+      +oto.map(function(x){return '<div class="hz-row"><span class="hz-i" aria-hidden="true">'+(x[0]===true?'✅':x[0]===false?'⬜':'…')+'</span><span><b>'+esc(x[1])+'</b><span class="hint"> · '+(x[0]===true?'tamam':x[0]===false?'eksik':'okunamadı')+'</span><small>'+esc(x[2])+'</small></span></div>';}).join('')
+      +HZ_ELLE.map(function(x){return '<label class="hz-row"><input type="checkbox" data-c="hzIsaret" data-k="'+x[0]+'"'+(el[x[0]]?' checked':'')+'><span><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></span></label>';}).join('')
+      +'<p class="hint" style="margin-top:8px">Ayrıntı: <a class="uy-link" href="kurumsal.html" target="_blank" rel="noopener">kurumsal sayfa</a>.</p></div>';
+    return kart+h;
+  }catch(e){return h;}};})();
+CHG.hzIsaret=function(x){var el=hzOku();if(x.checked)el[x.dataset.k]=1;else delete el[x.dataset.k];try{localStorage.setItem('oh_hazirlik',JSON.stringify(el));}catch(e){}render();};
+try{OH_NEWS.push([138,'✅','Kurulum durumu','Stüdyo › Yönetim’in başında: anahtarlar, satıcı bilgileri, satış, alan adı, ETBİS gibi adımların hangisi tamam, hangisi eksik. Stüdyo ekranı da daha hızlı açılıyor.','studyo']);}catch(e){}
 </script>
 </body>
 </html>
