@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-48SaXc37OZ0KyqK92HWfj60aJZ36nuwzXgk+jm1bER4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-D3w0z0diCZaY0KuSDpCh4rBl72Mp/g76SFQ5oaj8n2Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -25319,6 +25319,34 @@ function hzOku(){try{return JSON.parse(localStorage.getItem('oh_hazirlik')||'{}'
   }catch(e){return h;}};})();
 CHG.hzIsaret=function(x){var el=hzOku();if(x.checked)el[x.dataset.k]=1;else delete el[x.dataset.k];try{localStorage.setItem('oh_hazirlik',JSON.stringify(el));}catch(e){}render();};
 try{OH_NEWS.push([138,'✅','Kurulum durumu','Stüdyo › Yönetim’in başında: anahtarlar, satıcı bilgileri, satış, alan adı, ETBİS gibi adımların hangisi tamam, hangisi eksik. Stüdyo ekranı da daha hızlı açılıyor.','studyo']);}catch(e){}
+
+/* ================= v139 (26.12.2026): küçük düzeltmeler (kullanım denetimi 1 ve 3; form düzeni) ================= */
+/* 1) Ana sayfadaki "kargo Etsy'de işaretlenmedi" satırı, takip şeridindeki kuralla aynı şeyi söyler (ilerleme görünen tamamlanır).
+   2) Takvim ve kampanyalar: elle yazılmış indirim kaydının eski olduğu açıkça yazılır.
+   3) Stüdyo › Yönetim: satıcı bilgileri formu geniş alanlarla; kurulum listesinde aynı tip kutular. */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.od-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:10px}.od-form .od-genis{grid-column:1/-1}.od-form label.f{margin:0}';
+  document.head.appendChild(st);
+  var h0=VIEW.home;
+  VIEW.home=async function(){var h=await h0.apply(this,arguments);
+    try{if(typeof h==='string')h=h.replace('Takip numarasını kopyala, Etsy’de “Mark as shipped” yap.','Takipte hareket görünenleri Etsy’de tamamla (gönderim tarihi +2 gün); hareket yoksa bekle.');}catch(e){}
+    return h;};
+  var c0=VIEW.calendar;
+  VIEW.calendar=async function(){var h=await c0.apply(this,arguments);
+    try{if(typeof h==='string')h=h.replace('Etsy’de kurulu indirimler</h3>','Etsy’de kurulu indirimler <span class="hint">eski kayıt</span></h3><div class="box info" style="margin-bottom:12px">Bu liste Kasım 2026’da elle yazıldı ve kendiliğinden güncellenmez. Bugün gerçekten yürüyen indirimler için Etsy › Marketing › Sales and discounts sayfasına bak.</div>');}catch(e){}
+    return h;};
+  var y0=sdYonetimHTML;
+  sdYonetimHTML=function(){var h=y0.apply(this,arguments);
+    try{if(typeof h!=='string')return h;
+      h=h.replace('<div class="pt-form"><label class="f">Unvan','<div class="od-form"><label class="f">Unvan')
+         .replace('<label class="f">Merkez adresi','<label class="f od-genis">Merkez adresi')
+         .split('<span class="hz-i" aria-hidden="true">✅</span>').join('<input type="checkbox" checked disabled aria-label="tamam">')
+         .split('<span class="hz-i" aria-hidden="true">⬜</span>').join('<input type="checkbox" disabled aria-label="eksik">');
+    }catch(e){}
+    return h;};
+})();
+try{OH_NEWS.push([139,'🧹','Küçük düzeltmeler','Ana sayfadaki kargo satırı takip şeridiyle aynı kuralı söylüyor (hareket görünen tamamlanır). Takvim ve kampanyalar’daki indirim listesinin eski kayıt olduğu yazıyor. Satıcı bilgileri formu daha geniş.','home']);}catch(e){}
 </script>
 </body>
 </html>
