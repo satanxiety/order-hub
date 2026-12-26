@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-ZRAUpRmW953p2nNgawlnEFKF6xhSbCqMQbctrTKNGFs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-c+4LSVqTTPvrPpJ2kNSonOXkpn/nKPowvd+Xg+0e9os='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -25172,6 +25172,11 @@ try{OH_NEWS.push([136,'✍️','İlan metni ve mağaza analizi','Stüdyo’da ik
       var i=r.findIndex(function(x){return x[0]==='sDs';});r.splice(i>=0?i+1:r.length,0,['shpTakip','Shopify takibi',b]);}}catch(e){}return r;};
   var sg=sgGroups;sgGroups=function(){var G=sg.apply(this,arguments);
     try{var s=G.find(function(g){return g[0]==='siparis';});if(s&&s[3].indexOf('shpTakip')<0)s[3].push('shpTakip');}catch(e){}return G;};
+  /* "öğrenci gözünden bak" açılır ya da kapanırken Shopify önbelleği de boşalır: yöneticinin listesi öğrenci önizlemesinde görünmesin
+     (sunucu öğrenciye zaten yalnız kendi satırlarını veriyor; kalan, yöneticinin kendi tarayıcısındaki eski kopyaydı) */
+  var shpSil=function(){try{var Z=S.shp;if(Z){Z.L=null;Z.st=null;Z.at=0;Z._by={};Z._det={};Z._p=null;Z._errSeen=0;}}catch(e){}};
+  var as0=asStudent;asStudent=async function(){shpSil();return as0.apply(this,arguments);};
+  try{if(typeof pvExit==='function'){var px=pvExit;pvExit=async function(){shpSil();return px.apply(this,arguments);};}}catch(e){}
   try{OH_NEWS.forEach(function(n){if(n[0]===135&&typeof n[3]==='string')n[3]=n[3].replace('Oyun en altta','Oyun Ayarlar’ın hemen üstünde');});}catch(e){}
 })();
 </script>
