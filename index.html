@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-MyVH6uzd5nFDjYJHYOBjPZOI6unHfBZ3To9EdaHnEN0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-6y6tLnyNcmXVaFX1xUsRx1jhyupHiZWkXdp7cIJdf1Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -24194,6 +24194,263 @@ var __omPP=palPages;palPages=function(){var r=__omPP.apply(this,arguments);try{i
 var __omHR=hrItems;hrItems=function(){var L=__omHR.apply(this,arguments);try{if(S.role==='admin'){var g=L.find(function(x){return x[0]==='Para';}),i=g?g[1].findIndex(function(a){return a&&a[0]==='🤝';}):-1;if(i>=0)g[1].splice(i+1,0,['🏬',y3('Ortak mağaza ekle','Add a shared shop','添加合伙店铺'),y3('Bir öğrenciyle birlikte yürüttüğün mağaza; iki tarafta da görünür.','A shop you run with a student; visible on both sides.','与学员一起经营的店铺，双方都能看到。'),function(){ACT.omAdd({dataset:{}});},'ortak magaza ogrenci shared']);}}catch(e){}return L;};
 try{OH_NEWS.push([130,'🤝',y3('Ortak mağaza','Shared shop','合伙店铺'),y3('Bir öğrenciyle birlikte yürüttüğün mağazayı Mağazalar sayfasındaki “Ortak mağaza ekle” düğmesiyle açarsın: öğrenciyi seç, adı yaz. Mağaza senin mağazaların arasında durur; öğrenci yalnız o mağazayı kendi hesabında görür.','Open a shop you run with a student from the Shops page with “Add a shared shop”: choose the student, type the name. The shop stays among your own; the student sees only that shop in their account.','在“店铺”页面用“添加合伙店铺”开通与学员一起经营的店铺：选择学员，填写名称。店铺算在你自己的店铺里；学员在自己的账号中只看到这家店。'),'shops','a']);}catch(e){}
 try{(function(){var c=document.createElement('style');c.textContent='.om-iki{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 4px}.om-iki>div{border:1px solid var(--line);border-radius:var(--r-l);padding:12px 14px;min-width:0}.om-iki ul{margin:8px 0 0;padding-left:18px;line-height:1.55}.om-g>b{color:var(--green)}.om-k>b{color:var(--red)}.om-kart{margin-bottom:16px}.om-kart .kvrow{align-items:center;gap:10px}@media(max-width:640px){.om-iki{grid-template-columns:1fr}}';document.head.appendChild(c);})();}catch(e){}
+/* ================= v131 (26.12.2026): 🏁 Ortaklığı bitir · 👤 tek kişilik gelir-gider defteri ================= */
+/* Kullanıcı (26.12): "artık ortaklık bitirme seçeneği ekleyelim orderhuba ve tek başımıza da olsak aylık maliyet vs
+   girebileceğim bir panel olsun, aynı ortaklık paneli gibi".
+   SUNUCU DEĞİŞMEDİ. Bitiş, deftere sunucunun zaten kabul ettiği bir işaret kaydıyla yazılır:
+     kind 'gider', amount 0.01, cat 'Ortaklık bitti', note 'OHBITIS|<bitiş günü>|<mağazanın kaldığı ortağın kimliği>|'
+   Bu sürüm işaret kaydını okurken defterden ayırır (d.end), hesaba katmaz. Ortak listesi ve paylar sunucuda olduğu gibi
+   kalır: geçmiş yeniden hesaplanmaz, "adına kayıt var" engeline takılmaz, işaret silinince ortaklık aynen geri açılır.
+   Bitişten sonra:
+     - ortaklık dönemi = bitiş günü ve öncesi tarihli kayıtlar + ortaklar arası bütün ödemeler (kapanış borcu sonradan ödenir);
+       eski paylarla hesaplanır, "kapanış hesabı" olarak gösterilir, 💵 Ödendi ile kapatılır.
+     - tek kişilik defter = bitişten sonraki tarihli, mağazanın kaldığı kişinin gider ve gelir kayıtları. Paya bölünmez.
+     - ayrılan ortağın "her ay" kuralları bitirirken durdurulur.
+   Bitiş günü ileri bir tarihse o güne kadar ortaklık görünümü sürer, üstte "bitecek" şeridi çıkar.
+   Tek kişilik panel (ortaklık bitmiş mağaza, tek ortaklı mağaza ve hiç ortak yazılmamış mağazada "Tek başımayım"):
+     ay seçimi, ayın gideri / geliri / kalanı, kategori dağılımı, son aylar tablosu, her ay sabit giderler ve hızlı ekleme.
+   Eski sürümü açık olan bir tarayıcı işaret kaydını 0,01 ₺'lik "Ortaklık bitti" gideri olarak görür; zararsızdır.
+   Bağlantı: VIEW.ortak / VIEW.sOrtak sarılır, p2OneHTML tek kişilik özetle değiştirilir; pt2View'a dokunulmaz. */
+(function(){var st=document.createElement('style');st.textContent=`
+.tk-end{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin-bottom:10px;line-height:1.5}
+.tk-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.tk-k{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);min-width:0}
+.tk-k span{display:block;font-size:12px;color:var(--ink-2)}
+.tk-k b{display:block;font-size:20px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-k small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.tk-cats{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.tk-c{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr auto;gap:8px;align-items:center;font-size:14px}
+.tk-c i{display:block;height:8px;border-radius:99px;background:var(--orange);min-width:2px}
+.tk-c u{display:block;background:var(--surface-3);border-radius:99px;text-decoration:none}
+.tk-tb{margin-top:12px;overflow-x:auto}
+.tk-tb table{width:100%;border-collapse:collapse;font-size:14px}
+.tk-tb td,.tk-tb th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tk-tb td:first-child,.tk-tb th:first-child{text-align:left}
+.tk-tb tr.on td{font-weight:700}
+.tk-fix{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ob-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:start}
+.ob-row:last-child{border-bottom:0}
+.ob-row button{min-width:44px;min-height:36px}
+.ob-prev{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:14px;line-height:1.6}
+.ob-prev ul{margin:6px 0 0;padding-left:18px}
+@media (max-width:640px){.tk-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ob-row{grid-template-columns:44px minmax(0,1fr) auto}.ob-row button{grid-column:3}}
+`;document.head.appendChild(st);})();
+
+/* ---------- saf çekirdek ---------- */
+var OB_TAG='OHBITIS',OB_CAT='Ortaklık bitti';
+function obIsMark(e){return !!e&&e.kind==='gider'&&String(e.note||'').indexOf(OB_TAG+'|')===0;}
+function obParse(e){var a=String(e.note||'').split('|');
+  return {id:e.id,date:/^\d{4}-\d{2}-\d{2}$/.test(a[1]||'')?a[1]:String(e.date||''),keep:/^p[a-z0-9]{4,12}$/.test(a[2]||'')?a[2]:String(e.who||''),at:String(e.at||'')};}
+/* işaret kayıtlarını defterden ayırır: d.end = geçerli bitiş (en son yazılan), d.endIds = bütün işaret kayıtları */
+function obNorm(d){if(!d||!Array.isArray(d.entries)||d._full)return d;
+  var M=d.entries.filter(obIsMark);if(!M.length){if(!d.endIds){d.end=null;d.endIds=[];}return d;}
+  d.entries=d.entries.filter(function(e){return !obIsMark(e);});
+  var L=M.map(obParse).sort(function(a,b){return a.at.localeCompare(b.at);}),x=L[L.length-1],P=d.partners||[];
+  d.endIds=(d.endIds||[]).concat(L.map(function(z){return z.id;}));
+  d.end=P.length>1&&P.some(function(p){return p.id===x.keep;})?x:null;return d;}
+function obEnded(d,today){return !!(d&&d.end&&String(today)>=d.end.date);}
+/* dönem / tek kişilik ayrımı */
+function obSplit(d){var en=d.end,per=[],solo=[];
+  (d.entries||[]).forEach(function(e){if(!e)return;(e.kind!=='transfer'&&e.who===en.keep&&String(e.date)>en.date?solo:per).push(e);});
+  return {per:per,solo:solo};}
+function obDebtTxt(N,P){var nm=function(id){var p=(P||[]).find(function(x){return x.id===id;});return p?p.name:'?';};
+  return N.debts.length?N.debts.map(function(x){return nm(x.from)+', '+p2Dat(nm(x.to))+' '+p2Tl(x.amt)+' borçlu';}).join('; '):'hesap denk';}
+/* kapanış hesabı: dönem kayıtları eski paylarla */
+function obClose(d){var P=d.partners||[],sp=obSplit(d),dd={partners:P,entries:sp.per},N=p2Net(dd),tot=p2Tot(sp.per),pp=p2Ppl(P,sp.per);
+  return {P:P,per:sp.per,solo:sp.solo,N:N,tot:tot,pp:pp,net:p2R(tot.aldi-tot.gider)};}
+/* bitirmeden önce: o günle ne olur */
+function obPreview(d,date,keep){var P=d.partners||[],E=d.entries||[],per=[],mine=0,other=0;
+  E.forEach(function(e){if(!e)return;if(e.kind==='transfer'||String(e.date)<=date)per.push(e);else if(e.who===keep)mine++;else{other++;per.push(e);}});
+  var N=p2Net({partners:P,entries:per}),tot=p2Tot(per);
+  return {N:N,tot:tot,n:per.length,mine:mine,other:other,rules:(d.recur||[]).filter(function(r){return r.who!==keep;}).length};}
+/* kapanış özeti (düz metin): yalnız mağaza adı, ortak adları, tutarlar */
+function obOzetTxt(d,store){var C=obClose(d),P=C.P,sh=p2Sh(P),L=[],nm=function(id){var p=P.find(function(x){return x.id===id;});return p?p.name:'?';};
+  L.push('🏁 '+(store?store+' · ':'')+'ortaklık kapanış hesabı','Bitiş: '+p2Dmy(d.end.date)+' · mağaza '+nm(d.end.keep)+' adına devam ediyor','');
+  L.push('Ortaklık dönemi toplamı','Gider '+p2Tl(C.tot.gider)+' · Etsy / gelir '+p2Tl(C.tot.aldi)+' · ortaklar arası ödeme '+p2Tl(C.tot.transfer));
+  L.push('Gelir − gider: '+p2Tl(C.net)+' ('+P.map(function(p){return p.name+' payı '+p2Tl(C.net*sh[p.id]);}).join(', ')+')','','Ortaklar');
+  P.forEach(function(p){var x=C.pp[p.id],b=C.N.bal[p.id]||0,s=['gider ödedi '+p2Tl(x.paid)];
+    if(x.taken)s.push('hesabına geçen / aldığı '+p2Tl(x.taken));if(x.sent>0.5)s.push('ortağa ödedi '+p2Tl(x.sent));if(x.got>0.5)s.push('ortaktan aldı '+p2Tl(x.got));
+    L.push('• '+p.name+' (%'+(Math.round(sh[p.id]*1000)/10).toLocaleString('tr-TR')+'): '+s.join(', ')+' → '+(b>0.5?p2Tl(b)+' alacaklı':b<-0.5?p2Tl(-b)+' borçlu':'hesap denk'));});
+  L.push('','Kapanış');
+  if(C.N.debts.length)C.N.debts.forEach(function(x){L.push('• '+nm(x.from)+', '+p2Dat(nm(x.to))+' '+p2Tl(x.amt)+' öder');});else L.push('✓ Hesap denk: kimse kimseye borçlu değil.');
+  L.push('','Order Hub ortaklık defterinden');return L.join('\n');}
+/* tek kişilik defter: ay ay toplam */
+function tkAgg(E){var o={};(E||[]).forEach(function(e){if(!e)return;var k=p2Ym(e.date);if(!/^\d{4}-\d{2}$/.test(k))return;
+    var m=o[k]||(o[k]={gider:0,aldi:0,n:0,cats:{}}),v=p2V(e);
+    if(e.kind==='gider'){m.gider=p2R(m.gider+v);var c=e.cat||'Diğer';m.cats[c]=p2R((m.cats[c]||0)+v);m.n++;}
+    else if(e.kind==='aldi'){m.aldi=p2R(m.aldi+v);m.n++;}});return o;}
+function tkPrevYm(ym){var y=+ym.slice(0,4),m=+ym.slice(5)-1;if(m<1){m=12;y--;}return y+'-'+('0'+m).slice(-2);}
+function tkMonths(A,cur,n,from){var o={},k=cur;for(var i=0;i<n;i++){o[k]=1;k=tkPrevYm(k);}Object.keys(A||{}).forEach(function(x){o[x]=1;});
+  return Object.keys(o).filter(function(x){return !from||x>=from;}).sort().reverse().slice(0,24);}
+function tkMon(k){return (typeof TRMON!=='undefined'?TRMON[+k.slice(5)-1]:k.slice(5))+' '+k.slice(0,4);}
+
+/* ---------- tarayıcı ---------- */
+S.tkM=S.tkM||'';S._tk=null;
+try{['Vergi / muhasebe','Şirket / banka'].forEach(function(c){if(PT_CATS.indexOf(c)<0)PT_CATS.splice(Math.max(0,PT_CATS.indexOf('Diğer')),0,c);});}catch(e){}
+function obFull(st){var d=S.pt&&S.pt[st];return d&&d._full?d._full:d;}
+function obDebtRows(C){return C.N.debts.map(function(x){return '<div class="p2-debt"><div class="p2-dt"><b>'+esc(p2Nm(C.P,x.from))+'</b>, <b>'+esc(p2Dat(p2Nm(C.P,x.to)))+'</b> <b class="p2-amt">'+tl(x.amt)+'</b> borçlu <span class="hint">kapanış hesabı</span></div>'
+    +'<button class="pri" data-a="obPay" data-f="'+esc(x.from)+'" data-t="'+esc(x.to)+'" data-v="'+x.amt+'">💵 Ödendi</button></div>';}).join('');}
+/* tek kişilik özet kartı (p2OneHTML yerine) */
+function tkHeroHTML(T){var cur=p2Ym(T.today),A=tkAgg(T.E),M=tkMonths(A,cur,6,T.end?p2Ym(T.end.date):'');if(!M.length)M=[cur];
+  if(M.indexOf(S.tkM)<0)S.tkM=M.indexOf(cur)>=0?cur:M[0];
+  var ym=S.tkM,Z={gider:0,aldi:0,n:0,cats:{}},m=A[ym]||Z,pm=A[tkPrevYm(ym)]||null,fixed=p2R((T.R||[]).reduce(function(a,r){return a+(+r.amount||0);},0)),net=p2R(m.aldi-m.gider);
+  var cats=Object.keys(m.cats).sort(function(a,b){return m.cats[b]-m.cats[a];}),top=cats.length?m.cats[cats[0]]:0;
+  var end='';
+  if(T.end){var C=T.C;end='<div class="tk-end"><span>🏁 Ortaklık <b>'+esc(p2Dmy(T.end.date))+'</b> günü bitti; mağaza artık yalnız <b>'+esc(T.name)+'</b> adına. '
+      +'<span class="hint">'+esc(p2Dm(T.end.date))+' ve öncesi tarihli kayıt ortaklık dönemine yazılır ve paylara bölünür.</span></span></div>'
+      +(C.N.debts.length?obDebtRows(C):'<div class="p2-ok" style="margin-bottom:10px">✓ Kapanış hesabı denk: kimse kimseye borçlu değil.</div>');}
+  var sel='<select data-c="tkm" aria-label="Ay">'+M.map(function(k){return '<option value="'+k+'"'+(k===ym?' selected':'')+'>'+esc(tkMon(k))+'</option>';}).join('')+'</select>';
+  var kp='<div class="tk-kpis">'
+    +'<div class="tk-k"><span>Gider</span><b>'+tl(m.gider)+'</b><small>'+(pm?'önceki ay '+tl(pm.gider):m.n?m.n+' kayıt':'kayıt yok')+'</small></div>'
+    +'<div class="tk-k"><span>Gelir (Etsy ödemesi ve diğer)</span><b>'+tl(m.aldi)+'</b><small>'+(pm?'önceki ay '+tl(pm.aldi):'deftere yazılan')+'</small></div>'
+    +'<div class="tk-k"><span>Kalan (gelir − gider)</span><b class="'+(net>0.5?'dc-pos':net<-0.5?'dc-neg':'')+'">'+(m.aldi||m.gider?tl(net):'—')+'</b><small>'+(m.aldi?'bu ay cebine kalan':'gelir yazılınca çıkar')+'</small></div>'
+    +'<div class="tk-k"><span>Her ay sabit gider</span><b>'+tl(fixed)+'</b><small>'+((T.R||[]).length?(T.R||[]).length+' tekrar kuralı':'kural yok')+'</small></div></div>';
+  var ct=cats.length?'<div class="tk-cats">'+cats.map(function(c){var v=m.cats[c];return '<div class="tk-c"><span>'+esc(c)+'</span><u><i style="width:'+Math.max(2,Math.round(v/top*100))+'%"></i></u><b>'+tl(v)+' <span class="hint">%'+Math.round(v/m.gider*100)+'</span></b></div>';}).join('')+'</div>'
+    :'<p class="hint" style="margin-top:10px">'+esc(tkMon(ym))+' için gider yazılmadı. Aşağıdaki “Yeni kayıt”tan tek seferlik, buradaki sabit gider satırından her ay tekrarlayan gider eklenir.</p>';
+  var tg=0,ta=0,tb='<div class="tk-tb"><table><thead><tr><th>Ay</th><th>Gider</th><th>Gelir</th><th>Kalan</th></tr></thead><tbody>'+M.map(function(k){var x=A[k]||Z,nn=p2R(x.aldi-x.gider);tg+=x.gider;ta+=x.aldi;
+      return '<tr'+(k===ym?' class="on"':'')+'><td>'+esc(tkMon(k))+'</td><td>'+tl(x.gider)+'</td><td>'+tl(x.aldi)+'</td><td class="'+(nn>0.5?'dc-pos':nn<-0.5?'dc-neg':'')+'">'+(x.aldi||x.gider?tl(nn):'—')+'</td></tr>';}).join('')
+    +'<tr class="on"><td>Toplam</td><td>'+tl(tg)+'</td><td>'+tl(ta)+'</td><td class="'+(ta-tg>0.5?'dc-pos':ta-tg<-0.5?'dc-neg':'')+'">'+tl(ta-tg)+'</td></tr></tbody></table></div>';
+  var fx='<div class="tk-fix"><b>🔁 Her ay sabit gider ekle</b> <span class="hint">abonelik, muhasebe, kira gibi; her ay o gün kendiliğinden deftere düşer</span>'
+    +'<div class="pt-form" style="margin-top:8px"><label class="f">Ne için<select id="tk_c">'+p2OptL(PT_CATS,'Yazılım / abonelik')+'</select></label>'
+    +'<label class="f">Tutar (₺)<input id="tk_v" type="number" inputmode="decimal" min="0" step="0.01" placeholder="750"></label>'
+    +'<label class="f">Ayın günü (1-28)<input id="tk_d" type="number" min="1" max="28" value="1"></label>'
+    +'<label class="f">Not<input id="tk_n" maxlength="120" placeholder="örn. Canva aboneliği"></label>'
+    +'<button data-a="tkRec">＋ Ekle</button></div>'
+    +'<p class="hint" style="margin-top:6px">Kurallar aşağıdaki “🔁 Her ay tekrarlayan giderler” bölümünde düzeltilir ya da durdurulur. Yalnız TL.</p></div>';
+  return '<div class="card p2-hero">'+end+'<div class="p2-lh"><h3>👤 '+esc(T.name)+' · aylık gelir-gider</h3>'+sel+'</div>'+kp+ct+tb+fx
+    +(T.end?'':'<p class="hint" style="margin-top:10px">Ortağın olursa aşağıdaki <b>👥 Ortaklar ve paylar</b> bölümünden ekle; sayfa ortaklık defterine döner.</p>')+'</div>';}
+/* bitmiş ortaklık dönemi bölümü */
+function obPerHTML(d){var C=obClose(d),P=C.P,sh=p2Sh(P),L=p2Sort(C.per).reverse().slice(0,300);
+  var ppl='<div class="p2-ppl">'+P.map(function(p){var x=C.pp[p.id],b=C.N.bal[p.id]||0;return '<div class="p2-pp"><b>'+esc(p.name)+'</b> <span class="hint">%'+Math.round(sh[p.id]*100)+(p.id===d.end.keep?' · mağaza onda':'')+'</span><br>gider ödedi '+tl(x.paid)
+      +(x.taken?' · aldı '+tl(x.taken):'')+(x.sent>0.5?' · ortağa ödedi '+tl(x.sent):'')+(x.got>0.5?' · ortaktan aldı '+tl(x.got):'')
+      +'<br><b class="'+(b>0.5?'dc-pos':b<-0.5?'dc-neg':'')+'">'+(b>0.5?tl(b)+' alacaklı':b<-0.5?tl(-b)+' borçlu':'hesap denk')+'</b></div>';}).join('')+'</div>';
+  var rows=L.map(function(e){var fx=e.cur&&e.cur!=='TRY';return '<div class="ob-row"><div class="p2-d">'+esc(p2Dm(e.date))+'</div><div class="p2-x"><div class="p2-s">'+p2Say(e,P)+'</div>'+p2NoteHTML(p2Note(e))+'</div>'
+      +'<div class="p2-v">'+(fx?esc((+e.amount).toFixed(2)+' '+e.cur)+'<div class="hint">'+tl(p2V(e))+'</div>':tl(e.amount))+'</div>'
+      +'<button data-a="obDel" data-id="'+esc(e.id)+'" aria-label="Kaydı sil">✕</button></div>';}).join('');
+  return '<details class="p2-sec"'+(C.N.debts.length?' open':'')+'><summary>📁 Ortaklık dönemi <span class="hint">'+esc(p2Dmy(d.end.date))+' günü bitti · '+C.per.length+' kayıt</span></summary><div class="card">'
+    +'<div class="p2-lh"><h3>Kapanış hesabı</h3><span class="kv"><button class="p2-rbtn" data-a="obOzet">📤 Kapanış özeti</button>'+(C.per.length?'<button class="p2-rbtn" data-a="obCsv">⬇️ CSV</button>':'')+'</span></div>'
+    +(C.N.debts.length?obDebtRows(C):'<div class="p2-ok">✓ Hesap denk: kimse kimseye borçlu değil.</div>')+ppl
+    +'<div class="p2-tot">Dönem toplamı: gider '+tl(C.tot.gider)+' · gelir / Etsy '+tl(C.tot.aldi)+' · ortaklar arası ödeme '+tl(C.tot.transfer)+' · gelir − gider '+tl(C.net)+'</div>'
+    +'<p class="hint">Bu döneme kayıt eklemek için “Yeni kayıt”ta tarihi '+esc(p2Dmy(d.end.date))+' ya da öncesi seç. Yanlış kaydı ✕ ile silip yeniden yaz. Borç ödemesi hangi gün yapılırsa yapılsın bu döneme işlenir.</p>'
+    +(rows?'<div style="margin-top:8px">'+rows+'</div>':'<p class="hint">Bu dönemde kayıt yok.</p>')
+    +'<div class="box note" style="margin-top:12px">Eski ortağın hub hesabında bu mağaza hâlâ görünüyorsa bu defteri ve mağazanın siparişlerini görmeye devam eder. Erişimi yönetici, Mağazalar sayfasındaki “Ortaklığı kaldır” düğmesiyle kapatır.</div>'
+    +'<div class="kv" style="margin-top:12px;justify-content:flex-end"><button data-a="obUndo">↩️ Ortaklığı geri aç</button></div></div></details>';}
+function obCut(h,mark){var i=h.indexOf(mark);if(i<0)return {h:h,at:-1};var a=h.lastIndexOf('<details',i),b=h.indexOf('</details>',i);
+  if(a<0||b<0)return {h:h,at:-1};return {h:h.slice(0,a)+h.slice(b+10),at:a};}
+function obIns(h,at,x){if(at<0)at=h.lastIndexOf('</div>');return at<0?h+x:h.slice(0,at)+x+h.slice(at);}
+function tkTitle(h){return h.replace('<h1>Ortaklık</h1>','<h1>Gelir-gider defteri</h1>')
+  .replace('Ortak gelir ve giderler: kim ne ödedi, kim kime borçlu, Etsy parası nasıl bölünür.','Mağazanın aylık giderleri ve geliri: ne ödedin, ne geldi, ay sonunda ne kaldı.')
+  .replace('📅 Aylık özet ve kâr payı','📅 Etsy verisiyle aylık kâr');}
+var TK_HOW='<details class="p2-sec"><summary>❓ Tek kişilik defter nasıl çalışır?</summary><div class="card"><ul class="p2-how">'
+  +'<li>Gider: mağaza için cebinden çıkan her şey (ürün, kargo, reklam, abonelik, vergi). Gelir: Etsy’nin hesabına yatırdığı para ve diğer gelirler.</li>'
+  +'<li>Kalan = o ay deftere yazılan gelir − gider. Etsy ödemesi kesintiler düşülmüş geldiği için Etsy ücretini ayrıca gider yazma.</li>'
+  +'<li>Her ay sabit giderler seçtiğin gün kendiliğinden yazılır; durdurunca yazılmış kayıtlar kalır.</li>'
+  +'<li>Dolar ve euro girişleri o günün kuruyla TL’ye çevrilip saklanır.</li></ul></div></details>';
+var __obV={ortak:VIEW.ortak,sOrtak:VIEW.sOrtak},__obOne=p2OneHTML;
+p2OneHTML=function(P,stu){return S._tk?tkHeroHTML(S._tk):__obOne.apply(this,arguments);};
+async function obView(stu){var key=stu?'sOrtak':'ortak';S._tk=null;
+  if(stu)S.ptStore=S.stores[0]||'';else if(!S.ptStore||!S.stores.includes(S.ptStore))S.ptStore=S.stores[0]||'';
+  var st=S.ptStore;if(S.pt[st]&&S.pt[st]._full)S.pt[st]=S.pt[st]._full;
+  var d=null;try{d=await ptLoad(st);}catch(e){d=null;}
+  if(!d||!Array.isArray(d.entries))return __obV[key]();
+  obNorm(d);var P=d.partners||[],today=p2Today(),h;
+  if(!P.length){h=await __obV[key]();
+    var card='<div class="card" style="margin-bottom:16px"><h3>👤 Tek başıma yürütüyorum</h3><p class="hint">Ortağın yoksa adını yaz; sayfa mağazanın aylık gelir-gider defteri olur. Ortak sonradan da eklenir.</p>'
+      +'<div class="kv"><input id="tk_me" maxlength="40" placeholder="Adın" style="flex:2" aria-label="Adın"><button class="pri" data-a="tkSolo">Tek kişilik defteri aç</button></div></div>';
+    var i=h.indexOf('<div class="box info"');return i<0?h+card:h.slice(0,i)+card+h.slice(i);}
+  if(obEnded(d,today)){var C=obClose(d),kp=P.find(function(p){return p.id===d.end.keep;});
+    S.pt[st]={store:d.store,partners:[kp],entries:C.solo,recur:(d.recur||[]).filter(function(r){return r.who===kp.id;}),updated:d.updated,end:d.end,_full:d};
+    S._tk={today:today,name:kp.name,E:C.solo,R:S.pt[st].recur,end:d.end,C:C};
+    try{h=await __obV[key]();}finally{S._tk=null;}
+    var c=obCut(tkTitle(h),'<summary>👥 Ortaklar ve paylar');return obIns(obIns(c.h,c.at,obPerHTML(d)),-1,TK_HOW);}
+  if(P.length===1){S._tk={today:today,name:P[0].name,E:d.entries,R:d.recur||[],end:null,C:null};
+    try{h=await __obV[key]();}finally{S._tk=null;}
+    return obIns(tkTitle(h),-1,TK_HOW);}
+  h=await __obV[key]();
+  var btn='<button class="p2-rbtn" data-a="obEnd">🏁 Ortaklığı bitir</button>',oz='<button class="p2-rbtn" data-a="p2Ozet">📤 Ortağa özet</button>';
+  if(d.end){var ban='<div class="tk-end"><span>⏳ Ortaklık <b>'+esc(p2Dmy(d.end.date))+'</b> günü bitecek; mağaza <b>'+esc(p2Nm(P,d.end.keep))+'</b> adına devam edecek. O güne kadar kayıtlar ortak yazılır.</span>'
+      +'<span class="kv"><button data-a="obEnd">Tarihi değiştir</button><button data-a="obUndo">Vazgeç</button></span></div>',j=h.indexOf('<div class="card p2-hero">');
+    return j<0?ban+h:h.slice(0,j)+ban+h.slice(j);}
+  if(h.indexOf(oz)>=0)return h.replace(oz,'<span class="kv">'+oz+btn+'</span>');
+  return obIns(h,-1,'<div class="kv" style="margin-top:14px;justify-content:flex-end">'+btn+'</div>');}
+VIEW.ortak=function(){return obView(false);};VIEW.sOrtak=function(){return obView(true);};
+
+/* ---------- eylemler ---------- */
+async function obApi(act,p){var st=S.ptStore,r=await api('partnerSave',S.pass,st,act,p);S.pt[st]=r;return r;}
+CHG.tkm=function(x){S.tkM=x.value;render();};
+ACT.tkSolo=async function(x){var n=String(($('#tk_me')||{}).value||'').replace(/[<>]/g,'').trim().slice(0,40);if(!n){oops('Adını yaz');return;}
+  x.disabled=true;try{await obApi('partners',{partners:[{id:'',name:n,share:100}]});toast('Tek kişilik defter açıldı ✓');render();}catch(e){x.disabled=false;oops(e.message||e);}};
+ACT.tkRec=async function(x){var d=S.pt[S.ptStore]||{},P=d.partners||[],v=parseFloat(String(($('#tk_v')||{}).value||'').replace(',','.')),day=Math.max(1,Math.min(28,parseInt(($('#tk_d')||{}).value,10)||1));
+  if(!P.length)return;if(!(v>0)){oops('Tutarı yaz');return;}var R=(d.recur||[]).slice();if(R.length>=20){oops('En çok 20 tekrar kuralı olabilir');return;}
+  /* ortaklık bittiyse ilk kayıt bitiş gününden sonraya düşmeli: yoksa sunucu bu ayın kaydını ortaklık dönemine yazar */
+  var from=p2Ym(p2Today());if(d.end&&from+'-'+('0'+day).slice(-2)<=d.end.date)from=p2NextYm(from);
+  R.push({who:P[0].id,cat:($('#tk_c')||{}).value||'Diğer',amount:v,day:day,note:String(($('#tk_n')||{}).value||'').trim().slice(0,120),from:from});
+  x.disabled=true;try{await obApi('recur',{recur:R});await p2Reload();toast('Her ay sabit gider eklendi ✓');render();}catch(e){x.disabled=false;oops(e.message||e);}};
+function obPrevHTML(d){var dt=($('#ob_d')||{}).value||'',keep=($('#ob_k')||{}).value||'',P=d.partners||[];
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dt))return 'Bitiş gününü seç.';
+  var v=obPreview(d,dt,keep),kn=p2Nm(P,keep),fut=dt>p2Today(),L=[];
+  L.push('<b>Kapanış hesabı ('+esc(p2Dmy(dt))+' itibarıyla, '+v.n+' kayıt):</b> '+esc(obDebtTxt(v.N,P))+'.');
+  L.push('Dönem toplamı: gider '+esc(p2Tl(v.tot.gider))+' · gelir / Etsy '+esc(p2Tl(v.tot.aldi))+'.');
+  var li=[];
+  li.push(fut?'O güne kadar ortaklık sürer; '+esc(p2Dmy(dt))+' günü kendiliğinden biter.':'Sayfa hemen <b>'+esc(kn)+'</b> adına tek kişilik gelir-gider defterine döner.');
+  li.push('Geçmiş kayıtlar ve paylar değişmez; kapanış borcu “💵 Ödendi” ile sonradan kapatılır.');
+  if(v.mine)li.push(esc(p2Dmy(dt))+' sonrasına yazılmış '+v.mine+' kayıt '+esc(p2Gen(kn))+' tek kişilik defterine geçer, paylaşılmaz.');
+  if(v.other)li.push('⚠ Bitişten sonraki tarihte başka ortağın yazdığı '+v.other+' kayıt var; ortaklık döneminde kalır ve paylaşılır. İstemiyorsan önce onları düzelt.');
+  if(v.rules)li.push('Ayrılan ortak adına “her ay” tekrarlayan '+v.rules+' gider hemen durdurulur.');
+  li.push('Geri alınabilir: “Ortaklığı geri aç” her şeyi eski hâline getirir (durdurulan tekrarlar hariç).');
+  return L.join('<br>')+'<ul>'+li.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ul>';}
+ACT.obEnd=function(){var d=obFull(S.ptStore);if(!d||(d.partners||[]).length<2){oops('Defter yüklenmedi; sayfayı yenile');return;}obNorm(d);
+  var P=d.partners,e=d.end;
+  modal('<h2>🏁 Ortaklığı bitir</h2><p class="hint">Ortaklığın son gününü ve mağazanın kimde kaldığını seç. O günden sonra gider ve gelirler yalnız mağazanın kaldığı kişiye yazılır.</p><div class="grid">'
+    +'<label>Ortaklığın son günü<input id="ob_d" type="date" value="'+esc(e?e.date:p2Today())+'" data-c="obpv"></label>'
+    +'<label>Mağaza kimde kalıyor<select id="ob_k" data-c="obpv">'+p2Opt(P,e?e.keep:P[0].id)+'</select></label></div>'
+    +'<div class="ob-prev" id="ob_prev" aria-live="polite"></div>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:14px"><button data-a="close">Vazgeç</button><button class="pri" data-a="obEndGo">🏁 Ortaklığı bitir</button></div>',{cls:'p2'});
+  var el=$('#ob_prev');if(el)el.innerHTML=obPrevHTML(d);};
+CHG.obpv=function(){var d=obFull(S.ptStore),el=$('#ob_prev');if(d&&el)el.innerHTML=obPrevHTML(d);};
+ACT.obEndGo=async function(x){var d=obFull(S.ptStore),dt=($('#ob_d')||{}).value||'',keep=($('#ob_k')||{}).value||'';
+  if(!d){oops('Defter yüklenmedi; sayfayı yenile');return;}if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){oops('Bitiş gününü seç');return;}
+  if(!(d.partners||[]).some(function(p){return p.id===keep;})){oops('Mağazanın kimde kaldığını seç');return;}
+  var kn=p2Nm(d.partners,keep);
+  if(!await ask('Ortaklık '+p2Dmy(dt)+' günü bitsin mi? Mağaza '+kn+' adına devam eder.',{yes:'Ortaklığı bitir',danger:true,hint:'Kayıt silinmez, paylar değişmez. Sonradan “Ortaklığı geri aç” ile geri alınır.'}))return;
+  x.disabled=true;
+  try{var old=(d.endIds||[]).slice(),R=(d.recur||[]).filter(function(r){return r.who===keep;});
+    if(R.length!==(d.recur||[]).length)await obApi('recur',{recur:R});
+    await obApi('add',{who:keep,kind:'gider',cat:OB_CAT,to:'',amount:0.01,cur:'TRY',rate:1,date:dt,note:OB_TAG+'|'+dt+'|'+keep+'|'});
+    for(var i=0;i<old.length;i++){try{await obApi('del',{id:old[i]});}catch(err){}}
+    S.tkM='';closeModal(true);toast(dt>p2Today()?'Bitiş günü kaydedildi ✓':'Ortaklık bitti; tek kişilik defter açıldı ✓');render();}catch(e){x.disabled=false;oops(e.message||e);}};
+ACT.obUndo=async function(){var d=obFull(S.ptStore);if(!d)return;obNorm(d);var ids=(d.endIds||[]).slice();if(!ids.length){oops('Bitiş kaydı bulunamadı; sayfayı yenile');return;}
+  var n=d.end&&obEnded(d,p2Today())?obSplit(d).solo.length:0;
+  if(!await ask('Ortaklık geri açılsın mı?',{yes:'Geri aç',hint:(n?'Bitişten sonra yazılan '+n+' kayıt yeniden ortak sayılır ve paylara bölünür. ':'')+'Durdurulan tekrar kuralları geri gelmez.'}))return;
+  try{for(var i=0;i<ids.length;i++)await obApi('del',{id:ids[i]});await p2Reload();toast('Ortaklık geri açıldı');render();}catch(e){await p2Reload();render();oops(e.message||e);}};
+ACT.obPay=function(x){var d=obFull(S.ptStore);if(!d)return;var P=d.partners||[],f=x.dataset.f,t=x.dataset.t,v=+x.dataset.v||0;
+  modal('<h2>💵 Kapanış ödemesi</h2><p class="hint">'+esc(p2Nm(P,f))+', '+esc(p2Dat(p2Nm(P,t)))+' ödedi. Tamamını ya da bir kısmını yazabilirsin; kalan borç açık kalır.</p><div class="grid">'
+    +'<label>Tutar (₺)<input id="obp_v" type="number" inputmode="decimal" min="0" step="0.01" value="'+p2R(v)+'"></label>'
+    +'<label>Nasıl<select id="obp_h">'+p2OptL(P2_YOL,'Havale / EFT')+'</select></label>'
+    +'<label>Tarih<input id="obp_d" type="date" value="'+p2Today()+'"></label>'
+    +'<label class="full">Not <span class="hint">(isteğe bağlı)</span><input id="obp_n" maxlength="150" placeholder="örn. kapanış ödemesi"></label></div>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:14px"><button data-a="close">Vazgeç</button><button class="pri" data-a="obPayGo" data-f="'+esc(f)+'" data-t="'+esc(t)+'">Kaydet</button></div>',{cls:'p2'});};
+ACT.obPayGo=async function(x){var v=parseFloat(String($('#obp_v').value).replace(',','.')),dt=$('#obp_d').value;
+  if(!(v>0)){oops('Tutarı yaz');return;}if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){oops('Tarihi seç');return;}
+  x.disabled=true;try{await obApi('add',{who:x.dataset.f,kind:'transfer',to:x.dataset.t,cat:$('#obp_h').value,amount:v,cur:'TRY',rate:1,date:dt,note:String($('#obp_n').value||'').trim().slice(0,150)});
+    closeModal(true);toast('Ödeme yazıldı ✓');render();}catch(e){x.disabled=false;oops(e.message||e);}};
+ACT.obDel=async function(x){var d=obFull(S.ptStore),e=d&&(d.entries||[]).find(function(z){return z.id===x.dataset.id;});if(!e){oops('Kayıt bulunamadı; sayfayı yenile');return;}
+  if(!await ask('Ortaklık dönemindeki bu kayıt silinsin mi? '+p2Dm(e.date)+' · '+p2Tl(p2V(e)),{yes:'Sil',danger:true,hint:'Kapanış hesabı yeniden hesaplanır. Silinen kayıt geri gelmez.'}))return;
+  try{await obApi('del',{id:e.id});toast('Silindi');render();}catch(err){oops(err.message||err);}};
+ACT.obOzet=function(){var d=obFull(S.ptStore);if(!d||!d.end){oops('Defter yüklenmedi; sayfayı yenile');return;}var txt=obOzetTxt(d,S.ptStore);
+  modal('<h2>📤 Kapanış özeti</h2><div class="hint">Ortağına gönderebileceğin kapanış hesabı. Metni düzenleyebilirsin; kayıt notları girmez.</div>'
+    +'<textarea id="obo_t" class="p2-oz" rows="14" style="margin-top:10px" aria-label="Kapanış özeti">'+esc(txt)+'</textarea>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button type="button" data-a="close">Kapat</button><button type="button" id="obo_c">'+ic('copy')+' Kopyala</button>'
+    +'<a class="wa" id="obo_w" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">WhatsApp</a></div>',{cls:'p2'});
+  var c=$('#obo_c'),wa=$('#obo_w'),ta=$('#obo_t');if(c)c.onclick=function(){copyText((ta||{}).value||'');};
+  if(ta&&wa)ta.oninput=function(){wa.href='https://wa.me/?text='+encodeURIComponent(ta.value||'');};};
+ACT.obCsv=function(){var d=obFull(S.ptStore);if(!d||!d.end)return;var C=obClose(d),csv=p2Csv({partners:C.P,entries:C.per},''),name=p2CsvName(S.ptStore,'',p2Today()).replace('ortaklik-','ortaklik-kapanis-');
+  if(window.__noDownload){copyBox(csv.slice(1));return;}
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(function(){try{URL.revokeObjectURL(a.href);}catch(e){}a.remove();},1500);toast('⬇️ '+name);}catch(e){oops('İndirilemedi: '+(e.message||e));}};
+
+try{OH_NEWS.push([131,'🏁','Ortaklığı bitir, tek başına devam et','Ortaklık defterinde “🏁 Ortaklığı bitir”: son günü ve mağazanın kimde kaldığını seç; kapanış hesabı çıkar, geçmiş kayıtlar değişmez. Sonrası tek kişilik gelir-gider defteri: ayın gideri, geliri, kalanı ve her ay sabit giderler. Ortağın hiç yoksa “Tek başıma yürütüyorum” ile aynı defter açılır.','ortak']);}catch(e){}
+try{OH_NEWS.push([131,'🏁','Ortaklığı bitir, tek başına devam et','Ortaklık defterinde “🏁 Ortaklığı bitir”: son günü ve mağazanın kimde kaldığını seç; kapanış hesabı çıkar, geçmiş kayıtlar değişmez. Sonrası tek kişilik gelir-gider defteri: ayın gideri, geliri, kalanı ve her ay sabit giderler. Ortağın hiç yoksa “Tek başıma yürütüyorum” ile aynı defter açılır.','sOrtak']);}catch(e){}
 </script>
 </body>
 </html>
