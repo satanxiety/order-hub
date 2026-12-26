@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-2/pVmWUXQq/n7LmckPLZk1//IX+aY1C+NXs7MDpegEA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-AhkxV1p52ywwDzNncIZfBu0II4RKdVdDIRK8utMHxQU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -25417,6 +25417,38 @@ try{OH_NEWS.push([142,'🔒','Kayıt formundaki şifre notu düzeltildi','Kayıt
     return r;};
 })();
 try{OH_NEWS.push([143,'👆','Giriş ekranı telefonda daha rahat','Giriş ekranındaki “Kayıt ol” ve yasal metin bağlantıları telefonda parmakla daha kolay basılacak büyüklükte.','home']);}catch(e){}
+
+/* ================= v144 (26.12.2026): 👑 Görünen ad her yerde Etsy Baronu ================= */
+/* v132 yalnız logo, başlık ve giriş ekranını değiştirmişti; ekran metinlerinde ~300 yerde "Order Hub" kaldı
+   (kurulum anlatımları, Harita, Mağazalar, Ayarlar, bildirimler). Kaynak metinlere dokunmadan, ekrana yazılan
+   METİN DÜĞÜMLERİNDE ad çevrilir. Dokunulmayanlar: adres ve depolama anahtarları, öznitelikler (title, href, value),
+   yazı alanları, sohbet balonları (.bub: kişinin kendi sözü), ve gerçekten o adı taşıyan şeyler:
+   "Order Hub Yardımcısı" (Chrome eklentisi), "… → Order Hub" (yer imi adları), "Novelle Order Hub" (arka plan adı). */
+var OH_AD_RE=/Order Hub(?:([’'])(dakileri|daki|dan|da|ta|a|ın|ı)(?![a-zçğıöşü]))?/g;
+function ohAdCevir(t){
+  if(!t||t.indexOf('Order Hub')<0||t.indexOf('görünen adı')>=0)return t;
+  return t.replace(OH_AD_RE,function(m,ap,ek,off,all){
+    var once=all.slice(Math.max(0,off-9),off),sonra=all.slice(off+m.length,off+m.length+14);
+    if(/(Novelle |→ ?|-> ?)$/.test(once))return m;
+    if(/^ (Yardımcısı|Helper|extension)/.test(sonra))return m;
+    if(!ap)return OH_AD;
+    return OH_AD+ap+(ek==='a'?'na':ek==='ı'?'nu':ek==='ın'?'nun':ek==='ta'?'nda':'n'+ek);});}
+function ohAdDugum(n){try{var p=n.parentElement;if(!p||p.closest('textarea,script,style,code,pre,.bub,[contenteditable]'))return;
+  var v=ohAdCevir(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}catch(e){}}
+function ohAdYuru(k){try{if(!k)return;if(k.nodeType===3){ohAdDugum(k);return;}if(k.nodeType!==1)return;
+  var w=document.createTreeWalker(k,NodeFilter.SHOW_TEXT,null),n,L=[];
+  while((n=w.nextNode())){if(n.nodeValue.indexOf('Order Hub')>=0)L.push(n);}
+  for(var i=0;i<L.length;i++)ohAdDugum(L[i]);}catch(e){}}
+(function(){
+  try{if(typeof MutationObserver!=='function')return;
+    var mo=new MutationObserver(function(rs){for(var i=0;i<rs.length;i++){var r=rs[i];
+      if(r.type==='characterData'){ohAdDugum(r.target);continue;}
+      for(var j=0;j<r.addedNodes.length;j++)ohAdYuru(r.addedNodes[j]);}});
+    /* ölçüm (canlı, 4 sn): gövdede 1 değişiklik kaydı; bütün gövdeyi izlemek ucuz ve sonradan eklenen pencereleri de kapsar */
+    ohAdYuru(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+  }catch(e){}
+})();
+try{OH_NEWS.push([144,'👑','Her yerde Etsy Baronu','Kurulum anlatımlarında, Harita’da, Mağazalar’da ve bildirimlerde kalan eski ad da değişti. Chrome eklentisinin (Order Hub Yardımcısı) ve yer imlerinin adı aynı kaldı; onlara dokunman gerekmiyor.','home']);}catch(e){}
 </script>
 </body>
 </html>
