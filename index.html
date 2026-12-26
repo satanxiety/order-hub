@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-3zlM2f/VBaOZ38w2XSDdl0xt+s2cKZTe372gjR0nSfM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-zLle8zWJk3x4b0139DvKymBwxoCMNY2FObE0EtTLwMQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -24799,6 +24799,202 @@ ACT.uyOrtakGo=async function(x){var u=uyC(($('#uq_u')||{}).value,32),er=$('#uq_e
   S._uyOk[String(S._uyAd||'').trim().toLowerCase()]=u;ACT.uyOrtakKapat();
   toast('Doğrulandı: '+(r.name||u)+' ✓ Şimdi yeniden kaydet');};
 try{OH_NEWS.push([133,'🆕','Kayıt ol ekranı','Giriş ekranında “Kayıt ol”: yeni kişi başvurusunu kendi doldurur, yönetici ana sayfadaki karttan onaylar. Ortaklık defterine eklenen yeni ortağın da hesabı olmalı.','home']);}catch(e){}
+
+/* ================= v134 (26.12.2026): 🎨 Stüdyo (görsel + video üretimi) · 🎟 kredi ve paketler ================= */
+/* Sunucu: Studyo.gs: studioConfig, studioSubmit, studioPoll, studioFile, studioDelete, studioReport, studioGrant, studioAdmin, aboneSet, paketIste.
+   Üretim anahtarı yalnız sunucudadır. Kredi sunucuda ayrılır ve iade edilir; buradaki sayılar yalnız gösterimdir.
+   Hiçbir üretim kendiliğinden Etsy'ye ya da ilana eklenmez: kullanıcı indirir. */
+(function(){var st=document.createElement('style');st.textContent=
+ '.sd-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}.sd-tabs button{border-radius:999px}.sd-tabs button.on{background:var(--ink,#111);color:var(--bg,#fff);border-color:transparent}'
++'.sd-chips{display:flex;gap:8px;flex-wrap:wrap}.sd-chip{border:1px solid var(--line,#ddd);border-radius:12px;padding:9px 13px;cursor:pointer;background:transparent;font:inherit;color:inherit;transition:transform .12s,background .12s,border-color .12s}.sd-chip:hover{transform:translateY(-1px)}.sd-chip.on{background:var(--acc,#c6f432);color:#111;border-color:transparent;font-weight:600}'
++'.sd-refs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.sd-ref{position:relative;width:92px;height:92px;border-radius:12px;overflow:hidden;border:1px solid var(--line,#ddd)}.sd-ref img{width:100%;height:100%;object-fit:cover}.sd-ref button{position:absolute;top:3px;right:3px;min-height:0;width:22px;height:22px;padding:0;border-radius:50%;line-height:1}'
++'.sd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.sd-job{border:1px solid var(--line,#ddd);border-radius:14px;overflow:hidden;background:var(--card,transparent);animation:ohUp .35s ease backwards}.sd-job .sd-ph{aspect-ratio:4/5;background:rgba(127,127,127,.12);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;overflow:hidden}.sd-job .sd-ph>div{padding:10px}.sd-job .sd-ph img,.sd-job .sd-ph video{width:100%;height:100%;object-fit:cover;display:block}'
++'.sd-job .sd-bd{padding:10px 12px}.sd-job .sd-bd b{display:block}.sd-job .sd-bd .kv{margin-top:8px;gap:6px;flex-wrap:wrap}.sd-spin{width:26px;height:26px;border:3px solid rgba(127,127,127,.3);border-top-color:currentColor;border-radius:50%;animation:sdSpin 1s linear infinite;margin:0 auto 8px}@keyframes sdSpin{to{transform:rotate(360deg)}}'
++'.sd-plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.sd-plan .card{margin:0;text-align:center}.sd-plan .fy{font-size:28px;font-weight:700;margin:6px 0}.sd-pill{display:inline-block;border-radius:999px;padding:4px 12px;background:rgba(127,127,127,.14);font-weight:600}.sd-uyari{border:1px dashed var(--line,#bbb);border-radius:12px;padding:12px 14px;margin:0 0 16px}'
++'@media (prefers-reduced-motion:reduce){.sd-job,.sd-chip{animation:none;transition:none}.sd-spin{animation-duration:3s}}';
+ document.head.appendChild(st);})();
+
+S._sd=S._sd||{tab:'yeni',cfg:null,isler:null,refs:[],kare:{kapak:1},tarz:'studyo',urun:'',koru:'',model:'',hak:false,marka:false,url:{},adm:null,busy:false};
+var SD_DURUM={ayrildi:'Sıraya alınıyor',kuyrukta:'Sırada',uretiliyor:'Üretiliyor',kopyalaniyor:'Kaydediliyor',bitti:'Hazır',basarisiz:'Başarısız (kredi iade edildi)',belirsiz:'Belirsiz: yönetici kontrol edecek',iptal:'İptal'};
+function sdErr(e){var m=String((e&&e.message)||e||'');if(m==='AUTH')return 'Oturumun kapanmış; yeniden giriş yap';if(/Failed to fetch|NetworkError|timeout/i.test(m))return 'Bağlantı kurulamadı; internetini kontrol edip tekrar dene';return m||'Bir şey ters gitti';}
+function sdOk(){return S.role==='admin'||S.role==='student';}
+function sdNo(){return 'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
+function sdAd(L,k){var x=(L||[]).find(function(y){return y[0]===k;});return x?x[1]:k;}
+function sdAcik(d){return ['ayrildi','kuyrukta','uretiliyor','kopyalaniyor'].indexOf(d)>=0;}
+
+try{[NAVS.admin,NAVS.student].forEach(function(n){if(!n.some(function(x){return x[0]==='studyo';})){var i=n.findIndex(function(x){return x[0]==='atlas';});n.splice(i<0?n.length-1:i,0,['studyo','star','Stüdyo']);}});STU_VIEWS.push('studyo');}catch(e){}
+(function(){var v0=validView;validView=function(v){if(v==='studyo')return sdOk();return v0.apply(this,arguments);};})();
+
+async function sdLoad(force){var d=S._sd;
+  if(!d.cfg||force)d.cfg=await api('studioConfig',S.pass);
+  if(!d.isler||force){var r=await api('studioPoll',S.pass);d.isler=r.isler||[];if(r.bakiye!=null)d.cfg.bakiye=r.bakiye;}
+  if(S.role==='admin'&&d.tab==='yonetim'&&(!d.adm||force))d.adm=await api('studioAdmin',S.pass,{});
+  return d;}
+
+VIEW.studyo=async function(){if(!sdOk())return '';var d=S._sd,hata='';
+  try{await sdLoad();}catch(e){hata=sdErr(e);}
+  var h=vhead('Stüdyo','Ürün fotoğrafından ilan görseli ve kısa video üretir. Hiçbir şey kendiliğinden ilana eklenmez; beğendiğini indirirsin.');
+  if(hata||!d.cfg)return h+'<div class="card"><p>Stüdyo yüklenemedi: '+esc(hata||'yanıt yok')+'</p><div class="kv"><button data-a="sdYenile">Tekrar dene</button></div></div>';
+  var c=d.cfg,n=(d.isler||[]).length,tabs=[['yeni','Yeni üretim'],['isler','Üretimlerim'+(n?' ('+n+')':'')],['paket','Paket ve kredi']];
+  if(S.role==='admin')tabs.push(['yonetim','Yönetim']);
+  if(!tabs.some(function(t){return t[0]===d.tab;}))d.tab='yeni';
+  h+='<nav class="sd-tabs" aria-label="Stüdyo bölümleri">'+tabs.map(function(t){return '<button class="'+(d.tab===t[0]?'on':'')+'" data-a="sdTab" data-t="'+t[0]+'"'+(d.tab===t[0]?' aria-current="page"':'')+'>'+esc(t[1])+'</button>';}).join('')
+    +'<span style="flex:1"></span><span class="sd-pill" id="sd_bak">'+sdBakTxt()+'</span></nav>';
+  if(c.dur)h+='<div class="sd-uyari">⏸ Üretim şu an durduruldu.'+(S.role==='admin'?' Yönetim sekmesinden yeniden açabilirsin.':'')+'</div>';
+  else if(!c.acik)h+='<div class="sd-uyari">'+(S.role==='admin'?'🔑 Üretim anahtarı henüz sunucuya girilmedi (Apps Script → Proje ayarları → Betik özellikleri → <b>FAL_KEY</b>). O zamana kadar “deneme işi” açabilirsin: para ve kredi harcamaz, dosya üretmez; akışı görmek içindir.':'🚧 Stüdyo yakında açılıyor. Açıldığında buradan üretim yapabileceksin.')+'</div>';
+  if(d.tab==='yeni')h+=sdYeniHTML();else if(d.tab==='isler')h+=sdIslerHTML();else if(d.tab==='paket')h+=sdPaketHTML();else h+=sdYonetimHTML();
+  setTimeout(sdSonra,60);return h;};
+function sdBakTxt(){var c=S._sd.cfg||{};return S.role==='admin'?'Yönetici: kredisiz':((c.bakiye||0)+' kredi');}
+
+/* ---------- yeni üretim ---------- */
+function sdYeniHTML(){var d=S._sd,c=d.cfg,sec=Object.keys(d.kare).filter(function(k){return d.kare[k];}),top=sec.length*c.bedel.gorsel;
+  var kapali=!c.acik&&S.role!=='admin';
+  return '<div class="card"><h3>1 · Ürün</h3><p class="hint">Ürünün 1–4 fotoğrafını ekle (kendi çektiğin ya da kullanım hakkı sende olan). Yalnız ürünün göründüğü fotoğraf yükle: içinde kişi varsa yüzü kırp. Fotoğraflar yalnız üretim için kullanılır ve üretim servisine (fal.ai, yurt dışı) gönderilir.</p>'
+    +'<div class="sd-refs" id="sd_refs">'+sdRefsHTML()+'</div>'
+    +'<div class="kv"><label class="sd-chip" style="position:relative;display:inline-flex;gap:6px;align-items:center"><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-c="sdFoto" style="position:absolute;opacity:0;width:1px;height:1px">'+ic('plus','sm')+' Fotoğraf ekle</label></div>'
+    +'<label style="display:block;margin-top:12px">Ürün (tür, renk, malzeme) *<input id="sd_urun" data-i="sdF" maxlength="200" value="'+esc(d.urun)+'" placeholder="ör. krem rengi fitilli kadife çocuk salopeti" style="width:100%"></label>'
+    +'<label style="display:block;margin-top:10px">Bozulmaması gereken ayrıntılar<input id="sd_koru" data-i="sdF" maxlength="300" value="'+esc(d.koru)+'" placeholder="ör. göğüste havuç yaması, iki ahşap düğme" style="width:100%"></label>'
+    +'<label style="display:block;margin-top:10px">Model (modelli karelerde)<input id="sd_model" data-i="sdF" maxlength="120" value="'+esc(d.model)+'" placeholder="ör. 3 yaşında kız çocuk, kısa kahverengi saç" style="width:100%"></label></div>'
+    +'<div class="card"><h3>2 · Kareler</h3><p class="hint">Her kare '+c.bedel.gorsel+' kredi. Beden tablosu ve bilgi görseli burada üretilmez; yapay zekâ rakamları yanlış yazar.</p><div class="sd-chips">'
+    +c.kareler.map(function(k){return '<button type="button" class="sd-chip '+(d.kare[k[0]]?'on':'')+'" data-a="sdKare" data-k="'+esc(k[0])+'" aria-pressed="'+(d.kare[k[0]]?'true':'false')+'">'+esc(k[1])+'</button>';}).join('')+'</div></div>'
+    +'<div class="card"><h3>3 · Tarz</h3><p class="hint">Seçtiğin tarz bütün karelerde aynı kalır.</p><div class="sd-chips">'
+    +c.tarzlar.map(function(k){return '<button type="button" class="sd-chip '+(d.tarz===k[0]?'on':'')+'" data-a="sdTarz" data-k="'+esc(k[0])+'" aria-pressed="'+(d.tarz===k[0]?'true':'false')+'">'+esc(k[1])+'</button>';}).join('')+'</div></div>'
+    +'<div class="card"><h3>4 · Özet</h3><p id="sd_ozet">'+sdOzetTxt()+'</p>'
+    +'<label class="uy-chk" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input type="checkbox" id="sd_hak" data-c="sdChk" '+(d.hak?'checked':'')+'> <span>Bu fotoğrafların kullanım hakkı bende ve içlerinde tanınabilir bir kişi (yüz) yok.</span></label>'
+    +'<label class="uy-chk" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input type="checkbox" id="sd_marka" data-c="sdChk" '+(d.marka?'checked':'')+'> <span>Üründe başkasına ait marka, logo ya da karakter yok.</span></label>'
+    +'<div class="err" id="sd_err" role="alert"></div>'
+    +'<div class="kv" style="margin-top:10px"><button class="pri" data-a="sdUret" '+(kapali||c.dur?'disabled':'')+'>'+(c.acik?'Üret':(S.role==='admin'?'Deneme işi aç':'Yakında'))+'</button></div></div>';}
+function sdRefsHTML(){var d=S._sd;return d.refs.length?d.refs.map(function(r,i){return '<div class="sd-ref"><img src="'+r+'" alt="Ürün fotoğrafı '+(i+1)+'"><button data-a="sdRefSil" data-i="'+i+'" aria-label="Fotoğrafı kaldır">×</button></div>';}).join(''):'<span class="hint">Henüz fotoğraf yok</span>';}
+function sdOzetTxt(){var d=S._sd,c=d.cfg,n=Object.keys(d.kare).filter(function(k){return d.kare[k];}).length,top=n*c.bedel.gorsel;
+  return n?(n+' kare · '+(S.role==='admin'?'yönetici, kredi düşmez':(top+' kredi · kalan '+(c.bakiye||0)+(top>(c.bakiye||0)?' — kredin yetmiyor':'')))):'Kare seçmedin';}
+INP.sdF=function(x){var d=S._sd;if(x.id==='sd_urun')d.urun=x.value;else if(x.id==='sd_koru')d.koru=x.value;else if(x.id==='sd_model')d.model=x.value;};
+CHG.sdChk=function(x){var d=S._sd;if(x.id==='sd_hak')d.hak=x.checked;else d.marka=x.checked;};
+ACT.sdKare=function(x){var d=S._sd,k=x.dataset.k;d.kare[k]=d.kare[k]?0:1;x.classList.toggle('on',!!d.kare[k]);x.setAttribute('aria-pressed',d.kare[k]?'true':'false');var o=$('#sd_ozet');if(o)o.textContent=sdOzetTxt();};
+ACT.sdTarz=function(x){var d=S._sd;d.tarz=x.dataset.k;document.querySelectorAll('[data-a="sdTarz"]').forEach(function(b){var on=b.dataset.k===d.tarz;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});};
+ACT.sdRefSil=function(x){var d=S._sd;d.refs.splice(+x.dataset.i,1);var r=$('#sd_refs');if(r)r.innerHTML=sdRefsHTML();};
+function sdKucult(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){try{var m=1400,w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,m/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+    var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);var q=0.86,s=cv.toDataURL('image/jpeg',q);
+    while(s.length>1800000&&q>0.4){q-=0.12;s=cv.toDataURL('image/jpeg',q);}URL.revokeObjectURL(u);if(s.length>2500000)rej(new Error('Fotoğraf çok büyük'));else res(s);}catch(e){URL.revokeObjectURL(u);rej(e);}};
+  im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('Fotoğraf okunamadı'));};im.src=u;});}
+CHG.sdFoto=async function(x){var d=S._sd,fs=[].slice.call(x.files||[]);x.value='';
+  for(var i=0;i<fs.length;i++){if(d.refs.length>=4){toast('En çok 4 fotoğraf');break;}
+    if(!/^image\/(jpeg|png|webp)$/.test(fs[i].type)){oops('Yalnız JPEG, PNG ya da WebP fotoğraf ekleyebilirsin');continue;}
+    try{d.refs.push(await sdKucult(fs[i]));}catch(e){oops(sdErr(e));}}
+  var r=$('#sd_refs');if(r)r.innerHTML=sdRefsHTML();};
+ACT.sdUret=async function(x){var d=S._sd,c=d.cfg,er=$('#sd_err'),de=function(m){if(er)er.textContent=m;};de('');if(d.busy)return;
+  var sec=c.kareler.map(function(k){return k[0];}).filter(function(k){return d.kare[k];});
+  if(!d.refs.length){de('En az bir ürün fotoğrafı ekle');return;}
+  if(String(d.urun).trim().length<3){de('Ürünü kısaca tarif et (tür, renk, malzeme)');return;}
+  if(!sec.length){de('En az bir kare seç');return;}
+  if(!d.hak||!d.marka){de('Devam etmek için iki onay kutusunu da işaretle');return;}
+  if(S.role!=='admin'&&sec.length*c.bedel.gorsel>(c.bakiye||0)){de('Kredin yetmiyor. Daha az kare seç ya da “Paket ve kredi” sekmesinden kredi iste.');return;}
+  d.busy=true;x.disabled=true;var lbl=x.textContent,ok=0,son='';
+  for(var i=0;i<sec.length;i++){x.textContent='Gönderiliyor '+(i+1)+'/'+sec.length+'…';
+    try{var r=await api('studioSubmit',S.pass,{istekNo:sdNo(),tur:'gorsel',kare:sec[i],tarz:d.tarz,urun:d.urun,korunacak:d.koru,model:d.model,refs:d.refs,hak:true,marka:true});
+      if(r&&r.bakiye!=null)c.bakiye=r.bakiye;if(r&&r.is&&r.is.durum==='basarisiz')son=r.is.hata;else ok++;}
+    catch(e){son=sdErr(e);break;}}
+  d.busy=false;x.disabled=false;x.textContent=lbl;
+  if(!ok){de(son||'Üretim başlatılamadı');return;}
+  if(son)oops(son);toast(ok+' üretim sıraya alındı');d.isler=null;d.tab='isler';render();};
+
+/* ---------- üretimlerim ---------- */
+function sdIslerHTML(){var d=S._sd,L=d.isler||[];
+  if(!L.length)return '<div class="card"><p>Henüz üretim yok.</p><div class="kv"><button class="pri" data-a="sdTab" data-t="yeni">İlk üretimini başlat</button></div></div>';
+  return '<div class="sd-grid" id="sd_grid">'+L.map(sdJobHTML).join('')+'</div>';}
+function sdJobHTML(o,i){var d=S._sd,c=d.cfg,ad=o.tur==='video'?('Video · '+sdAd(c.hareketler,o.kare)):sdAd(c.kareler,o.kare),u=d.url[o.id],ph;
+  if(o.durum==='bitti'&&o.demo)ph='<div>Deneme işi<br>(dosya üretilmedi)</div>';
+  else if(o.durum==='bitti'&&u)ph=o.tur==='video'?'<video src="'+u+'" controls playsinline preload="metadata" aria-label="'+esc(ad)+'"></video>':'<img src="'+u+'" alt="'+esc(ad)+'" loading="lazy">';
+  else if(o.durum==='bitti')ph='<div><div class="sd-spin"></div>Yükleniyor…</div>';
+  else if(sdAcik(o.durum))ph='<div><div class="sd-spin"></div>'+esc(SD_DURUM[o.durum]||o.durum)+(o.tur==='video'?'<br><span class="hint">video birkaç dakika sürebilir</span>':'')+'</div>';
+  else ph='<div>'+esc(SD_DURUM[o.durum]||o.durum)+(o.hata?'<br><span class="hint">'+esc(o.hata)+'</span>':'')+'</div>';
+  var b='';
+  if(o.durum==='bitti'&&!o.demo){b+='<button class="sm pri" data-a="sdIndir" data-id="'+esc(o.id)+'">İndir</button>';
+    if(o.tur==='gorsel')b+='<button class="sm" data-a="sdVideo" data-id="'+esc(o.id)+'">Videoya çevir</button>';
+    if(!o.bildirim)b+='<button class="sm" data-a="sdBildir" data-id="'+esc(o.id)+'">Bozuk</button>';}
+  if(!sdAcik(o.durum))b+='<button class="sm" data-a="sdSil" data-id="'+esc(o.id)+'">Sil</button>';
+  return '<div class="sd-job" style="animation-delay:'+Math.min(i*30,300)+'ms" data-job="'+esc(o.id)+'"><div class="sd-ph">'+ph+'</div><div class="sd-bd"><b>'+esc(ad)+'</b><span class="hint">'+esc(typeof ago==='function'?ago(o.at):String(o.at).slice(0,16).replace('T',' '))+(o.kredi?' · '+o.kredi+' kredi':'')+(o.bildirim?' · bildirildi':'')+'</span><div class="kv">'+b+'</div></div></div>';}
+function sdCiz(){var g=$('#sd_grid');if(g&&S.view==='studyo'&&S._sd.tab==='isler')g.innerHTML=(S._sd.isler||[]).map(sdJobHTML).join('');var b=$('#sd_bak');if(b)b.textContent=sdBakTxt();}
+async function sdDosya(id){var d=S._sd;if(d.url[id])return d.url[id];var r=await api('studioFile',S.pass,id);
+  var bin=atob(r.b64),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+  d.url[id]=URL.createObjectURL(new Blob([a],{type:r.mime||'image/jpeg'}));d.url[id+':ad']=r.ad;return d.url[id];}
+/* biten işlerin dosyalarını sırayla yükler; açık iş varsa 9 saniyede bir sorar (tek zamanlayıcı) */
+async function sdSonra(){var d=S._sd;if(S.view!=='studyo'||d._calisiyor)return;d._calisiyor=true;
+  try{if(d.tab==='isler'){var L=(d.isler||[]).filter(function(o){return o.durum==='bitti'&&o.var&&!o.demo&&!d.url[o.id];}).slice(0,6);
+      for(var i=0;i<L.length;i++){if(S.view!=='studyo')break;try{await sdDosya(L[i].id);sdCiz();}catch(e){break;}}}
+  }finally{d._calisiyor=false;}
+  clearTimeout(d._t);
+  if((d.isler||[]).some(function(o){return sdAcik(o.durum);}))d._t=setTimeout(async function(){if(S.view!=='studyo'||document.hidden){sdSonra();return;}
+    try{var r=await api('studioPoll',S.pass);d.isler=r.isler||[];if(r.bakiye!=null&&d.cfg)d.cfg.bakiye=r.bakiye;sdCiz();}catch(e){}sdSonra();},9000);}
+ACT.sdTab=function(x){S._sd.tab=x.dataset.t;if(x.dataset.t==='yonetim')S._sd.adm=null;render();};
+ACT.sdYenile=async function(){S._sd.cfg=null;S._sd.isler=null;S._sd.adm=null;render();};
+ACT.sdIndir=async function(x){x.disabled=true;try{var u=await sdDosya(x.dataset.id),a=document.createElement('a');a.href=u;a.download=S._sd.url[x.dataset.id+':ad']||'uretim';document.body.appendChild(a);a.click();a.remove();}catch(e){oops(sdErr(e));}x.disabled=false;};
+ACT.sdSil=async function(x){if(!await ask('Bu üretim silinsin mi?',{yes:'Sil',danger:true,hint:'Dosya çöp kutusuna gider. Harcanan kredi geri gelmez.'}))return;
+  x.disabled=true;try{await api('studioDelete',S.pass,x.dataset.id);S._sd.isler=(S._sd.isler||[]).filter(function(o){return o.id!==x.dataset.id;});toast('Silindi');sdCiz();}catch(e){x.disabled=false;oops(sdErr(e));}};
+ACT.sdBildir=async function(x){if(!await ask('Bu üretimde ürün bozuk mu çıktı?',{yes:'Bildir',hint:'Bildirimin yöneticiye gider; kredi iadesine yönetici karar verir.'}))return;
+  x.disabled=true;try{await api('studioReport',S.pass,x.dataset.id,'ürün bozuk');var o=(S._sd.isler||[]).find(function(y){return y.id===x.dataset.id;});if(o)o.bildirim='ürün bozuk';toast('Bildirildi');sdCiz();}catch(e){x.disabled=false;oops(sdErr(e));}};
+ACT.sdVideo=function(x){var c=S._sd.cfg;S._sd.vid=x.dataset.id;S._sd.har=c.hareketler[0][0];
+  modal('<h2>🎬 Videoya çevir</h2><p class="hint">Bu kareden 5 saniyelik video üretilir · '+(S.role==='admin'?'yönetici, kredi düşmez':(c.bedel.video+' kredi · kalan '+(c.bakiye||0)))+'. Video yalnız burada üretilmiş kareden yapılır.</p>'
+    +'<div class="sd-chips" style="margin:12px 0">'+c.hareketler.map(function(k,i){return '<button type="button" class="sd-chip '+(i===0?'on':'')+'" data-a="sdHar" data-k="'+esc(k[0])+'" aria-pressed="'+(i===0?'true':'false')+'">'+esc(k[1])+'</button>';}).join('')+'</div>'
+    +'<div class="err" id="sv_err" role="alert"></div><div class="kv" style="justify-content:flex-end;margin-top:10px"><button data-a="close">Vazgeç</button><button class="pri" data-a="sdVideoGo" '+(c.acik&&!c.dur?'':'disabled')+'>'+(c.acik?'Videoyu üret':'Henüz açık değil')+'</button></div>');};
+ACT.sdHar=function(x){S._sd.har=x.dataset.k;document.querySelectorAll('[data-a="sdHar"]').forEach(function(b){var on=b.dataset.k===S._sd.har;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});};
+ACT.sdVideoGo=async function(x){var d=S._sd,er=$('#sv_err');x.disabled=true;
+  try{var r=await api('studioSubmit',S.pass,{istekNo:sdNo(),tur:'video',kaynak:d.vid,hareket:d.har,hak:true,marka:true});if(r&&r.bakiye!=null)d.cfg.bakiye=r.bakiye;
+    if(r&&r.is&&r.is.durum==='basarisiz')throw new Error(r.is.hata||'Video başlatılamadı');
+    closeModal(true);toast('Video sıraya alındı');d.isler=null;d.tab='isler';render();}
+  catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};
+
+/* ---------- paket ve kredi ---------- */
+function sdPaketHTML(){var d=S._sd,c=d.cfg,ab=c.abone,pl=function(id){return (c.planlar||[]).find(function(p){return p.id===id;})||{ad:id};};
+  var h='<div class="card"><h3>Durumun</h3>'+(S.role==='admin'?'<p>Yönetici hesabı kredisiz üretir; harcama günlük dolar sınırıyla korunur (Yönetim sekmesi).</p>'
+    :'<p><span class="sd-pill">'+(c.bakiye||0)+' kredi</span> '+(ab?(' · Paket: <b>'+esc(pl(ab.plan).ad)+'</b> · bitiş '+esc(String(ab.bitis).slice(0,10).split('-').reverse().join('.'))):' · Aktif paket yok')+'</p>')
+    +'<p class="hint">1 görsel = '+c.bedel.gorsel+' kredi · 5 saniyelik video = '+c.bedel.video+' kredi. Başarısız üretim kredi harcamaz.</p></div>';
+  h+='<div class="sd-plan">'+(c.planlar||[]).map(function(p){return '<div class="card"><h3>'+esc(p.ad)+'</h3><div class="fy">'+Number(p.tl).toLocaleString('tr-TR')+' ₺<span class="hint" style="font-size:13px;font-weight:400"> / ay</span></div><p><b>'+p.kredi+' kredi</b></p><p class="hint">'+esc(p.not||'')+'</p>'
+    +(S.role==='student'?'<button class="pri" data-a="sdPaket" data-p="'+esc(p.id)+'">Bu paketi iste</button>':'')+'</div>';}).join('')+'</div>';
+  h+='<div class="card" style="margin-top:16px"><p class="hint">'+(c.odeme?'Çevrim içi ödeme hazırlanıyor.':'Çevrim içi kartla ödeme henüz açık değil. “Bu paketi iste” dediğinde isteğin yöneticine gider; ödeme alındığında paketin ve kredin hesabına tanımlanır.')
+    +' Fiyatlara KDV dahildir. Ayrıntılar: <a class="uy-link" href="kurumsal.html#mesafeli" target="_blank" rel="noopener">ön bilgilendirme ve mesafeli satış</a> · <a class="uy-link" href="kurumsal.html#iade" target="_blank" rel="noopener">iptal ve iade</a>.</p></div>';
+  return h;}
+ACT.sdPaket=async function(x){var p=(S._sd.cfg.planlar||[]).find(function(y){return y.id===x.dataset.p;});if(!p)return;
+  if(!await ask('“'+p.ad+'” paketi için istek gönderilsin mi?',{yes:'İsteği gönder',hint:p.kredi+' kredi · '+Number(p.tl).toLocaleString('tr-TR')+' ₺ / ay. Şimdi ödeme alınmaz; yöneticin ödeme için sana dönecek.'}))return;
+  x.disabled=true;try{await api('paketIste',S.pass,p.id);toast('İsteğin iletildi ✓');}catch(e){oops(sdErr(e));}x.disabled=false;};
+
+/* ---------- yönetim ---------- */
+function sdYonetimHTML(){var a=S._sd.adm;if(!a)return '<div class="card"><p>Yükleniyor…</p></div>';
+  var pl=function(id){return (a.planlar||[]).find(function(p){return p.id===id;})||{ad:id};};
+  var h='<div class="card"><h3>Durum</h3><div class="kvrow"><span>Üretim anahtarı (FAL_KEY)</span><b>'+(a.anahtar?'✅ girilmiş':'❌ girilmemiş')+'</b></div>'
+    +'<div class="kvrow"><span>Bugün harcanan / günlük sınır</span><b>'+a.bugunUsd+' $ / '+a.gunlukUsd+' $</b></div>'
+    +'<div class="kvrow"><span>Toplam harcama</span><b>'+a.toplamUsd+' $</b></div>'
+    +'<div class="kvrow"><span>Üretimler</span><b>'+a.sayi.toplam+' · hazır '+a.sayi.bitti+' · başarısız '+a.sayi.basarisiz+' · süren '+a.sayi.acik+'</b></div>'
+    +'<div class="kvrow"><span>Çevrim içi ödeme</span><b>'+(a.odeme?esc(a.odeme):'kapalı (paket isteği bildirim olarak gelir)')+'</b></div>'
+    +'<div class="kv" style="margin-top:10px;flex-wrap:wrap"><button data-a="sdDur" data-v="'+(a.dur?'0':'1')+'">'+(a.dur?'▶ Üretimi yeniden aç':'⏸ Üretimi durdur')+'</button>'
+    +'<label>Günlük sınır ($) <input id="sa_usd" type="number" min="0" max="500" step="1" value="'+a.gunlukUsd+'" style="width:90px"></label>'
+    +'<label>Kişi başı günlük kredi <input id="sa_kg" type="number" min="1" max="1000" step="1" value="'+a.kisiGunluk+'" style="width:90px"></label><button data-a="sdSinir">Sınırları kaydet</button></div></div>';
+  if((a.dikkat||[]).length)h+='<div class="card"><h3>⚠ Bakılacaklar</h3>'+a.dikkat.map(function(o){return '<div class="kvrow"><span><b>'+esc(o.ad||'')+'</b> · '+esc(o.tur)+' · '+esc(o.durum)+'<br><span class="hint">'+esc(o.bildirim||o.hata||'')+'</span></span><button class="sm" data-a="sdIade" data-id="'+esc(o.id)+'">Krediyi iade et</button></div>';}).join('')+'</div>';
+  h+='<div class="card"><h3>Kişiler</h3>'+((a.kisiler||[]).length?a.kisiler.map(function(k){return '<div class="kvrow" style="gap:10px"><span><b>'+esc(k.ad)+'</b><br><span class="hint">'+k.bakiye+' kredi · '+k.is+' üretim'+(k.abone?' · '+esc(pl(k.abone.plan).ad)+' (bitiş '+esc(String(k.abone.bitis).slice(0,10).split('-').reverse().join('.'))+')':' · paket yok')+'</span></span>'
+    +'<span class="kv" style="flex-wrap:nowrap"><button class="sm" data-a="sdKredi" data-k="'+esc(k.kim)+'" data-n="'+esc(k.ad)+'">Kredi ver</button><button class="sm" data-a="sdAbone" data-k="'+esc(k.kim)+'" data-n="'+esc(k.ad)+'">Paket aç</button></span></div>';}).join(''):'<p class="hint">Öğrenci yok</p>')+'</div>';
+  return h;}
+async function sdAdm(d){var x=S._sd;x.adm=await api('studioAdmin',S.pass,d||{});if(x.cfg){x.cfg.dur=x.adm.dur;}render();}
+ACT.sdDur=async function(x){x.disabled=true;try{await sdAdm({set:{dur:x.dataset.v==='1'}});toast(x.dataset.v==='1'?'Üretim durduruldu':'Üretim açıldı');}catch(e){x.disabled=false;oops(sdErr(e));}};
+ACT.sdSinir=async function(x){x.disabled=true;try{await sdAdm({set:{gunlukUsd:+($('#sa_usd')||{}).value,kisiGunluk:+($('#sa_kg')||{}).value}});toast('Sınırlar kaydedildi ✓');}catch(e){x.disabled=false;oops(sdErr(e));}};
+ACT.sdIade=async function(x){if(!await ask('Bu üretimin kredisi iade edilsin mi?',{yes:'İade et'}))return;x.disabled=true;try{await sdAdm({iade:x.dataset.id});toast('İade edildi ✓');}catch(e){x.disabled=false;oops(sdErr(e));}};
+ACT.sdKredi=function(x){S._sd.kk=x.dataset.k;
+  modal('<h2>🎟 Kredi ver</h2><p class="hint">'+esc(x.dataset.n)+' · Kredi düşmek için eksi sayı yaz; o zaman açıklama zorunlu.</p>'
+    +'<label style="display:block">Miktar *<input id="sk_m" type="number" min="-5000" max="5000" step="1" value="10" style="width:100%"></label>'
+    +'<label style="display:block;margin-top:10px">Açıklama<input id="sk_a" maxlength="200" placeholder="ör. deneme kredisi" style="width:100%"></label>'
+    +'<div class="err" id="sk_err" role="alert"></div><div class="kv" style="justify-content:flex-end;margin-top:10px"><button data-a="close">Vazgeç</button><button class="pri" data-a="sdKrediGo">Kaydet</button></div>');};
+ACT.sdKrediGo=async function(x){var m=Math.round(+($('#sk_m')||{}).value||0),a=String(($('#sk_a')||{}).value||'').trim(),er=$('#sk_err');
+  if(!m||Math.abs(m)>5000){if(er)er.textContent='Miktar 1–5000 arası olmalı';return;}if(m<0&&!a){if(er)er.textContent='Kredi düşerken açıklama yaz';return;}
+  x.disabled=true;try{await api('studioGrant',S.pass,S._sd.kk,m,a);closeModal(true);toast('Kaydedildi ✓');await sdAdm();}catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};
+ACT.sdAbone=function(x){var a=S._sd.adm||{};S._sd.kk=x.dataset.k;
+  modal('<h2>🎟 Paket aç</h2><p class="hint">'+esc(x.dataset.n)+' · Ödemeyi aldıktan sonra aç. Aktif paketi varsa süre onun bitişinden uzar.</p>'
+    +'<label style="display:block">Paket<select id="sp_p" style="width:100%">'+(a.planlar||[]).map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.ad)+' · '+p.kredi+' kredi · '+Number(p.tl).toLocaleString('tr-TR')+' ₺</option>';}).join('')+'<option value="">Paketi kaldır</option></select></label>'
+    +'<label style="display:block;margin-top:10px">Süre (ay)<input id="sp_ay" type="number" min="1" max="12" step="1" value="1" style="width:100%"></label>'
+    +'<label class="uy-chk" style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="sp_y" checked> <span>Paketin kredisini de yükle</span></label>'
+    +'<div class="err" id="sp_err" role="alert"></div><div class="kv" style="justify-content:flex-end;margin-top:10px"><button data-a="close">Vazgeç</button><button class="pri" data-a="sdAboneGo">Kaydet</button></div>');};
+ACT.sdAboneGo=async function(x){var er=$('#sp_err');x.disabled=true;
+  try{await api('aboneSet',S.pass,S._sd.kk,($('#sp_p')||{}).value,+($('#sp_ay')||{}).value||1,!!($('#sp_y')||{}).checked);closeModal(true);toast('Kaydedildi ✓');await sdAdm();}
+  catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};
+try{OH_NEWS.push([134,'🎨','Stüdyo','Ürün fotoğrafından ilan görseli ve kısa video üreten panel, kredi ve paket düzeniyle birlikte menüde.','studyo']);}catch(e){}
 </script>
 </body>
 </html>
