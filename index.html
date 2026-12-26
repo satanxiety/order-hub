@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-zLle8zWJk3x4b0139DvKymBwxoCMNY2FObE0EtTLwMQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-2Gz+eILsy/hvZpfZ91opsEzJVcqfDinfbvfFY3nUUNg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -24995,6 +24995,55 @@ ACT.sdAboneGo=async function(x){var er=$('#sp_err');x.disabled=true;
   try{await api('aboneSet',S.pass,S._sd.kk,($('#sp_p')||{}).value,+($('#sp_ay')||{}).value||1,!!($('#sp_y')||{}).checked);closeModal(true);toast('Kaydedildi ✓');await sdAdm();}
   catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};
 try{OH_NEWS.push([134,'🎨','Stüdyo','Ürün fotoğrafından ilan görseli ve kısa video üreten panel, kredi ve paket düzeniyle birlikte menüde.','studyo']);}catch(e){}
+
+/* ================= v135 (26.12.2026): 🧭 sade menü (Shopify → Siparişler) · 🪪 kimlik no isteğe bağlı · 🔒 şifreler görünmez ================= */
+/* Sunucu sürüm 67: profileNeed_.id her zaman false, myProfile boş kimlik no kabul eder, pwvSet_/pwvGet_ kapalı (şifre yalnız özet olarak saklanır).
+   Marka adı: OH_AD (v132 bloğunda tanımlı). Ad değişince o değer ve ek-uyelik / ek-studyo / kurumsal.html içindeki "Etsy Baronu" metinleri birlikte değişir. */
+
+/* ---------- menü: Shopify ayrı başlık değil, Siparişler'in (öğrencide Mağazam'ın) içinde; şerit zaten bütün sipariş ekranlarını gösteriyor ---------- */
+(function(){
+  function duzen(){try{['admin','student'].forEach(function(r){var N=NAVS[r];if(!N)return;
+      var i=N.findIndex(function(x){return x[0]==='shopify';});if(i>=0)N.splice(i,1);
+      if(r==='admin'){var o=N.findIndex(function(x){return x[0]==='orders';});if(o>1){var it=N.splice(o,1)[0];N.splice(1,0,it);}}      /* Siparişler ikinci sırada */
+      var g=N.findIndex(function(x){return x[0]==='oyun';}),s=N.findIndex(function(x){return x[0]==='settings';});
+      if(g>=0&&s>=0&&g<s-1){var oy=N.splice(g,1)[0];s=N.findIndex(function(x){return x[0]==='settings';});N.splice(s,0,oy);}});}catch(e){}}                /* Oyun en alta */
+  duzen();
+  var so=spaceOf;spaceOf=function(v){var r=so.apply(this,arguments);if(r==='shopify'){if(S.role==='admin')return 'orders';if(S.role==='student')return 'shop';}return r;};
+  var nb=navBadge;navBadge=function(id){var r=nb.apply(this,arguments);
+    try{if((id==='orders'&&S.role==='admin')||(id==='shop'&&S.role==='student')){var x=nb.call(this,'shopify');if(x&&x[0])r=[(r[0]||0)+x[0],r[1]||x[1]];}}catch(e){}return r;};
+  /* öğrenci "Ne nerede?" haritasına Ayarlar'dan ulaşsın */
+  var st=subTabs;subTabs=function(sp){var r=st.apply(this,arguments);
+    try{if(sp==='settings'&&S.role==='student'&&r&&r.length&&!r.some(function(x){return x[0]==='harita';}))r.push(['harita','Ne nerede?']);}catch(e){}return r;};
+  var so2=spaceOf;spaceOf=function(v){if(v==='harita'&&S.role==='student')return 'settings';return so2.apply(this,arguments);};
+  /* telefonda da açılış ana sayfa / Panom (alt çubukta Kokpit yok, "Daha fazla" seçili görünüyordu) */
+  var al=applyLoad;applyLoad=function(d){var first=!S._init,r=al.apply(this,arguments);
+    try{duzen();if(first&&window.innerWidth<720&&S.view==='kokpit'&&!sess.get('oh_view')&&!/v=/.test(location.hash))S.view=S.role==='student'?'sHome':'home';}catch(e){}return r;};
+})();
+
+/* ---------- kimlik no isteğe bağlı ---------- */
+profileModal=function(force){var m=me()||{};
+  modal('<h2>🪪 Hesap bilgilerin</h2><p class="hint">Telefon ya da e-postadan en az biri, şifreni unutursan hesabını kurtarmak için gerekli. Bu bilgileri yalnız sen ve mentörün görür; diğer öğrenciler göremez.</p>'
+    +'<div class="pt-form"><label class="f">Telefon (ülke koduyla)<input id="pf_phone" type="tel" placeholder="+905321234567" value="'+esc(m.contactPhone||'')+'" autocomplete="tel"></label>'
+    +'<label class="f">E-posta<input id="pf_email" type="email" placeholder="ad@ornek.com" value="'+esc(m.contactEmail||'')+'" autocomplete="email"></label></div>'
+    +'<details style="margin-top:12px"'+(m.idNo?' open':'')+'><summary style="cursor:pointer">Kimlik bilgisi (isteğe bağlı)</summary>'
+    +'<p class="hint">Kimlik numarası yazmak zorunlu değildir; boş bırakabilirsin.</p>'
+    +'<div class="pt-form" style="margin-top:6px"><label class="f">Kimlik türü<select id="pf_type" data-c="pftype"><option value="tc" '+(m.idType!=='foreign'?'selected':'')+'>T.C. kimlik no</option><option value="foreign" '+(m.idType==='foreign'?'selected':'')+'>Yabancı kimlik / pasaport</option></select></label>'
+    +'<label class="f">Kimlik numarası<input id="pf_id" inputmode="text" autocomplete="off" placeholder="'+(m.idNo?'kayıtlı (değiştirmek için yaz)':'boş bırakılabilir')+'"></label>'
+    +'<label class="f" id="pf_cw" style="'+(m.idType==='foreign'?'':'display:none')+'">Belgeyi veren ülke<input id="pf_country" value="'+esc(m.idCountry||'')+'" placeholder="örn. Almanya"></label></div>'
+    +'<label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" id="pf_ok" '+(m.idNo?'checked':'')+'> <span>Kimlik numarası yazdıysam, mentörüm tarafından saklanmasına onay veriyorum.</span></label></details>'
+    +'<div class="kv" style="justify-content:space-between;margin-top:14px"><span class="hint" id="pf_msg"></span><span>'+(force?'':'<button data-a="close">Vazgeç</button> ')+'<button class="pri" data-a="pfsave">Kaydet</button></span></div>');
+  if(force)S._mlock=true;};
+(function(){var s0=ACT.stuinfo;ACT.stuinfo=async function(){var r=await s0.apply(this,arguments);
+  try{document.querySelectorAll('.modal tr, #modal tr').forEach(function(tr){var td=tr.children;if(td.length<6)return;var var_=function(i){var t=(td[i].textContent||'').trim();return t&&t!=='—';};
+    var e=td[5].querySelector('.dc-tag');if(e&&(var_(2)||var_(3))){e.className='dc-tag g';e.textContent='tamam';}});}catch(e){}return r;};})();
+
+/* ---------- şifreler: sunucu artık okunabilir şifre döndürmüyor; ekrandaki anlatım buna uysun ---------- */
+(function(){var u0=VIEW.users;VIEW.users=async function(){var h=await u0.apply(this,arguments);
+  try{h=String(h).split('Herkesin kullanıcı adı ve şifresi. Kişiye sen iletirsin.').join('Herkesin kullanıcı adı ve giriş durumu. Şifreler saklanmaz ve görünmez; şifresini unutan kişiye “Düzenle” ile yeni bir şifre atarsın.')
+      .split('henüz bilinmiyor').join('gizli').replace(/<button data-a="pwShow">[^<]*<\/button>/,'');}catch(e){}return h;};})();
+/* eski yol tarifleri: Shopify artık Siparişler'in içinde */
+(function(){var t0=toast;toast=function(m){try{if(typeof m==='string')arguments[0]=m.split('sol menü › Shopify ›').join('Siparişler › Shopify ·');}catch(e){}return t0.apply(this,arguments);};})();
+try{OH_NEWS.push([135,'🧭','Sade menü','Shopify ekranları Siparişler’in içine alındı; Siparişler ikinci sırada, Oyun en altta. Kimlik numarası artık zorunlu değil, şifreler yönetici ekranında görünmüyor.','home']);}catch(e){}
 </script>
 </body>
 </html>

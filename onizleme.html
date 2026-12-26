@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-P8M5o81pukFI1kG/23xEKcxjWDJWZUGmh0UUjWYiOps='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-2Gz+eILsy/hvZpfZ91opsEzJVcqfDinfbvfFY3nUUNg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -25040,7 +25040,9 @@ profileModal=function(force){var m=me()||{};
 /* ---------- şifreler: sunucu artık okunabilir şifre döndürmüyor; ekrandaki anlatım buna uysun ---------- */
 (function(){var u0=VIEW.users;VIEW.users=async function(){var h=await u0.apply(this,arguments);
   try{h=String(h).split('Herkesin kullanıcı adı ve şifresi. Kişiye sen iletirsin.').join('Herkesin kullanıcı adı ve giriş durumu. Şifreler saklanmaz ve görünmez; şifresini unutan kişiye “Düzenle” ile yeni bir şifre atarsın.')
-      .split('henüz bilinmiyor').join('gizli');}catch(e){}return h;};})();
+      .split('henüz bilinmiyor').join('gizli').replace(/<button data-a="pwShow">[^<]*<\/button>/,'');}catch(e){}return h;};})();
+/* eski yol tarifleri: Shopify artık Siparişler'in içinde */
+(function(){var t0=toast;toast=function(m){try{if(typeof m==='string')arguments[0]=m.split('sol menü › Shopify ›').join('Siparişler › Shopify ·');}catch(e){}return t0.apply(this,arguments);};})();
 try{OH_NEWS.push([135,'🧭','Sade menü','Shopify ekranları Siparişler’in içine alındı; Siparişler ikinci sırada, Oyun en altta. Kimlik numarası artık zorunlu değil, şifreler yönetici ekranında görünmüyor.','home']);}catch(e){}
 </script>
 </body>
