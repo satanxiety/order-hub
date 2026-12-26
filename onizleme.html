@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-aQn32NfmZequbBYRHHnDy8HGuU8ZoNJi2z8OVTZvMCw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-3zlM2f/VBaOZ38w2XSDdl0xt+s2cKZTe372gjR0nSfM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -24661,6 +24661,144 @@ function ohAd(){try{document.querySelectorAll('#rail .brand b,#login .brand b').
   ohAd();setTimeout(ohAd,800);})();
 try{OH_NEWS.push([132,'👑','Yeni adımız: Etsy Baronu','Order Hub’ın görünen adı artık Etsy Baronu. Adres, giriş bilgilerin ve bütün kayıtların aynı.','']);}catch(e){}
 try{OH_NEWS.push([132,'✨','Daha akıcı ekranlar, siparişler tek şeritte','Sayfalar ve pencereler yumuşak geçişle açılır. Etsy siparişleri, Shopify ve Kargo radarı ekranlarının üstündeki şeritten tek tıkla birbirine geçersin.','']);}catch(e){}
+
+/* ================= v133 (26.12.2026): 🆕 Kayıt ol · ✅ başvuru onayı · 🗑 öğrenci silme · 🤝 ortak üye olmalı ================= */
+/* Sunucu: Uyelik.gs (dağıtım sürümü 65): registerApply (oturumsuz, robot kontrollü), registerList, registerDecide, studentDelete, memberCheck.
+   Başvuru onaylanana kadar hesap yoktur. Şifre başvuruda yalnız özet olarak saklanır; kişi onaydan sonra kendi şifresiyle girer.
+   Yasal metinler: kurumsal.html (aynı klasör) içindeki bölümler. */
+var UY_YASAL='kurumsal.html';
+(function(){var st=document.createElement('style');st.textContent=`
+.uy-link{display:flex;justify-content:center;gap:6px;align-items:center;margin-top:2px;font-size:14px}
+.uy-link button{border:0;background:transparent;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 4px;min-height:0}
+.uy-yasal{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:12px;opacity:.8;margin-top:2px}
+.uy-yasal a{color:inherit}
+.uy-chk{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13px;line-height:1.5}
+.uy-chk a{color:inherit;font-weight:600}
+.uy-tehlike{border:1px solid #d9a3a0;border-radius:14px;padding:14px;margin-top:16px}
+`;document.head.appendChild(st);})();
+function uyC(v,n){return String(v==null?'':v).replace(/[<>\r\n]/g,' ').replace(/\s+/g,' ').trim().slice(0,n||60);}
+function uyErr(e){var m=String((e&&e.message)||e);return /LOCKED/.test(m)?'Çok fazla deneme var. 15 dakika sonra tekrar dene.':/PROOF/.test(m)?'Robot kontrolü tamamlanamadı. Sayfayı yenileyip tekrar dene.':/Unknown function/i.test(m)?'Sunucu henüz güncel değil. Birkaç dakika sonra tekrar dene.':/Failed to fetch/i.test(m)?'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.':m;}
+
+/* ---------- giriş ekranı: Kayıt ol ---------- */
+function uyLogin(){var f=$('#lgf');if(!f||f.querySelector('.uy-link'))return;
+  var d=document.createElement('div');d.className='uy-link';d.innerHTML='<span>Hesabın yok mu?</span><button type="button" data-a="uyKayit">Kayıt ol</button>';
+  var y=document.createElement('div');y.className='uy-yasal';
+  y.innerHTML=[['hakkimizda','Hakkımızda'],['kvkk','KVKK aydınlatma metni'],['gizlilik','Gizlilik ve çerezler'],['uyelik','Üyelik sözleşmesi'],['mesafeli','Mesafeli satış'],['iade','İptal ve iade'],['iletisim','İletişim']].map(function(x){return '<a href="'+UY_YASAL+'#'+x[0]+'" target="_blank" rel="noopener">'+x[1]+'</a>';}).join('');
+  var m=f.querySelector('#msg');if(m&&m.nextSibling){f.insertBefore(d,m.nextSibling);}else f.appendChild(d);
+  f.appendChild(y);}
+(function(){var l0=loginView;loginView=function(){var r=l0.apply(this,arguments);try{uyLogin();}catch(e){}return r;};try{uyLogin();}catch(e){}})();
+ACT.uyKayit=function(){
+  modal('<h2>🆕 Kayıt ol</h2><p class="hint">Başvurun yöneticiye gider. Onaylanınca seçtiğin kullanıcı adı ve şifreyle giriş yaparsın; onaydan önce hesap açılmaz.</p>'
+    +'<div class="grid"><label class="full">Ad soyad *<input id="uk_n" maxlength="60" autocomplete="name"></label>'
+    +'<label>Kullanıcı adı *<input id="uk_u" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ör. aylin.studio"></label>'
+    +'<label>Etsy mağaza adın (varsa)<input id="uk_s" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Etsy’de göründüğü gibi"></label>'
+    +'<label>Şifre *<input id="uk_p" type="password" maxlength="64" autocomplete="new-password" placeholder="en az 8 karakter, harf ve rakam"></label>'
+    +'<label>Şifre (tekrar) *<input id="uk_p2" type="password" maxlength="64" autocomplete="new-password"></label>'
+    +'<label>Telefon (ülke koduyla)<input id="uk_t" type="tel" autocomplete="tel" placeholder="+905321234567"></label>'
+    +'<label>E-posta<input id="uk_e" type="email" autocomplete="email" placeholder="ad@ornek.com"></label></div>'
+    +'<p class="hint">Telefon ya da e-postadan en az biri gerekli. Başka bir yerde (e-posta, banka, Etsy) kullandığın şifreyi seçme: ilk girişinden sonra şifreni yönetici de görebilir.</p>'
+    +'<label class="uy-chk"><input type="checkbox" id="uk_ok"> <span><a href="'+UY_YASAL+'#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> okudum; <a href="'+UY_YASAL+'#uyelik" target="_blank" rel="noopener">üyelik sözleşmesini</a> kabul ediyorum.</span></label>'
+    +'<div class="err" id="uk_err" role="alert"></div>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:10px"><button data-a="close">Vazgeç</button><button class="pri" data-a="uyKayitGo">Başvuruyu gönder</button></div>');
+  var i=$('#uk_n');if(i)try{i.focus();}catch(e){}};
+ACT.uyKayitGo=async function(x){x=x||$('[data-a="uyKayitGo"]')||{};var er=$('#uk_err'),de=function(m){if(er)er.textContent=m;};de('');
+  if(typeof FAKE_HOST!=='undefined'&&FAKE_HOST){de('Bu sayfa resmi adres değil; kayıt yalnız resmi adresten yapılır.');return;}
+  var f={name:uyC(($('#uk_n')||{}).value,60),user:uyC(($('#uk_u')||{}).value,32),shop:uyC(($('#uk_s')||{}).value,40),phone:String(($('#uk_t')||{}).value||'').replace(/[^0-9+]/g,'').slice(0,16),email:uyC(($('#uk_e')||{}).value,80),pw:String(($('#uk_p')||{}).value||'')},p2=String(($('#uk_p2')||{}).value||'');
+  if(f.name.length<3||f.name.indexOf(' ')<0){de('Adını ve soyadını yaz');return;}
+  if(!/^[A-Za-z0-9._-]{3,32}$/.test(f.user)){de('Kullanıcı adı 3–32 karakter olmalı: İngilizce harf, rakam, nokta, alt çizgi ya da tire');return;}
+  if(f.shop&&!/^[A-Za-z0-9 ._&'-]{3,40}$/.test(f.shop)){de('Mağaza adı 3–40 karakter olmalı: İngilizce harf, rakam, boşluk');return;}
+  if(f.pw.length<8){de('Şifre en az 8 karakter olmalı');return;}
+  if(/^\d+$/.test(f.pw)){de('Şifre yalnız rakam olamaz; harf de ekle');return;}
+  if(f.pw!==p2){de('İki şifre aynı değil');return;}
+  if(f.phone&&!/^\+?[0-9]{10,15}$/.test(f.phone)){de('Telefonu ülke koduyla yaz, ör. +905321234567');return;}
+  if(f.email&&!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(f.email)){de('E-posta adresi geçerli değil');return;}
+  if(!f.phone&&!f.email){de('Telefon ya da e-postadan en az birini yaz');return;}
+  if(!($('#uk_ok')||{}).checked){de('Devam etmek için aydınlatma metnini okuyup üyelik sözleşmesini kabul etmen gerekiyor');return;}
+  x.disabled=true;var lbl=x.textContent;x.textContent='Kontrol ediliyor…';
+  try{f.pow=await powSolve(f.user);x.textContent='Gönderiliyor…';await api('registerApply',f);}
+  catch(e){x.disabled=false;x.textContent=lbl;de(uyErr(e));return;}
+  closeModal(true);
+  modal('<h2>✅ Başvurun alındı</h2><p>Kullanıcı adın: <b>'+esc(f.user)+'</b></p><p class="hint">Yönetici başvurunu onaylayınca bu kullanıcı adı ve seçtiğin şifreyle giriş yapabilirsin. Onay genellikle aynı gün içinde verilir; giremezsen yöneticine yaz.</p>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:10px"><button class="pri" data-a="close">Tamam</button></div>');
+  try{var u=$('#un');if(u)u.value=f.user;}catch(e){}};
+
+/* ---------- yönetici: bekleyen başvurular ---------- */
+S._uyL=null;
+async function uyLoad(force){if(S.role!=='admin')return [];
+  if(!S._uyL||force){try{var L=await api('registerList',S.pass);S._uyL=Array.isArray(L)?L:[];}catch(e){S._uyL=S._uyL||[];}}
+  return S._uyL;}
+function uyCardHTML(){var L=S._uyL||[];if(S.role!=='admin'||!L.length)return '';
+  return '<div class="card" style="margin-bottom:16px"><h3>🆕 Kayıt başvuruları ('+L.length+')</h3>'+L.map(function(r){
+    return '<div class="kvrow" style="align-items:flex-start;gap:10px"><span><b>'+esc(r.name)+'</b><br><span class="hint">kullanıcı adı '+esc(r.user)+(r.shop?' · mağaza '+esc(r.shop):'')+(r.phone?' · '+esc(r.phone):'')+(r.email?' · '+esc(r.email):'')+' · '+esc(typeof ago==='function'?ago(r.at):String(r.at).slice(0,10))+'</span></span>'
+      +'<span class="kv" style="flex-wrap:nowrap"><button class="sm pri" data-a="uyOnay" data-id="'+esc(r.id)+'">İncele ve onayla</button><button class="sm" data-a="uyRed" data-id="'+esc(r.id)+'">Reddet</button></span></div>';}).join('')+'</div>';}
+(function(){var h0=VIEW.home;VIEW.home=async function(){if(S.role==='admin'){try{await uyLoad();}catch(e){}}var h=await h0.apply(this,arguments);try{h=uyCardHTML()+h;}catch(e){}return h;};
+  var m0=VIEW.mentor;VIEW.mentor=async function(){if(S.role==='admin'){try{await uyLoad();}catch(e){}}var h=await m0.apply(this,arguments);try{if(S.role==='admin'&&!S.mSid)h=uyCardHTML()+h;}catch(e){}return h;};})();
+ACT.uyOnay=function(x){if(S.role!=='admin')return;var r=(S._uyL||[]).find(function(y){return y.id===x.dataset.id;});if(!r){oops('Başvuru bulunamadı; sayfayı yenile');return;}
+  S._uyR=r;
+  modal('<h2>🆕 Başvuruyu onayla</h2><p class="hint">Bilgileri kontrol et. Onaylayınca hesap açılır; kişi başvuruda seçtiği şifreyle girer ve ilk girişte iletişim-kimlik bilgilerini tamamlar.</p>'
+    +'<div class="grid"><label class="full">Ad soyad *<input id="uo_n" maxlength="60" value="'+esc(r.name)+'"></label>'
+    +'<label>Mağaza adı * (panelde bu adla görünür)<input id="uo_s" maxlength="40" autocomplete="off" spellcheck="false" value="'+esc(r.shop||'')+'" placeholder="Etsy mağazası yoksa geçici bir ad yaz"></label>'
+    +'<label>Kullanıcı adı *<input id="uo_u" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(r.user)+'"></label></div>'
+    +'<p class="hint">İletişim: '+esc([r.phone,r.email].filter(Boolean).join(' · ')||'—')+'</p>'
+    +'<div class="err" id="uo_err" role="alert"></div>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:8px"><button data-a="close">Vazgeç</button><button class="pri" data-a="uyOnayGo">Onayla, hesabı aç</button></div>');};
+ACT.uyOnayGo=async function(x){if(S.role!=='admin')return;var r=S._uyR,er=$('#uo_err'),de=function(m){if(er)er.textContent=m;};if(!r)return;de('');
+  var d={onay:true,name:uyC(($('#uo_n')||{}).value,60),store:uyC(($('#uo_s')||{}).value,40),user:uyC(($('#uo_u')||{}).value,32)};
+  if(d.name.length<3){de('Ad soyad gerekli');return;}
+  if(!/^[A-Za-z0-9 ._&'-]{3,40}$/.test(d.store)){de('Mağaza adı gerekli: 3–40 karakter, İngilizce harf, rakam, boşluk');return;}
+  if(!/^[A-Za-z0-9._-]{3,32}$/.test(d.user)){de('Kullanıcı adı 3–32 karakter olmalı: İngilizce harf, rakam, nokta, alt çizgi ya da tire');return;}
+  if(x.dataset.gecici==='1')d.newPass=genPass();
+  x.disabled=true;var res;
+  try{res=await api('registerDecide',S.pass,r.id,d);}
+  catch(e){x.disabled=false;var m=String((e&&e.message)||e);
+    if(/SIFRE_CAKISMA/.test(m)){de('Başvurudaki şifre bu sistemde kullanılamıyor. Geçici bir şifreyle onaylayabilirsin; kişi ilk girişte kendi şifresini seçer.');x.dataset.gecici='1';x.textContent='Geçici şifreyle onayla';}
+    else de(uyErr(e));return;}
+  S._uyL=(res&&res.list)||[];S._uyR=null;S.mentor=null;closeModal(true);
+  var info='Etsy Baronu hesabın onaylandı.\n'+HUB_URL+'\nKullanıcı adın: '+res.user+(d.newPass?'\nGeçici şifren: '+d.newPass+'\nİlk girişte kendi şifreni seçeceksin.':'\nBaşvuruda seçtiğin şifreyle giriş yap.');
+  modal('<h2>✅ Hesap açıldı</h2><p class="hint">Bu bilgiyi '+esc(d.name)+' kişisine ilet.</p><div class="sharebox" style="white-space:pre-wrap">'+esc(info)+'</div>'
+    +'<div class="kv" style="justify-content:flex-end;margin-top:8px"><button data-a="close">Kapat</button><button class="pri" data-copy="'+esc(info)+'">'+ic('copy','sm')+' Kopyala</button></div>',{onClose:function(){reload().catch(function(){});}});
+  try{await loadMentor(true);}catch(e){}};
+ACT.uyRed=async function(x){if(S.role!=='admin')return;var r=(S._uyL||[]).find(function(y){return y.id===x.dataset.id;});if(!r)return;
+  if(!await ask('“'+r.name+'” başvurusu reddedilsin mi?',{yes:'Reddet',danger:true,hint:'Başvuru silinir, hesap açılmaz. Kişi isterse yeniden başvurabilir.'}))return;
+  x.disabled=true;try{var res=await api('registerDecide',S.pass,r.id,{onay:false});S._uyL=(res&&res.list)||[];toast('Başvuru reddedildi');render();}catch(e){x.disabled=false;oops(uyErr(e));}};
+
+/* ---------- yönetici: öğrenciyi sil ---------- */
+(function(){var g0=genHTML;genHTML=function(s){var h=g0.apply(this,arguments);
+  try{if(S.role==='admin'&&s&&s.id)h+='<div class="uy-tehlike"><h3 style="margin-top:0">🗑 Öğrenciyi sil</h3><p class="hint">Kişi kaydı, kullanıcı adı, şifresi ve açık oturumları silinir. Mağazaları, siparişleri ve ilanları silinmez; senin mağazaların arasında kalır. Yalnız girişi kapatmak istiyorsan silmek yerine durumunu “Arşiv” yap.</p>'
+    +'<div class="kv"><button data-a="uySil" data-sid="'+esc(s.id)+'">Öğrenciyi sil…</button></div></div>';}catch(e){}
+  return h;};})();
+ACT.uySil=async function(x){if(S.role!=='admin')return;var sid=x.dataset.sid,pv;
+  x.disabled=true;try{pv=await api('studentDelete',S.pass,sid,'');}catch(e){x.disabled=false;oops(uyErr(e));return;}x.disabled=false;
+  var o=(pv&&pv.ozet)||{};
+  if(!await ask('“'+(o.name||'')+'” silinsin mi? Bu işlem geri alınmaz.',{yes:'Evet, sil',danger:true,hint:'Mağazaları ('+((o.stores||[]).join(', ')||'yok')+'), '+(o.siparis||0)+' siparişi ve '+(o.ilan||0)+' ilanı silinmez, senin mağazaların arasında kalır. Koçluk kayıtları (ödev, rapor, görüşme) kişiyle birlikte silinir; bir kopyası Drive’daki mentör klasörüne yazılır.'}))return;
+  x.disabled=true;
+  try{await api('studentDelete',S.pass,sid,'SIL');}catch(e){x.disabled=false;oops(uyErr(e));return;}
+  toast('Öğrenci silindi ✓');S.mentor=null;S.mSid=null;S._users=null;
+  try{await loadMentor(true);await reload();}catch(e){}goView('mentor');};
+
+/* ---------- ortaklık defteri: yeni ortak Etsy Baronu üyesi olmalı ---------- */
+/* İlk ortak (kendin) hariç, deftere eklenen her yeni ortak için o kişinin kullanıcı adı sorulur ve sunucuda açık bir hesap olduğu doğrulanır. */
+S._uyOk={};
+(function(){var a0=api;api=function(fn){
+  if(fn==='partnerSave'&&arguments[3]==='partners'){var p=arguments[4]||{},L=(p.partners||[]),yeni=L.filter(function(o){return o&&!o.id&&String(o.name||'').trim();});
+    var eksik=L.length>1?yeni.filter(function(o){return !S._uyOk[String(o.name).trim().toLowerCase()];}):[];
+    if(eksik.length){var ad=String(eksik[0].name).trim();setTimeout(function(){uyOrtakSor(ad);},50);
+      return Promise.reject(new Error('“'+ad+'” için önce Etsy Baronu kullanıcı adını doğrula'));}}
+  return a0.apply(this,arguments);};})();
+function uyOrtakSor(ad){S._uyAd=ad;
+  var html='<div class="dlg" role="alertdialog" aria-modal="true"><p>“'+esc(ad)+'” Etsy Baronu üyesi mi?</p><div class="hint">Bir mağazaya ortak olacak kişinin burada hesabı olmalı. Kullanıcı adını yaz; hesabı yoksa giriş ekranındaki “Kayıt ol” ile başvursun.</div>'
+    +'<input id="uq_u" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ortağın kullanıcı adı" style="width:100%;margin:10px 0 4px"><div class="err" id="uq_err" role="alert"></div>'
+    +'<div class="kv"><button data-a="uyOrtakKapat">Vazgeç</button><button class="pri" data-a="uyOrtakGo">Doğrula</button></div></div>';
+  var d=$('#dlg');if(!d)return;d.innerHTML=html;d.classList.add('on');var i=$('#uq_u');if(i)try{i.focus();}catch(e){}}
+ACT.uyOrtakKapat=function(){var d=$('#dlg');if(d){d.classList.remove('on');d.innerHTML='';}};
+ACT.uyOrtakGo=async function(x){var u=uyC(($('#uq_u')||{}).value,32),er=$('#uq_err');
+  if(!/^[A-Za-z0-9._-]{3,32}$/.test(u)){if(er)er.textContent='Kullanıcı adını yaz';return;}
+  x.disabled=true;var r;try{r=await api('memberCheck',S.pass,u);}catch(e){x.disabled=false;if(er)er.textContent=uyErr(e);return;}
+  x.disabled=false;
+  if(!r||!r.ok){if(er)er.textContent='Bu kullanıcı adında açık bir hesap yok';return;}
+  S._uyOk[String(S._uyAd||'').trim().toLowerCase()]=u;ACT.uyOrtakKapat();
+  toast('Doğrulandı: '+(r.name||u)+' ✓ Şimdi yeniden kaydet');};
+try{OH_NEWS.push([133,'🆕','Kayıt ol ekranı','Giriş ekranında “Kayıt ol”: yeni kişi başvurusunu kendi doldurur, yönetici ana sayfadaki karttan onaylar. Ortaklık defterine eklenen yeni ortağın da hesabı olmalı.','home']);}catch(e){}
 </script>
 </body>
 </html>
