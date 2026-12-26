@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-CBw4C7idBRm+1nZeRan9YZofS2gdVwlIKBIq8Oi8u0s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-2/pVmWUXQq/n7LmckPLZk1//IX+aY1C+NXs7MDpegEA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -25399,6 +25399,24 @@ try{OH_NEWS.push([141,'🏢','Satıcı bilgileri tek yerden','Stüdyo › Yönet
     return r;};
 })();
 try{OH_NEWS.push([142,'🔒','Kayıt formundaki şifre notu düzeltildi','Kayıt formu artık doğru bilgiyi veriyor: şifreler okunur hâlde saklanmaz, yönetici göremez; unutan kişiye yönetici yeni şifre atar.','home']);}catch(e){}
+
+/* ================= v143 (26.12.2026): 👆 Giriş ekranında dokunma hedefleri + onay penceresi metni ================= */
+/* Ölçüm (400 px): giriş ekranındaki yasal bağlantılar 18 px, "Kayıt ol" 29 px yüksekliğindeydi; WCAG 2.2 en az 24 px ister.
+   Yalnız CSS ve bir cümle; davranış değişmez. */
+(function(){
+  try{var st=document.createElement('style');
+    st.textContent='.uy-yasal{gap:0 6px}.uy-yasal a{display:inline-block;padding:7px 5px;min-height:32px;box-sizing:border-box}'
+      +'.uy-link button{padding:9px 8px;min-height:36px}';
+    document.head.appendChild(st);}catch(e){}
+  var o0=ACT.uyOnay;
+  if(typeof o0==='function')ACT.uyOnay=function(){var r=o0.apply(this,arguments);
+    try{var ps=document.querySelectorAll('#modal p.hint');
+      for(var i=0;i<ps.length;i++){if(ps[i].textContent.indexOf('iletişim-kimlik bilgilerini tamamlar')>=0){
+        ps[i].textContent='Bilgileri kontrol et. Onaylayınca hesap açılır; kişi başvuruda seçtiği şifreyle girer. Kimlik numarası zorunlu değildir.';}}
+    }catch(e){}
+    return r;};
+})();
+try{OH_NEWS.push([143,'👆','Giriş ekranı telefonda daha rahat','Giriş ekranındaki “Kayıt ol” ve yasal metin bağlantıları telefonda parmakla daha kolay basılacak büyüklükte.','home']);}catch(e){}
 </script>
 </body>
 </html>
