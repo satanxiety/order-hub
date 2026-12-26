@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Etsy Baronu · Kurumsal bilgiler ve yasal metinler</title>
 <meta name="description" content="Etsy Baronu (Novelle Order Hub): işletme bilgileri, KVKK aydınlatma metni, gizlilik ve çerezler, üyelik sözleşmesi, mesafeli satış sözleşmesi, iptal ve iade koşulları.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; script-src 'sha256-7Q7r4eUYl5U+1bnCKMS1vW1TicF8KW0l9CHT5CVW59M='; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <style>
 :root{--bg:#f4f4ef;--card:#fff;--ink:#15171a;--mut:#5b6068;--line:#dcdcd4;--acc:#1f6f43;--warn:#8a5a00;--warnbg:#fff4d6}
@@ -51,13 +51,14 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
   <p>Etsy Baronu, çevrim içi mağaza yürütenler için sipariş, tedarik, ürün, finans ve koçluk işlerini tek panelde toplayan bir yönetim aracıdır. Hizmet, Furkan Şenol Şahıs Şirketi tarafından “Novelle Order Hub” altyapısı üzerinde sunulur.</p>
   <p>“Etsy”, Etsy, Inc. şirketinin markasıdır. Bu hizmet Etsy, Inc. tarafından sunulmaz, onaylanmamış ve desteklenmemiştir; Etsy, Inc. ile bir ortaklığımız ya da bağlılığımız yoktur.</p>
   <table>
-    <tr><th>İşletme sahibi / unvan</th><td>Furkan Şenol Şahıs Şirketi <span class="eksik">vergi levhasındaki ad doğrulanacak</span></td></tr>
+    <tr><th>İşletme sahibi / unvan</th><td data-f="unvan">Furkan Şenol Şahıs Şirketi <span class="eksik">vergi levhasındaki ad doğrulanacak</span></td></tr>
     <tr><th>Marka / uygulama adı</th><td>Etsy Baronu (Novelle Order Hub)</td></tr>
-    <tr><th>Vergi dairesi ve numarası</th><td><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>Merkez adresi</th><td><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>Telefon</th><td><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>E-posta</th><td><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>KEP adresi</th><td><span class="eksik">Bilgi eklenecek</span></td></tr>
+    <tr><th>Vergi dairesi ve numarası</th><td data-f="vergi"><span class="eksik">Bilgi eklenecek</span></td></tr>
+    <tr><th>Merkez adresi</th><td data-f="adres"><span class="eksik">Bilgi eklenecek</span></td></tr>
+    <tr><th>Telefon</th><td data-f="telefon"><span class="eksik">Bilgi eklenecek</span></td></tr>
+    <tr><th>E-posta</th><td data-f="eposta"><span class="eksik">Bilgi eklenecek</span></td></tr>
+    <tr><th>KEP adresi</th><td data-f="kep"><span class="eksik">Bilgi eklenecek</span></td></tr>
+    <tr><th>MERSİS no</th><td data-f="mersis">Şahıs işletmesinde zorunlu değildir</td></tr>
     <tr><th>Bağlı olunan meslek odası</th><td><span class="eksik">Bilgi eklenecek</span></td></tr>
     <tr><th>Web adresi</th><td>https://satanxiety.github.io/order-hub/</td></tr>
   </table>
@@ -177,17 +178,20 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
 <section id="iletisim">
   <h2>İletişim</h2>
   <table>
-    <tr><th>İşletme sahibi / unvan</th><td>Furkan Şenol Şahıs Şirketi</td></tr>
-    <tr><th>Vergi dairesi ve numarası</th><td><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>Merkez adresi</th><td><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>E-posta</th><td><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>Telefon</th><td><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>KEP adresi</th><td><span class="eksik">Bilgi eklenecek</span></td></tr>
+    <tr><th>İşletme sahibi / unvan</th><td data-f="unvan">Furkan Şenol Şahıs Şirketi</td></tr>
+    <tr><th>Vergi dairesi ve numarası</th><td data-f="vergi"><span class="eksik">Bilgi eklenecek</span></td></tr>
+    <tr><th>Merkez adresi</th><td data-f="adres"><span class="eksik">Bilgi eklenecek</span></td></tr>
+    <tr><th>E-posta</th><td data-f="eposta"><span class="eksik">Bilgi eklenecek</span></td></tr>
+    <tr><th>Telefon</th><td data-f="telefon"><span class="eksik">Bilgi eklenecek</span></td></tr>
+    <tr><th>KEP adresi</th><td data-f="kep"><span class="eksik">Bilgi eklenecek</span></td></tr>
     <tr><th>KVKK başvuruları</th><td>Yukarıdaki posta adresine yazılı olarak, KEP adresine, güvenli elektronik imza ya da mobil imzayla, ya da sistemde kayıtlı e-posta adresinizden “KVKK başvurusu” konusuyla iletilir.</td></tr>
   </table>
 </section>
 
 </main>
 <footer>Son güncelleme: 26.12.2026 · “Etsy”, Etsy, Inc. şirketinin markasıdır; Etsy Baronu, Etsy, Inc. tarafından onaylanmamış ve desteklenmemiştir.</footer>
+<script>(function(){var U='https://script.google.com/macros/s/AKfycbxcL7aDesUjUH22yMh18IZK9eL8J--DX0ts114PmPOQPyJvnAdNMuqTNJzMOdBmxBeb9A/exec';
+try{fetch(U,{method:'POST',credentials:'omit',redirect:'follow',body:JSON.stringify({fn:'odemeFirmaAcik',args:[]})}).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok||!j.data)return;
+[].forEach.call(document.querySelectorAll('[data-f]'),function(td){var v=String(j.data[td.getAttribute('data-f')]||'').trim();if(v)td.textContent=v.slice(0,300);});}).catch(function(){});}catch(e){}})();</script>
 </body>
 </html>
