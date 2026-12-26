@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-TfdbtEu1brSwZm0/Ox4lf5z1KLdJa0ce3wqcIse1ynQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-STMl58W1gsSUD07MqskLTGPzq+q+sYD0lP+yxp1nsvs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -24635,7 +24635,7 @@ try{OH_NEWS.push([132,'👤','Ortaklık bitince hesap devri','Ortak kullanılan 
 `;document.head.appendChild(st);})();
 function oswTabs(){var r=S.role;if(r!=='admin'&&r!=='student')return [];
   var L=[[r==='student'?'all':(SPACE_FIRST.orders||'todo'),'📦 Etsy siparişleri']],seen={};
-  try{(subTabs('shopify')||[]).forEach(function(x){if(x&&x[0]&&validView(x[0]))L.push([x[0],x[1],x[2]]);});}catch(e){}
+  try{(subTabs('shopify')||[]).forEach(function(x){if(x&&x[0]&&validView(x[0]))L.push([x[0],x[0]==='skuEs'||/shopify/i.test(String(x[1]))?x[1]:'Shopify · '+x[1],x[2]]);});}catch(e){}
   try{if(VIEW.kargo&&validView('kargo'))L.push(['kargo','🚚 Kargo radarı']);}catch(e){}
   return L.filter(function(x){if(seen[x[0]])return false;seen[x[0]]=1;return true;});}
 function oswDraw(){var box=$('#app');if(!box||box.querySelector('.oh-osw'))return;var L=oswTabs();if(L.length<2)return;
@@ -24647,6 +24647,17 @@ function oswDraw(){var box=$('#app');if(!box||box.querySelector('.oh-osw'))retur
   try{oswDraw();}catch(e){}
   try{var box=$('#app'),k=S.role+'|'+S.view;if(box&&k!==last){last=k;box.classList.remove('oh-in');void box.offsetWidth;box.classList.add('oh-in');clearTimeout(S._ohIn);S._ohIn=setTimeout(function(){box.classList.remove('oh-in');},700);}}catch(e){}
   return out;};})();
+/* ---- görünen ad: Etsy Baronu (arka planda Novelle Order Hub; adres, depolama anahtarları ve sunucu adları değişmez) ---- */
+var OH_AD='Etsy Baronu',OH_FIRMA='Furkan Şenol Şahıs Şirketi';
+function ohAd(){try{document.querySelectorAll('#rail .brand b,#login .brand b').forEach(function(b){if(b.textContent!==OH_AD)b.textContent=OH_AD;});
+  var t0=$('#top .tm');if(t0)t0.setAttribute('aria-label',OH_AD);
+  if(document.title.indexOf('Order Hub')>=0)document.title=document.title.replace('Order Hub',OH_AD);
+  var f=$('#lgf');if(f&&!f.querySelector('.oh-firma')){var p=document.createElement('p');p.className='hint oh-firma';p.style.cssText='margin:4px 0 0;text-align:center';p.textContent=OH_AD+' · Novelle Order Hub · '+OH_FIRMA;f.appendChild(p);}}catch(e){}}
+(function(){var d0=drawShell;drawShell=function(){var r=d0.apply(this,arguments);ohAd();return r;};
+  var l0=loginView;loginView=function(){var r=l0.apply(this,arguments);ohAd();return r;};
+  var s0=setTitle;setTitle=function(){var r=s0.apply(this,arguments);ohAd();return r;};
+  ohAd();setTimeout(ohAd,800);})();
+try{OH_NEWS.push([132,'👑','Yeni adımız: Etsy Baronu','Order Hub’ın görünen adı artık Etsy Baronu. Adres, giriş bilgilerin ve bütün kayıtların aynı.','']);}catch(e){}
 try{OH_NEWS.push([132,'✨','Daha akıcı ekranlar, siparişler tek şeritte','Sayfalar ve pencereler yumuşak geçişle açılır. Etsy siparişleri, Shopify ve Kargo radarı ekranlarının üstündeki şeritten tek tıkla birbirine geçersin.','']);}catch(e){}
 </script>
 </body>
