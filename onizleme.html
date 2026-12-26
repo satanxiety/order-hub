@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-2Gz+eILsy/hvZpfZ91opsEzJVcqfDinfbvfFY3nUUNg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-ZRAUpRmW953p2nNgawlnEFKF6xhSbCqMQbctrTKNGFs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -25044,6 +25044,136 @@ profileModal=function(force){var m=me()||{};
 /* eski yol tarifleri: Shopify artık Siparişler'in içinde */
 (function(){var t0=toast;toast=function(m){try{if(typeof m==='string')arguments[0]=m.split('sol menü › Shopify ›').join('Siparişler › Shopify ·');}catch(e){}return t0.apply(this,arguments);};})();
 try{OH_NEWS.push([135,'🧭','Sade menü','Shopify ekranları Siparişler’in içine alındı; Siparişler ikinci sırada, Oyun en altta. Kimlik numarası artık zorunlu değil, şifreler yönetici ekranında görünmüyor.','home']);}catch(e){}
+
+/* ================= v136 (26.12.2026): ✍️ İlan metni (SEO + GEO) · 🔎 Mağaza analizi · KVKK yapılacaklar metni ================= */
+/* Sunucu: Zeka.gs: zekaConfig, zekaSeo, zekaAnaliz, zekaSil. Anahtar sunucuda (ANTHROPIC_KEY); yoksa sekmeler "yakında" der.
+   Stüdyo ekranına iki sekme ekler; kredi Stüdyo defteriyle ortaktır (ilan metni 1, analiz 3 kredi; yönetici kredisiz). */
+(function(){
+  var st=document.createElement('style');st.textContent=
+   '.zk-out{display:grid;gap:14px}.zk-box{border:1px solid var(--line,#e5e5e5);border-radius:14px;padding:14px;background:var(--card,#fff)}'
+  +'.zk-box h4{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}.zk-box pre{white-space:pre-wrap;word-break:break-word;margin:0;font:inherit;line-height:1.5}'
+  +'.zk-tags{display:flex;flex-wrap:wrap;gap:6px}.zk-tags span{border:1px solid var(--line,#e5e5e5);border-radius:999px;padding:3px 10px;font-size:12.5px}'
+  +'.zk-say{font-size:12px;opacity:.65;font-weight:400}.zk-list{margin:0;padding-left:18px;display:grid;gap:6px}.zk-gec{display:grid;gap:6px}.zk-gec button{text-align:left;justify-content:flex-start}'
+  +'.zk-form textarea{min-height:120px}.zk-bekle{display:flex;align-items:center;gap:10px;padding:14px 0}';
+  document.head.appendChild(st);
+})();
+S._zk=S._zk||{tab:'',cfg:null,busy:false,son:null,f:{urun:'',bilgi:'',hedef:'',baslik:'',etiket:''},a:{magaza:'',not:''},mag:null,istek:''};
+function zkNo(){return 'z'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
+function zkBak(){var c=S._zk.cfg;if(!c||S.role==='admin')return;try{if(S._sd&&S._sd.cfg)S._sd.cfg.bakiye=c.bakiye;var b=$('#sd_bak');if(b)b.textContent=sdBakTxt();}catch(e){}}
+async function zkLoad(force){var z=S._zk;if(!z.cfg||force){z.cfg=await api('zekaConfig',S.pass);zkBak();}
+  if(S.role==='admin'&&z.tab==='analiz'&&!z.mag){var L=S.cat;if(!L||!L.length){try{L=await api('getCatalog',S.pass,'*');}catch(e){L=[];}}
+    var g={};(L||[]).forEach(function(r){if(r&&r.store)g[r.store]=(g[r.store]||0)+1;});z.mag=Object.keys(g).sort().map(function(k){return [k,g[k]];});if(!z.a.magaza&&z.mag.length)z.a.magaza=z.mag[0][0];}
+  return z;}
+
+(function(){var v0=VIEW.studyo;VIEW.studyo=async function(){var h=await v0.apply(this,arguments);
+  try{if(!sdOk()||h.indexOf('class="sd-tabs"')<0)return h;var z=S._zk;
+    var ek=[['yazar','✍️ İlan metni'],['analiz','🔎 Mağaza analizi']].map(function(t){return '<button class="'+(z.tab===t[0]?'on':'')+'" data-a="zkTab" data-t="'+t[0]+'"'+(z.tab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>';}).join('');
+    h=h.replace('<span style="flex:1"></span><span class="sd-pill"',ek+'<span style="flex:1"></span><span class="sd-pill"');
+    if(!z.tab)return h;
+    var i=h.indexOf('</nav>',h.indexOf('class="sd-tabs"'));if(i<0)return h;
+    var ust=h.slice(0,i+6).replace(/(<button class=")on(" data-a="sdTab"[^>]*?) aria-current="page"/,'$1$2'),govde='';
+    try{await zkLoad();govde=z.tab==='yazar'?zkYazarHTML():zkAnalizHTML();}
+    catch(e){govde='<div class="card"><p>Bölüm yüklenemedi: '+esc(sdErr(e))+'</p><div class="kv"><button data-a="zkYenile">Tekrar dene</button></div></div>';}
+    return ust+govde;
+  }catch(e){return h;}};})();
+(function(){var t0=ACT.sdTab;ACT.sdTab=function(x){S._zk.tab='';return t0.apply(this,arguments);};})();
+ACT.zkTab=function(x){S._zk.tab=x.dataset.t;S._zk.son=null;render();};
+ACT.zkYenile=function(){S._zk.cfg=null;render();};
+
+function zkUyari(){var c=S._zk.cfg;if(c.dur)return '<div class="sd-uyari">⏸ Üretim şu an durduruldu.</div>';
+  if(!c.acik)return '<div class="sd-uyari">'+(S.role==='admin'?'🔑 Bu bölüm için sunucuya anahtar girilmedi (Apps Script → Proje ayarları → Betik özellikleri → <b>ANTHROPIC_KEY</b>). Anahtar girilince ek bir işlem gerekmez.':'🚧 Bu bölüm yakında açılıyor.')+'</div>';return '';}
+function zkBedel(t){var c=S._zk.cfg;return S.role==='admin'?'':' · '+c.bedel[t]+' kredi';}
+function zkKopya(id,ad){return '<button class="sm" data-a="zkKopya" data-k="'+id+'" aria-label="'+esc(ad)+' kopyala">Kopyala</button>';}
+function zkGecmis(tur){var L=(S._zk.cfg.gecmis||[]).filter(function(o){return o.tur===tur&&o.sonuc;});if(!L.length)return '';
+  return '<div class="card"><h3>Öncekiler</h3><div class="zk-gec">'+L.slice(0,8).map(function(o){return '<div class="kv" style="justify-content:space-between"><button class="sm" data-a="zkAc" data-id="'+esc(o.id)+'">'+esc(String(o.at).slice(0,10))+' · '+esc(o.girdi)+'</button><button class="sm" data-a="zkSil" data-id="'+esc(o.id)+'" aria-label="Kaydı sil">Sil</button></div>';}).join('')+'</div></div>';}
+
+/* ---------- ilan metni ---------- */
+function zkYazarHTML(){var z=S._zk,f=z.f,c=z.cfg,kapali=c.dur||!c.acik;
+  var h=zkUyari()+'<div class="card zk-form"><h3>İlan metni yazdır</h3><p class="hint">Ürünü kendi cümlelerinle anlat; başlık, 13 etiket, açıklama ve alıcı soruları İngilizce hazırlanır. Yalnız senin yazdığın bilgiler kullanılır: yazmadığın malzeme, ölçü ya da belge uydurulmaz, eksik kalan sana sorulur.</p>'
+   +'<label class="f">Ürün nedir?<input id="zk_urun" maxlength="200" placeholder="örn. keten yazlık elbise, çocuk yağmurluğu" value="'+esc(f.urun)+'"></label>'
+   +'<label class="f">Ürün bilgileri (malzeme, ölçü/beden, renkler, kimin için, bakım, pakette ne var)<textarea id="zk_bilgi" maxlength="4000" placeholder="Türkçe yazabilirsin.">'+esc(f.bilgi)+'</textarea></label>'
+   +'<details'+(f.hedef||f.baslik||f.etiket?' open':'')+'><summary>İsteğe bağlı: hedef alıcı, şu anki başlık ve etiketler</summary>'
+   +'<label class="f">Hedef alıcı / kullanım<input id="zk_hedef" maxlength="300" placeholder="örn. yaz tatili, hediye, yeni anneler" value="'+esc(f.hedef)+'"></label>'
+   +'<label class="f">Şu anki başlık<input id="zk_baslik" maxlength="300" value="'+esc(f.baslik)+'"></label>'
+   +'<label class="f">Şu anki etiketler (virgülle)<input id="zk_etiket" maxlength="600" value="'+esc(f.etiket)+'"></label></details>'
+   +'<div class="kv" style="margin-top:12px"><button class="pri" data-a="zkYaz"'+(kapali||z.busy?' disabled':'')+'>'+(z.busy?'Yazılıyor…':'Metni yazdır'+zkBedel('seo'))+'</button>'
+   +(z.busy?'<span class="hint">Bir dakikaya kadar sürebilir; sayfayı kapatma.</span>':'')+'</div></div>';
+  if(z.son&&z.son.tur==='seo')h+=zkSeoHTML(z.son.sonuc);
+  return h+zkGecmis('seo');}
+function zkSeoHTML(s){var et=s.etiketler||[],sc=s.soru_cevap||[];
+  var uy=(s.uyarilar||[]).length?'<div class="sd-uyari">⚠️ '+s.uyarilar.map(esc).join('<br>')+'</div>':'';
+  var ek=(s.eksikler||[]).length?'<div class="zk-box"><h4>Eksik kalan bilgiler <span class="zk-say">bunları ekleyip yeniden yazdırırsan metin güçlenir</span></h4><ul class="zk-list">'+s.eksikler.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'';
+  return '<div class="zk-out" id="zk_out">'+uy
+   +'<div class="zk-box"><h4>Başlık <span class="zk-say">'+(s.baslik||'').length+' / 140</span>'+zkKopya('baslik','Başlığı')+'</h4><pre>'+esc(s.baslik)+'</pre></div>'
+   +'<div class="zk-box"><h4>Etiketler <span class="zk-say">'+et.length+' / 13</span>'+zkKopya('etiket','Etiketleri')+'</h4><div class="zk-tags">'+et.map(function(t){return '<span>'+esc(t)+'</span>';}).join('')+'</div></div>'
+   +'<div class="zk-box"><h4>Açıklama'+zkKopya('aciklama','Açıklamayı')+'</h4><pre>'+esc(s.aciklama)+'</pre></div>'
+   +(sc.length?'<div class="zk-box"><h4>Alıcı soruları <span class="zk-say">açıklamanın sonuna ekleyebilirsin</span>'+zkKopya('soru','Soruları')+'</h4><ul class="zk-list">'+sc.map(function(q){return '<li><b>'+esc(q.soru)+'</b><br>'+esc(q.cevap)+'</li>';}).join('')+'</ul></div>':'')
+   +((s.ozellikler||[]).length?'<div class="zk-box"><h4>İlan özellikleri için öneri</h4><ul class="zk-list">'+s.ozellikler.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'')
+   +ek+(s.notlar?'<div class="zk-box"><h4>Not</h4><pre>'+esc(s.notlar)+'</pre></div>':'')
+   +'<p class="hint">Metin yapay zekâ ile hazırlandı. İlana koymadan önce oku; ürünle ilgili her bilginin doğru olduğundan sen sorumlusun.</p></div>';}
+function zkOku(){var f=S._zk.f;['urun','bilgi','hedef','baslik','etiket'].forEach(function(k){var e=$('#zk_'+k);if(e)f[k]=e.value;});return f;}
+ACT.zkYaz=async function(){var z=S._zk,f=zkOku();if(z.busy)return;
+  if(f.urun.trim().length<3){toast('Ürünün ne olduğunu yaz','err');var e=$('#zk_urun');if(e)e.focus();return;}
+  if(f.bilgi.trim().length<20){toast('Ürün bilgisini biraz daha ayrıntılı yaz','err');var b=$('#zk_bilgi');if(b)b.focus();return;}
+  z.busy=true;z.istek=z.istek||zkNo();render();
+  try{var r=await api('zekaSeo',S.pass,{urun:f.urun,bilgi:f.bilgi,hedef:f.hedef,baslik:f.baslik,etiket:f.etiket,istekNo:z.istek});
+    z.son=r;z.istek='';if(r.bakiye!=null)z.cfg.bakiye=r.bakiye;z.cfg.gecmis=[r].concat(z.cfg.gecmis||[]);zkBak();toast('Metin hazır');}
+  catch(e){var m=sdErr(e);if(!/Bağlantı kurulamadı/.test(m))z.istek='';oops(m);}     /* bağlantı koptuysa aynı istek numarasıyla yeniden denenir: iki kez kredi düşmez */
+  z.busy=false;render();setTimeout(function(){var o=$('#zk_out');if(o&&z.son)o.scrollIntoView({behavior:'smooth',block:'start'});},80);};
+ACT.zkKopya=async function(x){var s=(S._zk.son||{}).sonuc||{},k=x.dataset.k,t='';
+  if(k==='baslik')t=s.baslik;else if(k==='etiket')t=(s.etiketler||[]).join(', ');else if(k==='aciklama')t=s.aciklama;
+  else if(k==='soru')t=(s.soru_cevap||[]).map(function(q){return 'Q: '+q.soru+'\nA: '+q.cevap;}).join('\n\n');
+  else if(k==='analiz')t=zkAnalizMetin(s);
+  try{await navigator.clipboard.writeText(t||'');toast('Kopyalandı');}catch(e){oops('Kopyalanamadı; metni seçip elle kopyala');}};
+ACT.zkAc=function(x){var o=(S._zk.cfg.gecmis||[]).find(function(y){return y.id===x.dataset.id;});if(!o)return;S._zk.son=o;render();
+  setTimeout(function(){var e=$('#zk_out');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},80);};
+ACT.zkSil=async function(x){var id=x.dataset.id;if(!(await ask('Bu kayıt silinsin mi?',{yes:'Sil',danger:true,hint:'Harcanan kredi geri gelmez.'})))return;
+  try{await api('zekaSil',S.pass,id);var z=S._zk;z.cfg.gecmis=(z.cfg.gecmis||[]).filter(function(o){return o.id!==id;});if(z.son&&z.son.id===id)z.son=null;render();}catch(e){oops(sdErr(e));}};
+
+/* ---------- mağaza analizi ---------- */
+function zkAnalizHTML(){var z=S._zk,c=z.cfg,kapali=c.dur||!c.acik;
+  var sec=S.role==='admin'?'<label class="f">Mağaza<select id="zk_mag">'+((z.mag||[]).map(function(m){return '<option value="'+esc(m[0])+'"'+(z.a.magaza===m[0]?' selected':'')+'>'+esc(m[0])+' ('+m[1]+' ilan)</option>';}).join('')||'<option value="">Mağaza bulunamadı</option>')+'</select></label>':'';
+  var h=zkUyari()+'<div class="card zk-form"><h3>Mağaza analizi</h3><p class="hint">Ürünler ekranındaki ilan kayıtların (başlık, fiyat, durum, fotoğraf ve etiket sayısı) incelenir; bu hafta yapılacak işler sırayla çıkar. Satış, trafik ve alıcı bilgisi kullanılmaz ve gönderilmez.</p>'
+   +sec+'<label class="f">Özellikle bakılmasını istediğin bir şey var mı? (isteğe bağlı)<input id="zk_not" maxlength="600" placeholder="örn. fiyatlarım dağınık mı, başlıklarım birbirine çok mu benziyor" value="'+esc(z.a.not)+'"></label>'
+   +'<div class="kv" style="margin-top:12px"><button class="pri" data-a="zkAnaliz"'+(kapali||z.busy?' disabled':'')+'>'+(z.busy?'İnceleniyor…':'Analizi başlat'+zkBedel('analiz'))+'</button>'
+   +(z.busy?'<span class="hint">Bir iki dakika sürebilir; sayfayı kapatma.</span>':'')+'</div></div>';
+  if(z.son&&z.son.tur==='analiz')h+=zkAnalizSonHTML(z.son.sonuc);
+  return h+zkGecmis('analiz');}
+function zkAnalizMetin(s){return [s.ozet,'','Güçlü yanlar:'].concat((s.guclu||[]).map(function(x){return '- '+x;}),['','Sorunlar:'],(s.sorunlar||[]).map(function(x){return '- '+x.baslik+': '+x.aciklama;}),['','Bu hafta:'],(s.yapilacaklar||[]).map(function(x,i){return (i+1)+'. '+x.is+' ('+x.neden+')';})).join('\n');}
+function zkAnalizSonHTML(s){
+  return '<div class="zk-out" id="zk_out"><div class="zk-box"><h4>Özet <span class="zk-say">'+(s.ilan||0)+' ilan</span>'+zkKopya('analiz','Analizi')+'</h4><pre>'+esc(s.ozet)+'</pre></div>'
+   +((s.yapilacaklar||[]).length?'<div class="zk-box"><h4>Bu hafta yapılacaklar <span class="zk-say">en etkilisi üstte</span></h4><ol class="zk-list">'+s.yapilacaklar.map(function(x){return '<li><b>'+esc(x.is)+'</b><br><span class="hint">'+esc(x.neden)+'</span></li>';}).join('')+'</ol></div>':'')
+   +((s.sorunlar||[]).length?'<div class="zk-box"><h4>Bulunan sorunlar</h4><ul class="zk-list">'+s.sorunlar.map(function(x){return '<li><b>'+esc(x.baslik)+'</b><br>'+esc(x.aciklama)+((x.ilanlar||[]).length?'<br><span class="hint">İlan no: '+x.ilanlar.map(esc).join(', ')+'</span>':'')+'</li>';}).join('')+'</ul></div>':'')
+   +((s.guclu||[]).length?'<div class="zk-box"><h4>Güçlü yanlar</h4><ul class="zk-list">'+s.guclu.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'')
+   +(s.veri_notu?'<div class="zk-box"><h4>Veri notu</h4><pre>'+esc(s.veri_notu)+'</pre></div>':'')
+   +'<p class="hint">Analiz yapay zekâ ile hazırlandı ve yalnız ilan kayıtlarına dayanır; satış ve trafik verisi görmedi. Karar vermeden önce kendi gözünle kontrol et.</p></div>';}
+ACT.zkAnaliz=async function(){var z=S._zk;if(z.busy)return;var m=$('#zk_mag'),n=$('#zk_not');if(m)z.a.magaza=m.value;if(n)z.a.not=n.value;
+  if(S.role==='admin'&&!z.a.magaza){toast('Mağaza seç','err');return;}
+  z.busy=true;z.istek=z.istek||zkNo();render();
+  try{var r=await api('zekaAnaliz',S.pass,{magaza:z.a.magaza,not:z.a.not,istekNo:z.istek});
+    z.son=r;z.istek='';if(r.bakiye!=null)z.cfg.bakiye=r.bakiye;z.cfg.gecmis=[r].concat(z.cfg.gecmis||[]);zkBak();toast('Analiz hazır');}
+  catch(e){var t=sdErr(e);if(!/Bağlantı kurulamadı/.test(t))z.istek='';oops(t);}
+  z.busy=false;render();setTimeout(function(){var o=$('#zk_out');if(o&&z.son)o.scrollIntoView({behavior:'smooth',block:'start'});},80);};
+
+/* ---------- KVKK yapılacaklar listesi: v135 / sunucu 67 sonrası doğru metin ---------- */
+try{(KV_TD||[]).forEach(function(x){
+  if(x.k==='kim'){x.t='Kimlik numarası: eski kayıtları gözden geçir';x.h='26.12.2026’dan beri kimlik numarası zorunlu değil; isteyen boş bırakır. Daha önce girilmiş numaralar hâlâ kayıtlı duruyor: gerçekten gerekenler (fatura, sözleşme) dışındakileri silmeyi ve kalanlar için açık rızayı belgelemeyi düşün.';}
+  if(x.k==='sif'){x.t='Eski şifre defterini sil';x.h='26.12.2026’dan beri şifreler ekranda görünmüyor ve yeni şifre okunur biçimde yazılmıyor (yalnız geri çevrilemeyen özeti saklanır). Daha önce yazılmış okunur kayıtlar (PWV_) silinene kadar sunucuda duruyor: silinmesi md. 12 veri güvenliği açısından önerilir.';}
+});}catch(e){}
+try{OH_NEWS.push([136,'✍️','İlan metni ve mağaza analizi','Stüdyo’da iki yeni sekme: ürün bilgisinden İngilizce başlık, 13 etiket, açıklama ve alıcı soruları; ilan kayıtlarından haftalık yapılacaklar listesi.','studyo']);}catch(e){}
+
+
+/* ================= v136 (26.12.2026): düzeltme: öğrenci Shopify takibine Mağazam › Siparişler grubundan ulaşır ================= */
+/* v135 sol menüden "Shopify"ı kaldırdı; öğrencide Mağazam çubuğunda karşılığı yoktu (ekrana yol kalmamıştı, grup çubuğu "Ürünler"i seçili gösteriyordu). */
+(function(){
+  var st=subTabs;subTabs=function(sp){var r=st.apply(this,arguments);
+    try{if(sp==='shop'&&S.role==='student'&&r&&r.length&&STU_VIEWS.includes('shpTakip')&&!r.some(function(x){return x[0]==='shpTakip';})){
+      var b=0;try{b=(navBadge('shopify')||[])[0]||0;}catch(e){}
+      var i=r.findIndex(function(x){return x[0]==='sDs';});r.splice(i>=0?i+1:r.length,0,['shpTakip','Shopify takibi',b]);}}catch(e){}return r;};
+  var sg=sgGroups;sgGroups=function(){var G=sg.apply(this,arguments);
+    try{var s=G.find(function(g){return g[0]==='siparis';});if(s&&s[3].indexOf('shpTakip')<0)s[3].push('shpTakip');}catch(e){}return G;};
+  try{OH_NEWS.forEach(function(n){if(n[0]===135&&typeof n[3]==='string')n[3]=n[3].replace('Oyun en altta','Oyun Ayarlar’ın hemen üstünde');});}catch(e){}
+})();
 </script>
 </body>
 </html>
