@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-gYQ9Wl3kWOFVMTkfN5jGK9pQ0CLXA+DeiENFGNmq6Os='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-ms/AhnpWXIyF71AVnGQ4PB7EtAF+xyqzF6fQ2r7BhDo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');}catch(e){}</script>
@@ -25670,6 +25670,337 @@ if(VIEW.settings){var __ebSet=VIEW.settings;VIEW.settings=async function(){var h
 (function(){var r0=render,last='';render=async function(){var out=await r0.apply(this,arguments);
   try{var k=S.role+'|'+S.view;if(k!==last){last=k;if(ebOn()&&!ebRM())ebSayAll();}}catch(e){}return out;};})();
 try{OH_NEWS.push([148,'✨','Yeni görünüm','Daha ferah bir zemin, yeni yazı tipi ve açık renkli menü geldi. Rakamlar büyüdü, renk yalnız durum bildiriyor. Eski görünüme Ayarlar › Görünüm › Tasarım’dan dönebilirsin.','settings']);}catch(e){}
+/* ================= v149 (28.12.2026): 📊 Tek bakışta pano + mağaza karşılaştırma ================= */
+/* İstek (28.12.2026): "ilk bakışta her şey görülsün ve ölçülsün, tıkladıkça ayrıntıya inilsin";
+   öğrenci de yönetici gibi bütün mağazalarının gelir-giderini, hangisinin ne getirdiğini,
+   mağaza başına ödenen kargo ve tedarik ücretini görsün.
+
+   1) Ana sayfanın en üstüne lacivert pano: bu ay net kâr (tek büyük rakam), bugünkü satış,
+      bekleyen sipariş, sıradaki Etsy ödemesi ve 30 günlük satış sütunları. Her kutu ayrıntısına iner.
+   2) Yeni sayfa "Mağaza karşılaştırma": dönem seçimi, mağaza başına satış, Etsy kesintisi, reklam,
+      ürün maliyeti, kargo ve tedarik, net kâr, kâr oranı, sipariş, sepet ortalaması, değişim.
+
+   Hesap var olan fonksiyonlardan gelir (fxLoad, fxCalc, fxDaily, ogLoad, ogGroup); kopya yok.
+   Grafik kuralları: tek eksen, ince sütun, veri ucu 4 px yuvarlak, yığın parçaları arasında 2 px boşluk,
+   iki ve üstü seri için gösterge, yazı hiçbir zaman seri renginde değil, her işarette ipucu, tablo görünümü var. */
+(function(){var st=document.createElement('style');st.id='kkcss';st.textContent=`
+:root{--kk-1:#257de0;--kk-2:#f47230;--kk-3:#00b894;--kk-4:#f2a600;--kk-5:#ee7fac;--kk-6:#6a4ce2;--kk-0:#b3bec5;--kk-fill:var(--kk-1);--kk-grid:var(--line,#dde3e6);--kk-tick:var(--mute,#58656f)}
+:root[data-theme="dark"]{--kk-1:#338ced;--kk-2:#e76624;--kk-3:#00a888;--kk-4:#d28e05;--kk-5:#e24d8b;--kk-6:#9887ef;--kk-0:#5d6d7a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--kk-1:#338ced;--kk-2:#e76624;--kk-3:#00a888;--kk-4:#d28e05;--kk-5:#e24d8b;--kk-6:#9887ef;--kk-0:#5d6d7a}}
+
+/* ---- pano ---- */
+.kp{--kk-fill:var(--acc,#c6f24e);--kk-grid:var(--pano-line,#24384a);--kk-tick:var(--pano-mute,#a3b3bd);
+  background:var(--pano,#0f1e2a);color:var(--pano-ink,#f2f6f7);border:1px solid var(--pano-line,#24384a);border-radius:var(--r-xl,22px);
+  padding:22px 24px;margin:0 0 16px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px 30px;align-items:stretch}
+.kp .kp-l{display:flex;flex-direction:column;gap:18px;min-width:0}
+.kp .kp-lab{font:600 13px/1.3 var(--font);color:var(--pano-mute,#a3b3bd);margin:0 0 6px}
+.kp .kp-big{appearance:none;background:none;border:0;padding:0;margin:0;min-height:0;box-shadow:none;cursor:pointer;display:block;text-align:left;color:inherit;
+  font:760 clamp(38px,5.2vw,58px)/1 var(--font-d,var(--font));font-stretch:112%;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kp .kp-big:hover{background:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--acc,#c6f24e)}
+.kp .kp-dl{font:500 13px/1.4 var(--font);color:var(--pano-mute,#a3b3bd);margin-top:8px}
+.kp .kp-dl b{color:var(--pano-ink,#f2f6f7);font-weight:700}
+.kp .kp-ts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:auto}
+.kp .kp-t{appearance:none;border:0;margin:0;box-shadow:none;cursor:pointer;text-align:left;color:inherit;display:flex;flex-direction:column;gap:3px;justify-content:flex-start;align-items:stretch;
+  padding:12px 14px;border-radius:var(--r-m,11px);background:var(--pano-2,#18293a);min-width:0;height:auto;transition:background .15s}
+.kp .kp-t:hover{background:var(--pano-line,#24384a)}
+.kp .kp-t .l,.kp .kp-t .s{font:500 12px/1.3 var(--font);color:var(--pano-mute,#a3b3bd);white-space:normal}
+.kp .kp-t .l{font-weight:600}
+.kp .kp-t .v{font:720 20px/1.2 var(--font-d,var(--font));font-stretch:108%;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--pano-ink,#f2f6f7)}
+.kp .kp-big:focus-visible,.kp .kp-t:focus-visible,.kp .kp-go:focus-visible,.kp .kk-b:focus-visible{outline:2px solid var(--acc,#c6f24e);outline-offset:3px}
+.kp .kp-r{display:flex;flex-direction:column;gap:10px;min-width:0}
+.kp .kp-rh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.kp .kp-rh b{font:650 14px/1.3 var(--font)}
+.kp .kp-rh span{font:500 12px/1.3 var(--font);color:var(--pano-mute,#a3b3bd)}
+.kp .kp-ch{flex:1;min-height:168px;display:flex}
+.kp .kp-rf{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.kp .kp-rf span{font:500 12px/1.3 var(--font);color:var(--pano-mute,#a3b3bd)}
+.kp .kp-go{appearance:none;border:0;cursor:pointer;background:var(--acc,#c6f24e);color:var(--on-acc,#161b03);font:650 13px/1 var(--font);padding:10px 16px;border-radius:999px;box-shadow:none}
+.kp .kp-go:hover{background:var(--acc,#c6f24e);filter:brightness(1.06)}
+.kp .kp-bos{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:6px 0}
+.kp .kp-bos b{font:700 20px/1.25 var(--font-d,var(--font));font-stretch:106%}
+.kp .kp-bos span{color:var(--pano-mute,#a3b3bd);max-width:62ch;font-size:14px;line-height:1.5}
+.kp .kp-sk{display:block;border-radius:10px;background:var(--pano-2,#18293a)}
+@media(max-width:900px){.kp{grid-template-columns:minmax(0,1fr);padding:18px 16px;gap:18px}.kp .kp-ts{grid-template-columns:repeat(2,minmax(0,1fr))}.kp .kp-ts .kp-t:last-child{grid-column:1/-1}.kp .kp-ch{min-height:132px}}
+
+/* ---- sütun grafiği (HTML; her genişlikte net yazı) ---- */
+.kk-col{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:8px;row-gap:5px;width:100%;min-height:inherit}
+.kk-y{position:relative;min-width:26px;font:500 11px/1 var(--font);color:var(--kk-tick);font-variant-numeric:tabular-nums}
+.kk-y span{position:absolute;right:0;transform:translateY(50%);white-space:nowrap}
+.kk-pl{position:relative;min-height:110px;border-bottom:1px solid var(--kk-grid)}
+.kk-gl{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--kk-grid);opacity:.7}
+.kk-bs{position:absolute;inset:0;display:flex;align-items:flex-end}
+.kk-b{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;outline-offset:1px;border-radius:3px}
+.kk-b i{display:block;width:calc(100% - 3px);max-width:24px;min-width:2px;height:var(--h,0%);background:var(--kk-fill);border-radius:4px 4px 0 0;transform-origin:50% 100%}
+.kk-b:hover i,.kk-b:focus-visible i{filter:brightness(1.18)}
+.kk-x{grid-column:2;display:flex;justify-content:space-between;font:500 11px/1.2 var(--font);color:var(--kk-tick)}
+@keyframes kkUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.kk-an .kk-b i{animation:kkUp .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*11ms)}
+@media(prefers-reduced-motion:reduce){.kk-an .kk-b i{animation:none}}
+
+/* ---- ipucu ---- */
+#kk_tip{position:fixed;z-index:4000;left:0;top:0;pointer-events:none;display:none;flex-direction:column;gap:2px;max-width:260px;padding:9px 12px;border-radius:10px;
+  background:var(--ink,#0f1e2a);color:var(--bg,#fff);font:500 12px/1.35 var(--font);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+#kk_tip.on{display:flex}
+#kk_tip b{font:720 15px/1.2 var(--font-d,var(--font));font-variant-numeric:tabular-nums}
+
+/* ---- karşılaştırma sayfası ---- */
+.kk-f{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 16px}
+.kk-f .seg{flex:0 1 auto;max-width:100%;flex-wrap:wrap}
+.kk-st{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.kk-s{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l,16px);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kk-s .l{font:600 13px/1.3 var(--font);color:var(--mute)}
+.kk-s .v{font:740 26px/1.1 var(--font-d,var(--font));font-stretch:108%;letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kk-s.ana .v{font-size:clamp(32px,4vw,44px);font-stretch:112%}
+.kk-s small{font:500 12px/1.35 var(--font);color:var(--mute)}
+.kk-up,.kk-dn,.kk-eq{font-weight:700;white-space:nowrap}.kk-up{color:var(--green)}.kk-dn{color:var(--red)}
+.kk-lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0 14px;font:500 12px/1.3 var(--font);color:var(--ink-2,var(--ink))}
+.kk-lg span{display:inline-flex;align-items:center;gap:6px}
+.kk-lg i{width:10px;height:10px;border-radius:3px;flex:none}
+.kk-yg{display:grid;grid-template-columns:minmax(72px,170px) minmax(0,1fr) auto;gap:9px 12px;align-items:center}
+.kk-yg .n{font:600 13px/1.3 var(--font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kk-yg .t{font:650 13px/1.3 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.kk-tr{height:20px;display:flex;min-width:0}
+.kk-br{display:flex;gap:2px;height:100%;min-width:3px;border-radius:0 4px 4px 0;overflow:hidden}
+.kk-sg{flex:1 1 0;min-width:2px;height:100%;outline-offset:1px}
+.kk-sg:hover,.kk-sg:focus-visible{filter:brightness(1.12)}
+.kk-ch{min-height:210px;display:flex}
+.kk-t td.num,.kk-t th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kk-t tbody tr{cursor:pointer}.kk-t tbody tr:hover td{background:var(--surface-2)}
+.kk-t tfoot td{font-weight:700;border-top:2px solid var(--line-3,var(--line))}
+.kk-t small{display:block;color:var(--mute);font-weight:500}
+.kk-t .kk-sp{width:86px;height:26px;display:block}.kk-t .kk-sp svg{width:100%;height:100%;display:block}
+.kk-lnk{appearance:none;background:none;border:0;padding:0;margin:0;min-height:0;box-shadow:none;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:left}
+.kk-lnk:hover{background:none;text-decoration:underline}
+@media(max-width:900px){.kk-st{grid-template-columns:repeat(2,minmax(0,1fr))}.kk-s.ana,.kk-st .kk-s:last-child{grid-column:1/-1}.kk-yg{grid-template-columns:minmax(0,1fr) auto}.kk-yg .n{grid-column:1/-1;margin-bottom:-4px}}
+`;document.head.appendChild(st);})();
+
+/* ---------- saf hesap (kk_dene.js bunları dener) ---------- */
+var KK_GUN=86400;
+/* dönem: '7' | '30' | '90' | 'ay' (bu ay) | 'gecen' (geçen ay) | 'yil' (bu yıl) → saniye cinsinden aralık + bir önceki eş aralık */
+function kkDonem(k,nowMs){
+  var d=new Date(nowMs||Date.now());d.setHours(0,0,0,0);var sod=d.getTime()/1000,y=d.getFullYear(),m=d.getMonth();
+  var T=function(Y,M){return new Date(Y,M,1).getTime()/1000;};
+  if(k==='ay'){var f=T(y,m),t=sod+KK_GUN,pf=T(y,m-1);return {k:k,from:f,to:t,pf:pf,pt:Math.min(pf+(t-f),f)};}
+  if(k==='gecen')return {k:k,from:T(y,m-1),to:T(y,m),pf:T(y,m-2),pt:T(y,m-1)};
+  if(k==='yil'){var f2=T(y,0),t2=sod+KK_GUN,p2=T(y-1,0);return {k:k,from:f2,to:t2,pf:p2,pt:Math.min(p2+(t2-f2),f2)};}
+  var n=+k||30;return {k:String(n),from:sod+KK_GUN-n*KK_GUN,to:sod+KK_GUN,pf:sod+KK_GUN-2*n*KK_GUN,pt:sod+KK_GUN-n*KK_GUN};
+}
+/* önceki döneme göre değişim; önceki dönem boşsa null */
+function kkDegisim(a,b){a=+a||0;b=+b||0;if(!(Math.abs(b)>0.5))return null;return (a-b)/Math.abs(b);}
+/* dönemdeki satışların sipariş kaydından ürün ve kargo/tedarik maliyeti (mağazanın para biriminde) */
+function kkMaliyet(data,orders,st,from,to,fx,cur){
+  var O={};(orders||[]).forEach(function(o){if(o&&o.store===st)O[String(o.etsyOrderId)]=o;});
+  var seen={},urun=0,kargo=0,n=0;
+  ((data&&data.ledger)||[]).forEach(function(x){if(x.cat!=='sale'||x.d<from||x.d>=to||seen[x.rid])return;seen[x.rid]=1;
+    var o=O[String(x.rid)];if(!o||o.status==='cancelled')return;
+    var k=(fx[String(o.costCurrency||'USD').toUpperCase()]||fx.USD)/(fx[cur]||1),p=(+o.costProduct||0)*k,s=(+o.costShip||0)*k;
+    if(p+s>0){urun+=p;kargo+=s;n++;}});
+  return {urun:urun,kargo:kargo,n:n};
+}
+/* fxCalc genel S.orders okur; başka bir sipariş listesiyle hesap gerekirse geçici olarak değiştirilir */
+function kkCalc(data,st,from,to,fx,cur,orders){var keep=S.orders;if(orders)S.orders=orders;try{return fxCalc(data,st,from,to,fx,cur);}finally{S.orders=keep;}}
+/* bir mağazanın dönem satırı; bütün tutarlar mağazanın para biriminde, k = o birimin ₺ karşılığı */
+function kkSatir(st,data,orders,D,fx){
+  var cur=fxCurOf(data),r=kkCalc(data,st,D.from,D.to,fx,cur,orders),p=kkCalc(data,st,D.pf,D.pt,fx,cur,orders),m=kkMaliyet(data,orders||S.orders,st,D.from,D.to,fx,cur);
+  var urun=m.urun,kargo=m.kargo,bk=urun+kargo,ck=+r.costKnown||0;
+  if(bk>0&&ck>0){var f=ck/bk;urun*=f;kargo*=f;}else if(ck>0){urun=ck;kargo=0;}else{urun=0;kargo=0;}
+  var kes=Math.max(0,-(+r.fees||0)),rek=Math.max(0,-(+r.ads||0)),iade=Math.max(0,-(+r.refunds||0)),tah=Math.max(0,+r.costEst||0);
+  var fark=(+r.gross||0)-(+r.profit||0)-(kes+rek+iade+urun+kargo+tah);
+  return {st:st,cur:cur,k:cur==='TRY'?1:(+fx[cur]||1),satis:+r.gross||0,kesinti:kes,reklam:rek,iade:Math.max(0,iade+fark),urun:urun,kargo:kargo,tahmin:tah,
+    kar:+r.profit||0,oran:r.margin,n:r.n||0,aov:+r.aov||0,nEst:r.nEst||0,nKnown:r.nKnown||0,oranMal:r.costRatio,
+    onceki:{satis:+p.gross||0,kar:+p.profit||0,n:p.n||0}};
+}
+var KK_ALAN=['satis','kesinti','reklam','iade','urun','kargo','tahmin','kar'];
+/* satırları tek para birimine çevirip toplar (bol = gösterim biriminin ₺ karşılığı) */
+function kkToplam(rows,bol){var T={n:0,nEst:0,nKnown:0,onceki:{satis:0,kar:0,n:0}};KK_ALAN.forEach(function(a){T[a]=0;});
+  rows.forEach(function(r){var f=r.k/(bol||1);KK_ALAN.forEach(function(a){T[a]+=r[a]*f;});T.n+=r.n;T.nEst+=r.nEst;T.nKnown+=r.nKnown;
+    T.onceki.satis+=r.onceki.satis*f;T.onceki.kar+=r.onceki.kar*f;T.onceki.n+=r.onceki.n;});
+  T.oran=T.satis?T.kar/T.satis:NaN;T.aov=T.n?T.satis/T.n:0;return T;}
+/* günlük dizileri gün gün toplar */
+function kkGunTopla(acc,g,f){
+  if(!acc){acc=g.map(function(x){return {d:x.d,sales:x.sales*f,orders:x.orders,profit:x.profit*f};});acc.step=g.step;return acc;}
+  var ix={};acc.forEach(function(x){ix[dayKey(x.d)]=x;});
+  g.forEach(function(x){var a=ix[dayKey(x.d)];if(a){a.sales+=x.sales*f;a.orders+=x.orders;a.profit+=x.profit*f;}});return acc;}
+/* gösterim birimi: seçim varsa o; yoksa bütün mağazalar aynı birimdeyse (₺ ya da $) o; değilse ₺ */
+function kkBirim(curs,sec){if(sec==='TRY'||sec==='USD')return sec;var u={};(curs||[]).forEach(function(c){u[c]=1;});var k=Object.keys(u);return (k.length===1&&(k[0]==='TRY'||k[0]==='USD'))?k[0]:'TRY';}
+/* eksen için yuvarlak üst sınır */
+function kkTavan(mx){if(!(mx>0))return 1;var e=Math.pow(10,Math.floor(Math.log(mx)/Math.LN10)),f=mx/e;return (f<=1?1:f<=2?2:f<=5?5:10)*e;}
+
+/* ---------- ortak görsel parçalar ---------- */
+function kkYerel(){return S.lang==='en'?'en-GB':S.lang==='zh'?'zh-CN':'tr-TR';}
+function kkGun(d,uzun){try{return d.toLocaleDateString(kkYerel(),uzun?{weekday:'short',day:'numeric',month:'short'}:{day:'numeric',month:'short'});}catch(e){return dayKey(d).slice(5);}}
+function kkPct(x){return (x<0?'−':'')+'%'+Math.abs(Math.round(x*100)).toLocaleString('tr-TR');}
+function kkOkMetin(x){if(x==null||!isFinite(x))return '';if(!Math.round(Math.abs(x)*100))return '%0';return (x>=0?'▲':'▼')+' '+kkPct(Math.abs(x));}
+function kkOk(x){var m=kkOkMetin(x);if(!m)return '';return '<span class="'+(m==='%0'?'kk-eq':x>=0?'kk-up':'kk-dn')+'">'+esc(m)+'</span>';}
+/* sütun grafiği: G = [{d,sales,orders,profit}] */
+function kkKolon(G,cur,ad){
+  var mx=0;G.forEach(function(x){if(x.sales>mx)mx=x.sales;});var tv=kkTavan(mx),n=G.length;
+  var bs=G.map(function(x,i){var h=Math.max(0,x.sales)/tv*100,son=new Date(x.d.getTime()+((G.step||1)-1)*864e5);
+    var gun=(G.step>1)?kkGun(x.d)+' – '+kkGun(son):kkGun(x.d,true);
+    var tip=fxM(x.sales,cur)+'|'+gun+'|'+x.orders+' '+y3('sipariş','orders','笔订单')+' · '+y3('tahmini kâr','est. profit','预计利润')+' '+fxM(x.profit,cur);
+    return '<span class="kk-b" tabindex="0" role="img" aria-label="'+esc(gun+': '+fxM(x.sales,cur)+', '+x.orders+' '+y3('sipariş','orders','笔订单'))+'" data-kt="'+esc(tip)+'" style="--h:'+h.toFixed(2)+'%;--i:'+i+'"><i></i></span>';}).join('');
+  var xs=n?[0,Math.floor((n-1)/2),n-1].filter(function(v,i,a){return a.indexOf(v)===i;}).map(function(i){return '<span>'+esc(kkGun(G[i].d))+'</span>';}).join(''):'';
+  return '<div class="kk-col" role="group" aria-label="'+esc(ad||'')+'"><div class="kk-y"><span style="bottom:100%">'+esc(fxK(tv))+'</span><span style="bottom:50%">'+esc(fxK(tv/2))+'</span><span style="bottom:0">0</span></div>'
+    +'<div class="kk-pl"><i class="kk-gl" style="bottom:100%"></i><i class="kk-gl" style="bottom:50%"></i><div class="kk-bs">'+bs+'</div></div><div class="kk-x">'+xs+'</div></div>';
+}
+/* yığın parçaları: sıra ve renk sabit (kimliğe bağlı, sıraya değil) */
+function kkParcalar(){return [['kar','--kk-1',y3('Net kâr','Net profit','净利润')],['kesinti','--kk-2',y3('Etsy kesintisi','Etsy fees','Etsy 费用')],['reklam','--kk-3',y3('Reklam','Ads','广告')],
+  ['urun','--kk-4',y3('Ürün maliyeti','Product cost','产品成本')],['kargo','--kk-5',y3('Kargo ve tedarik','Shipping and supply','运费与供货')],['iade','--kk-6',y3('İade ve diğer','Refunds and other','退款及其他')],
+  ['tahmin','--kk-0',y3('Tahmini maliyet','Estimated cost','预估成本')]];}
+function kkYigin(rows,bol,birim){
+  var P=kkParcalar(),top=function(r){var f=r.k/bol,s=0;P.forEach(function(p){s+=Math.max(0,r[p[0]])*f;});return s;},mx=0;
+  rows.forEach(function(r){var t=top(r);if(t>mx)mx=t;});if(!(mx>0))mx=1;
+  var lg='<div class="kk-lg">'+P.map(function(p){return '<span><i style="background:var('+p[1]+')"></i>'+esc(p[2])+'</span>';}).join('')+'</div>';
+  var body=rows.map(function(r){var f=r.k/bol,t=top(r);
+    var seg=P.map(function(p){var v=Math.max(0,r[p[0]])*f;if(!(v>0))return '';var pay=r.satis>0?v/(r.satis*f):0;
+      var tip=fxM(v,birim)+'|'+r.st+' · '+p[2]+'|'+y3('satışın','of sales','占销售额')+' '+kkPct(pay);
+      return '<span class="kk-sg" tabindex="0" role="img" aria-label="'+esc(r.st+', '+p[2]+': '+fxM(v,birim))+'" data-kt="'+esc(tip)+'" style="flex-grow:'+v.toFixed(2)+';background:var('+p[1]+')"></span>';}).join('');
+    return '<span class="n" title="'+esc(r.st)+'">'+esc(r.st)+'</span><div class="kk-tr"><div class="kk-br" style="width:'+(t/mx*100).toFixed(2)+'%">'+seg+'</div></div><span class="t">'+esc(fxM(r.satis*f,birim))+'</span>';}).join('');
+  return lg+'<div class="kk-yg">'+body+'</div>';
+}
+/* ipucu: tek öğe, işaretin üstünde; değer önce */
+function kkTipGizle(){var t=document.getElementById('kk_tip');if(t)t.className='';}
+function kkTipGoster(el,x,y){var t=document.getElementById('kk_tip');if(!t){t=document.createElement('div');t.id='kk_tip';t.setAttribute('role','tooltip');document.body.appendChild(t);}
+  var P=String(el.getAttribute('data-kt')||'').split('|');t.textContent='';
+  P.forEach(function(s,i){if(!s)return;var e=document.createElement(i===0?'b':'span');e.textContent=s;t.appendChild(e);});
+  t.className='on';var r=el.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,px=(x==null?r.left+r.width/2:x),py=(y==null?r.top:y);
+  var L=Math.max(8,Math.min((window.innerWidth||1200)-w-8,px-w/2)),T=py-h-14;if(T<8)T=py+20;t.style.left=Math.round(L)+'px';t.style.top=Math.round(T)+'px';}
+try{(function(){var bul=function(e){var x=e&&e.target;return (x&&x.closest)?x.closest('[data-kt]'):null;};
+  document.addEventListener('pointermove',function(e){var el=bul(e);if(el)kkTipGoster(el,e.clientX,e.clientY);else kkTipGizle();},{passive:true});
+  document.addEventListener('pointerdown',function(e){var el=bul(e);if(el)kkTipGoster(el,e.clientX,e.clientY);else kkTipGizle();},{passive:true});
+  document.addEventListener('focusin',function(e){var el=bul(e);if(el)kkTipGoster(el);else kkTipGizle();});
+  document.addEventListener('focusout',kkTipGizle);window.addEventListener('scroll',kkTipGizle,{passive:true,capture:true});})();}catch(e){}
+
+/* ---------- kimin mağazaları ---------- */
+function kkMagazalar(kap){
+  if(S.role==='student'){var m=S.myStores;return (Array.isArray(m)&&m.length?m.slice():(S.stores||[]).slice());}
+  var SL=ogStoresFor();if(kap==='stu')return SL.stu.slice();if(kap==='all')return SL.own.concat(SL.stu);return SL.own.slice();
+}
+/* maliyet için sipariş listesi; öğrencinin öteki mağazalarının maliyeti sunucudan gelene dek tahmin edilir */
+async function kkSiparisler(){return S.orders;}
+async function kkYukle(list){await Promise.all(list.map(function(st){return fxLoad(st).catch(function(){return null;});}));
+  var fx=await getFx(),ok=[],yok=[];
+  list.forEach(function(st){var F=S.fin[st],sn=F&&F.snapshot,data=sn&&sn.data;if(data&&(data.ledger||[]).length)ok.push({st:st,data:data});else yok.push(st);});
+  return {fx:fx,ok:ok,yok:yok};}
+
+/* ---------- ana sayfa panosu ---------- */
+function ebPanoKey(){return [S.role,S.lang,kkMagazalar('own').join(',')].join('|');}
+function ebPanoSig(){return kkMagazalar('own').map(function(st){var F=S.fin&&S.fin[st];return (F&&F.snapshot&&F.snapshot.savedAt)||(F&&F.error?'x':'');}).join('|')+'|'+(S.orders||[]).length;}
+function ebPanoIskelet(){return '<div class="kp-l"><div><span class="kp-sk" style="width:120px;height:14px"></span><span class="kp-sk" style="width:240px;max-width:80%;height:52px;margin-top:10px"></span></div>'
+  +'<div class="kp-ts"><span class="kp-sk" style="height:74px"></span><span class="kp-sk" style="height:74px"></span><span class="kp-sk" style="height:74px"></span></div></div><div class="kp-r"><span class="kp-sk" style="flex:1;min-height:168px"></span></div>';}
+function ebPanoKutu(){var c=S._ebPano;return '<section class="kp" id="eb_pano" aria-label="'+esc(y3('Para özeti','Money summary','资金概览'))+'">'+((c&&c.html&&c.key===ebPanoKey())?c.html:ebPanoIskelet())+'</section>';}
+function ebPanoBos(){return '<div class="kp-bos"><b>'+esc(y3('Para özeti için Etsy verisi gerekiyor','The money summary needs your Etsy data','资金概览需要你的 Etsy 数据'))+'</b><span>'
+  +esc(y3('Etsy senkronu bir kez çalışınca satışın, kesintilerin, net kârın ve ödeme günlerin burada görünür.','Once the Etsy sync has run, your sales, fees, net profit and payout days appear here.','运行一次 Etsy 同步后，这里会显示销售额、费用、净利润和打款日。'))+'</span>'
+  +(S.role==='admin'?'<button type="button" class="kp-go" data-a="sync">'+esc(y3('Etsy senkronu çalıştır','Run Etsy sync','运行 Etsy 同步'))+'</button>':'')+'</div>';}
+async function ebPanoHTML(){
+  var list=kkMagazalar('own'),R=await ogLoad(list),fx=R.fx,L=R.list;
+  if(!L.length)return ebPanoBos();
+  var birim=kkBirim(L.map(function(s){return s.cur;}),''),bol=birim==='TRY'?1:(+fx[birim]||1),ord=await kkSiparisler();
+  var Da=kkDonem('ay'),D30=kkDonem('30'),kar=0,karO=0,nEst=0,gun=null,s30=0,n30=0;
+  L.forEach(function(s){var kk=s.cur==='TRY'?1:(+fx[s.cur]||1),f=kk/bol,r=kkSatir(s.store,s.data,ord,Da,fx);kar+=r.kar*f;karO+=r.onceki.kar*f;nEst+=r.nEst;
+    var c=kkCalc(s.data,s.store,D30.from,D30.to,fx,s.cur,ord);s30+=(+c.gross||0)*f;n30+=c.n||0;gun=kkGunTopla(gun,fxDaily(s.data,D30.from,D30.to,c.costRatio),f);});
+  var bugun=gun&&gun.length?gun[gun.length-1]:{sales:0,orders:0};
+  var C=counts(),odeme='—',odemeS=y3('yakında ödeme yok','no payout soon','近期无打款');
+  try{ogNorm(L,fx);var G=ogGroup(L,Date.now());if(G[0]){odeme='~'+ogTot(G[0]);odemeS=ogFD(G[0].t);}else if(L.some(function(s){return s.plan.paused;}))odemeS=y3('Etsy ödeme göndermiyor','Etsy is not sending payouts','Etsy 暂停打款');}catch(e){}
+  var dg=kkDegisim(kar,karO),fin=S.role==='student'?'sFin':'finance';
+  var alt=(dg==null?esc(y3('geçen ayın aynı günlerinde veri yok','no data for the same days last month','上月同期无数据')):'<b>'+esc(kkOkMetin(dg))+'</b> '+esc(y3('geçen ayın aynı günlerine göre','vs the same days last month','对比上月同期')))
+    +(nEst?' · '+esc(nEst+' '+y3('siparişin maliyeti tahmini','orders use an estimated cost','笔订单为预估成本')):'');
+  return '<div class="kp-l"><div><div class="kp-lab">'+esc(y3('Bu ay net kâr','Net profit this month','本月净利润'))+'</div>'
+    +'<button type="button" class="kp-big" data-a="kkGit" data-d="ay" data-n="'+Math.round(kar)+'" data-cur="'+esc(birim)+'" aria-label="'+esc(y3('Bu ay net kâr','Net profit this month','本月净利润')+': '+fxM(kar,birim))+'">'+esc(fxM(kar,birim))+'</button>'
+    +'<div class="kp-dl">'+alt+'</div></div>'
+    +'<div class="kp-ts">'
+    +'<button type="button" class="kp-t" data-v="'+fin+'"><span class="l">'+esc(y3('Bugün satış','Sales today','今日销售'))+'</span><span class="v">'+esc(fxM(bugun.sales,birim))+'</span><span class="s">'+esc(bugun.orders+' '+y3('sipariş','orders','笔订单'))+'</span></button>'
+    +'<button type="button" class="kp-t" data-v="todo"><span class="l">'+esc(y3('Bekleyen sipariş','Orders waiting','待处理订单'))+'</span><span class="v">'+(C.todo||0)+'</span><span class="s">'+esc((C.urgent||0)+' '+y3('acil','urgent','紧急'))+'</span></button>'
+    +'<button type="button" class="kp-t" data-v="odeme"><span class="l">'+esc(y3('Sıradaki Etsy ödemesi','Next Etsy payout','下次 Etsy 打款'))+'</span><span class="v">'+esc(odeme)+'</span><span class="s">'+esc(odemeS)+'</span></button>'
+    +'</div></div>'
+    +'<div class="kp-r"><div class="kp-rh"><b>'+esc(y3('Son 30 gün satış','Sales, last 30 days','近 30 天销售'))+'</b><span>'+esc(fxM(s30,birim)+' · '+n30+' '+y3('sipariş','orders','笔订单'))+'</span></div>'
+    +'<div class="kp-ch">'+kkKolon(gun||[],birim,y3('Son 30 gün günlük satış','Daily sales, last 30 days','近 30 天每日销售'))+'</div>'
+    +'<div class="kp-rf"><button type="button" class="kp-go" data-a="kkGit" data-d="30">'+esc(y3('Mağazaları karşılaştır','Compare shops','对比店铺'))+'</button><span>'
+    +esc(L.length+' '+y3('mağaza','shops','家店铺')+(birim==='TRY'&&L.some(function(s){return s.cur!=='TRY';})?' · '+y3('₺ karşılığı','in ₺','折合 ₺'):''))+'</span></div></div>';
+}
+function ebPanoSay(el){try{if(!el||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  var n=+el.getAttribute('data-n'),cur=el.getAttribute('data-cur'),son=el.textContent;if(!isFinite(n)||Math.abs(n)<2)return;var t0=0,sure=650;
+  var adim=function(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/sure),e=1-Math.pow(1-p,3);if(!el.isConnected)return;if(p<1){el.textContent=fxM(n*e,cur);requestAnimationFrame(adim);}else el.textContent=son;};
+  requestAnimationFrame(adim);}catch(e){}}
+async function ebPanoFill(){var el=document.getElementById('eb_pano');if(!el)return;var c=S._ebPano,key=ebPanoKey();
+  if(c&&c.key===key&&c.sig===ebPanoSig()&&Date.now()-c.at<120e3)return;
+  if(S._ebPanoBusy)return;S._ebPanoBusy=1;
+  try{var html=await ebPanoHTML();S._ebPano={at:Date.now(),key:key,sig:ebPanoSig(),html:html};
+    var e2=document.getElementById('eb_pano');if(e2){e2.innerHTML=html;if(!c||c.key!==key){e2.classList.add('kk-an');ebPanoSay(e2.querySelector('.kp-big'));}}}
+  catch(e){var e3=document.getElementById('eb_pano');if(e3&&!(c&&c.html))e3.innerHTML=ebPanoBos();}
+  finally{S._ebPanoBusy=0;}}
+/* karşılama başlığının (hero) kapanışı: iç içe div'ler sayılır; bulunamazsa -1 */
+function ebHeroSonu(h){var i=h.indexOf('<div class="hero">');if(i<0)return -1;var re=/<div\b|<\/div>/g,d=0,m;re.lastIndex=i;
+  while((m=re.exec(h))){if(m[0]==='</div>'){d--;if(d===0)return m.index+6;}else d++;}return -1;}
+/* pano başlığın hemen altına girer; başlık yoksa göstergelerin önüne */
+function ebPanoEkle(h){try{if(typeof h!=='string'||h.indexOf('id="eb_pano"')>=0)return h;var i=ebHeroSonu(h);if(i<0)i=h.indexOf('<div class="kpis">');if(i<0)return h;return h.slice(0,i)+ebPanoKutu()+h.slice(i);}catch(e){return h;}}
+(function(){var h0=VIEW.home;VIEW.home=async function(){var h=await h0.apply(this,arguments);return S.role==='admin'?ebPanoEkle(h):h;};
+  var s0=VIEW.student;VIEW.student=async function(){var h=await s0.apply(this,arguments);return (S.role==='student'&&S.view==='sHome')?ebPanoEkle(h):h;};
+  var a0=AFTER.home;AFTER.home=function(){if(a0){try{a0.apply(this,arguments);}catch(e){}}try{ebPanoFill();}catch(e){}};
+  var a1=AFTER.sHome;AFTER.sHome=function(){if(a1){try{a1.apply(this,arguments);}catch(e){}}try{ebPanoFill();}catch(e){}};})();
+ACT.kkGit=function(x){var d=x&&x.dataset&&x.dataset.d;S.kk=S.kk||{};if(d)S.kk.d=d;goView('karsilastir');};
+
+/* ---------- mağaza karşılaştırma sayfası ---------- */
+function kkDonemler(){return [['7',y3('7 gün','7 days','7 天')],['30',y3('30 gün','30 days','30 天')],['90',y3('90 gün','90 days','90 天')],['ay',y3('Bu ay','This month','本月')],['gecen',y3('Geçen ay','Last month','上月')],['yil',y3('Bu yıl','This year','今年')]];}
+function kkSeg(ad,act,key,sec,L){return '<div class="seg" role="group" aria-label="'+esc(ad)+'">'+L.map(function(o){return '<button type="button" class="'+(o[0]===sec?'on':'')+'" data-a="'+act+'" data-'+key+'="'+esc(o[0])+'" aria-pressed="'+(o[0]===sec?'true':'false')+'">'+esc(o[1])+'</button>';}).join('')+'</div>';}
+VIEW.karsilastir=async function(){
+  if(S.role!=='admin'&&S.role!=='student')return '';
+  var K=S.kk=S.kk||{};if(!K.d)K.d='30';if(!K.kap)K.kap='own';
+  var adm=S.role==='admin',list=kkMagazalar(K.kap),Y=await kkYukle(list),fx=Y.fx,D=kkDonem(K.d),ord=await kkSiparisler();
+  var bas=(typeof vhead==='function'?vhead(y3('Mağaza karşılaştırma','Shop comparison','店铺对比'),y3('Hangi mağaza ne getirdi, para nereye gitti. Satıra dokun, o mağazanın ayrıntısı açılsın.','Which shop earned what and where the money went. Tap a row to open that shop.','哪家店铺赚了多少，钱花在哪里。点按一行查看该店铺详情。')):'')+(typeof subtabsHTML==='function'?subtabsHTML():'');
+  var rows=Y.ok.map(function(s){return kkSatir(s.st,s.data,ord,D,fx);});
+  var birim=kkBirim(rows.map(function(r){return r.cur;}),K.cur||''),bol=birim==='TRY'?1:(+fx[birim]||1);
+  var SL=adm?ogStoresFor():null;
+  var filtre='<div class="kk-f">'+kkSeg(y3('Dönem','Period','时间段'),'kkD','d',K.d,kkDonemler())
+    +(adm&&SL.stu.length?kkSeg(y3('Kapsam','Scope','范围'),'kkK','k',K.kap,[['own',y3('Mağazalarım','My shops','我的店铺')],['stu',y3('Öğrenci mağazaları','Student shops','学员店铺')],['all',y3('Hepsi','All','全部')]]):'')
+    +kkSeg(y3('Para birimi','Currency','货币'),'kkC','c',birim,[['TRY','₺'],['USD','$']])+'</div>';
+  if(!rows.length)return bas+filtre+emptyBox('chart',esc(y3('Karşılaştıracak finans verisi yok','No finance data to compare yet','暂无可对比的财务数据')),esc(y3('Her mağazanın Etsy sekmesinde senkronu bir kez çalıştır; satış ve kesintiler buraya gelir.','Run the sync once in each shop’s Etsy tab; sales and fees will appear here.','在每家店铺的 Etsy 标签页运行一次同步，销售额和费用就会显示在这里。')),'');
+  rows.sort(function(a,b){return b.satis*b.k-a.satis*a.k;});
+  var T=kkToplam(rows,bol),gun=null;
+  Y.ok.forEach(function(s){var r=rows.filter(function(x){return x.st===s.st;})[0];if(!r)return;gun=kkGunTopla(gun,fxDaily(s.data,D.from,D.to,r.oranMal),r.k/bol);});
+  var M=function(v){return esc(fxM(v,birim));},dS=kkDegisim(T.satis,T.onceki.satis),dK=kkDegisim(T.kar,T.onceki.kar),once=y3('önceki döneme göre','vs previous period','对比上一时段');
+  var kt=T.urun+T.kargo+T.tahmin,ozet='<div class="kk-st">'
+    +'<div class="kk-s ana"><span class="l">'+esc(y3('Net kâr','Net profit','净利润'))+'</span><span class="v">'+M(T.kar)+'</span><small>'+(dK==null?'':kkOk(dK)+' '+esc(once)+' · ')+esc(y3('kâr oranı','margin','利润率')+' '+pct(T.oran))+'</small></div>'
+    +'<div class="kk-s"><span class="l">'+esc(y3('Satış','Sales','销售额'))+'</span><span class="v">'+M(T.satis)+'</span><small>'+(dS==null?'':kkOk(dS)+' · ')+esc(T.n+' '+y3('sipariş','orders','笔订单'))+'</small></div>'
+    +'<div class="kk-s"><span class="l">'+esc(y3('Kargo ve tedarik','Shipping and supply','运费与供货'))+'</span><span class="v">'+M(T.kargo)+'</span><small>'+esc(y3('ürün maliyeti','product cost','产品成本')+' '+fxM(T.urun,birim)+(T.tahmin>0?' · '+y3('tahmini','estimated','预估')+' '+fxM(T.tahmin,birim):''))+'</small></div>'
+    +'<div class="kk-s"><span class="l">'+esc(y3('Etsy kesintisi ve reklam','Etsy fees and ads','Etsy 费用与广告'))+'</span><span class="v">'+M(T.kesinti+T.reklam)+'</span><small>'+esc(y3('kesinti','fees','费用')+' '+fxM(T.kesinti,birim)+' · '+y3('reklam','ads','广告')+' '+fxM(T.reklam,birim))+'</small></div></div>';
+  var tr=rows.map(function(r){var f=r.k/bol,d=kkDegisim(r.satis,r.onceki.satis),g=Y.ok.filter(function(x){return x.st===r.st;})[0],sp='';
+    try{var gd=fxDaily(g.data,D.from,D.to,r.oranMal).map(function(x){return x.sales;});sp=gd.length>1?fxSpark(gd,'blue'):'';}catch(e){}
+    return '<tr data-a="kkAc" data-s="'+esc(r.st)+'"><td><button type="button" class="kk-lnk" data-a="kkAc" data-s="'+esc(r.st)+'">'+esc(r.st)+'</button>'+(r.cur!==birim?'<small>'+esc(r.cur)+'</small>':'')+'</td><td><span class="kk-sp" aria-hidden="true">'+sp+'</span></td>'
+      +'<td class="num">'+M(r.satis*f)+'</td><td class="num">'+M(r.kesinti*f)+'</td><td class="num">'+M(r.reklam*f)+'</td><td class="num">'+M(r.urun*f)+(r.tahmin>0?'<small>+ ~'+M(r.tahmin*f)+' '+esc(y3('tahmini','estimated','预估'))+'</small>':'')+'</td><td class="num">'+M(r.kargo*f)+'</td>'
+      +'<td class="num"><b>'+M(r.kar*f)+'</b></td><td class="num">'+esc(pct(r.oran))+'</td><td class="num">'+r.n+'</td><td class="num">'+M(r.aov*f)+'</td><td class="num">'+(d==null?'—':kkOk(d))+'</td></tr>';}).join('');
+  var H=[y3('Mağaza','Shop','店铺'),y3('Eğilim','Trend','趋势'),y3('Satış','Sales','销售额'),y3('Etsy kesintisi','Etsy fees','Etsy 费用'),y3('Reklam','Ads','广告'),y3('Ürün maliyeti','Product cost','产品成本'),y3('Kargo ve tedarik','Shipping and supply','运费与供货'),y3('Net kâr','Net profit','净利润'),y3('Kâr oranı','Margin','利润率'),y3('Sipariş','Orders','订单'),y3('Sepet ortalaması','Average order','客单价'),y3('Değişim','Change','变化')];
+  var tablo='<div class="tscroll"><table class="ft kk-t"><thead><tr>'+H.map(function(h,i){return '<th'+(i>1?' class="num"':'')+'>'+esc(h)+'</th>';}).join('')+'</tr></thead><tbody>'+tr+'</tbody>'
+    +(rows.length>1?'<tfoot><tr><td>'+esc(y3('Toplam','Total','合计'))+'</td><td></td><td class="num">'+M(T.satis)+'</td><td class="num">'+M(T.kesinti)+'</td><td class="num">'+M(T.reklam)+'</td><td class="num">'+M(T.urun)+'</td><td class="num">'+M(T.kargo)+'</td><td class="num">'+M(T.kar)+'</td><td class="num">'+esc(pct(T.oran))+'</td><td class="num">'+T.n+'</td><td class="num">'+M(T.aov)+'</td><td class="num">'+(dS==null?'—':kkOk(dS))+'</td></tr></tfoot>':'')+'</table></div>';
+  var not=[];
+  if(T.nEst)not.push(T.nEst+' '+y3('siparişin maliyeti girilmemiş; bunlar mağazanın ortalama maliyet oranıyla tahmin edildi (gri bölüm). Maliyeti girdikçe rakam kesinleşir.','orders have no cost entered; they are estimated with the shop’s average cost ratio (grey part). The figure firms up as costs are entered.','笔订单未填写成本，按店铺平均成本率估算（灰色部分）。填写成本后数字会更准确。'));
+  if(S.role==='student'&&list.length>1)not.push(y3('Şu an açık olmayan mağazalarının sipariş maliyeti tahmin edilir; mağazayı açınca gerçek maliyet kullanılır.','Order costs of shops you do not have open are estimated; open the shop to use real costs.','未打开的店铺的订单成本为估算值；打开该店铺后使用实际成本。'));
+  if(Y.yok.length)not.push(y3('Finans verisi olmayan mağazalar','Shops without finance data','没有财务数据的店铺')+': '+Y.yok.join(', ')+'.');
+  if(rows.some(function(r){return r.cur!==birim;}))not.push(y3('Tutarlar güncel kurla çevrildi.','Amounts are converted at today’s rate.','金额按当前汇率换算。'));
+  return bas+filtre+ozet
+    +'<div class="card"><h3>'+esc(y3('Para nereye gitti','Where the money went','钱花在哪里'))+' <span class="hint">'+esc(y3('her çubuk o mağazanın satışı','each bar is that shop’s sales','每个条形代表该店铺的销售额'))+'</span></h3>'+kkYigin(rows,bol,birim)+'</div>'
+    +'<div class="card"><h3>'+esc(y3('Günlük satış','Daily sales','每日销售'))+' <span class="hint">'+esc(rows.length+' '+y3('mağaza toplamı','shops combined','家店铺合计'))+'</span></h3><div class="kk-ch">'+kkKolon(gun||[],birim,y3('Günlük satış','Daily sales','每日销售'))+'</div></div>'
+    +'<div class="card"><h3>'+esc(y3('Mağaza mağaza','Shop by shop','逐店对比'))+'</h3>'+tablo+(not.length?'<p class="hint" style="margin-top:10px">'+esc(not.join(' '))+'</p>':'')+'</div>';
+};
+ACT.kkD=function(x){S.kk=S.kk||{};S.kk.d=x.dataset.d;render();};
+ACT.kkK=function(x){S.kk=S.kk||{};S.kk.kap=x.dataset.k;render();};
+ACT.kkC=function(x){S.kk=S.kk||{};S.kk.cur=x.dataset.c;render();};
+ACT.kkAc=async function(x){var s=x.dataset.s;if(!s)return;
+  if(S.role==='admin'){S.finStore=s;goView('finance');return;}
+  if(s===S.stores[0]){goView('sFin');return;}
+  try{await api('stuSwitch',S.pass,s);stuReset();S._ebPano=null;toast('🏬 '+s);await reload();try{stPill();}catch(e){}goView('sFin');}catch(e){oops(e.message||e);}};
+
+/* gezinme kaydı */
+try{if(!STU_VIEWS.includes('karsilastir'))STU_VIEWS.push('karsilastir');}catch(e){}
+var __kkSO=spaceOf;spaceOf=function(v){if(v==='karsilastir'){if(S.role==='admin')return 'finance';if(S.role==='student')return 'shop';}return __kkSO.apply(this,arguments);};
+var __kkST=subTabs;subTabs=function(sp){var r=__kkST.apply(this,arguments);try{var ad=y3('Karşılaştırma','Compare','对比'),var_=function(x){return x[0]==='karsilastir';};
+  if(sp==='finance'&&S.role==='admin'&&!r.some(var_)){var i=r.findIndex(function(x){return x[0]==='finance';});r.splice(i>=0?i+1:0,0,['karsilastir',ad]);}
+  if(sp==='shop'&&S.role==='student'&&!r.some(var_)){var j=r.findIndex(function(x){return x[0]==='sFin';});r.splice(j>=0?j+1:r.length,0,['karsilastir',ad]);}}catch(e){}return r;};
+var __kkVV=validView;validView=function(v){if(v==='karsilastir')return S.role==='admin'||S.role==='student';return __kkVV.apply(this,arguments);};
+(function(){var p0=palPages;palPages=function(){var P=p0.apply(this,arguments);try{if(S.role==='admin'||S.role==='student')P.push({k:'page',ic:ic('chart'),label:y3('Mağaza karşılaştırma','Shop comparison','店铺对比'),kw:'karsilastir karşılaştır compare magaza kar kargo tedarik 对比',run:function(){goView('karsilastir');}});}catch(e){}return P;};})();
+
+/* yenilik kaydı */
+try{OH_NEWS.push([149,'📊','Tek bakışta pano ve mağaza karşılaştırma','Ana sayfanın en üstünde bu ayki net kârın, bugünkü satışın, bekleyen siparişin ve sıradaki Etsy ödemen duruyor. Yeni Karşılaştırma sayfasında her mağazanın satışını, kesintisini, kargo ve tedarik ücretini ve net kârını yan yana görürsün.','karsilastir']);}catch(e){}
 </script>
 </body>
 </html>
