@@ -1,0 +1,36 @@
+# Orderhub
+
+> Orderhub (https://orderhub.fun) is a web panel and Chrome extension for people who sell on Etsy and ship through suppliers or agents. It is one tool with two sides: an Etsy assistant (net profit, payout calendar, listings) and a shipping and supply assistant (order transfer to the supplier, tracking numbers, fees per order).
+
+Orderhub is an independent tool. It is not endorsed or sponsored by Etsy. Etsy is a registered trademark of Etsy, Inc.
+
+## What Orderhub does
+
+- Orders and shipping: one click pulls new Etsy orders into the panel, passes them to the supplier (an agent or a Shopify-based supply flow) and brings the tracking numbers back. A tracking radar warns about parcels that are stuck on the way. Supplier and shipping fees are recorded per order.
+- Money: net profit per shop after Etsy fees, ads, product cost and shipping and supply cost. An Etsy payout calendar shows which day how much money arrives. Shops can be compared side by side with charts. There is a yearly summary for the accountant and bank statement matching.
+- Listings and visuals: Studio makes product photos and short product videos from the seller's own photo. A listing text writer produces the title, 13 tags and the description. There is also a shop analysis and a photo checker.
+- Learning: Akademi lessons, a question bank and live lessons. A mentor follows each student's setup steps and homework.
+- General: the panel works in Turkish, English and Chinese, has a light and a dark theme and is phone friendly. The seller's data stays in the seller's own account.
+
+## Who it is for
+
+- Turkish Etsy sellers first, especially students of an Etsy mentoring programme.
+- Any Etsy seller who ships through a supplier or an agent.
+- Sellers with more than one shop, and mentors who follow students.
+
+## How it works
+
+1. One click in the Chrome extension pulls new Etsy orders into the panel.
+2. The panel passes each order to the supplier; product and shipping fees are recorded on the order.
+3. The supplier's tracking number comes back to the panel, the tracking radar flags stuck parcels, and the recorded costs count towards the shop's net profit.
+
+## Pages
+
+- [Orderhub, Türkçe](https://orderhub.fun/): product overview, how it works, features, who it is for, frequently asked questions (Turkish, main page)
+- [Orderhub, English](https://orderhub.fun/en/): the same page in English
+- [Orderhub, 简体中文](https://orderhub.fun/zh/): the same page in Simplified Chinese
+- [Kurumsal bilgiler](https://orderhub.fun/kurumsal.html): company information, KVKK notice, privacy, membership agreement and contact (Turkish)
+
+## Türkçe özet
+
+Orderhub, Etsy'de satış yapan ve ürünlerini tedarikçi ya da ajan üzerinden gönderen satıcılar için bir web paneli ve Chrome eklentisidir. Yeni Etsy siparişlerini tek tıkla panele alır, tedarikçiye iletir ve takip numaralarını geri getirir. Her mağazanın Etsy kesintisi, reklam, ürün ve kargo sonrası net kârını ve Etsy ödeme takvimini gösterir. İlan metni, ürün fotoğrafı ve kısa ürün videosu hazırlar. Akademi dersleri, soru bankası ve mentor takibi panelin içindedir. Orderhub bağımsız bir araçtır; Etsy tarafından onaylanmış ya da desteklenen bir ürün değildir.

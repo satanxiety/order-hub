@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="tr" data-panel="panel">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Orderhub: Etsy satıcıları için sipariş, kargo ve kâr paneli</title>
+<meta name="description" content="Orderhub, Etsy siparişlerini tek tıkla tedarikçiye ileten, takip numarasını geri getiren ve mağazanın net kârını gösteren web paneli ve Chrome eklentisidir.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://orderhub.fun/">
+<link rel="alternate" hreflang="tr" href="https://orderhub.fun/">
+<link rel="alternate" hreflang="en" href="https://orderhub.fun/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://orderhub.fun/zh/">
+<link rel="alternate" hreflang="x-default" href="https://orderhub.fun/">
+<meta name="theme-color" content="#0f1e2a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Orderhub">
+<meta property="og:title" content="Orderhub: Etsy satıcıları için sipariş, kargo ve kâr paneli">
+<meta property="og:description" content="Etsy siparişi, kargo takibi, net kâr ve ödeme takvimi tek panelde. Tedarikçiyle çalışan Etsy satıcıları için.">
+<meta property="og:url" content="https://orderhub.fun/">
+<meta property="og:image" content="https://orderhub.fun/karsilama/og.png">
+<meta property="og:image:alt" content="Orderhub paneli: bu ay net kâr, 30 günlük grafik ve bir siparişin yolculuğu">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Orderhub: Etsy satıcıları için sipariş, kargo ve kâr paneli">
+<meta name="twitter:description" content="Etsy siparişi, kargo takibi, net kâr ve ödeme takvimi tek panelde. Tedarikçiyle çalışan Etsy satıcıları için.">
+<meta name="twitter:image" content="https://orderhub.fun/karsilama/og.png">
+<meta name="twitter:image:alt" content="Orderhub paneli: bu ay net kâr, 30 günlük grafik ve bir siparişin yolculuğu">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2028%2028%22%3E%3Crect%20width=%2228%22%20height=%2228%22%20rx=%228%22%20fill=%22%23c6f24e%22/%3E%3Cg%20transform=%22translate%285%205%29%20scale%28.75%29%22%20fill=%22none%22%20stroke=%22%230f1e2a%22%20stroke-width=%222.4%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M21%208%2012%203%203%208v8l9%205%209-5z%22/%3E%3Cpath%20d=%22m3%208%209%205%209-5M12%2013v8%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="yazi/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="yazi/archivo-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="karsilama.css">
+<script src="karsilama.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://orderhub.fun/#kurum","name":"Orderhub","url":"https://orderhub.fun/","description":"Etsy satıcıları için sipariş, kargo ve kâr paneli."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://orderhub.fun/#site","name":"Orderhub","url":"https://orderhub.fun/","inLanguage":["tr","en","zh-Hans"],"publisher":{"@id":"https://orderhub.fun/#kurum"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://orderhub.fun/#uygulama","name":"Orderhub","url":"https://orderhub.fun/","description":"Orderhub, Etsy siparişlerini tek tıkla tedarikçiye ileten, takip numarasını geri getiren ve mağazanın net kârını gösteren web paneli ve Chrome eklentisidir.","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"tr","featureList":["Tek tıkla aktarım","Takip numaraları","Takip radarı","Sipariş başına ücret","Mağaza bazında net kâr","Etsy ödeme takvimi","Mağaza karşılaştırması","Mali müşavir için yıl özeti","Banka ekstresi eşleştirme","Stüdyo","İlan metni yazıcı","Mağaza analizi","Fotoğraf kontrolü","Akademi","Soru bankası","Canlı dersler","Mentor takibi"],"publisher":{"@id":"https://orderhub.fun/#kurum"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://orderhub.fun/#sss","inLanguage":"tr","mainEntity":[{"@type":"Question","name":"Orderhub nedir?","acceptedAnswer":{"@type":"Answer","text":"Orderhub, Etsy'de satış yapan ve ürünlerini tedarikçi ya da ajan üzerinden gönderen satıcılar için bir web paneli ve Chrome eklentisidir. Siparişleri, kargo takibini, net kârı, Etsy ödeme takvimini ve ilan hazırlığını tek yerde toplar."}},{"@type":"Question","name":"Orderhub, Etsy'nin resmi bir ürünü mü?","acceptedAnswer":{"@type":"Answer","text":"Hayır. Orderhub bağımsız bir araçtır. Etsy tarafından onaylanmış ya da desteklenen bir ürün değildir. Etsy, Etsy, Inc.'in tescilli markasıdır."}},{"@type":"Question","name":"Etsy siparişleri tedarikçiye nasıl aktarılır?","acceptedAnswer":{"@type":"Answer","text":"Chrome eklentisindeki tek tık, yeni Etsy siparişlerini panele alır. Panel siparişi çalıştığın ajana ya da Shopify tabanlı tedarik akışına geçirir. Tedarikçi ve kargo ücreti siparişin üstüne kaydedilir."}},{"@type":"Question","name":"Takip numaraları panele nasıl gelir?","acceptedAnswer":{"@type":"Answer","text":"Tedarikçinin verdiği takip numarası aynı tek tıkla panele geri gelir ve siparişin yanında görünür. Takip radarı yolda takılan gönderileri ayırır ve seni uyarır."}},{"@type":"Question","name":"Etsy'de net kâr nasıl hesaplanır?","acceptedAnswer":{"@type":"Answer","text":"Orderhub satış tutarından Etsy kesintilerini, reklam harcamasını, ürün maliyetini ve kargo ile tedarik giderini düşer. Kalan tutar net kârdır ve her mağaza için ayrı gösterilir."}},{"@type":"Question","name":"Etsy ödemesinin hangi gün geleceğini görebilir miyim?","acceptedAnswer":{"@type":"Answer","text":"Evet. Etsy ödeme takvimi, hangi gün hesabına ne kadar ödeme geleceğini gösterir. Banka ekstresi eşleştirme de bankaya gelen tutarları Etsy ödemeleriyle karşılaştırır."}},{"@type":"Question","name":"Verilerim nerede duruyor?","acceptedAnswer":{"@type":"Answer","text":"Mağaza ve sipariş verilerin kendi hesabında kalır. Ayrıntılar için sayfanın altındaki gizlilik ve KVKK metinlerine bakabilirsin."}},{"@type":"Question","name":"Orderhub'ı kullanmaya nasıl başlarım?","acceptedAnswer":{"@type":"Answer","text":"Bu sayfadaki Başvur düğmesi kayıt formunu açar. Hesabın varsa Giriş yap ile panele geçersin. Panel Türkçe, İngilizce ve Çince çalışır, telefonda da kullanılır."}}]}</script>
+</head>
+<body>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+
+<header class="ust">
+  <div class="kap ust-ic">
+    <a class="marka" href="./">
+      <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" fill="#c6f24e"/><g transform="translate(5 5) scale(.75)" fill="none" stroke="#0f1e2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></g></svg>
+      <span>Orderhub</span>
+    </a>
+    <nav class="bolum-nav" aria-label="Sayfa bölümleri">
+      <a href="#nasil">Nasıl çalışır</a>
+      <a href="#ozellikler">Özellikler</a>
+      <a href="#kimler">Kimler için</a>
+      <a href="#sss">Sık sorulanlar</a>
+    </nav>
+    <nav class="dil" aria-label="Dil">
+      <a href="./" lang="tr" hreflang="tr" aria-current="page">TR</a>
+      <a href="en/" lang="en" hreflang="en">EN</a>
+      <a href="zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+    </nav>
+    <a class="ust-giris" href="panel">Giriş yap</a>
+    <a class="dugme ana kucuk ust-basvur" href="panel#v=kayit">Başvur</a>
+  </div>
+</header>
+
+<main id="icerik">
+
+<section class="hero" aria-labelledby="hero-baslik">
+  <div class="kap hero-izgara">
+    <div class="hero-metin">
+      <h1 id="hero-baslik">Etsy siparişi, kargo ve kâr tek panelde</h1>
+      <p class="hero-giris">Orderhub, tedarikçiyle çalışan Etsy satıcıları için bir web paneli ve Chrome eklentisidir. Yeni siparişleri tek tıkla alır, tedarikçine iletir, takip numarasını geri getirir ve her mağazanın net kârını gösterir.</p>
+      <div class="dugmeler">
+        <a class="dugme ana" href="panel#v=kayit">Başvur</a>
+        <a class="dugme hayalet" href="panel">Giriş yap</a>
+      </div>
+      <p class="hero-not">Türkçe, İngilizce ve Çince. Açık ve koyu tema. Telefonda da çalışır.</p>
+    </div>
+
+    <div class="pano" aria-hidden="true">
+      <div class="pano-ust">
+        <span>Bu ay net kâr</span>
+        <span class="pano-magaza">Örnek mağaza</span>
+      </div>
+      <p class="kar" id="kar" data-sayi="62350" data-onek="₺" data-ayrac=".">₺62.350</p>
+      <p class="kar-alt">Etsy kesintisi, reklam, ürün ve kargo düşüldü</p>
+      <p class="grafik-ad">Günlük kâr, son 30 gün</p>
+      <svg class="grafik" viewBox="0 0 296 96" preserveAspectRatio="none" focusable="false"><rect x="0" y="66" width="6" height="30" rx="1.5" ry="2"/><rect x="10" y="58" width="6" height="38" rx="1.5" ry="2"/><rect x="20" y="62" width="6" height="34" rx="1.5" ry="2"/><rect x="30" y="50" width="6" height="46" rx="1.5" ry="2"/><rect x="40" y="54" width="6" height="42" rx="1.5" ry="2"/><rect x="50" y="44" width="6" height="52" rx="1.5" ry="2"/><rect x="60" y="60" width="6" height="36" rx="1.5" ry="2"/><rect x="70" y="52" width="6" height="44" rx="1.5" ry="2"/><rect x="80" y="38" width="6" height="58" rx="1.5" ry="2"/><rect x="90" y="46" width="6" height="50" rx="1.5" ry="2"/><rect x="100" y="34" width="6" height="62" rx="1.5" ry="2"/><rect x="110" y="48" width="6" height="48" rx="1.5" ry="2"/><rect x="120" y="40" width="6" height="56" rx="1.5" ry="2"/><rect x="130" y="26" width="6" height="70" rx="1.5" ry="2"/><rect x="140" y="36" width="6" height="60" rx="1.5" ry="2"/><rect x="150" y="42" width="6" height="54" rx="1.5" ry="2"/><rect x="160" y="30" width="6" height="66" rx="1.5" ry="2"/><rect x="170" y="22" width="6" height="74" rx="1.5" ry="2"/><rect x="180" y="38" width="6" height="58" rx="1.5" ry="2"/><rect x="190" y="28" width="6" height="68" rx="1.5" ry="2"/><rect x="200" y="16" width="6" height="80" rx="1.5" ry="2"/><rect x="210" y="32" width="6" height="64" rx="1.5" ry="2"/><rect x="220" y="24" width="6" height="72" rx="1.5" ry="2"/><rect x="230" y="12" width="6" height="84" rx="1.5" ry="2"/><rect x="240" y="26" width="6" height="70" rx="1.5" ry="2"/><rect x="250" y="18" width="6" height="78" rx="1.5" ry="2"/><rect x="260" y="6" width="6" height="90" rx="1.5" ry="2"/><rect x="270" y="20" width="6" height="76" rx="1.5" ry="2"/><rect x="280" y="10" width="6" height="86" rx="1.5" ry="2"/><rect class="bugun" x="290" y="2" width="6" height="94" rx="1.5" ry="2"/></svg>
+      <div class="grafik-eksen"><span>30 gün önce</span><span>Bugün</span></div>
+      <dl class="kirilim">
+        <div><dt>Satış</dt><dd>₺186.400</dd></div>
+        <div><dt>Etsy kesintisi</dt><dd>−₺29.800</dd></div>
+        <div><dt>Reklam</dt><dd>−₺12.350</dd></div>
+        <div><dt>Ürün ve kargo</dt><dd>−₺81.900</dd></div>
+      </dl>
+    </div>
+
+    <div class="yol" aria-hidden="true">
+      <div class="yol-bilgi">
+        <span class="yol-ad">Örnek sipariş</span>
+        <span class="yol-alt">1 ürün · Almanya</span>
+      </div>
+      <div class="yol-hat">
+        <div class="ray"><i class="dolu"></i><i class="koli"></i></div>
+        <ol class="durak">
+          <li class="d1"><i class="nokta"></i><span>Etsy siparişi</span></li>
+          <li class="d2"><i class="nokta"></i><span>Tedarikçide</span></li>
+          <li class="d3"><i class="nokta"></i><span>Yolda</span></li>
+          <li class="d4"><i class="nokta"></i><span>Teslim edildi</span></li>
+        </ol>
+      </div>
+      <div class="yol-takip">
+        <span class="takip-etiket">Takip no</span>
+        <span class="takip-no">OH 2841 0067 93</span>
+      </div>
+    </div>
+
+    <p class="ornek">Örnek veri. Panelde bu ayın net kârı, son 30 günün grafiği ve bir siparişin yolculuğu böyle görünür.</p>
+  </div>
+</section>
+
+<section class="bolum" aria-labelledby="nedir-baslik">
+  <div class="kap iki">
+    <h2 id="nedir-baslik">Orderhub nedir?</h2>
+    <div>
+      <p class="buyuk">Orderhub, Etsy&#x27;de satış yapan ve ürünlerini tedarikçi ya da ajan üzerinden gönderen satıcılar için bir çalışma panelidir. Bir yanıyla Etsy yardımcısıdır: kârı, ödeme günlerini ve ilanları toplar. Öbür yanıyla kargo ve tedarik yardımcısıdır: siparişi tedarikçiye taşır, takip numarasını geri getirir.</p>
+      <dl class="cift">
+        <div><dt>Etsy yardımcısı</dt><dd>Mağaza bazında net kâr, Etsy ödeme takvimi, mağaza karşılaştırması, ilan metni ve ürün görseli.</dd></div>
+        <div><dt>Kargo ve tedarik yardımcısı</dt><dd>Tek tıkla sipariş aktarımı, sipariş başına tedarikçi ve kargo ücreti, takip numaraları ve takip radarı.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="bolum beyaz" id="nasil" aria-labelledby="nasil-baslik">
+  <div class="kap">
+    <div class="bas">
+      <h2 id="nasil-baslik">Orderhub nasıl çalışır?</h2>
+      <p class="giris">Bir sipariş Etsy&#x27;den alıcıya üç adımda ilerler. Her adımı panelden izlersin.</p>
+    </div>
+
+    <figure class="tanitim" id="tanitim" hidden>
+      <video muted playsinline loop preload="none" controls poster="karsilama/tanitim-kapak.jpg" aria-label="Kısa video: bir siparişin Orderhub&#x27;daki yolu">
+        <source src="karsilama/tanitim.mp4" type="video/mp4">
+      </video>
+      <figcaption>Kısa video: bir siparişin Orderhub&#x27;daki yolu.</figcaption>
+    </figure>
+
+    <ol class="adim">
+      <li>
+        <span class="no" aria-hidden="true">1</span>
+        <h3>Yeni siparişleri tek tıkla al</h3>
+        <p>Chrome eklentisindeki tek tık, yeni Etsy siparişlerini panele çeker. Siparişleri elle kopyalamazsın.</p>
+      </li>
+      <li>
+        <span class="no" aria-hidden="true">2</span>
+        <h3>Siparişi tedarikçine ilet</h3>
+        <p>Panel siparişi çalıştığın ajana ya da Shopify tabanlı tedarik akışına geçirir. Ürün ve kargo ücreti siparişin üstüne kaydedilir.</p>
+      </li>
+      <li>
+        <span class="no" aria-hidden="true">3</span>
+        <h3>Takip numarasını ve kârı gör</h3>
+        <p>Tedarikçinin verdiği takip numarası panele geri gelir. Takip radarı yolda takılan gönderiyi haber verir, kaydedilen giderler mağazanın net kârına işlenir.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="bolum" id="ozellikler" aria-labelledby="ozellik-baslik">
+  <div class="kap iki">
+    <div class="yapisik">
+      <h2 id="ozellik-baslik">Orderhub neler yapar?</h2>
+      <p class="giris">Dört iş, tek panel: sipariş ve kargo, para, ilan ve görsel, öğrenme.</p>
+      <nav class="dizin" aria-label="Özellik grupları">
+        <a href="#siparis">Sipariş ve kargo</a>
+        <a href="#para">Para</a>
+        <a href="#ilan">İlan ve görsel</a>
+        <a href="#ogrenme">Öğrenme</a>
+      </nav>
+    </div>
+
+    <div class="gruplar">
+      <article class="grup" id="siparis">
+        <p class="etiket">Sipariş ve kargo</p>
+        <h3>Etsy siparişleri tedarikçiye nasıl aktarılır?</h3>
+        <p class="grup-giris">Tek tıkla. Eklenti yeni siparişleri Etsy&#x27;den panele alır, panel bunları tedarikçine geçirir ve takip numaralarını geri getirir.</p>
+        <dl class="madde">
+          <div><dt>Tek tıkla aktarım</dt><dd>Yeni Etsy siparişleri panele gelir, oradan ajana ya da Shopify tabanlı tedarike geçer.</dd></div>
+          <div><dt>Takip numaraları</dt><dd>Tedarikçinin verdiği takip numarası siparişin yanına geri gelir.</dd></div>
+          <div><dt>Takip radarı</dt><dd>Yolda takılan gönderileri ayırır ve seni uyarır.</dd></div>
+          <div><dt>Sipariş başına ücret</dt><dd>Tedarikçi ve kargo ücreti her siparişe ayrı kaydedilir.</dd></div>
+        </dl>
+      </article>
+
+      <article class="grup" id="para">
+        <p class="etiket">Para</p>
+        <h3>Etsy&#x27;de net kâr nasıl hesaplanır?</h3>
+        <p class="grup-giris">Orderhub satış tutarından Etsy kesintilerini, reklam harcamasını, ürün maliyetini ve kargo ile tedarik giderini düşer. Kalan tutarı mağaza mağaza gösterir.</p>
+        <dl class="madde">
+          <div><dt>Mağaza bazında net kâr</dt><dd>Her mağazanın kesinti, reklam, ürün ve kargo sonrası kârı.</dd></div>
+          <div><dt>Etsy ödeme takvimi</dt><dd>Hangi gün hesabına ne kadar ödeme geleceğini gösterir.</dd></div>
+          <div><dt>Mağaza karşılaştırması</dt><dd>Mağazalarını grafiklerle yan yana koyar.</dd></div>
+          <div><dt>Mali müşavir için yıl özeti</dt><dd>Yılın satış, kesinti ve gider toplamları tek sayfada.</dd></div>
+          <div><dt>Banka ekstresi eşleştirme</dt><dd>Bankaya gelen tutarları Etsy ödemeleriyle eşleştirir.</dd></div>
+        </dl>
+      </article>
+
+      <article class="grup" id="ilan">
+        <p class="etiket">İlan ve görsel</p>
+        <h3>Etsy ilanı için görsel ve metin nasıl hazırlanır?</h3>
+        <p class="grup-giris">Kendi çektiğin fotoğraftan başlarsın. Stüdyo ürün fotoğrafı ve kısa ürün videosu üretir, ilan yazıcı metni hazırlar.</p>
+        <dl class="madde">
+          <div><dt>Stüdyo</dt><dd>Kendi fotoğrafından ürün fotoğrafları ve kısa ürün videoları üretir.</dd></div>
+          <div><dt>İlan metni yazıcı</dt><dd>Başlığı, 13 etiketi ve açıklamayı yazar.</dd></div>
+          <div><dt>Mağaza analizi</dt><dd>Mağazanı analiz eder, sonucu tek sayfada gösterir.</dd></div>
+          <div><dt>Fotoğraf kontrolü</dt><dd>İlan fotoğraflarını yayından önce kontrol eder.</dd></div>
+        </dl>
+      </article>
+
+      <article class="grup" id="ogrenme">
+        <p class="etiket">Öğrenme</p>
+        <h3>Etsy&#x27;yi öğrenirken kim yol gösterir?</h3>
+        <p class="grup-giris">Akademi dersleri ve soru bankası panelin içindedir. Mentor, her öğrencinin kurulum adımlarını ve ödevlerini takip eder.</p>
+        <dl class="madde">
+          <div><dt>Akademi</dt><dd>Adım adım Etsy dersleri.</dd></div>
+          <div><dt>Soru bankası</dt><dd>Sık sorulan soruların hazır yanıtları.</dd></div>
+          <div><dt>Canlı dersler</dt><dd>Canlı dersler de panelde yer alır.</dd></div>
+          <div><dt>Mentor takibi</dt><dd>Mentor her öğrencinin kurulum adımlarını ve ödevlerini görür.</dd></div>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="bolum sakin" id="kimler" aria-labelledby="kim-baslik">
+  <div class="kap iki">
+    <div>
+      <h2 id="kim-baslik">Orderhub kimler için?</h2>
+      <p class="giris">Önce Türkiye&#x27;den Etsy&#x27;de satış yapanlar için yapıldı. Tedarikçiyle çalışan her Etsy satıcısı kullanabilir.</p>
+    </div>
+    <div>
+      <ul class="kim">
+        <li><h3>Mentorluk programı öğrencileri</h3><p>Mağazanı kurarken dersleri, ödevleri ve mentorunun takibini aynı panelde görürsün.</p></li>
+        <li><h3>Tedarikçi ya da ajanla çalışan satıcılar</h3><p>Siparişi kopyalayıp yapıştırmadan tedarikçine iletir, takip numaralarını tek yerden izlersin.</p></li>
+        <li><h3>Birden çok mağazası olanlar</h3><p>Her mağazanın net kârını ayrı görür, mağazaları grafiklerle karşılaştırırsın.</p></li>
+        <li><h3>Mentorlar</h3><p>Her öğrencinin hangi kurulum adımında olduğunu ve ödev durumunu görürsün.</p></li>
+      </ul>
+      <p class="kim-not">Panel Türkçe, İngilizce ve Çince çalışır. Açık ve koyu teması vardır, telefonda rahat kullanılır. Verilerin kendi hesabında kalır.</p>
+    </div>
+  </div>
+</section>
+
+<section class="bolum" id="sss" aria-labelledby="sss-baslik">
+  <div class="kap iki">
+    <div>
+      <h2 id="sss-baslik">Sık sorulan sorular</h2>
+      <p class="giris">Orderhub&#x27;ın ne olduğuna ve nasıl çalıştığına dair kısa yanıtlar.</p>
+    </div>
+    <div class="sorular">
+      <details class="soru"><summary><h3>Orderhub nedir?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Orderhub, Etsy&#x27;de satış yapan ve ürünlerini tedarikçi ya da ajan üzerinden gönderen satıcılar için bir web paneli ve Chrome eklentisidir. Siparişleri, kargo takibini, net kârı, Etsy ödeme takvimini ve ilan hazırlığını tek yerde toplar.</p></div></details>
+      <details class="soru"><summary><h3>Orderhub, Etsy&#x27;nin resmi bir ürünü mü?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Hayır. Orderhub bağımsız bir araçtır. Etsy tarafından onaylanmış ya da desteklenen bir ürün değildir. Etsy, Etsy, Inc.&#x27;in tescilli markasıdır.</p></div></details>
+      <details class="soru"><summary><h3>Etsy siparişleri tedarikçiye nasıl aktarılır?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Chrome eklentisindeki tek tık, yeni Etsy siparişlerini panele alır. Panel siparişi çalıştığın ajana ya da Shopify tabanlı tedarik akışına geçirir. Tedarikçi ve kargo ücreti siparişin üstüne kaydedilir.</p></div></details>
+      <details class="soru"><summary><h3>Takip numaraları panele nasıl gelir?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Tedarikçinin verdiği takip numarası aynı tek tıkla panele geri gelir ve siparişin yanında görünür. Takip radarı yolda takılan gönderileri ayırır ve seni uyarır.</p></div></details>
+      <details class="soru"><summary><h3>Etsy&#x27;de net kâr nasıl hesaplanır?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Orderhub satış tutarından Etsy kesintilerini, reklam harcamasını, ürün maliyetini ve kargo ile tedarik giderini düşer. Kalan tutar net kârdır ve her mağaza için ayrı gösterilir.</p></div></details>
+      <details class="soru"><summary><h3>Etsy ödemesinin hangi gün geleceğini görebilir miyim?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Evet. Etsy ödeme takvimi, hangi gün hesabına ne kadar ödeme geleceğini gösterir. Banka ekstresi eşleştirme de bankaya gelen tutarları Etsy ödemeleriyle karşılaştırır.</p></div></details>
+      <details class="soru"><summary><h3>Verilerim nerede duruyor?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Mağaza ve sipariş verilerin kendi hesabında kalır. Ayrıntılar için sayfanın altındaki gizlilik ve KVKK metinlerine bakabilirsin.</p></div></details>
+      <details class="soru"><summary><h3>Orderhub&#x27;ı kullanmaya nasıl başlarım?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Bu sayfadaki Başvur düğmesi kayıt formunu açar. Hesabın varsa Giriş yap ile panele geçersin. Panel Türkçe, İngilizce ve Çince çalışır, telefonda da kullanılır.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="son" aria-labelledby="son-baslik">
+  <div class="kap son-ic">
+    <div>
+      <h2 id="son-baslik">Sıradaki siparişini Orderhub&#x27;dan yönet</h2>
+      <p>Başvurmak için formu doldur. Hesabın varsa doğrudan giriş yap.</p>
+    </div>
+    <div class="dugmeler">
+      <a class="dugme ana" href="panel#v=kayit">Başvur</a>
+      <a class="dugme hayalet" href="panel">Giriş yap</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="alt">
+  <div class="kap">
+    <div class="alt-izgara">
+      <div class="alt-marka">
+        <a class="marka" href="./">
+          <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" fill="#c6f24e"/><g transform="translate(5 5) scale(.75)" fill="none" stroke="#0f1e2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></g></svg>
+          <span>Orderhub</span>
+        </a>
+        <p>Etsy satıcıları için sipariş, kargo ve kâr paneli.</p>
+      </div>
+      <nav aria-label="Sayfa">
+        <p class="alt-ad">Sayfa</p>
+        <ul>
+          <li><a href="#nasil">Nasıl çalışır</a></li>
+          <li><a href="#ozellikler">Özellikler</a></li>
+          <li><a href="#kimler">Kimler için</a></li>
+          <li><a href="#sss">Sık sorulanlar</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Yasal">
+        <p class="alt-ad">Yasal</p>
+        <ul>
+          <li><a href="kurumsal.html#hakkimizda" hreflang="tr">Hakkımızda</a></li>
+          <li><a href="kurumsal.html#kvkk" hreflang="tr">KVKK aydınlatma metni</a></li>
+          <li><a href="kurumsal.html#gizlilik" hreflang="tr">Gizlilik ve çerezler</a></li>
+          <li><a href="kurumsal.html#uyelik" hreflang="tr">Üyelik sözleşmesi</a></li>
+          <li><a href="kurumsal.html#iletisim" hreflang="tr">İletişim</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Dil">
+        <p class="alt-ad">Dil</p>
+        <ul>
+          <li><a href="./" lang="tr" hreflang="tr" aria-current="page">Türkçe</a></li>
+          <li><a href="en/" lang="en" hreflang="en">English</a></li>
+          <li><a href="zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="alt-son">
+      <p>Etsy, Etsy, Inc.&#x27;in tescilli markasıdır. Orderhub, Etsy tarafından onaylanmış ya da desteklenen bir ürün değildir.</p>
+      <p>© 2026 Orderhub</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
