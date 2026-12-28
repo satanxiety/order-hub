@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-jmv41ZPYB8D8k2GXUyKvUbokEJ5T+69U5RZyEuumVP8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-zBIrnc2SgpmEJPBjLPXqLrXmPqKP51n6z/lMWAFiBCM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');}catch(e){}</script>
@@ -26752,6 +26752,245 @@ try{OH_NEWS.push([151,'🏬','Mağazalar tek dokunuşla','Mağazaların artık e
 try{msKur();}catch(e){}
 (function(){var a0=afterLogin;afterLogin=function(){var r=a0.apply(this,arguments);
   try{if(S.role==='student')setTimeout(function(){msOzet().catch(function(){});},3500);}catch(e){}return r;};})();
+/* ================= v152 (28.12.2026): 🧭 Bölümlü sade menü + telefonda yeni alt çubuk ================= */
+/* Yan menü bölümlere ayrıldı: en çok kullanılan sayfalar üstte, gerisi "Büyüme / Ekip" (öğrencide "Öğren / Araçlar") başlıkları altında.
+   Öğrencide "Mağazam" yerine yöneticideki gibi Siparişler, Ürünler ve Para doğrudan menüde (sayfalar aynı, yalnız kısayol).
+   Atlas artık Kokpit'in bir sekmesi. Yöneticide Dropsure, Teklifler ve Kargo maliyetleri Finans'tan, Kargo radarı Kokpit'ten Siparişler'e taşındı;
+   sipariş şeridi dört düğmeye indi (Etsy · Shopify · Kargo · Tedarik), seçili grubun ekranları ikinci sırada.
+   Mentörlük'teki 12 sekme dört grupta toplandı. Telefonda alt çubuk: Ana sayfa, Siparişler, Finans/Para, Stüdyo, Menü.
+   Hiçbir sayfa silinmedi; adresler ve görünüm adları aynı. Saf işlevler (mnDiz, mnMentorGrup) v152/mn_dene.js ile denenir. */
+(function(){var st=document.createElement('style');st.id='mncss';st.textContent=`
+.rail-h.mn-bh{padding-top:14px}
+.eb2 .rail-h.mn-bh{padding-top:16px}
+@media(max-width:1100px){.rail-h.mn-bh{display:block;height:1px;padding:0;margin:8px 16px;font-size:0;line-height:0;overflow:hidden;color:var(--rail-mute);background:currentColor;opacity:.28}}
+.mn-bol{margin-top:16px}
+.mn-bol>h4{margin:0 0 8px;font:600 var(--f-xs)/1.2 var(--font);color:var(--mute);letter-spacing:0;text-transform:none}
+.mn-izg{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+.mn-kr{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:600 var(--f-s)/1.2 var(--font);text-align:left;text-decoration:none;cursor:pointer;justify-content:flex-start}
+.mn-kr:hover{border-color:var(--line-3)}
+.mn-kr:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mn-kr.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.mn-ki{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--surface-3);color:var(--ink-2)}
+.mn-ki .ic{width:18px;height:18px}
+.mn-kr.on .mn-ki{background:var(--acc);color:var(--on-acc)}
+.mn-kl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mn-kr .bd{flex:none;background:var(--surface-3);color:var(--ink)}
+.mn-kr .bd.hot{background:var(--red);color:var(--on-red,#fff)}
+.mn-mg{margin-top:var(--s4)}
+.oh-osw.mn-osw{margin-bottom:8px}
+.oh-osw.mn-tek{margin-bottom:14px}
+.subtabs.mn-oa{margin:0 0 14px}
+@media(max-width:760px){
+  .oh-osw{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .oh-osw::-webkit-scrollbar{display:none}
+  .oh-osw button{flex:none;white-space:nowrap}
+  #tabbar .mn-t{min-width:0;font-size:11px}
+}
+`;document.head.appendChild(st);})();
+
+/* ---------- menü planı ---------- */
+/* '@' ile başlayanlar sanal öğedir: öğrencinin "Mağazam" alanındaki bir gruba kısayol (alan yine 'shop', sayfalar aynı) */
+var MN_SANAL={'@sip':'shop','@urun':'shop','@para':'shop'};
+var MN_SV={
+  '@sip':['box',function(){return y3('Siparişler','Orders','订单');},'all',['siparis']],
+  '@urun':['tag',function(){return y3('Ürünler','Products','产品');},'sProducts',['urun','']],
+  '@para':['chart',function(){return y3('Para','Money','资金');},'sFin',['para','ortak']]};
+var MN_TAB={admin:['home','orders','finance','studyo','catalog','msgs'],student:['sHome','@sip','@para','studyo','sQa','coach']};
+var MN_SIP=['dsc','teklif','kmal'];            /* yöneticide Finans'tan Siparişler şeridine taşınan sayfalar */
+var MN_SIPK=['dsc','teklif','kmal','kargo'];    /* yöneticide alanı Siparişler olan sayfalar (Kargo radarı Kokpit'ten gelir) */
+function mnPlan(r){
+  if(r==='admin')return [['',['home','orders','catalog','finance','studyo']],
+    [y3('Büyüme','Growth','增长'),['shops','pazar','kokpit']],
+    [y3('Ekip','Team','团队'),['mentor','msgs']]];
+  if(r==='student')return [['',['sHome','@sip','@urun','@para','studyo','sQa']],
+    [y3('Öğren','Learn','学习'),['coach','akademi','club']],
+    [y3('Araçlar','Tools','工具'),['kokpit','sCal']]];
+  return [];}
+function mnGizli(r){return r==='student'?{atlas:1,shop:1}:{atlas:1};}
+
+/* saf: menü kimliklerini bölümlere dizer. plan=[[başlık,[kimlik…]]…]; planda olmayan ve gizli olmayanlar "kalan" olur */
+function mnDiz(ids,plan,gizli,sanal){
+  var V={},K={},out=[];gizli=gizli||{};sanal=sanal||{};
+  (ids||[]).forEach(function(i){V[i]=1;});
+  (plan||[]).forEach(function(b){
+    var o=(b[1]||[]).filter(function(i){var k=sanal[i]||i;if(!V[k]||K[i])return false;K[i]=1;if(sanal[i])K[k]=1;return true;});
+    if(o.length)out.push([b[0],o]);});
+  var kal=(ids||[]).filter(function(i){return !K[i]&&!gizli[i]&&i!=='settings';});
+  return {bol:out,kalan:kal,ayar:!!V.settings};}
+
+/* öğrenci: açık sayfa Mağazam'ın hangi grubunda (sgGroups) */
+function mnGrup(v){
+  try{if(VIEWS[v])return 'siparis';
+    var G=typeof sgGroups==='function'?sgGroups():[];
+    for(var i=0;i<G.length;i++)if(G[i]&&Array.isArray(G[i][3])&&G[i][3].indexOf(v)>=0)return G[i][0];}catch(e){}
+  return '';}
+
+function mnModel(){
+  var r=S.role,nav=NAVS[r]||[],by={};nav.forEach(function(x){by[x[0]]=x;});
+  var D=mnDiz(nav.map(function(x){return x[0];}),mnPlan(r),mnGizli(r),MN_SANAL),sp=spaceOf(S.view),g=(r==='student'&&sp==='shop')?mnGrup(S.view):null;
+  function oge(id){
+    if(MN_SANAL[id]){var s=MN_SV[id],b=id==='@sip'?navBadge('shop'):[0,false];
+      return {id:id,icn:s[0],lb:s[1](),v:s[2],on:g!==null&&s[3].indexOf(g)>=0,n:b[0]||0,hot:!!b[1]};}
+    var x=by[id],b2=navBadge(id);return {id:id,icn:x[1],lb:L(x[2]),on:sp===id,n:b2[0]||0,hot:!!b2[1]};}
+  var bol=D.bol.map(function(b){return {h:b[0],o:b[1].map(oge)};});
+  if(D.kalan.length||r==='admin')bol.push({h:y3('Diğer','More','更多'),o:D.kalan.map(oge),pano:r==='admin'});
+  return {bol:bol,ayar:D.ayar?oge('settings'):null};}
+
+/* ---------- yan menü ve alt çubuk ---------- */
+function mnHedef(o){return o.v?' data-v="'+esc(o.v)+'"':' data-go="'+esc(o.id)+'"';}
+function mnOgeHTML(o,ek){return '<button class="rn'+(o.on?' on':'')+(ek||'')+'"'+mnHedef(o)+' title="'+esc(o.lb)+'"'+(o.on?' aria-current="page"':'')+'>'+ic(o.icn)
+  +'<span class="lb">'+esc(o.lb)+'</span>'+(o.n?'<span class="bd'+(o.hot?' hot':'')+'">'+o.n+'</span>':'')+'</button>';}
+function mnPanoHTML(sinif,ic1,ic2){return '<a class="'+sinif+'" href="'+PANO_URL+'" target="_blank" rel="noopener" title="Yayın panosu">'+ic1+'Yayın panosu'+ic2+'</a>';}
+function mnRailHTML(M){var h='',ilk=true;
+  M.bol.forEach(function(b){if(b.h)h+='<div class="rail-h mn-bh">'+esc(b.h)+'</div>';
+    b.o.forEach(function(o){h+=mnOgeHTML(o,ilk?' mn-ok':'');ilk=false;});
+    if(b.pano)h+=mnPanoHTML('rn',ic('ext')+'<span class="lb">','</span>');});
+  return h+'<div class="rail-sp"></div>'+(M.ayar?mnOgeHTML(M.ayar,''):'');}
+function mnHepsi(M){var H=[];M.bol.forEach(function(b){H=H.concat(b.o);});if(M.ayar)H.push(M.ayar);return H;}
+function mnTabHTML(M){
+  var H=mnHepsi(M),T=[];(MN_TAB[S.role]||[]).forEach(function(id){if(T.length>=4)return;var o=H.filter(function(x){return x.id===id;})[0];if(o)T.push(o);});
+  var kalan=H.filter(function(o){return T.indexOf(o)<0;}).reduce(function(a,o){return a+(o.n||0);},0),biri=T.some(function(o){return o.on;});
+  return T.map(function(o){return '<button class="mn-t'+(o.on?' on':'')+'"'+mnHedef(o)+(o.on?' aria-current="page"':'')+'><span class="tbi">'+ic(o.icn)+'</span>'+esc(o.lb)+(o.n?'<span class="bd">'+o.n+'</span>':'')+'</button>';}).join('')
+    +'<button class="mn-t'+(biri?'':' on')+'" data-a="menu"><span class="tbi">'+ic('menu')+'</span>'+esc(y3('Menü','Menu','菜单'))+(kalan?'<span class="bd">'+kalan+'</span>':'')+'</button>';}
+function mnKabuk(){
+  var r=S.role;if(r!=='admin'&&r!=='student')return;
+  var rail=$('#rail'),tb=$('#tabbar');if(!rail||!tb)return;
+  var M=mnModel(),hr=mnRailHTML(M),ht=mnTabHTML(M);
+  if(!rail.querySelector('.mn-ok')||S._mnR!==hr){
+    [].slice.call(rail.children).forEach(function(c){if(!c.classList.contains('brand')&&!c.classList.contains('rail-foot'))rail.removeChild(c);});
+    var b=rail.querySelector('.brand');if(b)b.insertAdjacentHTML('afterend',hr);else rail.insertAdjacentHTML('afterbegin',hr);
+    S._mnR=hr;}
+  var f=tb.firstElementChild;
+  if(!f||!f.classList.contains('mn-t')||S._mnT!==ht){tb.innerHTML=ht;S._mnT=ht;}}
+var __mnDS=drawShell;drawShell=function(){var r=__mnDS.apply(this,arguments);try{mnKabuk();}catch(e){}return r;};
+
+/* ---------- telefon menüsü: bölümlü karolar ---------- */
+var __mnMS=menuSheet;menuSheet=function(){
+  var r=S.role;if(r!=='admin'&&r!=='student')return __mnMS.apply(this,arguments);
+  var M=mnModel(),th=store.get('oh_theme')||'auto';
+  var kr=function(o){return '<button class="mn-kr'+(o.on?' on':'')+'"'+mnHedef(o)+(o.on?' aria-current="page"':'')+'><span class="mn-ki">'+ic(o.icn)+'</span><span class="mn-kl">'+esc(o.lb)+'</span>'
+    +(o.n?'<span class="bd'+(o.hot?' hot':'')+'">'+o.n+'</span>':'')+'</button>';};
+  var son=M.bol.length-1;
+  modal('<h2>'+esc(y3('Menü','Menu','菜单'))+'</h2>'
+    +M.bol.map(function(b,i){return '<div class="mn-bol">'+(b.h?'<h4>'+esc(b.h)+'</h4>':'')+'<div class="mn-izg">'+b.o.map(kr).join('')
+      +(b.pano?mnPanoHTML('mn-kr','<span class="mn-ki">'+ic('ext')+'</span><span class="mn-kl">','</span>'):'')
+      +(i===son&&M.ayar?kr(M.ayar):'')+'</div></div>';}).join('')
+    +'<div class="sec"><h4>'+esc(t('language'))+'</h4><div class="seg">'+[['tr','Türkçe'],['en','English'],['zh','中文']].map(function(p){return '<button class="'+(S.lang===p[0]?'on':'')+'" data-a="lang" data-l="'+p[0]+'">'+p[1]+'</button>';}).join('')+'</div></div>'
+    +'<div class="sec"><h4>'+esc(t('theme'))+'</h4><div class="seg">'+['auto','light','dark'].map(function(x){return '<button class="'+(th===x?'on':'')+'" data-a="setTheme" data-th="'+x+'">'+esc(t('th_'+x))+'</button>';}).join('')+'</div></div>'
+    +(r!=='student'?'<label class="chk" style="margin-top:16px;min-height:44px"><input type="checkbox" data-c="tr" '+(S.tr?'checked':'')+'> '+esc(t('translate'))+'</label>':'')
+    +'<button class="block" style="margin-top:16px" data-a="logout">'+ic('logout')+' '+esc(t('logout'))+'</button>');};
+
+/* ---------- Atlas Kokpit'in içinde · Dropsure, Teklifler, Kargo maliyetleri Siparişler'de (yönetici) ---------- */
+var __mnSO=spaceOf;spaceOf=function(v){
+  if(v==='atlas'&&(S.role==='admin'||S.role==='student'))return 'kokpit';
+  if(S.role==='admin'&&MN_SIPK.indexOf(v)>=0)return 'orders';
+  return __mnSO.apply(this,arguments);};
+var __mnST=subTabs;subTabs=function(sp){var r=__mnST.apply(this,arguments);
+  try{var ro=S.role;
+    if(sp==='kokpit'&&(ro==='admin'||ro==='student')&&VIEW.atlas&&validView('atlas')&&!r.some(function(x){return x[0]==='atlas';}))r=r.concat([['atlas','Atlas']]);
+    if(sp==='finance'&&ro==='admin')r=r.filter(function(x){return MN_SIP.indexOf(x[0])<0;});
+    if(sp==='kokpit'&&ro==='admin')r=r.filter(function(x){return x[0]!=='kargo';});
+  }catch(e){}return r;};
+var __mnOT=oswTabs;oswTabs=function(){var Lst=__mnOT.apply(this,arguments);
+  try{if(S.role==='admin'){
+    (__mnST.call(this,'finance')||[]).forEach(function(x){
+      if(x&&MN_SIP.indexOf(x[0])>=0&&!Lst.some(function(y){return y[0]===x[0];}))Lst.push([x[0],x[1],x[2]]);});
+    /* Kargo radarının rozeti eskiden Kokpit sekmesindeydi: şeride taşınır */
+    var kr=(__mnST.call(this,'kokpit')||[]).filter(function(x){return x&&x[0]==='kargo';})[0];
+    if(kr&&kr[2])Lst.forEach(function(y){if(y[0]==='kargo'&&!y[2])y[2]=kr[2];});}}catch(e){}
+  return Lst;};
+/* ---------- sipariş şeridi: dört düğme + seçili grubun ekranları ---------- */
+function mnSeritGrup(id){
+  if(id==='shpTakip'||id==='skuEs'||id==='shopify')return 'shopify';
+  if(id==='kargo'||id==='kmal')return 'kargo';
+  if(id==='dsc'||id==='teklif')return 'tedarik';
+  return '';}
+function mnSeritAd(g){return g==='shopify'?['🛍️','Shopify']:g==='kargo'?['🚚',y3('Kargo','Shipping','物流')]:['🤝',y3('Tedarik','Supply','供货')];}
+/* saf: şerit listesini gruplara böler. L=[[sayfa,etiket,rozet]…]; ilk öğe sipariş listesidir (ord: bir sipariş listesi açık) */
+function mnSeritModel(L,v,ord){
+  var G=[],by={};
+  (L||[]).forEach(function(x,i){var g=i===0?'':mnSeritGrup(x[0]),o={id:x[0],lb:x[1],n:x[2],on:i===0?!!ord:x[0]===v};
+    if(!g){G.push({g:'',t:[o]});return;}
+    if(!by[g]){by[g]={g:g,t:[]};G.push(by[g]);}
+    by[g].t.push(o);});
+  return G;}
+S._mnOs=S._mnOs||{};
+function mnSeritHTML(G,son){
+  var dg=function(o,ek){return '<button type="button" class="'+(o.on?'on':'')+'"'+(o.on?' aria-current="page"':'')+' data-v="'+esc(o.id)+'">'+ek+(o.n?'<span class="bd">'+esc(String(o.n))+'</span>':'')+'</button>';};
+  var act=G.filter(function(g){return g.t.length>1&&g.t.some(function(o){return o.on;});})[0];
+  if(act&&son){var c=act.t.filter(function(o){return o.on;})[0];if(c)son[act.g]=c.id;}
+  var ust=G.map(function(g){
+    if(g.t.length<2)return dg(g.t[0],esc(g.t[0].lb));
+    var ad=mnSeritAd(g.g),last=son?son[g.g]:null,go=(last&&g.t.some(function(o){return o.id===last;}))?last:g.t[0].id,n=0,sayi=true;
+    g.t.forEach(function(o){if(o.n==null||o.n==='')return;if(isFinite(+o.n))n+=+o.n;else sayi=false;});
+    return dg({id:go,on:g===act,n:sayi&&n?n:0},ad[0]+' '+esc(ad[1]));}).join('');
+  var alt=act?act.t.map(function(o){return dg(o,esc(String(o.lb).replace(/^Shopify · /,'')));}).join(''):'';
+  return [ust,alt];}
+oswDraw=function(){var box=$('#app');if(!box||box.querySelector('.oh-osw'))return;
+  var eski=box.querySelector('.mn-oa');if(eski)eski.remove();
+  var Ls=oswTabs();if(Ls.length<2)return;
+  var v=S.view,ord=!!VIEWS[v];if(!ord&&!Ls.some(function(x){return x[0]===v;}))return;
+  var H=mnSeritHTML(mnSeritModel(Ls,v,ord),S._mnOs);
+  var d=document.createElement('nav');d.className='oh-osw '+(H[1]?'mn-osw':'mn-tek');d.setAttribute('aria-label',y3('Sipariş ekranları','Order screens','订单页面'));d.innerHTML=H[0];
+  var f=box.firstElementChild;if(f&&f.classList.contains('vh')&&f.nextSibling)box.insertBefore(d,f.nextSibling);else box.insertBefore(d,f);
+  if(H[1]){var a=document.createElement('div');a.className='subtabs mn-oa';a.innerHTML=H[1];box.insertBefore(a,d.nextSibling);}};
+/* Atlas sayfası kendi başlığını çizer, alt sekme şeridi yoktur: Kokpit şeridi başlığın altına eklenir */
+function mnAtlasSerit(){
+  if(S.view!=='atlas'||(S.role!=='admin'&&S.role!=='student'))return;
+  var box=$('#app');if(!box||box.querySelector('.mn-st'))return;
+  var h=subtabsHTML();if(!h)return;
+  var d=document.createElement('div');d.innerHTML=h;var el=d.firstElementChild;if(!el)return;el.classList.add('mn-st');
+  var f=box.firstElementChild;if(f&&f.classList.contains('vh'))box.insertBefore(el,f.nextSibling);else box.insertBefore(el,f);}
+/* telefonda sipariş şeridi yatay kayar: açık ekranın düğmesi görünür olsun */
+function mnSeritKaydir(){try{var s=$('#app .oh-osw'),a=s&&s.querySelector('button.on');
+  if(s&&a&&s.scrollWidth>s.clientWidth+2)s.scrollLeft=Math.max(0,a.offsetLeft-s.offsetLeft-12);}catch(e){}}
+(function(){var r0=render;render=async function(){var out=await r0.apply(this,arguments);
+  try{mnAtlasSerit();}catch(e){}
+  try{mnSeritKaydir();}catch(e){}
+  return out;};})();
+try{new MutationObserver(function(){clearTimeout(S._mnAT);S._mnAT=setTimeout(function(){try{mnAtlasSerit();mnSeritKaydir();}catch(e){}},80);}).observe($('#app'),{childList:true});}catch(e){}
+
+/* ---------- Mentörlük: 12 sekme dört grupta ---------- */
+function mnMentorGruplar(){return [
+  ['ogr','👥',y3('Öğrenciler','Students','学员'),['','kur','saglik','sonuc']],
+  ['is','🗓️',y3('Haftalık iş','Weekly work','每周事务'),['hafta','odev','cal']],
+  ['icerik','📚',y3('İçerik','Content','内容'),['aka','sss','cd']],
+  ['topluluk','📣',y3('Topluluk','Community','社区'),['ann','wins']]];}
+S._mnMg=S._mnMg||{};
+/* saf: sayfa HTML'indeki ilk sekme şeridini (yalnız mPanel/mBack düğmeleriyse) grup düğmeleri + seçili grubun sekmelerine çevirir */
+function mnMentorGrup(h,G,son,digerAd){
+  var bas='<div class="subtabs">',a=h.indexOf(bas);if(a<0)return h;
+  var b=h.indexOf('</div>',a);if(b<0)return h;
+  var icerik=h.slice(a+bas.length,b);if(/<div\b/i.test(icerik))return h;
+  var B=icerik.match(/<button\b[\s\S]*?<\/button>/g)||[];if(B.length<6)return h;
+  var P=B.map(function(x){var ac=x.slice(0,x.indexOf('>')+1),m=/data-p="([^"]*)"/.exec(ac),k=/data-act="([^"]*)"/.exec(ac),n=/<span class="(?:bd|n)\b[^"]*">\s*(\d+)\s*<\/span>/.exec(x);
+    return {h:x,p:m?m[1]:'',act:k?k[1]:'',on:/class="[^"]*\bon\b/.test(ac),n:n?+n[1]:0};});
+  if(P.some(function(x){return x.act!=='mPanel'&&x.act!=='mBack';}))return h;
+  var grp=G.map(function(g){return {id:g[0],ic:g[1],lb:g[2],t:[]};}),diger={id:'diger',ic:'➕',lb:digerAd||'Diğer',t:[]},gi={};
+  G.forEach(function(g,i){g[3].forEach(function(p){gi[p]=i;});});
+  P.forEach(function(x){var i=gi[x.p];(i==null?diger:grp[i]).t.push(x);});
+  if(diger.t.length)grp.push(diger);
+  grp=grp.filter(function(g){return g.t.length;});if(grp.length<2)return h;
+  var act=grp.filter(function(g){return g.t.some(function(x){return x.on;});})[0]||grp[0];
+  var cur=act.t.filter(function(x){return x.on;})[0];if(cur&&son)son[act.id]=cur.p;
+  var ust='<div class="sg-g" role="tablist">'+grp.map(function(g){
+    var n=g.t.reduce(function(s,x){return s+x.n;},0),last=son?son[g.id]:null,go=(last!=null&&g.t.some(function(x){return x.p===last;}))?last:g.t[0].p;
+    return '<button type="button" role="tab" aria-selected="'+(g===act?'true':'false')+'" class="'+(g===act?'on':'')+'" data-act="mPanel" data-p="'+esc(go)+'"><span class="sg-i" aria-hidden="true">'+g.ic+'</span>'+esc(g.lb)
+      +(g.t.length>1?'<small>'+g.t.length+'</small>':'')+(n?'<span class="bd">'+n+'</span>':'')+'</button>';}).join('')+'</div>';
+  var alt=act.t.length>1?'<div class="subtabs sg-s">'+act.t.map(function(x){return x.h;}).join('')+'</div>':'';
+  return h.slice(0,a)+'<div class="sg mn-mg">'+ust+alt+'</div>'+h.slice(b+6);}
+var __mnVM=VIEW.mentor;VIEW.mentor=async function(){var h=await __mnVM.apply(this,arguments);
+  try{if(S.role==='admin'&&!S.mSid&&typeof h==='string')h=mnMentorGrup(h,mnMentorGruplar(),S._mnMg,y3('Diğer','More','更多'));}catch(e){}
+  return h;};
+
+/* ---------- "Ne nerede?" ve yenilik kaydı ---------- */
+var __mnHR=hrItems;hrItems=function(){var Lh=__mnHR.apply(this,arguments);
+  try{if(S.role==='admin'&&Array.isArray(Lh)){
+    var p=Lh.filter(function(g){return g&&g[0]==='Para'&&Array.isArray(g[1]);})[0],s=Lh.filter(function(g){return g&&g[0]==='Sipariş ve kargo'&&Array.isArray(g[1]);})[0];
+    if(p&&s){var i=-1;p[1].forEach(function(it,k){if(it&&it[1]==='Kargo maliyetleri')i=k;});if(i>=0)s[1].push(p[1].splice(i,1)[0]);}}
+  }catch(e){}return Lh;};
+try{OH_NEWS.push([152,'🧭','Menü sadeleşti','Menü bölümlere ayrıldı: en çok kullanılan sayfalar üstte, Atlas artık Kokpit’in içinde. Telefonda alt çubuktan Siparişler ve Para sayfalarına tek dokunuşla geçersin.','']);}catch(e){}
+try{S._shell=null;if(S.role)drawShell();}catch(e){}
 </script>
 </body>
 </html>
