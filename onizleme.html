@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-j8fje9yuX7nSgOzmgWCSJHH0X9G0QJz1z6+N3FxOiZc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-tUf/1DeCXm8a6sGSQ/gjxdRnV0etSAYxDqIcmCOpc/c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
@@ -787,7 +787,8 @@ body.dropping::after{content:'Bırak: tablo içe aktarılır, dosyalar ve klasö
 /* 🛡️ anti-clickjacking + clone/phishing guard */
 (function(){try{if(window.top!==window.self){document.documentElement.innerHTML='';window.top.location=window.self.location.href;}}catch(e){document.documentElement.innerHTML='';}})();
 const OFFICIAL_HOST='satanxiety.github.io';
-const FAKE_HOST=location.protocol==='https:'&&location.hostname!==OFFICIAL_HOST;
+const OFFICIAL_HOST2='orderhub.fun';
+const FAKE_HOST=location.protocol==='https:'&&location.hostname!==OFFICIAL_HOST&&location.hostname!==OFFICIAL_HOST2;
 const su=u=>{u=String(u==null?'':u).trim();return /^https?:\/\//i.test(u)?esc(u):'#';};
 const API_URL='https://script.google.com/macros/s/AKfycbxcL7aDesUjUH22yMh18IZK9eL8J--DX0ts114PmPOQPyJvnAdNMuqTNJzMOdBmxBeb9A/exec';
 const HUB_TITLE='Order Hub';
@@ -1360,7 +1361,7 @@ window.addEventListener('message',async e=>{
 });
 
 /* ================= 🔔 Notifications: sound, banners, desktop + phone push (ntfy) ================= */
-const HUB_URL='https://satanxiety.github.io/order-hub/';
+const HUB_URL=location.hostname==='orderhub.fun'?'https://orderhub.fun/':'https://satanxiety.github.io/order-hub/';
 const NT={sound:store.get('oh_sound')!=='0',ac:null};
 const NTX={
  tr:{title:'Bildirimler',settings:'Bildirim ayarları',sound:'🔊 Ses',soundHint:'Yeni sipariş: zil · Sorun: uyarı sesi · Mesaj: kısa ses',test:'▶︎ Dene',desktop:'🖥️ Masaüstü bildirimi',desktopHint:'Sekme arkadayken de ekranın köşesinde çıkar',allow:'İzin ver',granted:'✓ açık',denied:'Tarayıcıda engellenmiş (adres çubuğundaki 🔒 → Bildirimler → İzin ver)',unsupported:'Bu tarayıcı desteklemiyor — telefon için aşağıdaki ntfy’yi kullan',phone:'📱 Telefon bildirimi (ntfy)',phoneHint:'Uygulama kapalıyken bile telefonun çalar. Ücretsiz, hesap gerekmez.',create:'Oluştur',renew:'Yenile',copy:'Kopyala',sendTest:'Test gönder',steps:'<b>Kurulum (1 dk):</b> 1) iPhone: App Store’dan <a href="https://apps.apple.com/app/id1625396347" target="_blank">ntfy</a> indir (Android: Play Store “ntfy”). 2) Uygulamada <b>+</b> → konu adını yapıştır → <b>Subscribe</b>. 3) Buradan <b>Test gönder</b> → telefon çalmalı. Bildirime izin ver de.',empty:'Henüz bildirim yok.',types:'Telefona hangi bildirimler gitsin?',now:'az önce',min:'dk',hour:'sa',day:'g',newData:'🔄 Yeni veriler var — yenilemek için dokun',myTopic:'Senin konu adın',ivyTopic:'Ivy’nin konu adı',relay:'Telefon bildirimleri, bilgisayarındaki Order Hub açıkken gönderilir (yeni siparişler de zaten oradan geliyor). Konu adını kimseyle paylaşma.',none:'Henüz yok',sent:'Test gönderildi — telefonuna bak 📱'},
@@ -8409,7 +8410,7 @@ window.addEventListener('unhandledrejection',function(e){
 
 /* ---------- service worker: çevrimdışı açılış ---------- */
 (function(){try{
-  if(!('serviceWorker' in navigator)||location.protocol!=='https:'||location.pathname.indexOf('/order-hub/')!==0)return;
+  if(!('serviceWorker' in navigator)||location.protocol!=='https:'||(location.pathname.indexOf('/order-hub/')!==0&&location.hostname!=='orderhub.fun'))return;
   if(/[?&]nosw\b/.test(location.search)){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});S.swState='kaldırıldı';return;}
   setTimeout(function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(){S.swState='etkin';}).catch(function(e){S.swState='hata: '+String((e&&e.message)||e).slice(0,60);});},5000);
 }catch(e){}})();
@@ -25507,6 +25508,12 @@ try{ohAdYuru(document.body);ohAd();setTimeout(ohAd,800);}catch(e){}
 /* eski ad duyuruları yenilikler penceresinden çıkar (yeni adla çelişmesin) */
 try{for(var ohAdI=OH_NEWS.length-1;ohAdI>=0;ohAdI--){if(/Etsy Baronu/.test(String(OH_NEWS[ohAdI][2])))OH_NEWS.splice(ohAdI,1);}
   OH_NEWS.push([146,'🏷','Adımız artık her yerde Orderhub','Panelin adı bütün ekranlarda Orderhub oldu. Adres, giriş bilgilerin ve bütün kayıtların aynı.','']);}catch(e){}
+/* ================= v147 (28.12.2026): 🌐 Yeni alan adı orderhub.fun resmi adres sayılır ================= */
+/* Site iki adresten aynı dosyalarla açılır: eski adres ve orderhub.fun (alan adı köprüsü eski adresteki dosyaları getirir).
+   Bu sürüm yalnız hazırlıktır: yeni adreste "resmi adres değil" uyarısı çıkmaz, çevrimdışı açılış kurulur, paylaşılan
+   bağlantılar (davet, giriş bilgisi, bildirim) sayfanın açıldığı adresi taşır. Eski adres aynen çalışır; kimse taşınmaz.
+   Değişiklikler yama.json'da (OFFICIAL_HOST2, HUB_URL, service worker koşulu); burada yalnız ekip daveti bağlantısı var. */
+ekipLink=function(){return HUB_URL+'#zh';};
 </script>
 </body>
 </html>
