@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en" data-panel="../panel">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Orderhub: orders, shipping and profit panel for Etsy sellers</title>
+<meta name="description" content="Orderhub is a web panel and Chrome extension that sends Etsy orders to your supplier in one click, brings tracking numbers back and shows net profit.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://orderhub.fun/en/">
+<link rel="alternate" hreflang="tr" href="https://orderhub.fun/">
+<link rel="alternate" hreflang="en" href="https://orderhub.fun/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://orderhub.fun/zh/">
+<link rel="alternate" hreflang="x-default" href="https://orderhub.fun/">
+<meta name="theme-color" content="#0f1e2a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Orderhub">
+<meta property="og:title" content="Orderhub: orders, shipping and profit panel for Etsy sellers">
+<meta property="og:description" content="Etsy orders, shipment tracking, net profit and the payout calendar in one panel. For Etsy sellers who ship through a supplier.">
+<meta property="og:url" content="https://orderhub.fun/en/">
+<meta property="og:image" content="https://orderhub.fun/karsilama/og.png">
+<meta property="og:image:alt" content="The Orderhub panel: net profit this month, a 30-day chart and one order&#x27;s journey">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Orderhub: orders, shipping and profit panel for Etsy sellers">
+<meta name="twitter:description" content="Etsy orders, shipment tracking, net profit and the payout calendar in one panel. For Etsy sellers who ship through a supplier.">
+<meta name="twitter:image" content="https://orderhub.fun/karsilama/og.png">
+<meta name="twitter:image:alt" content="The Orderhub panel: net profit this month, a 30-day chart and one order&#x27;s journey">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2028%2028%22%3E%3Crect%20width=%2228%22%20height=%2228%22%20rx=%228%22%20fill=%22%23c6f24e%22/%3E%3Cg%20transform=%22translate%285%205%29%20scale%28.75%29%22%20fill=%22none%22%20stroke=%22%230f1e2a%22%20stroke-width=%222.4%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M21%208%2012%203%203%208v8l9%205%209-5z%22/%3E%3Cpath%20d=%22m3%208%209%205%209-5M12%2013v8%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="../yazi/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../karsilama.css">
+<script src="../karsilama.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://orderhub.fun/#kurum","name":"Orderhub","url":"https://orderhub.fun/","description":"Orders, shipping and profit panel for Etsy sellers."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://orderhub.fun/#site","name":"Orderhub","url":"https://orderhub.fun/","inLanguage":["tr","en","zh-Hans"],"publisher":{"@id":"https://orderhub.fun/#kurum"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://orderhub.fun/#uygulama","name":"Orderhub","url":"https://orderhub.fun/en/","description":"Orderhub is a web panel and Chrome extension that sends Etsy orders to your supplier in one click, brings tracking numbers back and shows net profit.","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"en","featureList":["One-click transfer","Tracking numbers","Tracking radar","Fees per order","Net profit per shop","Etsy payout calendar","Shop comparison","Yearly summary for the accountant","Bank statement matching","Studio","Listing text writer","Shop analysis","Photo checker","Akademi","Question bank","Live lessons","Mentor follow-up"],"publisher":{"@id":"https://orderhub.fun/#kurum"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://orderhub.fun/en/#sss","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What is Orderhub?","acceptedAnswer":{"@type":"Answer","text":"Orderhub is a web panel and Chrome extension for sellers who sell on Etsy and ship through a supplier or an agent. It keeps orders, shipment tracking, net profit, the Etsy payout calendar and listing preparation in one place."}},{"@type":"Question","name":"Is Orderhub an official Etsy product?","acceptedAnswer":{"@type":"Answer","text":"No. Orderhub is an independent tool. It is not endorsed or sponsored by Etsy. Etsy is a registered trademark of Etsy, Inc."}},{"@type":"Question","name":"How do Etsy orders get to the supplier?","acceptedAnswer":{"@type":"Answer","text":"One click in the Chrome extension pulls new Etsy orders into the panel. The panel hands each order to the agent you work with or to the Shopify-based supply flow. Supplier and shipping fees are recorded on the order."}},{"@type":"Question","name":"How do tracking numbers get into the panel?","acceptedAnswer":{"@type":"Answer","text":"The supplier's tracking number comes back with the same click and shows next to its order. The tracking radar singles out parcels that are stuck on the way and warns you."}},{"@type":"Question","name":"How is net profit on Etsy calculated?","acceptedAnswer":{"@type":"Answer","text":"Orderhub takes the sales total and subtracts Etsy fees, ad spend, product cost and shipping and supply cost. What is left is net profit, shown separately for each shop."}},{"@type":"Question","name":"Can I see which day my Etsy payout arrives?","acceptedAnswer":{"@type":"Answer","text":"Yes. The Etsy payout calendar shows which day how much money reaches your account. Bank statement matching then compares the amounts that reached the bank with your Etsy payouts."}},{"@type":"Question","name":"Where is my data kept?","acceptedAnswer":{"@type":"Answer","text":"Your shop and order data stays in your own account. For details, see the privacy and KVKK texts linked at the bottom of the page."}},{"@type":"Question","name":"How do I start using Orderhub?","acceptedAnswer":{"@type":"Answer","text":"The Apply button on this page opens the sign-up form. If you already have an account, Sign in takes you to the panel. The panel works in Turkish, English and Chinese and can be used on a phone."}}]}</script>
+</head>
+<body>
+<a class="atla" href="#icerik">Skip to content</a>
+
+<header class="ust">
+  <div class="kap ust-ic">
+    <a class="marka" href="./">
+      <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" fill="#c6f24e"/><g transform="translate(5 5) scale(.75)" fill="none" stroke="#0f1e2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></g></svg>
+      <span>Orderhub</span>
+    </a>
+    <nav class="bolum-nav" aria-label="Page sections">
+      <a href="#nasil">How it works</a>
+      <a href="#ozellikler">Features</a>
+      <a href="#kimler">Who it is for</a>
+      <a href="#sss">Questions</a>
+    </nav>
+    <nav class="dil" aria-label="Language">
+      <a href="../" lang="tr" hreflang="tr">TR</a>
+      <a href="./" lang="en" hreflang="en" aria-current="page">EN</a>
+      <a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+    </nav>
+    <a class="ust-giris" href="../panel">Sign in</a>
+    <a class="dugme ana kucuk ust-basvur" href="../panel#v=kayit">Apply</a>
+  </div>
+</header>
+
+<main id="icerik">
+
+<section class="hero" aria-labelledby="hero-baslik">
+  <div class="kap hero-izgara">
+    <div class="hero-metin">
+      <h1 id="hero-baslik">Etsy orders, shipping and profit in one panel</h1>
+      <p class="hero-giris">Orderhub is a web panel and Chrome extension for Etsy sellers who ship through a supplier. It pulls new orders in one click, passes them to your supplier, brings tracking numbers back and shows the net profit of each shop.</p>
+      <div class="dugmeler">
+        <a class="dugme ana" href="../panel#v=kayit">Apply</a>
+        <a class="dugme hayalet" href="../panel">Sign in</a>
+      </div>
+      <p class="hero-not">Turkish, English and Chinese. Light and dark theme. Works on your phone.</p>
+    </div>
+
+    <div class="pano" aria-hidden="true">
+      <div class="pano-ust">
+        <span>Net profit this month</span>
+        <span class="pano-magaza">Sample shop</span>
+      </div>
+      <p class="kar" id="kar" data-sayi="1830" data-onek="$" data-ayrac=",">$1,830</p>
+      <p class="kar-alt">After Etsy fees, ads, product and shipping</p>
+      <p class="grafik-ad">Daily profit, last 30 days</p>
+      <svg class="grafik" viewBox="0 0 296 96" preserveAspectRatio="none" focusable="false"><rect x="0" y="66" width="6" height="30" rx="1.5" ry="2"/><rect x="10" y="58" width="6" height="38" rx="1.5" ry="2"/><rect x="20" y="62" width="6" height="34" rx="1.5" ry="2"/><rect x="30" y="50" width="6" height="46" rx="1.5" ry="2"/><rect x="40" y="54" width="6" height="42" rx="1.5" ry="2"/><rect x="50" y="44" width="6" height="52" rx="1.5" ry="2"/><rect x="60" y="60" width="6" height="36" rx="1.5" ry="2"/><rect x="70" y="52" width="6" height="44" rx="1.5" ry="2"/><rect x="80" y="38" width="6" height="58" rx="1.5" ry="2"/><rect x="90" y="46" width="6" height="50" rx="1.5" ry="2"/><rect x="100" y="34" width="6" height="62" rx="1.5" ry="2"/><rect x="110" y="48" width="6" height="48" rx="1.5" ry="2"/><rect x="120" y="40" width="6" height="56" rx="1.5" ry="2"/><rect x="130" y="26" width="6" height="70" rx="1.5" ry="2"/><rect x="140" y="36" width="6" height="60" rx="1.5" ry="2"/><rect x="150" y="42" width="6" height="54" rx="1.5" ry="2"/><rect x="160" y="30" width="6" height="66" rx="1.5" ry="2"/><rect x="170" y="22" width="6" height="74" rx="1.5" ry="2"/><rect x="180" y="38" width="6" height="58" rx="1.5" ry="2"/><rect x="190" y="28" width="6" height="68" rx="1.5" ry="2"/><rect x="200" y="16" width="6" height="80" rx="1.5" ry="2"/><rect x="210" y="32" width="6" height="64" rx="1.5" ry="2"/><rect x="220" y="24" width="6" height="72" rx="1.5" ry="2"/><rect x="230" y="12" width="6" height="84" rx="1.5" ry="2"/><rect x="240" y="26" width="6" height="70" rx="1.5" ry="2"/><rect x="250" y="18" width="6" height="78" rx="1.5" ry="2"/><rect x="260" y="6" width="6" height="90" rx="1.5" ry="2"/><rect x="270" y="20" width="6" height="76" rx="1.5" ry="2"/><rect x="280" y="10" width="6" height="86" rx="1.5" ry="2"/><rect class="bugun" x="290" y="2" width="6" height="94" rx="1.5" ry="2"/></svg>
+      <div class="grafik-eksen"><span>30 days ago</span><span>Today</span></div>
+      <dl class="kirilim">
+        <div><dt>Sales</dt><dd>$5,480</dd></div>
+        <div><dt>Etsy fees</dt><dd>−$880</dd></div>
+        <div><dt>Ads</dt><dd>−$360</dd></div>
+        <div><dt>Product and shipping</dt><dd>−$2,410</dd></div>
+      </dl>
+    </div>
+
+    <div class="yol" aria-hidden="true">
+      <div class="yol-bilgi">
+        <span class="yol-ad">Sample order</span>
+        <span class="yol-alt">1 item · Germany</span>
+      </div>
+      <div class="yol-hat">
+        <div class="ray"><i class="dolu"></i><i class="koli"></i></div>
+        <ol class="durak">
+          <li class="d1"><i class="nokta"></i><span>Etsy order</span></li>
+          <li class="d2"><i class="nokta"></i><span>At supplier</span></li>
+          <li class="d3"><i class="nokta"></i><span>In transit</span></li>
+          <li class="d4"><i class="nokta"></i><span>Delivered</span></li>
+        </ol>
+      </div>
+      <div class="yol-takip">
+        <span class="takip-etiket">Tracking no.</span>
+        <span class="takip-no">OH 2841 0067 93</span>
+      </div>
+    </div>
+
+    <p class="ornek">Sample data. This is how this month&#x27;s net profit, the last 30 days and one order&#x27;s journey look in the panel.</p>
+  </div>
+</section>
+
+<section class="bolum" aria-labelledby="nedir-baslik">
+  <div class="kap iki">
+    <h2 id="nedir-baslik">What is Orderhub?</h2>
+    <div>
+      <p class="buyuk">Orderhub is a working panel for sellers who sell on Etsy and ship through a supplier or an agent. On one side it is an Etsy assistant: it gathers profit, payout days and listings. On the other it is a shipping and supply assistant: it carries the order to the supplier and brings the tracking number back.</p>
+      <dl class="cift">
+        <div><dt>Etsy assistant</dt><dd>Net profit per shop, the Etsy payout calendar, shop comparison, listing text and product visuals.</dd></div>
+        <div><dt>Shipping and supply assistant</dt><dd>One-click order transfer, supplier and shipping fees per order, tracking numbers and the tracking radar.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="bolum beyaz" id="nasil" aria-labelledby="nasil-baslik">
+  <div class="kap">
+    <div class="bas">
+      <h2 id="nasil-baslik">How does Orderhub work?</h2>
+      <p class="giris">An order moves from Etsy to the buyer in three steps. You follow each step in the panel.</p>
+    </div>
+
+    <figure class="tanitim" id="tanitim" hidden>
+      <video muted playsinline loop preload="none" controls poster="../karsilama/tanitim-kapak-en.jpg" aria-label="Short video: one order&#x27;s path through Orderhub">
+        <source src="../karsilama/tanitim-en.mp4" type="video/mp4">
+      </video>
+      <figcaption>Short video: one order&#x27;s path through Orderhub.</figcaption>
+    </figure>
+
+    <ol class="adim">
+      <li>
+        <span class="no" aria-hidden="true">1</span>
+        <h3>Pull new orders in one click</h3>
+        <p>One click in the Chrome extension pulls new Etsy orders into the panel. You do not copy orders by hand.</p>
+      </li>
+      <li>
+        <span class="no" aria-hidden="true">2</span>
+        <h3>Pass the order to your supplier</h3>
+        <p>The panel hands the order to the agent you work with or to the Shopify-based supply flow. Product and shipping fees are recorded on the order.</p>
+      </li>
+      <li>
+        <span class="no" aria-hidden="true">3</span>
+        <h3>See the tracking number and the profit</h3>
+        <p>The supplier&#x27;s tracking number comes back to the panel. The tracking radar flags a parcel that is stuck on the way, and the recorded costs count towards the shop&#x27;s net profit.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="bolum" id="ozellikler" aria-labelledby="ozellik-baslik">
+  <div class="kap iki">
+    <div class="yapisik">
+      <h2 id="ozellik-baslik">What does Orderhub do?</h2>
+      <p class="giris">Four jobs in one panel: orders and shipping, money, listings and visuals, learning.</p>
+      <nav class="dizin" aria-label="Feature groups">
+        <a href="#siparis">Orders and shipping</a>
+        <a href="#para">Money</a>
+        <a href="#ilan">Listings and visuals</a>
+        <a href="#ogrenme">Learning</a>
+      </nav>
+    </div>
+
+    <div class="gruplar">
+      <article class="grup" id="siparis">
+        <p class="etiket">Orders and shipping</p>
+        <h3>How do Etsy orders get to the supplier?</h3>
+        <p class="grup-giris">In one click. The extension pulls new orders from Etsy into the panel, the panel passes them to your supplier and brings the tracking numbers back.</p>
+        <dl class="madde">
+          <div><dt>One-click transfer</dt><dd>New Etsy orders arrive in the panel and go on to an agent or to Shopify-based supply.</dd></div>
+          <div><dt>Tracking numbers</dt><dd>The supplier&#x27;s tracking number returns next to its order.</dd></div>
+          <div><dt>Tracking radar</dt><dd>Singles out parcels that are stuck on the way and warns you.</dd></div>
+          <div><dt>Fees per order</dt><dd>Supplier and shipping fees are recorded separately for every order.</dd></div>
+        </dl>
+      </article>
+
+      <article class="grup" id="para">
+        <p class="etiket">Money</p>
+        <h3>How is net profit on Etsy calculated?</h3>
+        <p class="grup-giris">Orderhub takes the sales total and subtracts Etsy fees, ad spend, product cost and shipping and supply cost. It shows what is left, shop by shop.</p>
+        <dl class="madde">
+          <div><dt>Net profit per shop</dt><dd>Each shop&#x27;s profit after fees, ads, product and shipping.</dd></div>
+          <div><dt>Etsy payout calendar</dt><dd>Shows which day how much money reaches your account.</dd></div>
+          <div><dt>Shop comparison</dt><dd>Puts your shops side by side with charts.</dd></div>
+          <div><dt>Yearly summary for the accountant</dt><dd>The year&#x27;s sales, fees and costs on one page.</dd></div>
+          <div><dt>Bank statement matching</dt><dd>Matches the amounts that reached the bank with Etsy payouts.</dd></div>
+        </dl>
+      </article>
+
+      <article class="grup" id="ilan">
+        <p class="etiket">Listings and visuals</p>
+        <h3>How do you prepare photos and text for an Etsy listing?</h3>
+        <p class="grup-giris">You start from your own photo. Studio makes product photos and short product videos, and the listing writer prepares the text.</p>
+        <dl class="madde">
+          <div><dt>Studio</dt><dd>Makes product photos and short product videos from your own photo.</dd></div>
+          <div><dt>Listing text writer</dt><dd>Writes the title, the 13 tags and the description.</dd></div>
+          <div><dt>Shop analysis</dt><dd>Analyses your shop and shows the result on one page.</dd></div>
+          <div><dt>Photo checker</dt><dd>Checks listing photos before you publish.</dd></div>
+        </dl>
+      </article>
+
+      <article class="grup" id="ogrenme">
+        <p class="etiket">Learning</p>
+        <h3>Who guides you while you learn Etsy?</h3>
+        <p class="grup-giris">Akademi lessons and the question bank live inside the panel. A mentor follows each student&#x27;s setup steps and homework.</p>
+        <dl class="madde">
+          <div><dt>Akademi</dt><dd>Step-by-step Etsy lessons.</dd></div>
+          <div><dt>Question bank</dt><dd>Ready answers to common questions.</dd></div>
+          <div><dt>Live lessons</dt><dd>Live lessons are in the panel too.</dd></div>
+          <div><dt>Mentor follow-up</dt><dd>The mentor sees each student&#x27;s setup steps and homework.</dd></div>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="bolum sakin" id="kimler" aria-labelledby="kim-baslik">
+  <div class="kap iki">
+    <div>
+      <h2 id="kim-baslik">Who is Orderhub for?</h2>
+      <p class="giris">It was built first for people who sell on Etsy from Türkiye. Any Etsy seller who works with a supplier can use it.</p>
+    </div>
+    <div>
+      <ul class="kim">
+        <li><h3>Students of a mentoring programme</h3><p>While you set up your shop, you see lessons, homework and your mentor&#x27;s follow-up in the same panel.</p></li>
+        <li><h3>Sellers who work with a supplier or an agent</h3><p>You pass orders on without copy and paste and follow tracking numbers in one place.</p></li>
+        <li><h3>Sellers with more than one shop</h3><p>You see each shop&#x27;s net profit separately and compare shops with charts.</p></li>
+        <li><h3>Mentors</h3><p>You see which setup step each student is on and where their homework stands.</p></li>
+      </ul>
+      <p class="kim-not">The panel works in Turkish, English and Chinese. It has a light and a dark theme and is comfortable on a phone. Your data stays in your own account.</p>
+    </div>
+  </div>
+</section>
+
+<section class="bolum" id="sss" aria-labelledby="sss-baslik">
+  <div class="kap iki">
+    <div>
+      <h2 id="sss-baslik">Frequently asked questions</h2>
+      <p class="giris">Short answers about what Orderhub is and how it works.</p>
+    </div>
+    <div class="sorular">
+      <details class="soru"><summary><h3>What is Orderhub?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Orderhub is a web panel and Chrome extension for sellers who sell on Etsy and ship through a supplier or an agent. It keeps orders, shipment tracking, net profit, the Etsy payout calendar and listing preparation in one place.</p></div></details>
+      <details class="soru"><summary><h3>Is Orderhub an official Etsy product?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>No. Orderhub is an independent tool. It is not endorsed or sponsored by Etsy. Etsy is a registered trademark of Etsy, Inc.</p></div></details>
+      <details class="soru"><summary><h3>How do Etsy orders get to the supplier?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>One click in the Chrome extension pulls new Etsy orders into the panel. The panel hands each order to the agent you work with or to the Shopify-based supply flow. Supplier and shipping fees are recorded on the order.</p></div></details>
+      <details class="soru"><summary><h3>How do tracking numbers get into the panel?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>The supplier&#x27;s tracking number comes back with the same click and shows next to its order. The tracking radar singles out parcels that are stuck on the way and warns you.</p></div></details>
+      <details class="soru"><summary><h3>How is net profit on Etsy calculated?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Orderhub takes the sales total and subtracts Etsy fees, ad spend, product cost and shipping and supply cost. What is left is net profit, shown separately for each shop.</p></div></details>
+      <details class="soru"><summary><h3>Can I see which day my Etsy payout arrives?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Yes. The Etsy payout calendar shows which day how much money reaches your account. Bank statement matching then compares the amounts that reached the bank with your Etsy payouts.</p></div></details>
+      <details class="soru"><summary><h3>Where is my data kept?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Your shop and order data stays in your own account. For details, see the privacy and KVKK texts linked at the bottom of the page.</p></div></details>
+      <details class="soru"><summary><h3>How do I start using Orderhub?</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>The Apply button on this page opens the sign-up form. If you already have an account, Sign in takes you to the panel. The panel works in Turkish, English and Chinese and can be used on a phone.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="son" aria-labelledby="son-baslik">
+  <div class="kap son-ic">
+    <div>
+      <h2 id="son-baslik">Run your next order through Orderhub</h2>
+      <p>Fill in the form to apply. If you already have an account, sign in.</p>
+    </div>
+    <div class="dugmeler">
+      <a class="dugme ana" href="../panel#v=kayit">Apply</a>
+      <a class="dugme hayalet" href="../panel">Sign in</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="alt">
+  <div class="kap">
+    <div class="alt-izgara">
+      <div class="alt-marka">
+        <a class="marka" href="./">
+          <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" fill="#c6f24e"/><g transform="translate(5 5) scale(.75)" fill="none" stroke="#0f1e2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></g></svg>
+          <span>Orderhub</span>
+        </a>
+        <p>Orders, shipping and profit panel for Etsy sellers.</p>
+      </div>
+      <nav aria-label="Page">
+        <p class="alt-ad">Page</p>
+        <ul>
+          <li><a href="#nasil">How it works</a></li>
+          <li><a href="#ozellikler">Features</a></li>
+          <li><a href="#kimler">Who it is for</a></li>
+          <li><a href="#sss">Questions</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Legal (in Turkish)">
+        <p class="alt-ad">Legal (in Turkish)</p>
+        <ul>
+          <li><a href="../kurumsal.html#hakkimizda" hreflang="tr">About us</a></li>
+          <li><a href="../kurumsal.html#kvkk" hreflang="tr">KVKK privacy notice</a></li>
+          <li><a href="../kurumsal.html#gizlilik" hreflang="tr">Privacy and cookies</a></li>
+          <li><a href="../kurumsal.html#uyelik" hreflang="tr">Membership agreement</a></li>
+          <li><a href="../kurumsal.html#iletisim" hreflang="tr">Contact</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Language">
+        <p class="alt-ad">Language</p>
+        <ul>
+          <li><a href="../" lang="tr" hreflang="tr">Türkçe</a></li>
+          <li><a href="./" lang="en" hreflang="en" aria-current="page">English</a></li>
+          <li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="alt-son">
+      <p>Etsy is a registered trademark of Etsy, Inc. Orderhub is not endorsed or sponsored by Etsy.</p>
+      <p>© 2026 Orderhub</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
