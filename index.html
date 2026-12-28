@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-HSHwUdC9nGYOUkx/+c0xGg5fbh6aCGU9czMDYH66+mY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-T5OeN5RZDpIlluVg1bmT3m2xvMuO8lsCNiYA/mUuJ48='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');}catch(e){}</script>
@@ -27996,6 +27996,422 @@ function czSaDar(){try{if(typeof DL!=='object'||!DL)return 0;var n=0;(DL.gev||[]
   P.push({k:'page',ic:ic('shield'),label:y3('Yasal metinler (KVKK, sözleşmeler, iade)','Legal texts (privacy, contracts, refunds)','法律文本（隐私、合同、退款）'),kw:'yasal hukuk kvkk gizlilik cerez çerez sozlesme sözleşme mesafeli iade cayma on bilgilendirme legal privacy cookie contract refund terms 法律 隐私 合同 退款',run:function(){goView('settings');setTimeout(function(){var e=document.getElementById('cz_ayar');if(e)e.scrollIntoView({block:'center'});},600);}});
   }catch(e){}return P;};})();
 try{OH_NEWS.push([157,'📜','Yasal metinler güncellendi','Ön bilgilendirme formu, mesafeli satış sözleşmesi, bakiye ve iade koşulları kurumsal sayfada yayımlandı (metin sürümü 28.12.2026). Orderhub çerez kullanmaz; cihazında tutulan kayıtlar aynı sayfada yazar. Bağlantılar Ayarlar’ın sonundaki “Yasal metinler” kartında.','settings']);}catch(e){}
+/* ================= v158 (29.12.2026): 📣 Etsy Ads, ilan performansı, vergi ve kargo dökümü ================= */
+/* İstek (28.12.2026): "eklenti Etsy'deki her türlü veriyi, grafiği, ödemeyi, kargoyu, ücretlendirmeyi, vergiyi çeksin";
+   reklam ve ilan analizi tek panelde görülsün.
+
+   Veri: eklenti 2.2.0 tam okumada finans iletisine dört bölüm ekler. Sunucu değişmez; finans kaydı zaten tek JSON'dur.
+     ads  Etsy Ads: günlük bütçe, 31 günlük seri, dönem ve önceki dönem toplamı, ilan başına rakamlar (tutarlar sent)
+     lst  ilan başına son 30 gün: ziyaret, sipariş, ciro, favori
+     lx   ilan ayrıntısı: etiket metinleri, bölüm, otomatik yenileme, bitiş günü, Etsy'nin uyarı sayıları
+     om   sipariş başına para dökümü: ürün, indirim, kargo, alıcıdan tahsil edilen vergi, ödenen, iade, birim, gün, ülke
+   Alıcı adı, adresi, e-postası bu bölümlerin hiçbirinde yoktur.
+
+   1) Kayıt: finans kaydı yazılırken gelen bölümler eklenir; o turda gelmeyen bölüm (hafif tur, yarım okuma) silinmez,
+      eldeki son hali korunur. Reklamın günlük serisi birikir (en çok 400 gün).
+   2) Yeni sayfalar (yönetici ve öğrenci): "Etsy Ads", "İlan performansı", "Vergi ve kargo". Hepsi salt okunur:
+      buradan Etsy'de hiçbir ayar değişmez.
+   3) Eski "Reklam adayları" sayfasına yeni sayfaya geçiş notu.
+
+   Grafik kuralları v149 ile aynı: tek eksen, ince sütun, iki seri için gösterge, yazı seri renginde değil,
+   her işarette ipucu, her grafiğin tablosu var. */
+(function(){var st=document.createElement('style');st.id='eacss';st.textContent=`
+.ea-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.ea-k .kk-s .v{font-size:24px}
+.ea-k .kk-s.ana .v{font-size:clamp(30px,3.6vw,40px)}
+@media(max-width:900px){.ea-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ea-il{display:flex;align-items:center;gap:10px;min-width:200px;max-width:360px;text-align:left}
+.ea-il img,.ea-il .ph{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;background:var(--surface-3)}
+.ea-il .ad{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.ea-il small{display:block;color:var(--mute);font-weight:500;margin-top:2px}
+.ea-c{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font:650 12px/1.3 var(--font);white-space:nowrap;background:var(--surface-3);color:var(--ink)}
+.ea-c.iyi{background:var(--green-bg);color:var(--ink)}
+.ea-c.orta{background:var(--amber-bg);color:var(--ink)}
+.ea-c.kotu{background:var(--red-bg);color:var(--ink)}
+.ea-c b{font-weight:800}
+.ea-c.iyi b{color:var(--green)}.ea-c.kotu b{color:var(--red)}
+.ea-cs{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.ea-d{gap:2px}
+.ea-d i{width:calc(50% - 2px);max-width:11px}
+.ea-on{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.ea-o{border:1px solid var(--line);border-radius:var(--r-l,16px);padding:14px 16px;background:var(--surface-2);min-width:0}
+.ea-o h4{margin:0 0 4px;font:700 15px/1.3 var(--font)}
+.ea-o p{margin:0 0 10px;color:var(--mute);font-size:13px;line-height:1.45}
+.ea-o ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.ea-o li{display:flex;align-items:center;gap:10px;justify-content:space-between;min-width:0}
+.ea-o li .ea-il{min-width:0;flex:1}
+.ea-o li .n{font:650 13px/1.3 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.ea-lnk{appearance:none;background:none;border:0;padding:0;margin:0;min-height:0;height:auto;box-shadow:none;font:inherit;color:inherit;cursor:pointer;text-align:left;justify-content:flex-start;white-space:normal}
+.ea-lnk.ea-il{display:flex;width:100%}
+.ea-lnk:hover{background:none}.ea-lnk:hover .ad{text-decoration:underline}
+.ea-lnk:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+.ip-v{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.ip-v i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--kk-1);min-width:2px;flex:none}
+.ip-v .tr{width:72px;display:flex;justify-content:flex-start;flex:none}
+.ea-t td{vertical-align:middle}
+.ea-t tbody tr.git{cursor:pointer}.ea-t tbody tr.git:hover td{background:var(--surface-2)}
+.ea-son{font:500 12px/1.4 var(--font);color:var(--mute);margin:0 0 14px}
+.ea-fl{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
+.ea-lab{font:600 12px/1.3 var(--font);color:var(--mute)}
+.ea-gec{border:1px solid var(--line);border-radius:var(--r-l,16px);padding:12px 16px;margin:12px 0;background:var(--surface-2);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:760px){.ea-il{min-width:160px}.ea-o li{align-items:flex-start}.ea-more{min-height:44px}.ea-f select{min-height:44px}.ea-lnk.ea-il{min-height:44px}.ea-dis{display:inline-flex;align-items:center;min-height:44px}.ea-ay>summary{min-height:44px;display:flex;align-items:center}}
+`;document.head.appendChild(st);})();
+
+/* ---------- saf hesap (ea_dene.js bunları dener) ---------- */
+var EA_EK=['ads','lst','lx','om'],EA_GUN=86400;
+function eaBirimKod(p){p=String(p==null?'':p).replace(/[\d.,\s\u00a0-]/g,'').trim();
+  var M={'US$':'USD','$':'USD','€':'EUR','£':'GBP','₺':'TRY','TL':'TRY','CA$':'CAD','C$':'CAD','AU$':'AUD','A$':'AUD'};
+  if(M[p])return M[p];return /^[A-Z]{3}$/.test(p)?p:'';}
+function eaPara(sent,cur){var v=(+sent||0)/100,a=Math.abs(v),k=a>=1000?0:2;
+  return (v<0?'−':'')+a.toLocaleString('tr-TR',{minimumFractionDigits:k,maximumFractionDigits:k})+' '+((typeof FXSYM==='object'&&FXSYM&&FXSYM[cur])||cur||'');}
+function eaSayi(n){return Math.round(+n||0).toLocaleString('tr-TR');}
+function eaKat(x){return (x==null||!isFinite(x))?'—':(Math.round(x*10)/10).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})+'×';}
+function eaOranlar(T){T.ctr=T.imp>0?T.clk/T.imp:null;T.cpc=T.clk>0?T.spent/T.clk:null;T.roas=T.spent>0?T.rev/T.spent:null;T.cpo=T.conv>0?T.spent/T.conv:null;return T;}
+function eaDizi(a){return (Array.isArray(a)&&a.length>=5)?eaOranlar({imp:+a[0]||0,clk:+a[1]||0,spent:+a[2]||0,conv:+a[3]||0,rev:+a[4]||0}):null;}
+/* gün satırları: [gün (sn), gösterim, tık, harcama, sipariş, ciro] */
+function eaTop(rows){var T={imp:0,clk:0,spent:0,conv:0,rev:0};(rows||[]).forEach(function(r){T.imp+=+r[1]||0;T.clk+=+r[2]||0;T.spent+=+r[3]||0;T.conv+=+r[4]||0;T.rev+=+r[5]||0;});return eaOranlar(T);}
+/* günlük seri birikir: aynı gün yeniden gelirse yenisi geçer (gün, saat kaymasına karşı en yakın UTC gününe yuvarlanır) */
+function eaGecmis(eski,yeni){var M={};[eski,yeni].forEach(function(L){(Array.isArray(L)?L:[]).forEach(function(r){if(Array.isArray(r)&&+r[0]>0)M[Math.floor((+r[0]+43200)/EA_GUN)]=r.slice(0,6);});});
+  return Object.keys(M).map(Number).sort(function(a,b){return a-b;}).slice(-400).map(function(k){return M[k];});}
+/* finans kaydına ek bölümler: gelen yazılır, gelmeyen korunur */
+function eaBirlestir(data,gelen,eski){
+  if(!data||typeof data!=='object')return data;gelen=gelen||{};eski=eski||{};
+  EA_EK.forEach(function(k){var v=gelen[k];if(v&&typeof v==='object')data[k]=v;else if(eski[k]&&typeof eski[k]==='object')data[k]=eski[k];});
+  var ya=gelen.ads,ea=eski.ads,eaVar=!!(ea&&typeof ea==='object'&&!ea.yok);
+  if(ya&&typeof ya==='object'){
+    if(ya.yok){if(eaVar)data.ads=Object.assign({},ea,{yokAt:+ya.at||0});}                     /* kampanya bulunamadı: eldeki rakamlar silinmez */
+    else data.ads=Object.assign({},ya,{h:eaGecmis(eaVar?(ea.h||ea.days):null,ya.days)});}
+  var yo=gelen.om,eo=eski.om;
+  if(yo&&yo.rows&&eo&&eo.rows){var R=Object.assign({},eo.rows,yo.rows),K=Object.keys(R);       /* eklenti her turda bütün siparişleri okumaz */
+    if(K.length>20000){K.sort(function(a,b){return (+(R[b]||[])[7]||0)-(+(R[a]||[])[7]||0);});var R2={};K.slice(0,20000).forEach(function(k){R2[k]=R[k];});R=R2;}
+    data.om={at:yo.at,tam:yo.tam,rows:R};}
+  try{var sira=['om','lx','lst','ads'];for(var i=0;i<sira.length&&JSON.stringify(data).length>5200000;i++)delete data[sira[i]];}catch(e){}   /* sunucu sınırı 6.000.000 karakter */
+  return data;}
+/* dönem: '30' Etsy'nin kendi dönemi ve önceki dönemi; '7' ve '90' biriken günlük seriden */
+function eaDonem(ads,d){
+  var h=(Array.isArray(ads.h)&&ads.h.length)?ads.h:(Array.isArray(ads.days)?ads.days:[]);
+  if(d==='30'&&ads.tot)return {T:eaDizi(ads.tot),P:eaDizi(ads.prev),gun:Array.isArray(ads.days)?ads.days:[],etsy:true};
+  var n=+d||30,son=h.length?+h[h.length-1][0]:0,bas=son-(n-0.5)*EA_GUN,ob=bas-n*EA_GUN;
+  var A=h.filter(function(r){return +r[0]>bas;}),B=h.filter(function(r){return +r[0]>ob&&+r[0]<=bas;});
+  return {T:eaTop(A),P:B.length>=Math.ceil(n*0.9)?eaTop(B):null,gun:A,etsy:false};}
+/* ilan kararı. basabas: reklam satışı ÷ harcama için kârlılık eşiği (1 ÷ kâr oranı) */
+function eaKarar(o,basabas){
+  if(o.conv>0)return (o.roas!=null&&o.roas>=basabas)?'kazanc':'pahali';
+  if(o.clk>=20)return 'satmiyor';
+  return (o.imp>0||o.spent>0)?'az':'yok';}
+function eaIlanlar(ads,basabas){return (Array.isArray(ads.L)?ads.L:[]).map(function(r){
+  var o=eaOranlar({id:String(r[0]),imp:+r[1]||0,clk:+r[2]||0,spent:+r[3]||0,conv:+r[4]||0,rev:+r[5]||0,acik:!!r[6]});o.karar=eaKarar(o,basabas);return o;});}
+/* öneriler. M: ilan → {v,o,c,f} (son 30 gün). "Reklamsız satanlar" yalnız reklam listesi eksiksiz okunduysa çıkar */
+function eaOneri(rows,ads,M){
+  var acik=rows.filter(function(r){return r.acik;}),har=function(a,b){return b.spent-a.spent;};
+  var tam=!ads.partial&&!ads.more&&acik.length>=(+ads.promoted||0),ac=[];
+  if(tam&&M){var A={};acik.forEach(function(r){A[r.id]=1;});
+    ac=Object.keys(M).filter(function(id){return !A[id]&&M[id].o>0;}).map(function(id){return {id:id,o:M[id].o,v:M[id].v,c:M[id].c};}).sort(function(a,b){return b.o-a.o||b.v-a.v;});}
+  return {kapat:acik.filter(function(r){return r.karar==='satmiyor';}).sort(har),pahali:acik.filter(function(r){return r.karar==='pahali';}).sort(har),ac:ac,tam:tam};}
+function eaLstHarita(data){var M={};((data&&data.lst&&data.lst.rows)||[]).forEach(function(r){if(r&&r[0]!=null)M[String(r[0])]={v:+r[1]||0,o:+r[2]||0,c:+r[3]||0,f:+r[4]||0};});return M;}
+
+/* ilan performansı */
+function ipSorun(r,nowMs,istVar){var S0=[],x=r.x,aktif=!r.durum||r.durum==='active';
+  if(x&&+x.pv>0)S0.push([3,'pv',+x.pv]);
+  if(x&&+x.qi>0)S0.push([2,'qi',+x.qi]);
+  if(istVar&&aktif&&r.v>=100&&r.o===0)S0.push([2,'satmiyor',r.v]);
+  if(x&&aktif&&!x.r&&+x.e>0){var g=Math.ceil((+x.e*1000-nowMs)/864e5);if(g>0&&g<=14)S0.push([2,'bitiyor',g]);}
+  if(r.et&&aktif&&r.et.length<13)S0.push([1,'etiket',r.et.length]);
+  if(istVar&&aktif&&r.v===0)S0.push([1,'ziyaretyok',0]);
+  return S0;}
+function ipSatirlar(data,cat,nowMs){
+  var M=eaLstHarita(data),lx=(data&&data.lx&&data.lx.rows)||{},istVar=!!(data&&data.lst&&Array.isArray(data.lst.rows)),C={},ids={};
+  (cat||[]).forEach(function(c){if(c&&c.listingId)C[String(c.listingId)]=c;});
+  Object.keys(C).forEach(function(id){var s=C[id].state;if(!s||s==='active'||M[id])ids[id]=1;});Object.keys(M).forEach(function(id){ids[id]=1;});
+  return Object.keys(ids).map(function(id){var c=C[id]||null,m=M[id]||{v:0,o:0,c:0,f:0},x=lx[id]||null;
+    var r={id:id,ad:c?String(c.title||''):'',img:c?String(c.image||''):'',durum:c?String(c.state||'active'):'',kat:!!c,v:m.v,o:m.o,c:m.c,f:m.f,cr:m.v>0?m.o/m.v:null,et:x&&Array.isArray(x.t)?x.t:null,x:x};
+    r.sorun=ipSorun(r,nowMs,istVar);r.agir=r.sorun.reduce(function(a,s){return Math.max(a,s[0]);},0);return r;});}
+function ipEtiket(rows){var T={};rows.forEach(function(r){var gor={};(r.et||[]).forEach(function(t){var k=String(t).toLowerCase().trim();if(!k||gor[k])return;gor[k]=1;var o=T[k]||(T[k]={t:k,n:0,v:0,o:0});o.n++;o.v+=r.v;o.o+=r.o;});});
+  return Object.keys(T).map(function(k){return T[k];}).sort(function(a,b){return b.v-a.v||b.n-a.n||(a.t<b.t?-1:1);});}
+
+/* vergi ve kargo: sipariş satırı [ürün, indirim, kargo, vergi, ödenen, iade, birim, gün, ülke] (sent) */
+function vkAralik(d,nowMs){var bugun=Math.floor(nowMs/864e5);
+  if(d==='tum')return {bas:0,son:9e9};
+  if(d==='yil')return {bas:Math.floor(Date.UTC(new Date(nowMs).getUTCFullYear(),0,1)/864e5),son:bugun};
+  var n=+d||90;return {bas:bugun-n+1,son:bugun};}
+function vkHesap(om,bas,son){
+  var R=(om&&om.rows)||{},K=Object.keys(R),say={},A={},U={},bos=function(o){o.n=0;o.urun=0;o.ind=0;o.kargo=0;o.vergi=0;o.odenen=0;o.iade=0;return o;},T=bos({}),baska=0,tarihsiz=0;
+  K.forEach(function(k){var c=String((R[k]||[])[6]||'');say[c]=(say[c]||0)+1;});
+  var cur=Object.keys(say).sort(function(a,b){return say[b]-say[a];})[0]||'';
+  K.forEach(function(k){var r=R[k]||[];if(String(r[6]||'')!==cur){baska++;return;}var g=+r[7]||0;if(!g){tarihsiz++;return;}if(g<bas||g>son)return;
+    var d=new Date(g*864e5),ym=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0'),a=A[ym]||(A[ym]=bos({ym:ym}));
+    [a,T].forEach(function(o){o.n++;o.urun+=+r[0]||0;o.ind+=+r[1]||0;o.kargo+=+r[2]||0;o.vergi+=+r[3]||0;o.odenen+=+r[4]||0;o.iade+=+r[5]||0;});
+    var u=String(r[8]||'')||'—',e=U[u]||(U[u]={u:u,n:0,kargo:0,vergi:0,odenen:0});e.n++;e.kargo+=+r[2]||0;e.vergi+=+r[3]||0;e.odenen+=+r[4]||0;});
+  return {cur:cur,T:T,ay:Object.keys(A).sort().map(function(k){return A[k];}),ulke:Object.keys(U).map(function(k){return U[k];}).sort(function(a,b){return b.odenen-a.odenen||b.n-a.n;}),baska:baska,tarihsiz:tarihsiz,toplam:K.length};}
+
+/* ---------- kayıt: finans yazılırken ek bölümler eklenir ---------- */
+S._eaGelen=null;
+async function eaKayitHazirla(st,data){
+  try{var g=S._eaGelen,gelen=(g&&g.shopId===data.shopId&&g.at===data.at)?g:null,F=S.fin&&S.fin[st];
+    if(!F){try{F=await fxLoad(st);}catch(e){F=null;}}
+    eaBirlestir(data,gelen,(F&&F.snapshot&&F.snapshot.data)||null);}catch(e){}}
+var __eaApi=api;
+api=function(fn){
+  if(fn==='saveFinance'&&arguments[3]&&typeof arguments[3]==='object'){var a=arguments,self=this;
+    return eaKayitHazirla(a[2],a[3]).then(function(){return __eaApi.apply(self,a);});}
+  return __eaApi.apply(this,arguments);};
+try{(function(){var f=OHX_AL['oh-finance'];if(typeof f!=='function')return;
+  OHX_AL['oh-finance']=async function(d){S._eaGelen=d||null;
+    try{return await f.apply(this,arguments);}
+    finally{S._eaGelen=null;try{if(['etsyads','ilanperf','vergikargo'].indexOf(S.view)>=0)render();}catch(e){}}};})();}catch(e){}
+
+/* ---------- ortak görsel parçalar ---------- */
+function eaBirim(data){var a=data&&data.ads,l=data&&data.lst;
+  return (a&&/^[A-Z]{3}$/.test(String(a.cur||''))&&a.cur)||eaBirimKod(a&&a.bf)||eaBirimKod(l&&l.rc)||(data?fxCurOf(data):'')||'USD';}
+/* Etsy günü mağazanın saat diliminde gece yarısıdır (ABD doğu saati: 05:00 UTC). 12 saat eklenip UTC günü yazılır: kullanıcının saat dilimi tarihi kaydırmaz */
+function eaTarih(sn,uzun){try{return new Date((+sn+43200)*1000).toLocaleDateString(kkYerel(),uzun?{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'});}catch(e){return '';}}
+function eaOkundu(at){if(!at)return '';var d=new Date(+at);if(isNaN(d))return '';
+  return y3('Etsy’den okundu','Read from Etsy','读取自 Etsy')+': '+d.toLocaleString(kkYerel(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+function eaListe(){return kkMagazalar(S.role==='admin'?'all':undefined);}
+async function eaBaglam(K){
+  var list=eaListe(),st='';
+  if(K.st&&list.indexOf(K.st)>=0)st=K.st;
+  else if(S.role==='admin')st=(S.gStore&&S.gStore!=='*'&&list.indexOf(S.gStore)>=0)?S.gStore:(list[0]||'');
+  else st=(S.stores||[])[0]||list[0]||'';
+  K.st=st;var F=null;if(st){try{F=await fxLoad(st);}catch(e){F=null;}}
+  var sn=F&&F.snapshot;return {list:list,st:st,data:(sn&&sn.data)||null};}
+function eaMagazaSec(list,sec,act){if(!list||list.length<2)return '';var ad=y3('Mağaza','Shop','店铺');
+  if(list.length<=5)return kkSeg(ad,act,'s',sec,list.map(function(s){return [s,s];}));
+  return '<select data-c="'+act+'" aria-label="'+esc(ad)+'" style="width:auto;max-width:100%">'+list.map(function(s){return '<option value="'+esc(s)+'"'+(s===sec?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select>';}
+function eaBos(data){
+  if(!data)return emptyBox('chart',esc(y3('Bu mağazanın Etsy verisi henüz yok','No Etsy data for this shop yet','该店铺暂无 Etsy 数据')),esc(y3('Etsy sekmesi açıkken Tek tık’ı çalıştır; finans, ilan ve reklam verisi birlikte gelir.','Run One click while your Etsy tab is open; finance, listing and ad data arrive together.','在打开 Etsy 标签页时运行一键同步；财务、商品和广告数据会一起到达。')),'');
+  return emptyBox('chart',esc(y3('Bu veri henüz okunmadı','This data has not been read yet','该数据尚未读取')),esc(y3('Reklam, ziyaret ve vergi rakamlarını Orderhub Yardımcısı’nın 2.2.0 sürümü okur. Eklenti kendini günceller; ardından Etsy sekmesi açıkken “Şimdi yenile”ye bas. Bu rakamlar en çok altı saatte bir yenilenir.','Ad, visit and tax figures are read by version 2.2.0 of the Orderhub Helper. The extension updates itself; then press “Refresh now” while your Etsy tab is open. These figures refresh at most every six hours.','广告、访问和税费数据由 Orderhub 助手 2.2.0 版读取。扩展会自动更新；之后在打开 Etsy 标签页时点击“立即刷新”。这些数据最多每六小时刷新一次。')),'');}
+function eaEtiketli(ad,seg){return '<span class="ea-fl"><span class="ea-lab">'+esc(ad)+'</span>'+seg+'</span>';}
+function eaKutu(l,v,s,ana){return '<div class="kk-s'+(ana?' ana':'')+'"><span class="l">'+esc(l)+'</span><span class="v">'+v+'</span><small>'+(s||'&nbsp;')+'</small></div>';}
+/* değişim oku: maliyet kalemlerinde renk yok (artış iyi ya da kötü demek değildir) */
+function eaOk(a,b,renksiz){var d=kkDegisim(a,b);if(d==null)return '';var m=kkOkMetin(d);if(!m)return '';return renksiz?'<span class="kk-eq">'+esc(m)+'</span>':kkOk(d);}
+function eaIlanHucre(id,C,alt){var c=C[id]||null,ad=c?String(c.title||''):'',img=c?(typeof catImg==='function'?catImg(c):c.image):'';
+  var ic0=img?'<img src="'+esc(thumb(img,120))+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true"></span>';
+  var ic1='<span><span class="ad">'+esc(ad||(y3('İlan','Listing','商品')+' #'+id))+'</span>'+(alt?'<small>'+alt+'</small>':'')+'</span>';
+  return c?'<button type="button" class="ea-lnk ea-il" data-a="popen" data-id="'+esc(id)+'">'+ic0+ic1+'</button>':'<span class="ea-il">'+ic0+ic1+'</span>';}
+function eaKararMetin(k){return k==='kazanc'?y3('Kazandırıyor','Pays off','回本'):k==='pahali'?y3('Satıyor, reklam pahalı','Sells, ads cost too much','有销量，广告偏贵'):k==='satmiyor'?y3('Tıklanıyor, satmıyor','Clicks, no sales','有点击，无销量'):k==='az'?y3('Veri az','Too little data','数据太少'):y3('Gösterim yok','No impressions','无曝光');}
+function eaKararHTML(k){var s=k==='kazanc'?['iyi','✓']:k==='pahali'?['orta','!']:k==='satmiyor'?['kotu','✕']:['','·'];
+  return '<span class="ea-c '+s[0]+'"><b aria-hidden="true">'+s[1]+'</b>'+esc(eaKararMetin(k))+'</span>';}
+/* çift sütun: gün başına harcama ve reklam satışı, tek eksen (aynı birim) */
+function eaCiftKolon(G,cur,ad){
+  var mx=0;G.forEach(function(r){mx=Math.max(mx,+r[3]||0,+r[5]||0);});var tv=kkTavan(mx/100)*100,n=G.length;
+  var h=function(v){return (Math.max(0,+v||0)/tv*100).toFixed(2);},hL=y3('Harcama','Spend','花费'),sL=y3('Reklam satışı','Ad sales','广告销售额');
+  var bs=G.map(function(r,i){var gun=eaTarih(+r[0],true),ro=(+r[3]>0)?(+r[5]||0)/(+r[3]):null;
+    var tip=hL+' '+eaPara(r[3],cur)+' · '+sL+' '+eaPara(r[5],cur)+'|'+gun+'|'+eaSayi(r[2])+' '+y3('tıklama','clicks','次点击')+' · '+eaSayi(r[4])+' '+y3('sipariş','orders','笔订单')+(ro!=null?' · '+eaKat(ro):'');
+    return '<span class="kk-b ea-d" tabindex="0" role="img" aria-label="'+esc(gun+': '+hL+' '+eaPara(r[3],cur)+', '+sL+' '+eaPara(r[5],cur))+'" data-kt="'+esc(tip)+'" style="--i:'+i+'"><i style="--h:'+h(r[3])+'%;background:var(--kk-2)"></i><i style="--h:'+h(r[5])+'%;background:var(--kk-1)"></i></span>';}).join('');
+  var xs=n?[0,Math.floor((n-1)/2),n-1].filter(function(v,i,a){return a.indexOf(v)===i;}).map(function(i){return '<span>'+esc(eaTarih(+G[i][0]))+'</span>';}).join(''):'';
+  return '<div class="kk-lg"><span><i style="background:var(--kk-2)"></i>'+esc(hL)+'</span><span><i style="background:var(--kk-1)"></i>'+esc(sL)+'</span></div>'
+    +'<div class="kk-ch"><div class="kk-col" role="group" aria-label="'+esc(ad||'')+'"><div class="kk-y"><span style="bottom:100%">'+esc(fxK(tv/100))+'</span><span style="bottom:50%">'+esc(fxK(tv/200))+'</span><span style="bottom:0">0</span></div>'
+    +'<div class="kk-pl"><i class="kk-gl" style="bottom:100%"></i><i class="kk-gl" style="bottom:50%"></i><div class="kk-bs">'+bs+'</div></div><div class="kk-x">'+xs+'</div></div></div>';}
+/* tek sütun: sayım (tıklama, gösterim, sipariş) */
+function eaTekKolon(G,ix,ad){
+  var mx=0;G.forEach(function(r){mx=Math.max(mx,+r[ix]||0);});var tv=kkTavan(mx),n=G.length;
+  var bs=G.map(function(r,i){var gun=eaTarih(+r[0],true),v=+r[ix]||0;
+    return '<span class="kk-b" tabindex="0" role="img" aria-label="'+esc(gun+': '+eaSayi(v)+' '+ad)+'" data-kt="'+esc(eaSayi(v)+' '+ad+'|'+gun)+'" style="--h:'+(v/tv*100).toFixed(2)+'%;--i:'+i+'"><i></i></span>';}).join('');
+  var xs=n?[0,Math.floor((n-1)/2),n-1].filter(function(v,i,a){return a.indexOf(v)===i;}).map(function(i){return '<span>'+esc(eaTarih(+G[i][0]))+'</span>';}).join(''):'';
+  return '<div class="kk-ch"><div class="kk-col" role="group" aria-label="'+esc(ad)+'"><div class="kk-y"><span style="bottom:100%">'+esc(fxK(tv))+'</span><span style="bottom:50%">'+esc(fxK(tv/2))+'</span><span style="bottom:0">0</span></div>'
+    +'<div class="kk-pl"><i class="kk-gl" style="bottom:100%"></i><i class="kk-gl" style="bottom:50%"></i><div class="kk-bs">'+bs+'</div></div><div class="kk-x">'+xs+'</div></div></div>';}
+function eaTablo(H,govde,alt,sinif){return '<div class="tscroll"><table class="ft kk-t ea-t'+(sinif?' '+sinif:'')+'"><thead><tr>'+H.map(function(h,i){return '<th'+(i?' class="num"':'')+'>'+esc(h)+'</th>';}).join('')+'</tr></thead><tbody>'+govde+'</tbody>'+(alt||'')+'</table></div>';}
+function eaDaha(act,kalan){return kalan>0?'<div style="text-align:center;margin-top:12px"><button type="button" class="ea-more" data-a="'+act+'">'+esc(y3('Daha fazla göster','Show more','显示更多'))+' ('+kalan+')</button></div>':'';}
+
+/* ---------- Etsy Ads sayfası ---------- */
+VIEW.etsyads=async function(){
+  if(S.role!=='admin'&&S.role!=='student')return '';
+  var K=S.ea=S.ea||{};if(!K.d)K.d='30';if(!K.sir)K.sir='spent';if(!K.f)K.f='hepsi';if(!K.g)K.g='para';if(!K.lim)K.lim=30;if(!K.m)K.m=store.get('oh_ea_m')||'35';
+  var B=await eaBaglam(K);try{await loadCatalog();}catch(e){}
+  var data=B.data,ads=data&&data.ads,C=catById();
+  var bas=vhead(y3('Etsy Ads','Etsy Ads','Etsy 广告'),y3('Reklama ne harcadın, ne geri geldi, hangi ilan parasını çıkarıyor. Rakamlar Etsy’den okunur; buradan hiçbir reklam ayarı değişmez.','What you spent on ads, what came back and which listings pay for themselves. Figures are read from Etsy; nothing here changes your ad settings.','广告花了多少、带来多少、哪些商品回本。数据读取自 Etsy；此处不会更改任何广告设置。'),
+    '<a class="ea-dis" href="https://www.etsy.com/your/shops/me/advertising" target="_blank" rel="noopener">'+esc(y3('Etsy Ads’i aç ↗','Open Etsy Ads ↗','打开 Etsy 广告 ↗'))+'</a>')+subtabsHTML();
+  var secim='<div class="kk-f ea-f">'+eaMagazaSec(B.list,B.st,'eaSt');
+  if(!ads||typeof ads!=='object')return bas+secim+'</div>'+eaBos(data);
+  if(ads.yok)return bas+secim+'</div>'+emptyBox('chart',esc(y3('Bu mağazada Etsy Ads kampanyası bulunamadı','No Etsy Ads campaign found for this shop','未找到该店铺的 Etsy 广告活动')),esc(y3('Reklam hiç açılmamış olabilir. Etsy’de reklamı açtıktan sonraki ilk tam okumada rakamlar burada görünür.','Ads may never have been turned on. After you turn them on in Etsy, the figures appear here with the next full read.','可能从未开启广告。在 Etsy 开启广告后，下一次完整读取时数据会显示在这里。')),'');
+  var cur=eaBirim(data),hVar=Array.isArray(ads.h)&&ads.h.length>=45;if(K.d==='90'&&!hVar)K.d='30';
+  var D=eaDonem(ads,K.d),T=D.T||eaTop([]),P=D.P,marj=Math.min(90,Math.max(5,+K.m||35))/100,basabas=1/marj;
+  var donemler=[['7',y3('7 gün','7 days','7 天')],['30',y3('30 gün','30 days','30 天')]];if(hVar)donemler.push(['90',y3('90 gün','90 days','90 天')]);
+  secim+=kkSeg(y3('Dönem','Period','时间段'),'eaD','d',K.d,donemler)
+    +eaEtiketli(y3('Tahmini kâr oranın','Your estimated margin','你的预估利润率'),kkSeg(y3('Tahmini kâr oranın','Your estimated margin','你的预估利润率'),'eaM','m',String(Math.round(marj*100)),[['25','%25'],['35','%35'],['45','%45'],['55','%55']]))+'</div>';
+  var once=y3('önceki döneme göre','vs previous period','对比上一时段'),gunSay=Math.max(1,D.gun.length);
+  var ustun=T.roas!=null&&T.roas>=basabas;
+  var kutular='<div class="ea-k">'
+    +eaKutu(y3('Reklam getirisi','Return on ad spend','广告回报'),esc(eaKat(T.roas)),(T.roas!=null?'<span class="ea-c '+(ustun?'iyi':'kotu')+'"><b aria-hidden="true">'+(ustun?'✓':'✕')+'</b>'+esc(y3('başabaş','break-even','保本')+' '+eaKat(basabas))+'</span> ':'')+(P?eaOk(T.roas,P.roas)+' '+esc(once):''),true)
+    +eaKutu(y3('Reklam harcaması','Ad spend','广告花费'),esc(eaPara(T.spent,cur)),(P?eaOk(T.spent,P.spent,true)+' · ':'')+esc(y3('günde ortalama','daily average','日均')+' '+eaPara(T.spent/gunSay,cur)))
+    +eaKutu(y3('Reklam satışı','Ad sales','广告销售额'),esc(eaPara(T.rev,cur)),(P?eaOk(T.rev,P.rev)+' · ':'')+esc(y3('reklamdan sipariş','orders from ads','广告订单')+' '+eaSayi(T.conv)))
+    +eaKutu(y3('Sipariş başına reklam','Ad cost per order','每单广告成本'),esc(T.cpo!=null?eaPara(T.cpo,cur):'—'),P&&P.cpo!=null&&T.cpo!=null?eaOk(T.cpo,P.cpo,true)+' '+esc(once):'')
+    +eaKutu(y3('Tıklama','Clicks','点击'),esc(eaSayi(T.clk)),(P?eaOk(T.clk,P.clk)+' · ':'')+esc(y3('tıklama başına','per click','每次点击')+' '+(T.cpc!=null?eaPara(T.cpc,cur):'—')))
+    +eaKutu(y3('Gösterim','Impressions','曝光'),esc(eaSayi(T.imp)),(P?eaOk(T.imp,P.imp)+' · ':'')+esc(y3('tıklama oranı','click rate','点击率')+' '+(T.ctr!=null?pct(T.ctr):'—')))
+    +eaKutu(y3('Günlük bütçe','Daily budget','每日预算'),esc(ads.bf||eaPara(ads.budget,cur)),esc(ads.on?y3('reklam açık','ads are on','广告已开启'):y3('reklam kapalı','ads are off','广告已关闭'))+(+ads.budget>0?' · '+esc(y3('ortalama kullanım','average use','平均使用')+' '+pct((T.spent/gunSay)/(+ads.budget))):''))
+    +eaKutu(y3('Reklamdaki ilan','Listings with ads on','投放中的商品'),esc(eaSayi(ads.promoted)),'')+'</div>';
+  var son='<p class="ea-son">'+esc(eaOkundu(ads.at))+(D.etsy&&ads.start&&ads.end?' · '+esc(y3('dönem','period','时间段')+' '+ads.start+' – '+ads.end):'')+(ads.yokAt?' · '+esc(y3('son okumada kampanya verisi bulunamadı, rakamlar önceki okumadan','the last read found no campaign data; figures are from the read before','上次读取未找到广告活动数据，数字来自之前的读取')):'')+'</p>';
+  /* grafik */
+  var G=D.gun,gSec=kkSeg(y3('Gösterilen','Showing','显示'),'eaG','g',K.g,[['para',y3('Harcama ve satış','Spend and sales','花费与销售')],['tik',y3('Tıklama','Clicks','点击')],['gos',y3('Gösterim','Impressions','曝光')],['sip',y3('Sipariş','Orders','订单')]]);
+  var grafik=!G.length?'<p class="hint">'+esc(y3('Bu dönem için günlük veri yok.','No daily data for this period.','该时段没有每日数据。'))+'</p>'
+    :K.g==='tik'?eaTekKolon(G,2,y3('tıklama','clicks','次点击')):K.g==='gos'?eaTekKolon(G,1,y3('gösterim','impressions','次曝光')):K.g==='sip'?eaTekKolon(G,4,y3('sipariş','orders','笔订单')):eaCiftKolon(G,cur,y3('Günlük reklam harcaması ve satışı','Daily ad spend and sales','每日广告花费与销售'));
+  var gunTablo=G.length?'<details class="ea-ay" style="margin-top:12px"><summary>'+esc(y3('Günlük tablo','Daily table','每日表格'))+'</summary>'+eaTablo([y3('Gün','Day','日期'),y3('Gösterim','Impressions','曝光'),y3('Tıklama','Clicks','点击'),y3('Harcama','Spend','花费'),y3('Sipariş','Orders','订单'),y3('Reklam satışı','Ad sales','广告销售额')],
+    G.slice().reverse().map(function(r){return '<tr><td>'+esc(eaTarih(+r[0],true))+'</td><td class="num">'+esc(eaSayi(r[1]))+'</td><td class="num">'+esc(eaSayi(r[2]))+'</td><td class="num">'+esc(eaPara(r[3],cur))+'</td><td class="num">'+esc(eaSayi(r[4]))+'</td><td class="num">'+esc(eaPara(r[5],cur))+'</td></tr>';}).join(''))+'</details>':'';
+  /* ilanlar ve öneriler */
+  var rows=eaIlanlar(ads,basabas),M=eaLstHarita(data),O=eaOneri(rows,ads,data&&data.lst?M:null);
+  var oKart=function(bas2,acik,L,deger){if(!L.length)return '';return '<div class="ea-o"><h4>'+esc(bas2)+' <span class="hint">'+L.length+'</span></h4><p>'+esc(acik)+'</p><ol>'+L.slice(0,5).map(function(r){return '<li>'+eaIlanHucre(r.id,C)+'<span class="n">'+deger(r)+'</span></li>';}).join('')+'</ol></div>';};
+  var bosa=O.kapat.reduce(function(a,r){return a+r.spent;},0);
+  var oneri=oKart(y3('Reklamını kapatmayı düşün','Consider turning these ads off','考虑关闭这些广告'),y3('Yirmi ve üstü tıklama aldı, reklamdan hiç satmadı. Bu dönemde bunlara giden harcama:','Twenty or more clicks and no sale from ads. Spend on these in this period:','点击达到二十次以上，但没有广告订单。本时段在这些商品上的花费：')+' '+eaPara(bosa,cur),O.kapat,function(r){return esc(eaPara(r.spent,cur))+'<br><span class="hint">'+esc(eaSayi(r.clk)+' '+y3('tıklama','clicks','次点击'))+'</span>';})
+    +oKart(y3('Satıyor ama reklam pahalı','Selling, but the ads cost too much','有销量，但广告偏贵'),y3('Reklam satışı, harcamanın başabaş katının altında. Fiyatı, kapak fotoğrafını ya da reklamı gözden geçir.','Ad sales are below the break-even multiple of spend. Review the price, the cover photo or the ad.','广告销售额低于花费的保本倍数。检查价格、封面图或广告。'),O.pahali,function(r){return esc(eaKat(r.roas))+'<br><span class="hint">'+esc(eaPara(r.spent,cur))+'</span>';})
+    +oKart(y3('Reklamsız satıyor','Selling without ads','无广告也有销量'),y3('Son 30 günde sipariş aldı, reklamı kapalı. Satan ürünü reklama almak çoğu zaman en ucuz büyümedir.','Got orders in the last 30 days with ads off. Advertising a product that already sells is often the cheapest growth.','近 30 天有订单但未投广告。为已有销量的商品投广告通常是成本最低的增长方式。'),O.ac,function(r){return esc(eaSayi(r.o)+' '+y3('sipariş','orders','笔订单'))+'<br><span class="hint">'+esc(eaSayi(r.v)+' '+y3('ziyaret','visits','次访问'))+'</span>';});
+  var F=K.f,liste=rows.filter(function(r){return F==='acik'?r.acik:F==='satmiyor'?r.karar==='satmiyor':F==='kazanc'?r.karar==='kazanc':true;});
+  var sk=K.sir;liste.sort(function(a,b){var x=sk==='roas'?(b.roas==null?-1:b.roas)-(a.roas==null?-1:a.roas):(+b[sk]||0)-(+a[sk]||0);return x||b.spent-a.spent||b.imp-a.imp;});
+  var tr=liste.slice(0,K.lim).map(function(r){return '<tr><td>'+eaIlanHucre(r.id,C,r.acik?'':esc(y3('reklamı kapalı','ad is off','广告已关闭')))+'</td><td class="num">'+eaKararHTML(r.karar)+'</td><td class="num">'+esc(eaSayi(r.imp))+'</td><td class="num">'+esc(eaSayi(r.clk))+'</td><td class="num">'+esc(r.ctr!=null?pct(r.ctr):'—')+'</td><td class="num">'+esc(eaPara(r.spent,cur))+'</td><td class="num">'+esc(eaSayi(r.conv))+'</td><td class="num">'+esc(eaPara(r.rev,cur))+'</td><td class="num"><b>'+esc(eaKat(r.roas))+'</b></td></tr>';}).join('');
+  var ilanKart='<div class="card"><h3>'+esc(y3('İlan ilan','Listing by listing','逐个商品'))+' <span class="hint">'+esc((ads.ls&&ads.le?ads.ls+' – '+ads.le+' · ':'')+liste.length+' '+y3('ilan','listings','个商品'))+'</span></h3>'
+    +'<div class="kk-f">'+kkSeg(y3('Süz','Filter','筛选'),'eaF','f',F,[['hepsi',y3('Hepsi','All','全部')],['acik',y3('Reklamı açık','Ads on','广告开启')],['kazanc',y3('Kazandıran','Paying off','回本')],['satmiyor',y3('Satmayan','Not selling','无销量')]])
+    +eaEtiketli(y3('Sırala','Sort','排序'),kkSeg(y3('Sırala','Sort','排序'),'eaS','k',sk,[['spent',y3('Harcama','Spend','花费')],['rev',y3('Satış','Sales','销售额')],['roas',y3('Getiri','Return','回报')],['clk',y3('Tıklama','Clicks','点击')]]))+'</div>'
+    +(liste.length?eaTablo([y3('İlan','Listing','商品'),y3('Durum','Status','状态'),y3('Gösterim','Impressions','曝光'),y3('Tıklama','Clicks','点击'),y3('Tıklama oranı','Click rate','点击率'),y3('Harcama','Spend','花费'),y3('Sipariş','Orders','订单'),y3('Reklam satışı','Ad sales','广告销售额'),y3('Getiri','Return','回报')],tr)+eaDaha('eaDaha',liste.length-K.lim)
+      :'<p class="hint">'+esc(y3('Bu süzgece uyan ilan yok.','No listings match this filter.','没有符合该筛选的商品。'))+'</p>')
+    +'<p class="hint" style="margin-top:10px">'+esc(y3('Başabaş, seçtiğin kâr oranına göre hesaplanır: kâr oranın %35 ise reklamın kendini ödemesi için her 1 birim harcama en az 2,9 birim satış getirmelidir. Oranı yukarıdan değiştir.','Break-even follows the margin you pick: at a 35% margin every 1 unit of spend has to bring at least 2.9 units of sales for the ad to pay for itself. Change the margin above.','保本值按你选择的利润率计算：利润率为 35% 时，每花 1 个单位至少要带来 2.9 个单位的销售额，广告才能回本。可在上方更改利润率。'))
+    +((ads.partial||ads.more)?' '+esc(y3('İlan listesi eksik olabilir: Etsy’nin reklam listesi yavaş yanıt verdi, sonraki tam okumada yeniden denenir.','The listing table may be incomplete: Etsy’s ad list answered slowly; the next full read tries again.','商品列表可能不完整：Etsy 的广告列表响应较慢，下次完整读取时会重试。')):'')+'</p></div>';
+  return bas+secim+son+kutular
+    +'<div class="card"><h3>'+esc(y3('Gün gün','Day by day','逐日'))+'</h3><div class="kk-f">'+gSec+'</div>'+grafik+gunTablo+'</div>'
+    +(oneri?'<div class="card"><h3>'+esc(y3('Önce bunlara bak','Look at these first','先看这些'))+'</h3><div class="ea-on">'+oneri+'</div></div>':'')
+    +ilanKart;
+};
+ACT.eaSt=function(x){S.ea=S.ea||{};S.ea.st=x.dataset.s;S.ea.lim=30;render();};
+CHG.eaSt=function(x){S.ea=S.ea||{};S.ea.st=x.value;S.ea.lim=30;render();};
+ACT.eaD=function(x){S.ea=S.ea||{};S.ea.d=x.dataset.d;render();};
+ACT.eaM=function(x){S.ea=S.ea||{};S.ea.m=x.dataset.m;store.set('oh_ea_m',String(x.dataset.m));render();};
+ACT.eaG=function(x){S.ea=S.ea||{};S.ea.g=x.dataset.g;render();};
+ACT.eaF=function(x){S.ea=S.ea||{};S.ea.f=x.dataset.f;S.ea.lim=30;render();};
+ACT.eaS=function(x){S.ea=S.ea||{};S.ea.sir=x.dataset.k;render();};
+ACT.eaDaha=function(){S.ea=S.ea||{};S.ea.lim=(S.ea.lim||30)+30;render();};
+
+/* ---------- İlan performansı sayfası ---------- */
+function ipSorunMetin(s){var k=s[1],n=s[2];
+  return k==='pv'?y3('Etsy politika uyarısı','Etsy policy warning','Etsy 政策警告')
+    :k==='qi'?y3('Etsy kalite uyarısı','Etsy quality warning','Etsy 质量警告')
+    :k==='satmiyor'?y3('ziyaret var, satış yok','visits but no sales','有访问，无销量')
+    :k==='bitiyor'?y3('bitmesine kalan gün','days until it ends','距结束天数')+': '+n+' · '+y3('otomatik yenileme kapalı','auto-renew is off','自动续期已关闭')
+    :k==='etiket'?y3('etiket','tags','标签')+' '+n+'/13'
+    :y3('30 günde ziyaret yok','no visits in 30 days','30 天内无访问');}
+function ipSorunHTML(L){if(!L.length)return '<span class="ea-c iyi"><b aria-hidden="true">✓</b>'+esc(y3('Sorun yok','No issues','无问题'))+'</span>';
+  return '<span class="ea-cs">'+L.map(function(s){var c=s[0]>=3?['kotu','✕']:s[0]===2?['orta','!']:['','·'];return '<span class="ea-c '+c[0]+'"><b aria-hidden="true">'+c[1]+'</b>'+esc(ipSorunMetin(s))+'</span>';}).join('')+'</span>';}
+VIEW.ilanperf=async function(){
+  if(S.role!=='admin'&&S.role!=='student')return '';
+  var K=S.ip=S.ip||{};if(!K.sir)K.sir='v';if(!K.f)K.f='hepsi';if(!K.lim)K.lim=40;
+  var B=await eaBaglam(K);try{await loadCatalog();}catch(e){}
+  var data=B.data,C=catById();
+  var bas=vhead(y3('İlan performansı','Listing performance','商品表现'),y3('Son 30 günde hangi ilan kaç ziyaret, favori ve sipariş aldı; hangisi düzeltilmeyi bekliyor. Satıra dokun, ürün açılsın.','Which listings got visits, favourites and orders in the last 30 days, and which need fixing. Tap a row to open the product.','近 30 天每个商品的访问、收藏和订单，以及哪些需要修改。点按一行打开该产品。'),
+    '<a class="ea-dis" href="https://www.etsy.com/your/shops/me/stats" target="_blank" rel="noopener">'+esc(y3('Etsy istatistiklerini aç ↗','Open Etsy stats ↗','打开 Etsy 统计 ↗'))+'</a>')+subtabsHTML();
+  var secim='<div class="kk-f ea-f">'+eaMagazaSec(B.list,B.st,'ipSt')+'</div>';
+  if(!data||(!data.lst&&!data.lx))return bas+secim+eaBos(data);
+  var kat=(S.cat||[]).filter(function(c){return c&&(!c.store||c.store===B.st);}),rows=ipSatirlar(data,kat,Date.now()),cur=eaBirim(data),istVar=!!data.lst;
+  var T={v:0,o:0,f:0,c:0,zi:0,so:0};rows.forEach(function(r){T.v+=r.v;T.o+=r.o;T.f+=r.f;T.c+=r.c;if(r.v>0)T.zi++;if(r.sorun.length)T.so++;});
+  var mxV=rows.reduce(function(a,r){return Math.max(a,r.v);},0)||1;
+  var kutular=istVar?'<div class="ea-k">'
+    +eaKutu(y3('Ziyaret','Visits','访问'),esc(eaSayi(T.v)),esc(y3('ziyaret alan ilan','listings with visits','有访问的商品')+' '+T.zi+' / '+rows.length),true)
+    +eaKutu(y3('Sipariş','Orders','订单'),esc(eaSayi(T.o)),esc(y3('dönüşüm','conversion','转化率')+' '+(T.v>0?pct(T.o/T.v):'—')))
+    +eaKutu(y3('Favori','Favourites','收藏'),esc(eaSayi(T.f)),esc(y3('yüz ziyarette','per hundred visits','每百次访问')+' '+(T.v>0?(Math.round(T.f/T.v*1000)/10).toLocaleString('tr-TR'):'—')))
+    +eaKutu(y3('Ciro','Revenue','销售额'),esc(eaPara(T.c,cur)),T.o>0?esc(y3('sipariş başına','per order','每单')+' '+eaPara(Math.round(T.c/T.o),cur)):'')+'</div>':'';
+  var son='<p class="ea-son">'+esc(eaOkundu((data.lst&&data.lst.at)||(data.lx&&data.lx.at)))+(istVar?' · '+esc(y3('son 30 gün','last 30 days','近 30 天')):' · '+esc(y3('ziyaret ve sipariş sayıları henüz okunmadı; etiket ve uyarı bilgisi gösteriliyor','visit and order counts have not been read yet; showing tags and warnings','访问和订单数尚未读取；当前显示标签和警告信息')))+(data.lst&&data.lst.partial?' · '+esc(y3('liste yarım okundu','the list was read in part','列表仅部分读取')):'')+'</p>';
+  /* önce bunu düzelt */
+  var acil=rows.filter(function(r){return r.agir>=2;}).sort(function(a,b){return b.agir-a.agir||b.v-a.v;});
+  var acilKart=acil.length?'<div class="card"><h3>'+esc(y3('Önce bunu düzelt','Fix these first','先修改这些'))+' <span class="hint">'+acil.length+'</span></h3>'
+    +eaTablo([y3('İlan','Listing','商品'),y3('Ziyaret','Visits','访问'),y3('Sipariş','Orders','订单'),y3('Neden','Why','原因')],acil.slice(0,8).map(function(r){return '<tr><td>'+eaIlanHucre(r.id,C)+'</td><td class="num">'+esc(eaSayi(r.v))+'</td><td class="num">'+esc(eaSayi(r.o))+'</td><td class="num">'+ipSorunHTML(r.sorun.filter(function(s){return s[0]>=2;}))+'</td></tr>';}).join(''))
+    +'<p class="hint" style="margin-top:10px">'+esc(y3('Çok ziyaret alıp satmayan ilanda önce fiyata, kapak fotoğrafına ve kargo ücretine bak. Politika ve kalite uyarılarının ayrıntısı Etsy’de ilanın kendi sayfasında yazar.','For a listing with many visits and no sales, check the price, the cover photo and the shipping fee first. Details of policy and quality warnings are on the listing’s own page in Etsy.','访问多但无销量的商品，先检查价格、封面图和运费。政策和质量警告的详情在 Etsy 的商品页面上。'))+'</p></div>':'';
+  var F=K.f,liste=rows.filter(function(r){return F==='sorunlu'?r.sorun.length>0:F==='satmayan'?(r.v>0&&r.o===0):F==='ziyaretsiz'?r.v===0:true;});
+  var sk=K.sir;liste.sort(function(a,b){var x=sk==='sorun'?(b.agir-a.agir||b.sorun.length-a.sorun.length):sk==='cr'?((b.cr==null?-1:b.cr)-(a.cr==null?-1:a.cr)):(+b[sk]||0)-(+a[sk]||0);return x||b.v-a.v||b.f-a.f;});
+  var tr=liste.slice(0,K.lim).map(function(r){return '<tr><td>'+eaIlanHucre(r.id,C)+'</td>'
+    +'<td class="num"><span class="ip-v"><span>'+esc(eaSayi(r.v))+'</span><span class="tr" aria-hidden="true"><i style="width:'+(r.v/mxV*100).toFixed(1)+'%"></i></span></span></td>'
+    +'<td class="num">'+esc(eaSayi(r.f))+'</td><td class="num">'+esc(eaSayi(r.o))+'</td><td class="num">'+esc(r.cr!=null?pct(r.cr):'—')+'</td><td class="num">'+esc(eaPara(r.c,cur))+'</td><td class="num">'+(r.et?r.et.length+'/13':'—')+'</td><td class="num">'+ipSorunHTML(r.sorun)+'</td></tr>';}).join('');
+  var tablo='<div class="card"><h3>'+esc(y3('Bütün ilanlar','All listings','全部商品'))+' <span class="hint">'+liste.length+'</span></h3>'
+    +'<div class="kk-f">'+kkSeg(y3('Süz','Filter','筛选'),'ipF','f',F,[['hepsi',y3('Hepsi','All','全部')],['sorunlu',y3('Düzeltilecek','To fix','待修改')],['satmayan',y3('Ziyaret var, satış yok','Visits, no sales','有访问无销量')],['ziyaretsiz',y3('Ziyaret yok','No visits','无访问')]])
+    +eaEtiketli(y3('Sırala','Sort','排序'),kkSeg(y3('Sırala','Sort','排序'),'ipS','k',sk,[['v',y3('Ziyaret','Visits','访问')],['o',y3('Sipariş','Orders','订单')],['cr',y3('Dönüşüm','Conversion','转化率')],['f',y3('Favori','Favourites','收藏')],['sorun',y3('Sorun','Issues','问题')]]))+'</div>'
+    +(liste.length?eaTablo([y3('İlan','Listing','商品'),y3('Ziyaret','Visits','访问'),y3('Favori','Favourites','收藏'),y3('Sipariş','Orders','订单'),y3('Dönüşüm','Conversion','转化率'),y3('Ciro','Revenue','销售额'),y3('Etiket','Tags','标签'),y3('Durum','Status','状态')],tr)+eaDaha('ipDaha',liste.length-K.lim)
+      :'<p class="hint">'+esc(y3('Bu süzgece uyan ilan yok.','No listings match this filter.','没有符合该筛选的商品。'))+'</p>')+'</div>';
+  var E=ipEtiket(rows),etKart=E.length?'<div class="card"><details class="ea-ay"'+(K.et?' open':'')+' data-ipet="1"><summary><b>'+esc(y3('Etiketlerin','Your tags','你的标签'))+'</b> <span class="hint">'+E.length+'</span></summary>'
+    +eaTablo([y3('Etiket','Tag','标签'),y3('Kullanan ilan','Listings using it','使用的商品数'),y3('Bu ilanların ziyareti','Visits of those listings','这些商品的访问'),y3('Bu ilanların siparişi','Orders of those listings','这些商品的订单')],E.slice(0,60).map(function(e){return '<tr><td>'+esc(e.t)+'</td><td class="num">'+e.n+'</td><td class="num">'+esc(eaSayi(e.v))+'</td><td class="num">'+esc(eaSayi(e.o))+'</td></tr>';}).join(''))
+    +'<p class="hint" style="margin-top:10px">'+esc(y3('Sayılar etiketi taşıyan ilanların toplamıdır; ziyaretin o etiketten geldiğini göstermez. Hiç ziyaret getirmeyen ilanlarda tekrar eden etiketleri değiştirmeyi dene.','The numbers are totals of the listings that carry the tag; they do not show that the visits came from that tag. Try changing tags that repeat on listings with no visits.','数字是带有该标签的商品合计，并不表示访问来自该标签。可尝试更换在无访问商品上重复出现的标签。'))+'</p></details></div>':'';
+  return bas+secim+son+kutular+acilKart+tablo+etKart;
+};
+ACT.ipSt=function(x){S.ip=S.ip||{};S.ip.st=x.dataset.s;S.ip.lim=40;render();};
+CHG.ipSt=function(x){S.ip=S.ip||{};S.ip.st=x.value;S.ip.lim=40;render();};
+ACT.ipF=function(x){S.ip=S.ip||{};S.ip.f=x.dataset.f;S.ip.lim=40;render();};
+ACT.ipS=function(x){S.ip=S.ip||{};S.ip.sir=x.dataset.k;render();};
+ACT.ipDaha=function(){S.ip=S.ip||{};S.ip.lim=(S.ip.lim||40)+40;render();};
+try{document.addEventListener('toggle',function(e){var d=e&&e.target;if(d&&d.getAttribute&&d.getAttribute('data-ipet')){S.ip=S.ip||{};S.ip.et=!!d.open;}},true);}catch(e){}
+
+/* ---------- Vergi ve kargo sayfası ---------- */
+function vkAy(ym){try{return new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5)-1,1)).toLocaleDateString(kkYerel(),{month:'long',year:'numeric',timeZone:'UTC'});}catch(e){return ym;}}
+function vkYigin(ay,cur){
+  var P=[['net','--kk-1',y3('Ürün (indirim sonrası)','Items (after discount)','商品（折后）')],['kargo','--kk-2',y3('Kargo','Shipping','运费')],['vergi','--kk-3',y3('Vergi','Tax','税费')]];
+  var deg=function(a,k){return Math.max(0,k==='net'?a.urun-a.ind:a[k]);},top=function(a){return deg(a,'net')+deg(a,'kargo')+deg(a,'vergi');},mx=0;
+  ay.forEach(function(a){mx=Math.max(mx,top(a));});if(!(mx>0))mx=1;
+  return '<div class="kk-lg">'+P.map(function(p){return '<span><i style="background:var('+p[1]+')"></i>'+esc(p[2])+'</span>';}).join('')+'</div><div class="kk-yg">'
+    +ay.slice().reverse().map(function(a){var ad=vkAy(a.ym),t=top(a);
+      var seg=P.map(function(p){var v=deg(a,p[0]);if(!(v>0))return '';
+        return '<span class="kk-sg" tabindex="0" role="img" aria-label="'+esc(ad+', '+p[2]+': '+eaPara(v,cur))+'" data-kt="'+esc(eaPara(v,cur)+'|'+ad+' · '+p[2]+'|'+y3('ödenenin','of the amount paid','占支付金额')+' '+(t>0?pct(v/t):'—'))+'" style="flex-grow:'+v+';background:var('+p[1]+')"></span>';}).join('');
+      return '<span class="n" title="'+esc(ad)+'">'+esc(ad)+'</span><div class="kk-tr"><div class="kk-br" style="width:'+(t/mx*100).toFixed(2)+'%">'+seg+'</div></div><span class="t">'+esc(eaPara(t,cur))+'</span>';}).join('')+'</div>';}
+VIEW.vergikargo=async function(){
+  if(S.role!=='admin'&&S.role!=='student')return '';
+  var K=S.vk=S.vk||{};if(!K.d)K.d='90';
+  var B=await eaBaglam(K),data=B.data,om=data&&data.om;
+  var bas=vhead(y3('Vergi ve kargo','Tax and shipping','税费与运费'),y3('Alıcıların ödediği tutar neye bölünüyor: ürün, kargo, Etsy’nin tahsil ettiği vergi. Sipariş sipariş Etsy’den okunur.','How the amount buyers paid splits into items, shipping and the tax Etsy collected. Read from Etsy order by order.','买家支付的金额如何分为商品、运费和 Etsy 代收的税费。逐单读取自 Etsy。'),'')+subtabsHTML();
+  var secim='<div class="kk-f ea-f">'+eaMagazaSec(B.list,B.st,'vkSt');
+  if(!om||!om.rows||!Object.keys(om.rows).length)return bas+secim+'</div>'+eaBos(data);
+  secim+=kkSeg(y3('Dönem','Period','时间段'),'vkD','d',K.d,[['30',y3('30 gün','30 days','30 天')],['90',y3('90 gün','90 days','90 天')],['yil',y3('Bu yıl','This year','今年')],['365',y3('Son 12 ay','Last 12 months','近 12 个月')],['tum',y3('Hepsi','All','全部')]])+'</div>';
+  var A=vkAralik(K.d,Date.now()),H=vkHesap(om,A.bas,A.son),T=H.T,cur=H.cur,M=function(v){return esc(eaPara(v,cur));},net=T.urun-T.ind;
+  var son='<p class="ea-son">'+esc(eaOkundu(om.at))+' · '+esc(T.n+' '+y3('sipariş','orders','笔订单'))+(om.tam?'':' · '+esc(y3('son okuma yalnız yakın tarihli siparişleri kapsadı; eski aylar önceki okumalardan','the last read covered recent orders only; older months come from earlier reads','上次读取只包含近期订单；较早月份来自之前的读取')))+'</p>';
+  if(!T.n)return bas+secim+son+emptyBox('chart',esc(y3('Bu dönemde sipariş yok','No orders in this period','该时段没有订单')),esc(y3('Daha uzun bir dönem seç.','Pick a longer period.','请选择更长的时段。')),'');
+  var kutular='<div class="ea-k">'
+    +eaKutu(y3('Alıcıların ödediği','Buyers paid','买家支付'),M(T.odenen),esc(y3('sipariş başına','per order','每单')+' '+eaPara(T.odenen/T.n,cur)),true)
+    +eaKutu(y3('Ürün (indirim sonrası)','Items (after discount)','商品（折后）'),M(net),esc(y3('verilen indirim','discount given','已给折扣')+' '+eaPara(T.ind,cur)))
+    +eaKutu(y3('Alıcıdan alınan kargo','Shipping charged to buyers','向买家收取的运费'),M(T.kargo),esc(y3('ödenenin','of the amount paid','占支付金额')+' '+(T.odenen>0?pct(T.kargo/T.odenen):'—')))
+    +eaKutu(y3('Etsy’nin tahsil ettiği vergi','Tax collected by Etsy','Etsy 代收的税费'),M(T.vergi),esc(y3('iade','refunds','退款')+' '+eaPara(T.iade,cur)))+'</div>';
+  var ayTr=H.ay.slice().reverse().map(function(a){return '<tr><td>'+esc(vkAy(a.ym))+'</td><td class="num">'+a.n+'</td><td class="num">'+M(a.urun)+'</td><td class="num">'+M(a.ind)+'</td><td class="num">'+M(a.kargo)+'</td><td class="num">'+M(a.vergi)+'</td><td class="num"><b>'+M(a.odenen)+'</b></td><td class="num">'+M(a.iade)+'</td></tr>';}).join('');
+  var ayAlt=H.ay.length>1?'<tfoot><tr><td>'+esc(y3('Toplam','Total','合计'))+'</td><td class="num">'+T.n+'</td><td class="num">'+M(T.urun)+'</td><td class="num">'+M(T.ind)+'</td><td class="num">'+M(T.kargo)+'</td><td class="num">'+M(T.vergi)+'</td><td class="num">'+M(T.odenen)+'</td><td class="num">'+M(T.iade)+'</td></tr></tfoot>':'';
+  var ulTr=H.ulke.slice(0,15).map(function(u){return '<tr><td>'+esc(u.u)+'</td><td class="num">'+u.n+'</td><td class="num">'+M(u.kargo)+'</td><td class="num">'+M(u.vergi)+'</td><td class="num"><b>'+M(u.odenen)+'</b></td></tr>';}).join('');
+  var not=[y3('Vergi sütunu, Etsy’nin alıcıdan tahsil ettiği satış vergisi ve KDV’dir; çoğu ülkede Etsy bu tutarı kendisi öder ve sana aktarmaz. Kendi beyanın için mali müşavirine danış.','The tax column is the sales tax and VAT Etsy collected from buyers; in most countries Etsy remits it itself and does not pay it out to you. Ask your accountant about your own filings.','税费一栏是 Etsy 向买家代收的销售税和增值税；在多数国家由 Etsy 自行缴纳，不会支付给你。有关你自己的申报请咨询会计。')];
+  if(H.baska)not.push(H.baska+' '+y3('sipariş başka para biriminde olduğu için toplama girmedi.','orders are in another currency and are left out of the totals.','笔订单为其他货币，未计入合计。'));
+  if(H.tarihsiz)not.push(H.tarihsiz+' '+y3('siparişin tarihi okunamadı.','orders have no readable date.','笔订单的日期无法读取。'));
+  return bas+secim+son+kutular
+    +'<div class="card"><h3>'+esc(y3('Ay ay','Month by month','逐月'))+' <span class="hint">'+esc(y3('her çubuk alıcıların ödediği tutar','each bar is the amount buyers paid','每个条形代表买家支付的金额'))+'</span></h3>'+vkYigin(H.ay,cur)
+    +'<div style="margin-top:16px">'+eaTablo([y3('Ay','Month','月份'),y3('Sipariş','Orders','订单'),y3('Ürün','Items','商品'),y3('İndirim','Discount','折扣'),y3('Kargo','Shipping','运费'),y3('Vergi','Tax','税费'),y3('Ödenen','Paid','支付'),y3('İade','Refunds','退款')],ayTr,ayAlt)+'</div></div>'
+    +'<div class="card"><h3>'+esc(y3('Ülkeye göre','By country','按国家'))+' <span class="hint">'+H.ulke.length+'</span></h3>'+eaTablo([y3('Ülke','Country','国家'),y3('Sipariş','Orders','订单'),y3('Kargo','Shipping','运费'),y3('Vergi','Tax','税费'),y3('Ödenen','Paid','支付')],ulTr)
+    +'<p class="hint" style="margin-top:10px">'+esc(not.join(' '))+'</p></div>';
+};
+ACT.vkSt=function(x){S.vk=S.vk||{};S.vk.st=x.dataset.s;render();};
+CHG.vkSt=function(x){S.vk=S.vk||{};S.vk.st=x.value;render();};
+ACT.vkD=function(x){S.vk=S.vk||{};S.vk.d=x.dataset.d;render();};
+
+/* ---------- eski "Reklam adayları" sayfasına geçiş notu ---------- */
+try{(function(){var v0=VIEW.reklam;if(typeof v0!=='function')return;
+  VIEW.reklam=async function(){var h=await v0.apply(this,arguments);
+    try{if(typeof h==='string'&&(S.role==='admin'||S.role==='student')){
+      var k='<div class="ea-gec"><span>'+esc(y3('Güncel reklam rakamları artık Etsy’den okunuyor: harcama, satış, ilan ilan getiri.','Current ad figures are now read from Etsy: spend, sales and return listing by listing.','当前广告数据现在读取自 Etsy：花费、销售额和逐个商品的回报。'))+'</span><button type="button" class="pri" data-v="etsyads">'+esc(y3('Etsy Ads sayfasını aç','Open the Etsy Ads page','打开 Etsy 广告页面'))+'</button></div>';
+      var i=h.indexOf('<div class="box"');h=i>=0?h.slice(0,i)+k+h.slice(i):h+k;}}catch(e){}
+    return h;};})();}catch(e){}
+
+/* ---------- gezinme kaydı ---------- */
+var EA_SAYFA=['etsyads','ilanperf','vergikargo'];
+try{EA_SAYFA.forEach(function(v){if(!STU_VIEWS.includes(v))STU_VIEWS.push(v);});}catch(e){}
+var __eaSO=spaceOf;spaceOf=function(v){
+  if(v==='etsyads'||v==='vergikargo'){if(S.role==='admin')return 'finance';if(S.role==='student')return 'shop';}
+  if(v==='ilanperf'){if(S.role==='admin')return 'catalog';if(S.role==='student')return 'shop';}
+  return __eaSO.apply(this,arguments);};
+function eaSekmeAd(v){return v==='etsyads'?y3('Etsy Ads','Etsy Ads','Etsy 广告'):v==='ilanperf'?y3('İlan performansı','Listing performance','商品表现'):y3('Vergi ve kargo','Tax and shipping','税费与运费');}
+var __eaST=subTabs;subTabs=function(sp){var r=__eaST.apply(this,arguments);
+  try{var var_=function(v){return r.some(function(x){return x[0]===v;});},ekle=function(v,sonra){if(var_(v))return;var i=-1;sonra.some(function(s){i=r.findIndex(function(x){return x[0]===s;});return i>=0;});r.splice(i>=0?i+1:r.length,0,[v,eaSekmeAd(v)]);};
+    if(S.role==='admin'){if(sp==='finance'){ekle('etsyads',['karsilastir','finance']);ekle('vergikargo',['etsyads']);}if(sp==='catalog')ekle('ilanperf',['catalog']);}
+    if(S.role==='student'&&sp==='shop'){ekle('ilanperf',['sProducts']);ekle('etsyads',['karsilastir','sFin']);ekle('vergikargo',['etsyads']);}
+  }catch(e){}return r;};
+if(typeof sgGroups==='function'){var __eaSG=sgGroups;sgGroups=function(){var G=__eaSG.apply(this,arguments);
+  try{var bul=function(k){return G.filter(function(g){return g&&g[0]===k&&Array.isArray(g[3]);})[0];},u=bul('urun'),p=bul('para');
+    if(u&&u[3].indexOf('ilanperf')<0)u[3].push('ilanperf');
+    if(p)['etsyads','vergikargo'].forEach(function(v){if(p[3].indexOf(v)<0)p[3].push(v);});}catch(e){}return G;};}
+var __eaVV=validView;validView=function(v){if(EA_SAYFA.indexOf(v)>=0)return S.role==='admin'||S.role==='student';return __eaVV.apply(this,arguments);};
+try{if(typeof gsApply==='function'){var __eaGS=gsApply;gsApply=function(st){var r=__eaGS.apply(this,arguments);
+  try{if(st&&st!=='*')['ea','ip','vk'].forEach(function(k){S[k]=S[k]||{};S[k].st=st;});}catch(e){}return r;};}}catch(e){}
+(function(){var p0=palPages;palPages=function(){var P=p0.apply(this,arguments);try{if(S.role==='admin'||S.role==='student'){
+  P.push({k:'page',ic:ic('mega'),label:y3('Etsy Ads: harcama, satış, getiri','Etsy Ads: spend, sales, return','Etsy 广告：花费、销售额、回报'),kw:'reklam ads etsy ads roas harcama tiklama gosterim butce advertising 广告',run:function(){goView('etsyads');}});
+  P.push({k:'page',ic:ic('eye'),label:y3('İlan performansı: ziyaret, favori, dönüşüm','Listing performance: visits, favourites, conversion','商品表现：访问、收藏、转化'),kw:'ilan performans ziyaret favori donusum etiket tag views visits stats 访问 收藏 标签',run:function(){goView('ilanperf');}});
+  P.push({k:'page',ic:ic('table'),label:y3('Vergi ve kargo dökümü','Tax and shipping breakdown','税费与运费明细'),kw:'vergi kargo tax vat kdv sales tax shipping ulke country 税 运费',run:function(){goView('vergikargo');}});}}catch(e){}return P;};})();
+
+/* yenilik kaydı */
+try{OH_NEWS.push([158,'📣','Etsy Ads, ilan performansı, vergi ve kargo','Üç yeni sayfa: Etsy Ads’te reklam harcaman, reklam satışın ve ilan ilan getiri; İlan performansı’nda son 30 günün ziyaret, favori ve sipariş sayıları ile düzeltilecek ilanlar; Vergi ve kargo’da alıcıların ödediği tutarın dökümü. Rakamlar Orderhub Yardımcısı 2.2.0 ile Etsy’den okunur; eklenti kendini günceller.','etsyads']);}catch(e){}
 </script>
 </body>
 </html>
