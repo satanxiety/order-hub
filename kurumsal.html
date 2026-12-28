@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orderhub · Kurumsal bilgiler ve yasal metinler</title>
-<meta name="description" content="Orderhub: işletme bilgileri, KVKK aydınlatma metni, gizlilik ve çerezler, üyelik sözleşmesi, mesafeli satış sözleşmesi, iptal ve iade koşulları.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; script-src 'sha256-VjyBayzzum6jOyP16w8SoB3mrdUoMyidHtEFtlLHqxk='; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Orderhub: işletme bilgileri, KVKK aydınlatma metni, gizlilik ve çerezler, üyelik sözleşmesi, ön bilgilendirme formu, mesafeli satış sözleşmesi, iptal ve iade koşulları.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; script-src 'sha256-CgU5hJR01yIDU5/+NkGXMVZVGWAbIQBZdHFERux6qe0='; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <style>
 :root{--bg:#f4f4ef;--card:#fff;--ink:#15171a;--mut:#5b6068;--line:#dcdcd4;--acc:#1f6f43;--warn:#8a5a00;--warnbg:#fff4d6}
@@ -24,16 +24,19 @@ nav a:hover,nav a:focus-visible{text-decoration:underline}
 main{max-width:920px;margin:0 auto;padding:8px 20px 60px}
 section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin:18px 0;scroll-margin-top:64px}
 h2{margin:0 0 10px;font-size:21px}
-h3{margin:18px 0 6px;font-size:16px}
+h3{margin:18px 0 6px;font-size:16px;scroll-margin-top:64px}
 p,ul,ol{margin:8px 0}
 ul,ol{padding-left:22px}
+li{margin:4px 0}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
 th{width:34%;font-weight:600;color:var(--mut)}
 .eksik{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:1px 6px;font-weight:600}
 .not{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px}
+.surum{color:var(--mut);font-size:14px}
 footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:14px}
 @media (max-width:600px){section{padding:18px 16px}th{width:42%}}
+@media print{nav{display:none}section{border:0;padding:0;break-inside:auto}body{background:#fff;color:#000}}
 </style>
 </head>
 <body>
@@ -42,7 +45,7 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
   <p>Furkan Şenol Şahıs Şirketi · kurumsal bilgiler ve yasal metinler</p>
 </header>
 <nav aria-label="Bölümler"><div>
-  <a href="#hakkimizda">Hakkımızda</a><a href="#kvkk">KVKK aydınlatma metni</a><a href="#gizlilik">Gizlilik ve çerezler</a><a href="#uyelik">Üyelik sözleşmesi</a><a href="#paketler">Paketler ve fiyatlar</a><a href="#mesafeli">Mesafeli satış</a><a href="#iade">İptal ve iade</a><a href="#guvenlik">Güvenlik</a><a href="#iletisim">İletişim</a><a href="./">Panele dön</a>
+  <a href="#hakkimizda">Hakkımızda</a><a href="#kvkk">KVKK aydınlatma metni</a><a href="#gizlilik">Gizlilik ve çerezler</a><a href="#uyelik">Üyelik sözleşmesi</a><a href="#paketler">Paketler ve fiyatlar</a><a href="#mesafeli">Ön bilgilendirme ve mesafeli satış</a><a href="#iade">İptal ve iade</a><a href="#guvenlik">Güvenlik</a><a href="#iletisim">İletişim</a><a href="./" data-panel>Panele dön</a>
 </div></nav>
 <main>
 
@@ -60,7 +63,7 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
     <tr><th>KEP adresi</th><td data-f="kep"><span class="eksik">Bilgi eklenecek</span></td></tr>
     <tr><th>MERSİS no</th><td data-f="mersis">Şahıs işletmesinde zorunlu değildir</td></tr>
     <tr><th>Bağlı olunan meslek odası</th><td><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>Web adresi</th><td>https://satanxiety.github.io/order-hub/</td></tr>
+    <tr><th>Web adresi</th><td>https://orderhub.fun (panel: https://orderhub.fun/panel)</td></tr>
   </table>
 </section>
 
@@ -71,24 +74,26 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
   <ul>
     <li><b>Üye bilgileri:</b> ad soyad, kullanıcı adı, şifre (26.12.2026’dan itibaren yalnızca geri çevrilemeyen özeti yazılır), telefon, e-posta, mağaza adı ve mağaza bağlantısı.</li>
     <li><b>Kimlik bilgisi:</b> zorunlu değildir. Üye kendi isteğiyle yazarsa T.C. kimlik numarası ya da yabancı kimlik / pasaport numarası ve belgeyi veren ülke, verdiği açık rızaya dayanarak saklanır; üye dilediğinde silinmesini isteyebilir.</li>
-    <li><b>Kullanım kayıtları:</b> giriş zamanı, oturum bilgisi, güvenlik kayıtları, panelde yapılan işlemler. Sayfayı yayınlayan GitHub, ziyaretçinin IP adresini kendi kayıtlarında tutar.</li>
-    <li><b>Mağaza verileri:</b> üyenin mağazasından aktardığı sipariş, ürün, maliyet ve finans kayıtları. Bu kayıtlar üyenin kendi alıcılarına ait ad, teslimat adresi ve sipariş içeriğini de içerir.</li>
+    <li><b>Kullanım kayıtları:</b> giriş zamanı, oturum bilgisi, güvenlik kayıtları, panelde yapılan işlemler. Sayfayı yayınlayan GitHub ve alan adını yönlendiren Cloudflare, ziyaretçinin IP adresini kendi kayıtlarında tutar.</li>
+    <li><b>Mağaza verileri:</b> üyenin mağazasından aktardığı ya da tarayıcı eklentisinin üyenin kendi mağaza panelinden okuduğu sipariş, ürün, maliyet ve finans kayıtları. Bu kayıtlar üyenin kendi alıcılarına ait ad, teslimat adresi ve sipariş içeriğini de içerir.</li>
+    <li><b>Ödeme ve bakiye kayıtları:</b> paket siparişleri, bakiye yükleme bildirimleri (tutar, tarih, gönderen banka adı, referans kodu ve üyenin yazdığı not), bakiye hareketleri, tedarik ücreti borçları ve ödemeleri, verilen sözleşme onaylarının tarihi ve metin sürümü. Kart bilgisi alınmaz ve saklanmaz.</li>
     <li><b>Koçluk kayıtları:</b> ödevler, haftalık raporlar, görüşme notları, sorular ve yanıtlar.</li>
-    <li><b>Stüdyo:</b> görsel üretimi için yüklenen ürün fotoğrafları ve üretilen görseller. İçinde tanınabilir kişi bulunan fotoğraf yüklenmemelidir.</li>
+    <li><b>Stüdyo:</b> görsel ve video üretimi için yüklenen ürün fotoğrafları ile üretilen görsel ve videolar. Videoya çevrilmek üzere yüklenen fotoğraf sunucumuzda saklanmaz; yalnızca üretim için üretim servisine iletilir. İçinde tanınabilir kişi bulunan fotoğraf, o kişinin izni olmadan yüklenmemelidir.</li>
   </ul>
   <h3>Toplama yöntemi</h3>
-  <p>Veriler; kayıt ve profil formlarını doldurmanızla, panele yazdığınız ya da yüklediğiniz kayıtlarla, mağazanızdan aktardığınız sipariş dosyaları ve bağladığınız hizmetlerle (elektronik ortamda, kısmen otomatik yollarla) toplanır. Giriş ve güvenlik kayıtları otomatik oluşur.</p>
+  <p>Veriler; kayıt ve profil formlarını doldurmanızla, panele yazdığınız ya da yüklediğiniz kayıtlarla, mağazanızdan aktardığınız sipariş dosyaları, kurduysanız tarayıcı eklentisi ve bağladığınız hizmetlerle (elektronik ortamda, kısmen otomatik yollarla) toplanır. Giriş ve güvenlik kayıtları otomatik oluşur.</p>
   <h3>İşleme amaçları ve hukuki sebepler</h3>
   <ul>
     <li><b>Üye verileri:</b> üyelik hesabının açılması ve hizmetin sunulması (sözleşmenin kurulması ve ifası, KVKK m.5/2-c).</li>
     <li><b>Alıcı verileri:</b> siparişin hazırlanması, tedarikçiye iletilmesi ve kargo takibi. Alıcı verileri bakımından veri sorumlusu, mağazanın sahibi olan üyedir; işletmemiz bu verileri üye adına ve onun talimatıyla işler.</li>
+    <li><b>Ödeme ve bakiye kayıtları:</b> siparişin ve ödemenin eşleştirilmesi, bakiyenin doğru tutulması, iade işlemleri (sözleşmenin ifası, m.5/2-c) ve fatura, muhasebe ile onay kayıtlarının saklanması (hukuki yükümlülük, m.5/2-ç).</li>
     <li><b>Giriş ve güvenlik kayıtları:</b> hesap güvenliği ve kötüye kullanımın önlenmesi (meşru menfaat, m.5/2-f).</li>
-    <li><b>Fatura ve muhasebe kayıtları:</b> ücretli hizmet satışı başladığında (hukuki yükümlülük, m.5/2-ç).</li>
   </ul>
   <h3>Verilerin aktarıldığı taraflar</h3>
   <ul>
     <li><b>Google</b> (Apps Script, Drive, E-Tablolar): bütün kayıtların saklandığı altyapı.</li>
     <li><b>GitHub</b>: sayfanın yayını (ziyaretçi IP adresi).</li>
+    <li><b>Cloudflare</b>: alan adı ve yönlendirme (ziyaretçi IP adresi, bağlantı hatası bildirimleri).</li>
     <li><b>Tedarik ajanları</b>: yalnız kendilerine atanan siparişin içeriği ve teslimat bilgisi.</li>
     <li><b>Shopify ve Dropsure</b>: üyenin bağladığı durumda sipariş ve kargo bilgisi.</li>
     <li><b>ntfy.sh</b>: bildirimleri açan kullanıcıya gönderilen bildirim metni.</li>
@@ -102,7 +107,7 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
     <li>Onaylanmayan kayıt başvuruları: 30 gün.</li>
     <li>Oturum anahtarları: 30 gün.</li>
     <li>Yedekler: günlük yedekler 14 gün, aylık yedekler 6 aya kadar; silinen veri bu süre içinde yedeklerde kalabilir.</li>
-    <li>Fatura ve muhasebe kayıtları: ilgili mevzuatın öngördüğü süre.</li>
+    <li>Sipariş, ödeme, bakiye, fatura ve sözleşme onayı kayıtları: ilgili mevzuatın öngördüğü süre.</li>
   </ul>
   <h3>Haklarınız</h3>
   <p>KVKK m.11 uyarınca; verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi isteme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde ve yurt dışında aktarıldığı üçüncü kişileri bilme, eksik ya da yanlış işlenmişse düzeltilmesini isteme, silinmesini ya da yok edilmesini isteme, düzeltme ve silme işlemlerinin verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme, yalnızca otomatik sistemlerle yapılan analiz sonucunda aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğramanız hâlinde zararın giderilmesini isteme haklarına sahipsiniz.</p>
@@ -112,9 +117,10 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
 <section id="gizlilik">
   <h2>Gizlilik ve çerezler</h2>
   <ul>
-    <li>Panel reklam ya da izleme çerezi kullanmaz; üçüncü taraf analiz aracı yüklemez.</li>
-    <li>Tarayıcınızda hizmetin çalışması için gereken kayıtlar tutulur: oturum anahtarı (“beni hatırla” seçiliyse kalıcı), dil ve tema tercihi, son açık sayfa, hız için önbellek ve panelde yazdığınız taslaklar, hesaplayıcı ve liste tercihleri. Bunlar tarayıcı depolamasında durur; çıkış yaptığınızda oturum anahtarı silinir.</li>
-    <li>Sayfa açıkken tarayıcınız şu adreslere bağlanabilir ve IP adresiniz onlara görünür: Google (sunucu), GitHub (sayfa), ürün görselleri için Etsy ve Alibaba görsel sunucuları, döviz kuru servisleri ve bildirimleri açtıysanız ntfy.sh.</li>
+    <li>Orderhub çerez kullanmaz. Reklam ya da izleme aracı, üçüncü taraf analiz betiği yüklemez; Cloudflare’in ziyaretçi istatistiği betiği de sayfalara eklenmez.</li>
+    <li>Tarayıcınızın yerel depolamasında yalnızca hizmetin çalışması için gereken kayıtlar tutulur: oturum anahtarı (“beni hatırla” seçiliyse kalıcı), dil ve tema tercihi, son açık sayfa, hız için önbellek ve panelde yazdığınız taslaklar, hesaplayıcı ve liste tercihleri. Bu kayıtlar cihazınızda durur; çıkış yaptığınızda oturum anahtarı silinir. Tarayıcı ayarlarından site verilerini silerek hepsini temizleyebilirsiniz; bu durumda yeniden giriş yapmanız gerekir.</li>
+    <li>Bu kayıtlar hizmetin çalışması için zorunlu olduğundan ayrıca onay istenmez; giriş ekranında bir kez kısa bir bilgilendirme gösterilir.</li>
+    <li>Sayfa açıkken tarayıcınız şu adreslere bağlanabilir ve IP adresiniz onlara görünür: Google (sunucu), GitHub (sayfa), Cloudflare (alan adı ve yönlendirme; bağlantı hatası olursa tarayıcınız Cloudflare’e kısa bir hata bildirimi gönderebilir), ürün görselleri için Etsy ve Alibaba görsel sunucuları, döviz kuru servisleri ve bildirimleri açtıysanız ntfy.sh.</li>
     <li>Öğrenci hesapları yalnızca kendi mağazalarının verisini görür; başka bir üyenin siparişi ya da alıcısı gösterilmez.</li>
     <li>Tedarik ajanları yalnızca kendilerine atanan siparişleri ve o siparişin teslimat bilgisini görür.</li>
     <li>Alıcı bilgileri pazarlama amacıyla kullanılmaz ve üçüncü kişilere satılmaz.</li>
@@ -129,17 +135,19 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
     <li><b>Şifre.</b> Üye şifresini başkalarıyla paylaşmaz ve başka hizmetlerde kullandığı şifreyi seçmez. Hesabın izinsiz kullanıldığını fark ederse işletmeye hemen bildirir.</li>
     <li><b>Kullanım.</b> Panel yalnızca üyenin kendi mağazasını yürütmesi için kullanılır. Pazaryerinin satıcı kurallarına, fikrî mülkiyet haklarına ve yürürlükteki mevzuata uymak üyenin sorumluluğundadır.</li>
     <li><b>Alıcı verileri.</b> Üye, mağazasından aktardığı alıcı bilgilerinin veri sorumlusudur; bu bilgileri yalnızca siparişin teslimi için kullanır.</li>
-    <li><b>Stüdyo.</b> Üye yalnızca kullanım hakkı kendisinde olan, içinde tanınabilir kişi, başkasına ait marka, logo ya da karakter bulunmayan ürün fotoğraflarını yükler. Üretilen görsellerin ilanda kullanımından üye sorumludur.</li>
+    <li><b>Stüdyo.</b> Üye yalnızca kullanım hakkı kendisinde olan, başkasına ait marka, logo ya da karakter bulunmayan ürün fotoğraflarını yükler. Fotoğrafta tanınabilir bir kişi varsa o kişinin izni alınmış olmalıdır. Üretilen görsel ve videoların ilanda kullanımından üye sorumludur.</li>
     <li><b>Ücretler.</b> Ücretli paketler, satın alma anında gösterilen fiyat ve koşullarla sunulur.</li>
+    <li><b>Bakiye.</b> Bakiye, üyenin ileride alacağı paketler ve mağazası için yapılan tedarik ödemeleri karşılığında önceden yatırdığı tutardır. Yalnızca Orderhub içinde kullanılır; faiz işlemez, başkasına devredilemez. Kullanılmayan bakiye, üyenin isteği üzerine en geç 14 gün içinde, yüklemenin yapıldığı hesaba masrafsız iade edilir.</li>
+    <li><b>Tedarik ödemeleri.</b> İşletme, üyenin mağazasının siparişleri için tedarikçiye ödediği ürün ve kargo ücretlerini panelde üyenin borcu olarak gösterebilir. Üye bu borcu bakiyesinden ya da havale/EFT ile öder. Döviz olarak oluşan ücretler, ücretin kaydedildiği günkü T.C. Merkez Bankası döviz satış kuruyla Türk lirasına çevrilir; kura eklenen bir pay varsa oranı panelde açıkça yazar.</li>
     <li><b>Hizmetin kapsamı.</b> Panel bir yönetim aracıdır; satış, kâr ya da sıralama garantisi vermez. Planlı bakım ve altyapı sağlayıcılarından kaynaklanan kesintiler olabilir.</li>
-    <li><b>Sona erme.</b> Üye dilediği zaman hesabının kapatılmasını isteyebilir. Kurallara aykırı kullanımda işletme hesabı durdurabilir ya da kapatabilir; bu durumda kullanılmamış döneme ait peşin ödenmiş ücret iade edilir.</li>
+    <li><b>Sona erme.</b> Üye dilediği zaman hesabının kapatılmasını isteyebilir. Kurallara aykırı kullanımda işletme hesabı durdurabilir ya da kapatabilir; bu durumda kullanılmamış krediye ait peşin ödenmiş ücret ve kalan bakiye iade edilir.</li>
     <li><b>Uyuşmazlık.</b> Türkiye Cumhuriyeti hukuku uygulanır. Tüketici işlemlerinde tüketici hakem heyetleri ve tüketici mahkemeleri yetkilidir.</li>
   </ol>
 </section>
 
 <section id="paketler">
   <h2>Paketler ve fiyatlar</h2>
-  <p>Stüdyo kredileri aylık paketlerle sunulur. Bir görsel 1, kısa bir video 5, ilan metni 1, mağaza analizi 3 kredi harcar. Paketler kendiliğinden yenilenmez; süre bitince yeni paketi üye kendisi alır.</p>
+  <p>Stüdyo kredileri aylık paketlerle sunulur. Bir üretimin kaç kredi harcayacağı her üretimden önce ekranda yazar; 28.12.2026 itibarıyla bir görsel 1, 5 saniyelik video 7, 10 saniyelik video 14, ilan metni 1, mağaza analizi 3 kredidir. Paketler kendiliğinden yenilenmez; yeni paketi üye kendisi alır.</p>
   <div id="paketler-liste"><p class="not">Paket satışı henüz açılmadı. Satış açıldığında paketler ve vergiler dahil TL fiyatları burada yayımlanır.</p></div>
   <h3>Nasıl satın alınır?</h3>
   <ol>
@@ -149,29 +157,68 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
     <li>Ödemeyi sipariş sonrasında gösterilen talimata göre yapın. Bu sitede kart bilgisi istenmez ve saklanmaz.</li>
     <li>Ödeme onaylandığında krediler hesabınıza yüklenir. Siparişi iptal etme ve cayma hakkını kullanma işlemleri aynı ekrandan yapılır.</li>
   </ol>
+  <h3>Bakiye nasıl yüklenir?</h3>
+  <ol>
+    <li>Panelde “Bakiyem” ekranını açın ve “Bakiye yükle” düğmesine basın.</li>
+    <li>Tutarı yazın; banka bilgileri ve size özel referans kodu gösterilir.</li>
+    <li>Havale/EFT açıklamasına referans kodunu yazarak tutarı gönderin, sonra aynı ekrandan bildirimi gönderin.</li>
+    <li>Ödeme hesabımıza ulaştığında bakiyeniz tanımlanır ve hareketlerinizde görünür.</li>
+  </ol>
 </section>
 
 <section id="mesafeli">
-  <h2>Ön bilgilendirme ve mesafeli satış</h2>
-  <p class="not" id="not-satis">Bu sitede şu an çevrim içi satış ve kartla ödeme yoktur. Paneldeki “Paket ve kredi” ekranı yalnızca paket isteğini yöneticiye iletir; ödeme alınmaz. Çevrim içi satış açılmadan önce bu bölüm, satın alma ekranında onayınıza sunulacak ön bilgilendirme formu ve mesafeli satış sözleşmesiyle değiştirilecektir.</p>
-  <p>Satış açıldığında uygulanacak temel ilkeler:</p>
-  <ul>
-    <li>Fiyat, ödeme bilgisi girilmeden önce vergiler dahil toplam tutar olarak gösterilir.</li>
-    <li>Paketler kendiliğinden yenilenmez; her dönem için ödemeyi üye kendisi yapar.</li>
-    <li>Tüketici, sözleşmenin kurulmasından itibaren 14 gün içinde gerekçe göstermeden cayabilir (Mesafeli Sözleşmeler Yönetmeliği m.9). Yönetmeliğin 15. maddesindeki istisnalar uygulanacaksa bu, satın almadan önce açıkça bildirilir ve ayrıca onaya sunulur.</li>
-    <li>Tüketici, yerleşim yerindeki ya da işlemin yapıldığı yerdeki tüketici hakem heyetine ya da tüketici mahkemesine başvurabilir.</li>
-  </ul>
+  <h2>Ön bilgilendirme formu ve mesafeli satış sözleşmesi</h2>
+  <p class="not" id="not-satis">Bu sitede şu an çevrim içi satış kapalıdır; ödeme alınmaz. Aşağıdaki form ve sözleşme, satış açıldığında sipariş ekranında onayınıza sunulacak metinlerdir.</p>
+  <p class="surum">Metin sürümü: 28.12.2026. Sipariş verirken onayladığınız metnin sürümü, onay tarihi ve sipariş özeti sipariş kaydınızla birlikte saklanır.</p>
+
+  <h3 id="on-bilgi">Ön bilgilendirme formu</h3>
+  <p>Bu form, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca, sözleşme kurulmadan önce sizi bilgilendirmek için hazırlanmıştır. Sipariş ekranında bu formu okuduğunuzu onaylamadan sipariş alınmaz.</p>
+  <ol>
+    <li><b>Satıcı.</b> Furkan Şenol Şahıs Şirketi. Adres, telefon, e-posta, KEP ve vergi bilgileri bu sayfanın <a href="#iletisim">İletişim</a> bölümünde ve sipariş özetinde yazar.</li>
+    <li><b>Hizmetin temel nitelikleri.</b>
+      <ul>
+        <li><b>Stüdyo paketi:</b> paketin adında yazan sayıda üretim kredisi. Krediler, yapay zekâ ile ürün görseli, ürün videosu, ilan metni ve mağaza analizi üretmek için harcanır; her üretimin kaç kredi harcayacağı üretimden önce ekranda yazar. Paket bir aylık kullanım için satılır ve kendiliğinden yenilenmez.</li>
+        <li><b>Bakiye yükleme:</b> hesabınıza, ileride alacağınız paketler ve mağazanız için yapılan tedarik ödemeleri karşılığında kullanılmak üzere Türk lirası bakiye tanımlanması.</li>
+      </ul>
+    </li>
+    <li><b>Toplam fiyat.</b> Vergiler dahil toplam tutar, siparişi onaylamadan önce sipariş özetinde gösterilir. Ek teslimat ya da hizmet masrafı yoktur. Bankanız havale/EFT için ücret alıyorsa bu ücret size aittir.</li>
+    <li><b>Ödeme.</b> Ödeme, sipariş sonrasında gösterilen talimata göre havale/EFT ile yapılır; açıklamaya sipariş numarası ya da referans kodu yazılır. Bu sitede kart bilgisi istenmez ve saklanmaz. Hesabınızdan kendiliğinden tahsilat yapılmaz.</li>
+    <li><b>İfa.</b> Ödeme hesabımıza ulaştıktan sonra, en geç 3 iş günü içinde kredi ya da bakiye hesabınıza tanımlanır ve size bildirilir. İfa mümkün olmazsa bunu öğrendiğimiz tarihten itibaren 3 gün içinde size bildirir, ödediğiniz tutarın tamamını en geç 14 gün içinde iade ederiz.</li>
+    <li><b>Cayma hakkı.</b> Ödemenizin onaylandığı günden itibaren 14 gün içinde hiçbir gerekçe göstermeden ve cezai şart ödemeden sözleşmeden cayabilirsiniz. Bunun için panelde “Siparişlerim” bölümündeki “Cayma hakkını kullan” düğmesine basmanız ya da <a href="#iletisim">iletişim</a> adreslerimize açık bir beyanla yazmanız yeterlidir.</li>
+    <li><b>Cayma hakkının kapsamı.</b> Kredi harcayarak başlattığınız her üretim, onayınızla ve elektronik ortamda anında ifa edilen bir hizmettir; Mesafeli Sözleşmeler Yönetmeliği’nin 15. maddesinin birinci fıkrasının (ğ) ve (h) bentleri uyarınca harcadığınız krediler için cayma hakkı kullanılamaz. Cayma hâlinde kullanmadığınız kredilerin bedeli iade edilir: paket bedeli × kullanılmayan kredi ÷ paketteki kredi.</li>
+    <li><b>İade.</b> Cayma bildiriminiz bize ulaştıktan sonra en geç 14 gün içinde, iade tutarı ödemeyi yaptığınız hesaba, tek seferde ve sizden masraf alınmadan gönderilir. Kullanılmayan bakiyenin iadesi de aynı sürede ve aynı yolla yapılır.</li>
+    <li><b>Süre ve yenileme.</b> Paket bir aylıktır. Kendiliğinden yenilenmez, yeni dönem için ödemeyi siz yaparsınız. Süre bittiğinde yeni kredi yüklenmez; hesabınızda kalan krediler silinmez.</li>
+    <li><b>Teknik koşullar.</b> Hizmet güncel bir internet tarayıcısı ve internet bağlantısıyla kullanılır. Üretilen dosyalar panelden indirilir; indirdiğiniz dosyalarda kullanım kısıtlayan teknik bir koruma yoktur.</li>
+    <li><b>Şikâyet ve başvuru.</b> Şikâyetinizi önce <a href="#iletisim">iletişim</a> adreslerimize iletebilirsiniz. Uyuşmazlık hâlinde, Ticaret Bakanlığı’nca her yıl ilan edilen parasal sınırlar içinde yerleşim yerinizdeki ya da işlemin yapıldığı yerdeki tüketici hakem heyetine, bu sınırları aşan durumlarda tüketici mahkemesine başvurabilirsiniz. Tüketici hakem heyetine e-Devlet üzerinden de başvurulabilir.</li>
+    <li><b>Kişisel veriler.</b> Kişisel verileriniz <a href="#kvkk">KVKK aydınlatma metnine</a> uygun olarak işlenir.</li>
+  </ol>
+
+  <h3 id="sozlesme">Mesafeli satış sözleşmesi</h3>
+  <ol>
+    <li><b>Taraflar.</b> Satıcı: Furkan Şenol Şahıs Şirketi (bilgileri <a href="#iletisim">İletişim</a> bölümünde ve sipariş özetinde yazar). Alıcı: siparişi kendi Orderhub hesabıyla veren üye.</li>
+    <li><b>Konu.</b> Bu sözleşmenin konusu, Alıcı’nın Orderhub üzerinden elektronik ortamda sipariş verdiği ve sipariş özetinde adı, kapsamı ve bedeli gösterilen hizmetin (Stüdyo paketi ya da bakiye yükleme) sunulmasına ilişkin olarak, 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca tarafların hak ve yükümlülükleridir.</li>
+    <li><b>Hizmet, bedel ve ödeme.</b> Hizmetin adı, kapsamı ve vergiler dahil toplam bedeli, Alıcı’nın onayladığı sipariş özetinde yazılı olandır. Ödeme, sipariş sonrasında gösterilen talimata göre havale/EFT ile tek seferde yapılır. Satıcı kart bilgisi istemez ve saklamaz. Paket bir aylıktır ve kendiliğinden yenilenmez; Alıcı’dan kendiliğinden tahsilat yapılmaz. Her ödeme için mevzuata uygun fatura düzenlenir.</li>
+    <li><b>İfa.</b> Satıcı, ödemenin hesabına ulaşmasından itibaren en geç 3 iş günü içinde krediyi ya da bakiyeyi Alıcı’nın hesabına tanımlar. İfa imkânsızlaşırsa Satıcı bunu öğrendiği tarihten itibaren 3 gün içinde Alıcı’ya bildirir ve tahsil ettiği tutarın tamamını en geç 14 gün içinde iade eder.</li>
+    <li><b>Cayma hakkı.</b> Alıcı, ödemenin onaylandığı günden itibaren 14 gün içinde hiçbir gerekçe göstermeden ve cezai şart ödemeden cayabilir. Bildirim, panelde “Siparişlerim” bölümündeki “Cayma hakkını kullan” düğmesiyle ya da Satıcı’nın iletişim adreslerine açık bir beyanla yapılır. Alıcı’nın kredi harcayarak başlattığı üretimler, onayıyla ve elektronik ortamda anında ifa edilen hizmetlerdir; Yönetmeliğin 15. maddesinin birinci fıkrasının (ğ) ve (h) bentleri uyarınca harcanan krediler için cayma hakkı kullanılamaz.</li>
+    <li><b>İade.</b> Cayma hâlinde Satıcı, kullanılmayan kredilerin bedelini (paket bedeli × kullanılmayan kredi ÷ paketteki kredi) cayma bildiriminin kendisine ulaşmasından itibaren en geç 14 gün içinde, Alıcı’nın ödeme yaptığı hesaba, tek seferde ve masrafsız iade eder; iade edilen krediler hesaptan düşülür. Hatalı ya da mükerrer ödemenin tamamı iade edilir. Başarısız olan üretimin kredisi kendiliğinden geri yüklenir.</li>
+    <li><b>Bakiye.</b> Yüklenen bakiye yalnızca Orderhub içinde, paket alımında ve tedarik ödemelerinde kullanılır; faiz işlemez ve devredilemez. Alıcı kullanılmayan bakiyesinin iadesini her zaman isteyebilir; iade en geç 14 gün içinde, yüklemenin yapıldığı hesaba masrafsız yapılır.</li>
+    <li><b>Tarafların yükümlülükleri.</b> Satıcı hizmeti bu sayfada ve sipariş özetinde açıklanan nitelikte sunar; Alıcı’nın kişisel verilerini KVKK aydınlatma metnine uygun olarak işler; satış, kâr ya da sıralama garantisi vermez. Alıcı doğru bilgi verir, hesabını başkasıyla paylaşmaz, Stüdyo’yu <a href="#uyelik">üyelik sözleşmesindeki</a> kurallara uygun kullanır ve mağazasını pazaryerinin kurallarına uygun yönetmekten kendisi sorumludur.</li>
+    <li><b>Uyuşmazlık.</b> Türkiye Cumhuriyeti hukuku uygulanır. Alıcı; Ticaret Bakanlığı’nca ilan edilen parasal sınırlar içinde tüketici hakem heyetine, bu sınırları aşan durumlarda tüketici mahkemesine başvurabilir.</li>
+    <li><b>Yürürlük ve kayıt.</b> Sözleşme, Alıcı’nın sipariş ekranındaki onay kutularını işaretleyip siparişi onaylamasıyla elektronik ortamda kurulur. Onayın tarihi, onaylanan metnin sürümü ve sipariş özeti Satıcı tarafından mevzuatın öngördüğü süre boyunca saklanır; Alıcı bu kaydın bir örneğini her zaman isteyebilir.</li>
+  </ol>
 </section>
 
 <section id="iade">
   <h2>İptal ve iade</h2>
-  <p class="not" id="not-iade">Şu an ücretli çevrim içi satış bulunmadığından bu bölüm ilke düzeyindedir; satış açılmadan önce kesin koşullarla güncellenecektir.</p>
+  <p class="not" id="not-iade">Şu an ücretli çevrim içi satış kapalıdır; aşağıdaki koşullar satış açıldığında uygulanır.</p>
   <ul>
-    <li><b>İptal.</b> Üye paketini her zaman, gerekçe göstermeden sona erdirebilir. İstek en geç 7 gün içinde yerine getirilir.</li>
-    <li><b>Kullanılmayan dönem.</b> Sona erdirme hâlinde kullanılmayan döneme ait peşin ödenmiş ücret en geç 15 gün içinde iade edilir.</li>
-    <li><b>Cayma.</b> Cayma hakkı kullanıldığında iade, cayma bildiriminin bize ulaşmasından itibaren en geç 14 gün içinde, ödemenin yapıldığı araca, tek seferde ve masrafsız yapılır.</li>
+    <li><b>Ödenmemiş sipariş.</b> Ödemesi yapılmamış sipariş her zaman, gerekçe göstermeden panelden iptal edilebilir.</li>
+    <li><b>Cayma.</b> Ödemenin onaylandığı günden itibaren 14 gün içinde cayma hakkı kullanılabilir. Kullanılmayan kredilerin bedeli (paket bedeli × kullanılmayan kredi ÷ paketteki kredi), cayma bildiriminin bize ulaşmasından itibaren en geç 14 gün içinde, ödemenin yapıldığı hesaba, tek seferde ve masrafsız iade edilir.</li>
+    <li><b>Bakiye.</b> Kullanılmayan bakiye, isteğiniz üzerine en geç 14 gün içinde yüklemenin yapıldığı hesaba iade edilir.</li>
+    <li><b>Tedarik ödemesi.</b> Ödediğiniz bir tedarik ücreti sonradan düşerse ya da sipariş iptal olursa fazla ödenen tutar bakiyenize geri yazılır.</li>
     <li><b>Hatalı ya da mükerrer ödeme.</b> Tespit edildiğinde tamamı iade edilir.</li>
     <li><b>Başarısız üretim.</b> Stüdyo’da başarısız olan üretimin kredisi kendiliğinden iade edilir.</li>
+    <li><b>Hesabın kapatılması.</b> Hesap kapatıldığında kullanılmamış kredinin bedeli ve kalan bakiye en geç 14 gün içinde iade edilir.</li>
   </ul>
 </section>
 
@@ -199,18 +246,20 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
     <tr><th>Telefon</th><td data-f="telefon"><span class="eksik">Bilgi eklenecek</span></td></tr>
     <tr><th>KEP adresi</th><td data-f="kep"><span class="eksik">Bilgi eklenecek</span></td></tr>
     <tr><th>KVKK başvuruları</th><td>Yukarıdaki posta adresine yazılı olarak, KEP adresine, güvenli elektronik imza ya da mobil imzayla, ya da sistemde kayıtlı e-posta adresinizden “KVKK başvurusu” konusuyla iletilir.</td></tr>
+    <tr><th>Cayma ve iade bildirimleri</th><td>Panelde “Siparişlerim” bölümünden ya da yukarıdaki e-posta ve posta adresine “Cayma bildirimi” konusuyla iletilir.</td></tr>
   </table>
 </section>
 
 </main>
-<footer>Son güncelleme: 26.12.2026 · “Etsy”, Etsy, Inc. şirketinin markasıdır; Orderhub, Etsy, Inc. tarafından onaylanmamış ve desteklenmemiştir.</footer>
+<footer>Son güncelleme: 28.12.2026 · “Etsy”, Etsy, Inc. şirketinin markasıdır; Orderhub, Etsy, Inc. tarafından onaylanmamış ve desteklenmemiştir.</footer>
 <script>(function(){var U='https://script.google.com/macros/s/AKfycbxcL7aDesUjUH22yMh18IZK9eL8J--DX0ts114PmPOQPyJvnAdNMuqTNJzMOdBmxBeb9A/exec';
+try{if(location.hostname==='orderhub.fun')[].forEach.call(document.querySelectorAll('a[data-panel]'),function(a){a.setAttribute('href','/panel');});}catch(e){}
 try{fetch(U,{method:'POST',credentials:'omit',redirect:'follow',body:JSON.stringify({fn:'odemeFirmaAcik',args:[]})}).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok||!j.data)return;var d=j.data;
 [].forEach.call(document.querySelectorAll('[data-f]'),function(td){var v=d[td.getAttribute('data-f')];v=typeof v==='string'?v.trim():'';if(v)td.textContent=v.slice(0,300);});
 var P=document.getElementById('paketler-liste');if(P&&d.satis===true&&Array.isArray(d.planlar)&&d.planlar.length){var t=document.createElement('table'),h=t.insertRow();
 ['Paket','İçerik','Süre','Fiyat (KDV dahil)'].forEach(function(x){var c=document.createElement('th');c.textContent=x;c.style.width='auto';h.appendChild(c);});
 d.planlar.slice(0,12).forEach(function(p){var r=t.insertRow();[String(p.ad||''),(+p.kredi||0)+' kredi'+(p.not?' · '+String(p.not):''),'1 ay, kendiliğinden yenilenmez',(+p.tl||0).toLocaleString('tr-TR')+' TL'].forEach(function(x){r.insertCell().textContent=x.slice(0,160);});});
 P.textContent='';P.appendChild(t);}
-if(d.satis===true){var n1=document.getElementById('not-satis'),n2=document.getElementById('not-iade');if(n1)n1.textContent='Paket satışı açıktır. Sipariş, panelde “Paket ve kredi” ekranından verilir; ön bilgilendirme ve sözleşme onayı sipariş ekranında alınır. Ödeme, sipariş sonrasında gösterilen talimata göre yapılır; bu sitede kart bilgisi istenmez ve saklanmaz.';if(n2)n2.hidden=true;}}).catch(function(){});}catch(e){}})();</script>
+if(d.satis===true){var n1=document.getElementById('not-satis'),n2=document.getElementById('not-iade');if(n1)n1.textContent='Paket satışı açıktır. Sipariş, panelde “Paket ve kredi” ekranından verilir; aşağıdaki form ve sözleşme sipariş ekranında onayınıza sunulur. Ödeme, sipariş sonrasında gösterilen talimata göre yapılır; bu sitede kart bilgisi istenmez ve saklanmaz.';if(n2)n2.hidden=true;}}).catch(function(){});}catch(e){}})();</script>
 </body>
 </html>
