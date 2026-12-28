@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-lmzTzsNDBe3jMDs4P/fwLNsZ3aeaO95PWFc/wFlSiyg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-cZ9nVyhfi1dZXi/uIymKz3kA/3PZospT2pMyhth+KMA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');}catch(e){}</script>
@@ -27467,6 +27467,274 @@ if(VIEW.settings){var __dvSet=VIEW.settings;VIEW.settings=async function(){var h
   }catch(e){}return P;};})();
 
 try{OH_NEWS.push([154,'🚚','Yeni adres: orderhub.fun','Orderhub’ın yeni adresi orderhub.fun/panel. Eski adresteysen ekranın üstündeki “Yeni adrese geç” düğmesine bas: oturumun yeni adrese taşınır, şifre yazman gerekmez. Eski adres de çalışmaya devam eder.','']);}catch(e){}
+/* ================= v155 (28.12.2026): 🎬 Fotoğraftan video · maliyet defteri ve fiyat tabanı ================= */
+/* İstek (28.12.2026): öğrenci istediği fotoğrafı yükleyip videoya çevirebilsin; videoda maliyetin 4, görselde 3 katı kazanılsın.
+
+   Stüdyo › Yeni üretim artık iki bölümlü: "Görsel üret" (eski akış, dokunulmadı) ve "Fotoğraftan video".
+   Fotoğraftan video: tek fotoğraf, hareket, 5 ya da 10 saniye, üç onay kutusu. Fotoğraf tarayıcıda küçültülür,
+   sunucuda saklanmaz. Stüdyo karesinden video penceresine de süre seçimi geldi.
+
+   Yönetim sekmesine dört kart eklendi (yalnız yönetici):
+     - Üretim anahtarı: yapıştırılır ve kaydedilir; alan hemen boşalır, anahtar hiçbir yanıtta geri gelmez.
+     - Maliyet ve fiyat tabanı: birim maliyet ($), iş başına kredi, kazanç katı, KDV, kur. Taban sunucuda hesaplanır.
+     - Paketler: ad, kredi, fiyat. Tabanın altındaki fiyatı sunucu kaydetmez; satır anında uyarır.
+     - Maliyet defteri: tür başına üretim, maliyet, harcanan kredi, tahmini gelir ve kat.
+   Sunucu sürümü 2 değilse (geri alındıysa) bu blok hiçbir şey göstermez; eski ekran aynen çalışır.
+   Bu dosyada kişi, mağaza ya da tedarikçi adı yoktur. */
+(function(){var st=document.createElement('style');st.id='sfcss';st.textContent=`
+.sf-mod{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line,#ddd);border-radius:999px;margin:0 0 16px;max-width:100%}
+.sf-mod button{border:0;background:transparent;border-radius:999px;min-height:44px;padding:0 18px;font:inherit;font-weight:600;color:inherit;cursor:pointer;white-space:nowrap}
+.sf-mod button.on{background:var(--ink,#111);color:var(--bg,#fff)}
+.sf-on{position:relative;width:min(210px,100%);aspect-ratio:3/4;border:1px dashed var(--line,#bbb);border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin:10px 0;text-align:center}
+.sf-on.dolu{border-style:solid}
+.sf-on img{width:100%;height:100%;object-fit:contain;background:rgba(127,127,127,.12);display:block}
+.sf-on button{position:absolute;top:6px;right:6px;min-height:0;width:32px;height:32px;padding:0;border-radius:50%;line-height:1;font-size:18px}
+.sf-on .hint{padding:12px}
+.sf-kay{overflow-x:auto;margin:10px 0}
+.sf-tab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:460px}
+.sf-tab th,.sf-tab td{padding:9px 10px;border-bottom:1px solid var(--line,#ddd);text-align:right;white-space:nowrap}
+.sf-tab th:first-child,.sf-tab td:first-child{text-align:left}
+.sf-tab th{font-size:12.5px;font-weight:600;color:var(--mute,#666)}
+.sf-tab tbody th{font-size:inherit;font-weight:inherit;color:inherit}
+.sf-tab tr.sf-top td,.sf-tab tr.sf-top th{font-weight:700;border-bottom:0}
+.sf-alan{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin:14px 0;align-items:end}
+.sf-alan label{display:block;font-size:13px}
+.sf-alan input{width:100%;margin-top:4px}
+.sf-pl{display:grid;grid-template-columns:1.3fr .7fr .8fr 1.6fr auto;gap:8px 10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line,#ddd)}
+.sf-pl label{display:block;font-size:13px;min-width:0}
+.sf-pl input{width:100%;margin-top:4px}
+.sf-pd{grid-column:1/-1;font-size:13px;margin:0}
+.sf-iyi{color:var(--green,#18803f)}
+.sf-kotu{color:var(--red,#cf2a2a);font-weight:600}
+.sf-key{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.sf-key input{flex:1 1 240px;min-width:0;font-family:ui-monospace,Menlo,Consolas,monospace}
+@media (max-width:760px){.sf-pl{grid-template-columns:1fr 1fr}.sf-mod{display:flex}.sf-mod button{flex:1;padding:0 10px}}
+`;document.head.appendChild(st);})();
+
+/* ---------- yardımcılar ---------- */
+function sfVar(){var c=S._sd&&S._sd.cfg;return !!(c&&c.v>=2&&Array.isArray(c.fotoHareketler)&&c.bedel&&c.bedel.video10);}
+function sfD(){var d=S._sd;if(!d.vf)d.vf={foto:'',har:'canli',sure:5,urun:'',yon:'',hak:false,marka:false,kisi:false,busy:false,no:''};return d.vf;}
+function sfN(v,n){v=+v;if(!isFinite(v))return '–';return v.toLocaleString(S.lang==='en'?'en-US':S.lang==='zh'?'zh-CN':'tr-TR',{minimumFractionDigits:n||0,maximumFractionDigits:n||0});}
+function sfKredi(s){var b=S._sd.cfg.bedel;return +s===10?b.video10:b.video5;}
+var SF_HAR={canli:['Doğal canlanma','Gentle life','自然微动'],yakin:['Yavaş yaklaşma','Slow push-in','缓慢推近'],kay:['Yana kayma','Sideways glide','横向滑动'],gul:['Model güler','Model smiles','模特微笑'],yuru:['Model yürür','Model walks','模特走动'],ayna:['Ayna çekimi','Mirror clip','对镜拍摄']};
+var SF_KARE_HAR={gul:['Durur ve güler','Stands and smiles','站立微笑'],salla:['El sallar','Waves a hand','挥手'],don:['Hafifçe döner','Turns slightly','轻轻转身'],ayna:['Ayna çekimi','Mirror clip','对镜拍摄']};
+function sfHarAd(k,foto){var t=(foto?SF_HAR:SF_KARE_HAR)[k]||SF_HAR[k]||SF_KARE_HAR[k];if(t)return y3(t[0],t[1],t[2]);var c=S._sd.cfg||{};return sdAd((c.hareketler||[]).concat(c.fotoHareketler||[]),k);}
+function sfSn(s){return s+' '+y3('sn','s','秒');}
+function sfKrediYaz(k){return k+' '+y3('kredi','credits','积分');}
+
+/* ---------- Yeni üretim: bölüm seçici ---------- */
+function sfModHTML(){var m=S._sd.mod==='video'?'video':'gorsel';
+  return '<div class="sf-mod" role="group" aria-label="'+esc(y3('Ne üretmek istiyorsun?','What do you want to make?','你想生成什么？'))+'">'
+    +[['gorsel',y3('Görsel üret','Make images','生成图片')],['video',y3('Fotoğraftan video','Video from a photo','照片生成视频')]].map(function(t){
+      return '<button type="button" class="'+(m===t[0]?'on':'')+'" data-a="sfMod" data-m="'+t[0]+'" aria-pressed="'+(m===t[0]?'true':'false')+'">'+esc(t[1])+'</button>';}).join('')+'</div>';}
+ACT.sfMod=function(x){S._sd.mod=x.dataset.m==='video'?'video':'gorsel';render();};
+(function(){var y0=sdYeniHTML;sdYeniHTML=function(){if(!sfVar())return y0.apply(this,arguments);return sfModHTML()+(S._sd.mod==='video'?sfVideoHTML():y0.apply(this,arguments));};})();
+
+/* ---------- Fotoğraftan video ---------- */
+function sfOnHTML(){var v=sfD();return v.foto?'<img src="'+v.foto+'" alt="'+esc(y3('Seçtiğin fotoğraf','The photo you chose','你选择的照片'))+'"><button type="button" data-a="sfFotoSil" aria-label="'+esc(y3('Fotoğrafı kaldır','Remove the photo','移除照片'))+'">×</button>'
+  :'<span class="hint">'+esc(y3('Henüz fotoğraf yok','No photo yet','还没有照片'))+'</span>';}
+function sfOzetTxt(){var v=sfD(),c=S._sd.cfg,k=sfKredi(v.sure);
+  if(!v.foto)return y3('Fotoğraf seçmedin','No photo chosen','尚未选择照片');
+  var t=y3('{s} saniyelik video','{s}-second video','{s} 秒视频').replace('{s}',v.sure)+' · ';
+  if(S.role==='admin')return t+y3('yönetici, kredi düşmez','admin, no credits used','管理员，不扣积分');
+  return t+sfKrediYaz(k)+' · '+y3('kalan {b}','{b} left','剩余 {b}').replace('{b}',c.bakiye||0)+(k>(c.bakiye||0)?' · '+y3('kredin yetmiyor','not enough credits','积分不足'):'');}
+function sfVideoHTML(){var d=S._sd,c=d.cfg,v=sfD(),kapali=!c.acik&&S.role!=='admin';
+  if(!c.fotoHareketler.some(function(k){return k[0]===v.har;}))v.har=c.fotoHareketler[0][0];
+  var onay=function(id,on,tr,en,zh){return '<label class="uy-chk" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input type="checkbox" id="'+id+'" data-c="sfChk" '+(on?'checked':'')+'> <span>'+esc(y3(tr,en,zh))+'</span></label>';};
+  return '<div class="card"><h3>'+esc(y3('1 · Fotoğraf','1 · Photo','1 · 照片'))+'</h3><p class="hint">'
+      +esc(y3('Videoya dönüşecek tek fotoğrafı seç: ürününün ya da ürünü giyen modelin net bir karesi. Dikey fotoğraf Etsy’de en iyi görünür. Fotoğraf burada saklanmaz; yalnız video üretimi için üretim servisine (fal.ai, yurt dışı) gönderilir.',
+        'Choose the one photo that becomes the video: a clear shot of your product or of a model wearing it. Portrait photos look best on Etsy. The photo is not stored here; it is only sent to the production service (fal.ai, abroad) to make the video.',
+        '选择一张要生成视频的照片：产品或模特穿着产品的清晰画面。竖版照片在 Etsy 上效果最好。照片不会保存在这里，只会发送到生成服务（fal.ai，境外）用于制作视频。'))+'</p>'
+    +'<div class="sf-on'+(v.foto?' dolu':'')+'" id="sf_on">'+sfOnHTML()+'</div>'
+    +'<div class="kv"><label class="sd-chip" style="position:relative;display:inline-flex;gap:6px;align-items:center"><input type="file" accept="image/jpeg,image/png,image/webp" data-c="sfFoto" aria-label="'+esc(y3('Fotoğraf seç','Choose a photo','选择照片'))+'" style="position:absolute;opacity:0;width:1px;height:1px">'+ic('plus','sm')+' <span id="sf_sec">'+esc(v.foto?y3('Fotoğrafı değiştir','Change the photo','更换照片'):y3('Fotoğraf seç','Choose a photo','选择照片'))+'</span></label></div></div>'
+    +'<div class="card"><h3>'+esc(y3('2 · Hareket','2 · Motion','2 · 动作'))+'</h3><p class="hint">'
+      +esc(y3('Tek ve küçük bir hareket en temiz sonucu verir. Fotoğrafta model yoksa ilk üç seçenekten birini kullan.','One small movement gives the cleanest result. If there is no model in the photo, use one of the first three.','单一的小动作效果最干净。照片中没有模特时，请用前三个选项。'))+'</p><div class="sd-chips">'
+    +c.fotoHareketler.map(function(k){var on=v.har===k[0];return '<button type="button" class="sd-chip '+(on?'on':'')+'" data-a="sfHar" data-k="'+esc(k[0])+'" aria-pressed="'+(on?'true':'false')+'">'+esc(sfHarAd(k[0],true))+'</button>';}).join('')+'</div>'
+    +'<label style="display:block;margin-top:12px">'+esc(y3('Ürün (isteğe bağlı)','Product (optional)','产品（可选）'))+'<input id="sf_urun" data-i="sfF" maxlength="200" value="'+esc(v.urun)+'" placeholder="'+esc(y3('ör. krem rengi triko kazak','e.g. cream knitted sweater','例如：米色针织毛衣'))+'" style="width:100%"></label>'
+    +'<label style="display:block;margin-top:10px">'+esc(y3('Kısa yönlendirme (isteğe bağlı)','Short direction (optional)','简短说明（可选）'))+'<input id="sf_yon" data-i="sfF" maxlength="160" value="'+esc(v.yon)+'" placeholder="'+esc(y3('ör. saçını düzeltir, hafifçe gülümser','e.g. fixes her hair, smiles slightly','例如：整理头发，微微一笑'))+'" style="width:100%"></label></div>'
+    +'<div class="card"><h3>'+esc(y3('3 · Süre','3 · Length','3 · 时长'))+'</h3><div class="sd-chips">'
+    +(c.sureler||[5,10]).map(function(s){var on=+v.sure===+s;return '<button type="button" class="sd-chip '+(on?'on':'')+'" data-a="sfSure" data-s="'+(+s)+'" aria-pressed="'+(on?'true':'false')+'">'+esc(sfSn(+s)+' · '+sfKrediYaz(sfKredi(s)))+'</button>';}).join('')+'</div></div>'
+    +'<div class="card"><h3>'+esc(y3('4 · Özet','4 · Summary','4 · 摘要'))+'</h3><p id="sf_ozet">'+esc(sfOzetTxt())+'</p>'
+    +onay('sf_hak',v.hak,'Bu fotoğrafın kullanım hakkı bende.','I have the right to use this photo.','我拥有这张照片的使用权。')
+    +onay('sf_marka',v.marka,'Fotoğrafta başkasına ait marka, logo ya da karakter yok.','The photo shows no brand, logo or character that belongs to someone else.','照片中没有他人的品牌、标志或角色形象。')
+    +onay('sf_kisi',v.kisi,'Fotoğrafta gerçek bir kişi varsa görüntüsünü kullanma iznim var; çocuksa velisi izin verdi.','If a real person is in the photo, I have permission to use their image; for a child, the parent agreed.','如果照片中有真实人物，我已获得使用其肖像的许可；如为儿童，已获监护人同意。')
+    +'<div class="err" id="sf_err" role="alert"></div>'
+    +'<div class="kv" style="margin-top:10px"><button class="pri" data-a="sfUret" '+(kapali||c.dur?'disabled':'')+'>'+esc(c.acik?y3('Videoyu üret','Make the video','生成视频'):(S.role==='admin'?y3('Deneme işi aç','Open a trial job','创建试用任务'):y3('Yakında','Coming soon','即将开放')))+'</button></div></div>';}
+function sfOzetCiz(){var o=$('#sf_ozet');if(o)o.textContent=sfOzetTxt();}
+INP.sfF=function(x){var v=sfD();if(x.id==='sf_urun')v.urun=x.value;else if(x.id==='sf_yon')v.yon=x.value;};
+CHG.sfChk=function(x){var v=sfD();if(x.id==='sf_hak')v.hak=x.checked;else if(x.id==='sf_marka')v.marka=x.checked;else if(x.id==='sf_kisi')v.kisi=x.checked;};
+ACT.sfHar=function(x){var v=sfD();v.har=x.dataset.k;document.querySelectorAll('[data-a="sfHar"]').forEach(function(b){var on=b.dataset.k===v.har;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});};
+ACT.sfSure=function(x){var v=sfD();v.sure=+x.dataset.s===10?10:5;document.querySelectorAll('[data-a="sfSure"]').forEach(function(b){var on=+b.dataset.s===v.sure;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});sfOzetCiz();};
+function sfFotoCiz(){var v=sfD(),k=$('#sf_on'),s=$('#sf_sec');if(k){k.innerHTML=sfOnHTML();k.classList.toggle('dolu',!!v.foto);}
+  if(s)s.textContent=v.foto?y3('Fotoğrafı değiştir','Change the photo','更换照片'):y3('Fotoğraf seç','Choose a photo','选择照片');sfOzetCiz();}
+CHG.sfFoto=async function(x){var v=sfD(),f=(x.files||[])[0];x.value='';if(!f)return;
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type)){oops(y3('Yalnız JPEG, PNG ya da WebP fotoğraf seçebilirsin','Only JPEG, PNG or WebP photos can be used','只能选择 JPEG、PNG 或 WebP 照片'));return;}
+  try{v.foto=await sdKucult(f);v.no='';}catch(e){oops(sdErr(e));}
+  sfFotoCiz();};
+ACT.sfFotoSil=function(){var v=sfD();v.foto='';v.no='';sfFotoCiz();};
+ACT.sfUret=async function(x){var d=S._sd,c=d.cfg,v=sfD(),er=$('#sf_err'),de=function(m){if(er)er.textContent=m;};de('');if(v.busy)return;
+  if(!v.foto){de(y3('Önce bir fotoğraf seç','Choose a photo first','请先选择照片'));return;}
+  if(!v.hak||!v.marka||!v.kisi){de(y3('Devam etmek için üç onay kutusunu da işaretle','Tick all three boxes to continue','请勾选全部三个确认框后继续'));return;}
+  var kr=sfKredi(v.sure);
+  if(S.role!=='admin'&&kr>(c.bakiye||0)){de(y3('Kredin yetmiyor: bu video {k} kredi, {b} kredin var. “Paket ve kredi” sekmesinden kredi alabilirsin.','Not enough credits: this video needs {k} and you have {b}. You can get credits in the “Packages and credits” tab.','积分不足：此视频需要 {k} 积分，你有 {b} 积分。可在“套餐与积分”标签页获取积分。').replace('{k}',kr).replace('{b}',c.bakiye||0));return;}
+  v.busy=true;x.disabled=true;var lbl=x.textContent;x.textContent=y3('Gönderiliyor…','Sending…','正在发送…');
+  try{if(!v.no)v.no=sdNo();
+    var r=await api('studioSubmit',S.pass,{istekNo:v.no,tur:'video',foto:v.foto,hareket:v.har,sure:v.sure,urun:v.urun,yon:v.yon,hak:true,marka:true,kisi:true});
+    if(r&&r.bakiye!=null)c.bakiye=r.bakiye;
+    if(r&&r.is&&r.is.durum==='basarisiz'){v.no='';throw new Error(r.is.hata||y3('Video başlatılamadı','The video could not be started','无法开始生成视频'));}
+    v.busy=false;v.no='';v.foto='';v.hak=v.marka=v.kisi=false;
+    toast(y3('Video sıraya alındı','Video queued','视频已加入队列'));d.isler=null;d.tab='isler';render();return;}
+  catch(e){de(sdErr(e));}
+  v.busy=false;x.disabled=false;x.textContent=lbl;};
+
+/* ---------- Stüdyo karesinden video: süre seçimi ---------- */
+(function(){var v0=ACT.sdVideo,g0=ACT.sdVideoGo;
+  function ozet(){var c=S._sd.cfg,s=S._sd.vsure||5;return sfSn(s)+' · '+(S.role==='admin'?y3('yönetici, kredi düşmez','admin, no credits used','管理员，不扣积分'):(sfKrediYaz(sfKredi(s))+' · '+y3('kalan {b}','{b} left','剩余 {b}').replace('{b}',c.bakiye||0)));}
+  ACT.sdVideo=function(x){if(!sfVar())return v0.apply(this,arguments);var c=S._sd.cfg;S._sd.vid=x.dataset.id;S._sd.har=c.hareketler[0][0];S._sd.vsure=5;
+    modal('<h2>🎬 '+esc(y3('Videoya çevir','Turn into a video','转为视频'))+'</h2><p class="hint">'+esc(y3('Bu kareden kısa bir video üretilir. Hareketi ve süreyi seç.','A short video is made from this frame. Choose the motion and the length.','将用这张图片生成一段短视频。请选择动作和时长。'))+'</p>'
+      +'<div class="sd-chips" style="margin:12px 0">'+c.hareketler.map(function(k,i){return '<button type="button" class="sd-chip '+(i===0?'on':'')+'" data-a="sdHar" data-k="'+esc(k[0])+'" aria-pressed="'+(i===0?'true':'false')+'">'+esc(sfHarAd(k[0],false))+'</button>';}).join('')+'</div>'
+      +'<div class="sd-chips" style="margin:12px 0">'+(c.sureler||[5,10]).map(function(s,i){return '<button type="button" class="sd-chip '+(i===0?'on':'')+'" data-a="sfVSure" data-s="'+(+s)+'" aria-pressed="'+(i===0?'true':'false')+'">'+esc(sfSn(+s)+' · '+sfKrediYaz(sfKredi(s)))+'</button>';}).join('')+'</div>'
+      +'<p class="hint" id="sf_vozet">'+esc(ozet())+'</p>'
+      +'<div class="err" id="sv_err" role="alert"></div><div class="kv" style="justify-content:flex-end;margin-top:10px"><button data-a="close">'+esc(y3('Vazgeç','Cancel','取消'))+'</button><button class="pri" data-a="sdVideoGo" '+(c.acik&&!c.dur?'':'disabled')+'>'+esc(c.acik?y3('Videoyu üret','Make the video','生成视频'):y3('Henüz açık değil','Not open yet','尚未开放'))+'</button></div>');};
+  ACT.sfVSure=function(x){S._sd.vsure=+x.dataset.s===10?10:5;document.querySelectorAll('[data-a="sfVSure"]').forEach(function(b){var on=+b.dataset.s===S._sd.vsure;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});var o=$('#sf_vozet');if(o)o.textContent=ozet();};
+  ACT.sdVideoGo=async function(x){if(!sfVar())return g0.apply(this,arguments);var d=S._sd,er=$('#sv_err');x.disabled=true;
+    try{var r=await api('studioSubmit',S.pass,{istekNo:sdNo(),tur:'video',kaynak:d.vid,hareket:d.har,sure:d.vsure||5,hak:true,marka:true});if(r&&r.bakiye!=null)d.cfg.bakiye=r.bakiye;
+      if(r&&r.is&&r.is.durum==='basarisiz')throw new Error(r.is.hata||y3('Video başlatılamadı','The video could not be started','无法开始生成视频'));
+      closeModal(true);toast(y3('Video sıraya alındı','Video queued','视频已加入队列'));d.isler=null;d.tab='isler';render();}
+    catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};})();
+
+/* ---------- Üretimlerim: video başlığında hareket, süre ve kaynak ---------- */
+(function(){var j0=sdJobHTML;sdJobHTML=function(o){var h=j0.apply(this,arguments);
+  try{if(o&&o.tur==='video'&&sfVar()){var ad=y3('Video','Video','视频')+' · '+sfHarAd(o.kare,!!o.foto)+' · '+sfSn(o.sure||5);
+    h=h.replace(/(<div class="sd-bd"><b>)[^<]*(<\/b><span class="hint">)/,function(m,a,b){return a+esc(ad)+b+(o.foto?esc(y3('kendi fotoğrafın','your own photo','你自己的照片'))+' · ':'');});}}catch(e){}
+  return h;};})();
+
+/* ---------- Paket ve kredi: bedel satırı ---------- */
+(function(){var p0=sdPaketHTML;sdPaketHTML=function(){var h=p0.apply(this,arguments);
+  try{if(sfVar()){var b=S._sd.cfg.bedel;
+    h=h.replace(/1 görsel = \d+ kredi · 5 saniyelik video = \d+ kredi\. Başarısız üretim kredi harcamaz\./,
+      esc(y3('1 görsel = {g} kredi · 5 saniyelik video = {a} kredi · 10 saniyelik video = {b} kredi. Başarısız üretim kredi harcamaz.','1 image = {g} credits · 5-second video = {a} credits · 10-second video = {b} credits. A failed job uses no credits.','1 张图片 = {g} 积分 · 5 秒视频 = {a} 积分 · 10 秒视频 = {b} 积分。生成失败不扣积分。').replace('{g}',b.gorsel).replace('{a}',b.video5).replace('{b}',b.video10)));}}catch(e){}
+  return h;};})();
+
+/* ---------- Yönetim: anahtar, maliyet, paketler, defter ---------- */
+async function sfAdm(d){var x=S._sd;x.adm=await api('studioAdmin',S.pass,d||{});x.cfg=null;x.pl=null;render();}
+function sfTablo(bas,sat){return '<div class="sf-kay"><table class="sf-tab"><thead><tr>'+bas.map(function(b){return '<th scope="col">'+esc(b)+'</th>';}).join('')+'</tr></thead><tbody>'
+  +sat.map(function(r){return '<tr'+(r.top?' class="sf-top"':'')+'>'+r.h.map(function(c,i){return i?'<td>'+c+'</td>':'<th scope="row">'+c+'</th>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';}
+function sfTurAd(t){return t==='gorsel'?y3('Görsel','Image','图片'):t==='video5'?y3('Video 5 sn','Video 5 s','视频 5 秒'):y3('Video 10 sn','Video 10 s','视频 10 秒');}
+function sfKat(v){return sfN(v,2)+' '+y3('kat','×','倍');}
+function sfAnahtarHTML(a){
+  return '<div class="card" id="sf_anahtar"><h3>'+esc(y3('Üretim anahtarı','Production key','生成密钥'))+'</h3><p>'+(a.anahtar?'✅ '+esc(y3('Anahtar girilmiş; üretim açık.','A key is saved; production is open.','已保存密钥，生成功能已开放。')):'❌ '+esc(y3('Anahtar girilmemiş; üretim kapalı.','No key saved; production is closed.','未保存密钥，生成功能未开放。')))+'</p>'
+    +'<p class="hint">'+esc(y3('fal.ai panelindeki anahtarını buraya yapıştır ve kaydet. Anahtar yalnız sunucuya yazılır: bu ekranda, tarayıcıda ve hiçbir yanıtta bir daha görünmez. Kaydettikten sonra tek bir görsel üreterek dene.',
+      'Paste your key from the fal.ai dashboard here and save it. The key is only written to the server: it never shows again on this screen, in the browser or in any response. After saving, test it by making one image.',
+      '将 fal.ai 控制台中的密钥粘贴到这里并保存。密钥只写入服务器：不会再显示在此页面、浏览器或任何响应中。保存后请生成一张图片进行测试。'))+'</p>'
+    +'<div class="sf-key"><input id="sf_key" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" aria-label="'+esc(y3('Üretim anahtarı','Production key','生成密钥'))+'" placeholder="'+esc(y3('anahtarı yapıştır','paste the key','粘贴密钥'))+'">'
+    +'<button class="pri" data-a="sfKeyKaydet">'+esc(y3('Anahtarı kaydet','Save the key','保存密钥'))+'</button>'
+    +(a.anahtar?'<button data-a="sfKeySil">'+esc(y3('Anahtarı sil','Delete the key','删除密钥'))+'</button>':'')+'</div><div class="err" id="sf_kerr" role="alert"></div></div>';}
+ACT.sfKeyKaydet=async function(x){var i=$('#sf_key'),er=$('#sf_kerr'),v=String((i||{}).value||'').trim();if(i)i.value='';if(er)er.textContent='';
+  if(v.length<20||/\s/.test(v)){if(er)er.textContent=y3('Anahtarı tek satır ve boşluksuz yapıştır.','Paste the key as one line with no spaces.','请将密钥粘贴为一行且不含空格。');return;}
+  x.disabled=true;try{await sfAdm({anahtar:v});v='';toast(y3('Anahtar kaydedildi ✓','Key saved ✓','密钥已保存 ✓'));}catch(e){v='';x.disabled=false;if(er)er.textContent=sdErr(e);}};
+ACT.sfKeySil=async function(x){if(!await ask(y3('Üretim anahtarı silinsin mi?','Delete the production key?','要删除生成密钥吗？'),{yes:y3('Sil','Delete','删除'),danger:true,hint:y3('Silince yeni üretim kapanır. Anahtarı yeniden yapıştırarak açabilirsin.','New production stops once it is deleted. You can open it again by pasting the key.','删除后将无法进行新的生成。重新粘贴密钥即可恢复。')}))return;
+  x.disabled=true;try{await sfAdm({anahtarSil:true});toast(y3('Anahtar silindi','Key deleted','密钥已删除'));}catch(e){x.disabled=false;var er=$('#sf_kerr');if(er)er.textContent=sdErr(e);}};
+
+function sfMaliyetHTML(a){var f=a.fiyat,ay=f.ayar,kurVar=f.kur>0;
+  var enDusuk=function(t){var m=null;(f.planlar||[]).forEach(function(p){if(p.kat&&(m===null||p.kat[t]<m))m=p.kat[t];});return m;};
+  var sat=[['gorsel',ay.maliyet.gorsel,ay.kredi.gorsel,ay.kat.gorsel],['video5',ay.maliyet.videoSn*5,ay.kredi.video5,ay.kat.video],['video10',ay.maliyet.videoSn*10,ay.kredi.video10,ay.kat.video]].map(function(r){var k=enDusuk(r[0]),iyi=k!==null&&k>=r[3]-0.005;
+    return {h:[esc(sfTurAd(r[0])),sfN(r[1],2)+' $',String(r[2]),sfKat(r[3]),k===null?'–':'<span class="'+(iyi?'sf-iyi':'sf-kotu')+'">'+(iyi?'✓ ':'⚠ ')+sfKat(k)+'</span>']};});
+  var alan=function(id,ad,v,min,max,step){return '<label>'+esc(ad)+'<input id="'+id+'" type="number" inputmode="decimal" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"></label>';};
+  return '<div class="card" id="sf_maliyet"><h3>'+esc(y3('Maliyet ve fiyat tabanı','Costs and price floor','成本与价格底线'))+'</h3>'
+    +'<p>'+(kurVar?esc(y3('Bir kredi en az {t} ₺ (KDV dahil) etmeli; bunu {h} belirliyor. Kur: 1 $ = {k} ₺ ({n}).','One credit must be worth at least ₺{t} (VAT included); {h} sets this. Rate: $1 = ₺{k} ({n}).','每个积分的价值至少应为 {t} ₺（含增值税），由{h}决定。汇率：1 $ = {k} ₺（{n}）。')
+        .replace('{t}',sfN(f.taban.tl,2)).replace('{h}',sfTurAd(f.taban.hangi).toLocaleLowerCase(S.lang==='en'?'en':S.lang==='zh'?'zh':'tr')).replace('{k}',sfN(f.kur,4)).replace('{n}',f.kurKaynak==='sabit'?y3('sabit kur','fixed rate','固定汇率'):y3('Merkez Bankası döviz satış','central bank selling rate','央行外汇卖出价')))
+      :'⚠ '+esc(y3('Kur okunamadı. Aşağıya sabit kur gir; kur olmadan taban hesaplanmaz ve paket kaydedilmez.','The exchange rate could not be read. Enter a fixed rate below; without a rate the floor cannot be worked out and packages cannot be saved.','无法读取汇率。请在下方输入固定汇率；没有汇率就无法计算底线，也无法保存套餐。')))+'</p>'
+    +((f.dusuk||[]).length?'<div class="sd-uyari">⚠ '+esc(y3('{n} paket tabanın altında. “Paketler” kartından fiyatını yükselt.','{n} package(s) are below the floor. Raise the price in the “Packages” card.','有 {n} 个套餐低于底线。请在“套餐”卡片中提高价格。').replace('{n}',f.dusuk.length))+'</div>':'')
+    +sfTablo([y3('Üretim','Job','生成类型'),y3('Maliyet','Cost','成本'),y3('Kredi','Credits','积分'),y3('Hedef','Target','目标'),y3('En ucuz pakette','In the cheapest package','最便宜套餐中')],sat)
+    +'<p class="hint">'+esc(y3('Kat = bir üretimin KDV hariç geliri ÷ maliyeti. Video maliyeti fal fiyat listesindeki saniye ücretidir; indirim dönemlerinde gerçek kesinti daha düşük olabilir. Ayda bir fal faturanla karşılaştırıp güncelle.',
+      'Multiple = revenue from one job without VAT ÷ its cost. The video cost is the per-second price on fal’s price list; during discounts the real charge can be lower. Compare with your fal invoice once a month and update.',
+      '倍数 = 单次生成的不含税收入 ÷ 成本。视频成本为 fal 价目表中的每秒价格；折扣期间实际扣费可能更低。请每月与 fal 账单核对并更新。'))+'</p>'
+    +'<div class="sf-alan">'
+    +alan('sf_mg',y3('Görsel maliyeti ($)','Image cost ($)','图片成本 ($)'),ay.maliyet.gorsel,0.001,5,0.001)
+    +alan('sf_mv',y3('Video saniye maliyeti ($)','Video cost per second ($)','视频每秒成本 ($)'),ay.maliyet.videoSn,0.001,5,0.001)
+    +alan('sf_kg',y3('Görsel kredisi','Credits per image','每张图片积分'),ay.kredi.gorsel,1,200,1)
+    +alan('sf_k5',y3('5 sn video kredisi','Credits per 5 s video','5 秒视频积分'),ay.kredi.video5,1,200,1)
+    +alan('sf_k10',y3('10 sn video kredisi','Credits per 10 s video','10 秒视频积分'),ay.kredi.video10,1,400,1)
+    +alan('sf_tg',y3('Görsel katı','Image multiple','图片倍数'),ay.kat.gorsel,1,20,0.1)
+    +alan('sf_tv',y3('Video katı','Video multiple','视频倍数'),ay.kat.video,1,20,0.1)
+    +alan('sf_kdv',y3('KDV (%)','VAT (%)','增值税 (%)'),ay.kdv,0,40,1)
+    +alan('sf_kur',y3('Sabit kur (0 = Merkez Bankası)','Fixed rate (0 = central bank)','固定汇率（0 = 央行）'),ay.kur,0,1000,0.01)
+    +'</div><div class="err" id="sf_merr" role="alert"></div><div class="kv"><button data-a="sfMaliyetKaydet">'+esc(y3('Maliyet ayarlarını kaydet','Save cost settings','保存成本设置'))+'</button></div></div>';}
+ACT.sfMaliyetKaydet=async function(x){var g=function(id){var e=$('#'+id);return e?String(e.value).replace(',','.'):'';},er=$('#sf_merr');if(er)er.textContent='';
+  x.disabled=true;try{await sfAdm({set:{maliyet:{gorsel:g('sf_mg'),videoSn:g('sf_mv')},kredi:{gorsel:g('sf_kg'),video5:g('sf_k5'),video10:g('sf_k10')},kat:{gorsel:g('sf_tg'),video:g('sf_tv')},kdv:g('sf_kdv'),kur:g('sf_kur')||0}});
+    toast(y3('Maliyet ayarları kaydedildi ✓','Cost settings saved ✓','成本设置已保存 ✓'));}catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};
+
+/* paket satırının tabana göre durumu (sunucudaki hesabın aynısı; son sözü sunucu söyler) */
+function sfPlanDurum(p,f){var ay=f.ayar,kredi=Math.round(+p.kredi)||0,tl=+String(p.tl).replace(',','.')||0;
+  if(!(kredi>0&&tl>0))return {iyi:null,t:y3('Kredi ve fiyat gir','Enter credits and price','请输入积分和价格')};
+  var birim=sfN(tl/kredi,2)+' ₺ / '+y3('kredi','credit','积分');
+  if(!(f.kur>0))return {iyi:null,t:birim};
+  var net=tl/kredi/(1+ay.kdv/100)/f.kur,kg=net*ay.kredi.gorsel/ay.maliyet.gorsel,kv=Math.min(net*ay.kredi.video5/(ay.maliyet.videoSn*5),net*ay.kredi.video10/(ay.maliyet.videoSn*10));
+  var taban=Math.max(ay.maliyet.gorsel*ay.kat.gorsel/ay.kredi.gorsel,ay.maliyet.videoSn*5*ay.kat.video/ay.kredi.video5,ay.maliyet.videoSn*10*ay.kat.video/ay.kredi.video10)*f.kur*(1+ay.kdv/100);
+  var iyi=tl/kredi>=taban-1e-9,t=birim+' · '+y3('görsel','image','图片')+' '+sfKat(kg)+' · '+y3('video','video','视频')+' '+sfKat(kv);
+  return {iyi:iyi,t:(iyi?'✓ ':'⚠ ')+t+(iyi?'':' · '+y3('en az {n} ₺ olmalı','must be at least ₺{n}','至少应为 {n} ₺').replace('{n}',sfN(Math.ceil(taban*kredi-1e-6),0)))};}
+function sfPl(a){var d=S._sd;if(!d.pl)d.pl=((a.fiyat||{}).planlar||[]).map(function(p){return {id:p.id,ad:p.ad,kredi:p.kredi,tl:p.tl,not:p.not||''};});return d.pl;}
+function sfPdHTML(p,f){var s=sfPlanDurum(p,f);return '<span class="'+(s.iyi===true?'sf-iyi':s.iyi===false?'sf-kotu':'hint')+'">'+esc(s.t)+'</span>';}
+function sfPlanHTML(a){var f=a.fiyat,L=sfPl(a);
+  var gir=function(i,k,ad,v,ek){return '<label>'+esc(ad)+'<input data-i="sfP" data-n="'+i+'" data-k="'+k+'" value="'+esc(v)+'" '+ek+'></label>';};
+  return '<div class="card" id="sf_paket"><h3>'+esc(y3('Paketler','Packages','套餐'))+'</h3><p class="hint">'
+    +esc(y3('Öğrencinin “Paket ve kredi” sekmesinde gördüğü tablo. Fiyat KDV dahil aylık tutardır. Tabanın altındaki fiyat kaydedilmez. Açıklamayı boş bırakırsan kredi bedellerinden kendiliğinden yazılır.',
+      'The table students see in the “Packages and credits” tab. The price is the monthly amount with VAT. A price below the floor is not saved. Leave the note empty and it is written from the credit prices.',
+      '学员在“套餐与积分”标签页看到的表格。价格为含增值税的月费。低于底线的价格不会被保存。说明留空时将根据积分标准自动生成。'))+'</p>'
+    +L.map(function(p,i){return '<div class="sf-pl">'
+      +gir(i,'ad',y3('Paket adı','Package name','套餐名称'),p.ad,'maxlength="40"')
+      +gir(i,'kredi',y3('Kredi','Credits','积分'),p.kredi,'type="number" inputmode="numeric" min="1" max="100000" step="1"')
+      +gir(i,'tl',y3('Fiyat (₺)','Price (₺)','价格 (₺)'),p.tl,'type="number" inputmode="decimal" min="1" max="1000000" step="1"')
+      +gir(i,'not',y3('Açıklama (isteğe bağlı)','Note (optional)','说明（可选）'),p.not,'maxlength="120"')
+      +'<button class="sm" data-a="sfPlSil" data-n="'+i+'" '+(L.length<2?'disabled':'')+' aria-label="'+esc(y3('Paketi sil','Delete the package','删除套餐')+': '+p.ad)+'">'+esc(y3('Sil','Delete','删除'))+'</button>'
+      +'<p class="sf-pd" id="sf_pd'+i+'">'+sfPdHTML(p,f)+'</p></div>';}).join('')
+    +'<div class="err" id="sf_perr" role="alert"></div><div class="kv" style="margin-top:12px;flex-wrap:wrap">'
+    +'<button class="pri" data-a="sfPlKaydet">'+esc(y3('Paketleri kaydet','Save packages','保存套餐'))+'</button>'
+    +'<button data-a="sfPlEkle" '+(L.length>=6?'disabled':'')+'>'+esc(y3('Paket ekle','Add a package','添加套餐'))+'</button>'
+    +'<button data-a="sfPlSifir">'+esc(y3('Varsayılan paketlere dön','Back to default packages','恢复默认套餐'))+'</button></div></div>';}
+INP.sfP=function(x){var a=S._sd.adm,L=S._sd.pl,i=+x.dataset.n;if(!a||!L||!L[i])return;L[i][x.dataset.k]=x.value;var e=$('#sf_pd'+i);if(e)e.innerHTML=sfPdHTML(L[i],a.fiyat);};
+ACT.sfPlEkle=function(){var a=S._sd.adm;if(!a)return;var L=sfPl(a);if(L.length>=6)return;L.push({id:'p'+Date.now().toString(36),ad:'',kredi:'',tl:'',not:''});render();};
+ACT.sfPlSil=function(x){var a=S._sd.adm;if(!a)return;var L=sfPl(a);if(L.length<2)return;L.splice(+x.dataset.n,1);render();};
+ACT.sfPlKaydet=async function(x){var a=S._sd.adm,er=$('#sf_perr');if(!a)return;if(er)er.textContent='';
+  var L=sfPl(a).map(function(p){return {id:p.id,ad:String(p.ad||'').trim(),kredi:Math.round(+p.kredi)||0,tl:+String(p.tl).replace(',','.')||0,not:String(p.not||'').trim()};});
+  x.disabled=true;try{await sfAdm({planlar:L});toast(y3('Paketler kaydedildi ✓','Packages saved ✓','套餐已保存 ✓'));}catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};
+ACT.sfPlSifir=async function(x){if(!await ask(y3('Varsayılan paketlere dönülsün mü?','Go back to the default packages?','要恢复默认套餐吗？'),{yes:y3('Varsayılana dön','Use defaults','恢复默认'),hint:y3('Kaydettiğin paket tablosu silinir; yerleşik üç paket geri gelir.','Your saved package table is removed; the three built-in packages return.','已保存的套餐表将被删除，恢复内置的三个套餐。')}))return;
+  x.disabled=true;try{await sfAdm({planSifirla:true});toast(y3('Varsayılan paketler geri geldi','Default packages restored','已恢复默认套餐'));}catch(e){x.disabled=false;var er=$('#sf_perr');if(er)er.textContent=sdErr(e);}};
+
+function sfDefterHTML(a){var f=a.fiyat,dn=S._sd.dn==='tum'?'tum':'d30',z=(f.ozet||{})[dn];if(!z)return '';
+  var sat=['gorsel','video5','video10'].map(function(t){var o=z[t];return {h:[esc(sfTurAd(t)),String(o.n),sfN(o.usd,2)+' $',String(o.kredi),sfN(o.gelirTl,2)+' ₺',o.kat===null?'–':sfKat(o.kat)]};});
+  var t=z.toplam;sat.push({top:1,h:[esc(y3('Toplam','Total','合计')),String(t.n),sfN(t.usd,2)+' $',String(t.kredi),sfN(t.gelirTl,2)+' ₺',t.kat===null?'–':sfKat(t.kat)]});
+  return '<div class="card" id="sf_defter"><h3>'+esc(y3('Maliyet defteri','Cost ledger','成本台账'))+'</h3>'
+    +'<div class="sd-chips" role="group" aria-label="'+esc(y3('Dönem','Period','时间范围'))+'">'+[['d30',y3('Son 30 gün','Last 30 days','最近 30 天')],['tum',y3('Tümü','All time','全部')]].map(function(k){var on=dn===k[0];return '<button type="button" class="sd-chip '+(on?'on':'')+'" data-a="sfDonem" data-k="'+k[0]+'" aria-pressed="'+(on?'true':'false')+'">'+esc(k[1])+'</button>';}).join('')+'</div>'
+    +(t.n||z.yonetici.n?sfTablo([y3('Üretim','Job','生成类型'),y3('Adet','Count','数量'),y3('Maliyet','Cost','成本'),y3('Kredi','Credits','积分'),y3('Gelir (KDV hariç)','Revenue (no VAT)','收入（不含税）'),y3('Kat','Multiple','倍数')],sat)
+      +'<p class="hint">'+esc(y3('Yönetici üretimleri: {n} adet, {u} $ (gelir yok). Gelir, harcanan kredinin en ucuz paketteki KDV hariç değeriyle hesaplanır ({r} ₺ / kredi). Maliyet birim fiyattan gelir; iade edilen üretimin geliri sayılmaz.',
+        'Admin jobs: {n}, ${u} (no revenue). Revenue is the spent credits at their value without VAT in the cheapest package (₺{r} per credit). Cost comes from the unit price; a refunded job counts no revenue.',
+        '管理员生成：{n} 次，{u} $（无收入）。收入按所用积分在最便宜套餐中的不含税价值计算（每积分 {r} ₺）。成本来自单价；已退还的生成不计收入。').replace('{n}',z.yonetici.n).replace('{u}',sfN(z.yonetici.usd,2)).replace('{r}',sfN(f.refNet,2)))+'</p>'
+      :'<p class="hint" style="margin-top:12px">'+esc(y3('Bu dönemde üretim yok.','No jobs in this period.','此期间没有生成记录。'))+'</p>')+'</div>';}
+ACT.sfDonem=function(x){S._sd.dn=x.dataset.k==='tum'?'tum':'d30';render();};
+
+(function(){var t0=ACT.sdTab;ACT.sdTab=function(x){try{if(x&&x.dataset&&x.dataset.t==='yonetim')S._sd.pl=null;}catch(e){}return t0.apply(this,arguments);};})();
+(function(){var y0=sdYonetimHTML;sdYonetimHTML=function(){var h=y0.apply(this,arguments),a=S._sd.adm;
+  try{if(a&&a.v>=2&&a.fiyat){var ek=sfAnahtarHTML(a)+sfMaliyetHTML(a)+sfPlanHTML(a)+sfDefterHTML(a),m='data-a="sdSinir">Sınırları kaydet</button></div></div>',i=h.indexOf(m);
+    h=i<0?h+ek:h.slice(0,i+m.length)+ek+h.slice(i+m.length);
+    /* kurulum listesindeki eskimiş üç açıklama: anahtarın girildiği yer, güncel paket fiyatları, alan adı */
+    h=h.split('Apps Script → Proje ayarları → Betik özellikleri. Girilince Stüdyo gerçek üretime geçer.').join(esc(y3('Aşağıdaki “Üretim anahtarı” kartına yapıştırılır. Girilince Stüdyo gerçek üretime geçer.','Pasted into the “Production key” card below. Once it is in, Studio makes real output.','粘贴到下方的“生成密钥”卡片中。输入后工作室即可正式生成。')));
+    h=h.split('Şu anki fiyatlar taslak: 990 / 2.490 / 5.490 ₺.').join(esc(y3('Şu anki fiyatlar: {f} ₺. Aşağıdaki “Paketler” kartından değiştirilir.','Current prices: ₺{f}. Change them in the “Packages” card below.','当前价格：{f} ₺。可在下方“套餐”卡片中修改。').replace('{f}',(a.fiyat.planlar||[]).map(function(p){return sfN(p.tl,0);}).join(' / '))));
+    h=h.split('Bugünkü adres (GitHub Pages) ticari hizmet barındırmaya izin vermiyor. Taşınma planı hazır; alan adını sen alırsın.').join(esc(y3('Alan adı orderhub.fun alındı; panel orderhub.fun/panel adresinde açılıyor. Eski adres de çalışmaya devam ediyor.','The domain orderhub.fun is bought; the panel opens at orderhub.fun/panel. The old address keeps working too.','已购买域名 orderhub.fun；面板可通过 orderhub.fun/panel 打开。旧地址仍可继续使用。')));}}catch(e){}
+  return h;};})();
+
+/* anahtar girilmemişse yöneticiye yol: betik ayarları yerine Yönetim sekmesi */
+(function(){var v0=VIEW.studyo;VIEW.studyo=async function(){var h=await v0.apply(this,arguments);
+  try{if(typeof h==='string'&&sfVar()&&S.role==='admin')h=h.replace(/🔑 Üretim anahtarı henüz sunucuya girilmedi \(Apps Script[^)]*\)\./,
+    '🔑 '+esc(y3('Üretim anahtarı henüz girilmedi. Yönetim sekmesindeki “Üretim anahtarı” alanına yapıştır.','The production key has not been entered yet. Paste it into the “Production key” field in the Admin tab.','尚未输入生成密钥。请粘贴到“管理”标签页的“生成密钥”栏中。')));}catch(e){}
+  return h;};})();
+
+(function(){var p0=palPages;palPages=function(){var P=p0.apply(this,arguments);try{
+  if(sdOk())P.push({k:'page',ic:ic('star'),label:y3('Fotoğraftan video','Video from a photo','照片生成视频'),kw:'foto fotograf video studyo cevir yukle photo video studio upload 照片 视频 上传',run:function(){S._sd.tab='yeni';S._sd.mod='video';try{S._zk.tab='';}catch(e){}goView('studyo');}});
+  }catch(e){}return P;};})();
+
+try{OH_NEWS.push([155,'🎬','Fotoğraftan video','Stüdyo’da kendi ürün fotoğrafını videoya çevirebilirsin: Yeni üretim › Fotoğraftan video. Fotoğrafı seç, hareketi ve süreyi (5 ya da 10 saniye) belirle. Stüdyo karesinden videoda da artık süre seçilir.','studyo']);}catch(e){}
 </script>
 </body>
 </html>
