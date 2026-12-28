@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-ms/AhnpWXIyF71AVnGQ4PB7EtAF+xyqzF6fQ2r7BhDo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-GKzpdHDsAYF1O0k4M6wLjI6Y8w54gY5qGUoTnZ+qbLI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');}catch(e){}</script>
@@ -26001,6 +26001,402 @@ var __kkVV=validView;validView=function(v){if(v==='karsilastir')return S.role===
 
 /* yenilik kaydı */
 try{OH_NEWS.push([149,'📊','Tek bakışta pano ve mağaza karşılaştırma','Ana sayfanın en üstünde bu ayki net kârın, bugünkü satışın, bekleyen siparişin ve sıradaki Etsy ödemen duruyor. Yeni Karşılaştırma sayfasında her mağazanın satışını, kesintisini, kargo ve tedarik ücretini ve net kârını yan yana görürsün.','karsilastir']);}catch(e){}
+/* ================= v150 (28.12.2026): 💳 Hesap bakiyesi + havale bildirimi ================= */
+/* İstek (28.12.2026): öğrenci bakiye yükleyebilsin; IBAN ile ödeme açılsın, "para gönderdim" dediğinde
+   yöneticiye bildirim gelsin; tedarik ve kargo ücretleri bu bakiyeden düşsün.
+
+   Öğrenci: "Hesap bakiyem" sayfası (kullanılabilir bakiye, yüklenen, harcanan, onay bekleyen bildirimler,
+   hesap hareketleri) ve üç adımlı "Bakiye yükle" penceresi: tutar, havale bilgileri + hesaba özel açıklama
+   kodu, bildirim. Yönetici: bekleyen bildirimleri tek dokunuşla onaylar ya da reddeder, kişi kişi bakiyeyi
+   görür, tedarik ücreti/iade/düzeltme hareketi yazar, banka bilgilerini ve en az tutarı girer.
+
+   Sunucu: Odeme.gs (ODEME_V 2): bakiyeConfig, bakiyeBildir, bakiyeIptal, bakiyeOnayla, bakiyeReddet,
+   bakiyeHareket; ayar odemeAyar({banka, bakiye}). IBAN yalnız sunucuda durur; bu dosyada banka bilgisi yoktur.
+   Sunucu eski ise (odemeConfig.v < 2) yeni uçlar hiç çağrılmaz. Yükleme varsayılan KAPALI gelir:
+   kapalıyken öğrenci menüsünde sekme görünmez. */
+(function(){var st=document.createElement('style');st.id='bkcss';st.textContent=`
+.bk-ust{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px;margin:0 0 16px}
+.bk-ana{background:var(--pano,#0f1e2a);color:var(--pano-ink,#f2f6f7);border:1px solid var(--pano-line,#24384a);border-radius:var(--r-xl,22px);padding:22px 24px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.bk-ana .l{font:600 13px/1.3 var(--font);color:var(--pano-mute,#a3b3bd)}
+.bk-ana .v{font:760 clamp(36px,5vw,54px)/1.05 var(--font-d,var(--font));font-stretch:112%;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bk-ana .s{font:500 13px/1.45 var(--font);color:var(--pano-mute,#a3b3bd);max-width:46ch}
+.bk-ana .s b{color:var(--pano-ink,#f2f6f7);font-weight:700}
+.bk-ana .bk-bkl{display:flex;align-items:center;gap:8px;margin-top:2px}
+.bk-ana .bk-bkl i{width:8px;height:8px;border-radius:50%;background:#f2a600;flex:none}
+.bk-ana .bk-dg{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px}
+.bk-go{appearance:none;border:0;cursor:pointer;background:var(--acc,#c6f24e);color:var(--on-acc,#161b03);font:650 14px/1 var(--font);padding:0 20px;border-radius:999px;box-shadow:none;min-height:44px}
+.bk-go:hover{background:var(--acc,#c6f24e);filter:brightness(1.06)}
+.bk-go[disabled]{background:var(--pano-2,#18293a);color:var(--pano-mute,#a3b3bd);cursor:not-allowed;filter:none}
+.bk-go:focus-visible{outline:2px solid var(--acc,#c6f24e);outline-offset:3px}
+.bk-yan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bk-yan .kk-s{justify-content:center}
+.bk-not{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:0 0 16px;padding:12px 16px;border-radius:var(--r-l,16px);background:var(--surface-2);border:1px solid var(--line);font:500 14px/1.45 var(--font)}
+.bk-not b{font-weight:700}
+.bk-not>span:first-child{flex:1 1 240px;min-width:0}
+.bk-not .kv{flex:0 1 auto;max-width:100%;min-width:0}
+.bk-p{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:650 12px/1 var(--font);white-space:nowrap;background:var(--gray-bg,#eaeae4);color:var(--ink)}
+.bk-p i{width:8px;height:8px;border-radius:50%;background:var(--gray,#666c73);flex:none}
+.bk-p.bek i{background:var(--orange,#c9500a)}.bk-p.ok i{background:var(--green,#18803f)}.bk-p.red i{background:var(--red,#cf2a2a)}
+.bk-bh{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin:0 0 12px}
+.bk-bh h2{margin:0;font:700 17px/1.3 var(--font-d,var(--font))}
+.bk-bh .kv{gap:10px}
+.bk-bh input[type=search]{min-width:0;width:220px;max-width:100%}
+.bk-bh .seg{flex:0 1 auto;max-width:100%;flex-wrap:wrap}
+.bk-hl{list-style:none;margin:0;padding:0}
+.bk-h{display:grid;grid-template-columns:32px minmax(0,1fr) auto minmax(104px,auto) minmax(96px,auto);gap:4px 14px;align-items:center;padding:12px 2px;border-top:1px solid var(--line)}
+.bk-h:first-child{border-top:0}
+.bk-h .bk-hi{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface-3);color:var(--ink-2,var(--ink));font:700 15px/1 var(--font)}
+.bk-h .bk-ha{min-width:0}
+.bk-h .bk-ha b{display:block;font:650 14px/1.35 var(--font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-h .bk-ha small{display:block;font:500 12px/1.4 var(--font);color:var(--mute);overflow-wrap:anywhere}
+.bk-h .bk-ht{font:500 12px/1.3 var(--font);color:var(--mute);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.bk-h .bk-hm{font:720 15px/1.2 var(--font-d,var(--font));font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.bk-h .bk-hm.up{color:var(--green)}.bk-h .bk-hm.dn{color:var(--ink)}
+.bk-h .bk-hm.yok{color:var(--mute);text-decoration:line-through}.bk-h .bk-hm.bek{color:var(--mute)}
+.bk-h .bk-hx{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.bk-bos{padding:22px 4px;color:var(--mute);font:500 14px/1.5 var(--font)}
+.bk-t td.num,.bk-t th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bk-t td small{display:block;color:var(--mute);font-weight:500}
+.bk-t td.sag{text-align:right;white-space:nowrap}
+.bk-fm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin:12px 0}
+.bk-fm label{display:flex;flex-direction:column;gap:5px;font:600 13px/1.3 var(--font);min-width:0}
+.bk-fm label.tam{grid-column:1/-1}
+.bk-fm input,.bk-fm select{width:100%;min-width:0}
+.bk-ev{appearance:none;width:100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;text-align:left;cursor:pointer;margin:0 0 16px;padding:12px 16px;min-height:52px;height:auto;
+  border-radius:var(--r-l,16px);background:var(--surface);border:1px solid var(--line);box-shadow:none;color:var(--ink);font:500 14px/1.4 var(--font)}
+.bk-ev:hover{background:var(--surface-2)}
+.bk-ev b{font:720 17px/1.2 var(--font-d,var(--font));font-variant-numeric:tabular-nums}
+.bk-ev .bk-mu{color:var(--mute)}
+.bk-ev em{font-style:normal;font-weight:650;margin-left:auto;text-decoration:underline;text-underline-offset:3px}
+
+/* ---- bakiye yükle penceresi ---- */
+.bk-yon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 2px}
+.bk-yo{border:1.5px solid var(--line);border-radius:var(--r-m,11px);padding:11px 14px;display:flex;flex-direction:column;gap:2px;background:var(--surface);min-width:0}
+.bk-yo.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.bk-yo b{font:650 14px/1.3 var(--font)}
+.bk-yo small{color:var(--mute);font:500 12px/1.35 var(--font)}
+.bk-yo.kap b{color:var(--mute)}
+.bk-ad{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:20px;counter-reset:bk}
+.bk-ad>li{counter-increment:bk;position:relative;padding-left:40px;min-width:0}
+.bk-ad>li:before{content:counter(bk);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);display:flex;align-items:center;justify-content:center;font:700 13px/1 var(--font)}
+.bk-ad h3{margin:0 0 8px;padding-top:4px;font:700 15px/1.3 var(--font)}
+.bk-tut{display:flex;align-items:center;gap:10px}
+.bk-tut input{flex:1;min-width:0;width:100%;font:720 24px/1.2 var(--font-d,var(--font));font-variant-numeric:tabular-nums;padding:10px 12px;height:auto}
+.bk-tut span{font:700 20px/1 var(--font);color:var(--mute)}
+.bk-hz{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bk-hz button{border-radius:999px;min-height:36px;padding:0 14px;font:650 13px/1 var(--font);font-variant-numeric:tabular-nums}
+.bk-hz button.on,.bk-hz button.on:hover{background:var(--ink)!important;color:var(--surface)!important;border-color:var(--ink)!important}
+.bk-bn{border:1px solid var(--line);border-radius:var(--r-m,11px);overflow:hidden}
+.bk-br{display:grid;grid-template-columns:minmax(60px,92px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 8px 8px 12px;border-top:1px solid var(--line)}
+.bk-br:first-child{border-top:0}
+.bk-br .bk-bk{font:600 12px/1.3 var(--font);color:var(--mute)}
+.bk-br .bk-bd{font:600 14px/1.4 var(--font);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.bk-br button{min-height:36px;padding:0 12px;font-size:13px}
+.bk-kod{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;padding:12px 14px;border-radius:var(--r-m,11px);background:var(--pano,#0f1e2a);color:var(--pano-ink,#f2f6f7)}
+.bk-kod span{font:500 13px/1.45 var(--font);color:var(--pano-mute,#a3b3bd);flex:1 1 170px;min-width:0}
+.bk-kod b{font:760 22px/1 var(--font-d,var(--font));letter-spacing:.07em;white-space:nowrap}
+.bk-kod .bk-go{min-height:36px;padding:0 14px;font-size:13px}
+.bk-al{display:flex;flex-direction:column;gap:5px;font:600 13px/1.3 var(--font)}
+.bk-al input{width:100%}
+.bk-on{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font:500 13px/1.5 var(--font);cursor:pointer}
+.bk-on input{flex:none;width:20px;height:20px;margin:0}
+.bk-kur{margin:16px 0 0;padding:0 0 0 18px;color:var(--mute);font:500 13px/1.55 var(--font)}
+.bk-alt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding:14px 0 2px;border-top:1px solid var(--line)}
+.bk-alt span{display:block;font:600 12px/1.3 var(--font);color:var(--mute)}
+.bk-alt b{font:760 22px/1.15 var(--font-d,var(--font));font-variant-numeric:tabular-nums;white-space:nowrap}
+.bk-alt button{flex:0 0 auto}
+@media(max-width:900px){.bk-ust{grid-template-columns:minmax(0,1fr)}.bk-ana{padding:18px 16px}
+  .bk-h{grid-template-columns:32px minmax(0,1fr) auto}.bk-h .bk-hd{grid-column:2;grid-row:2;justify-self:start}.bk-h .bk-ht{grid-column:3;grid-row:2}.bk-h .bk-hm{grid-column:3;grid-row:1}
+  .bk-fm{grid-template-columns:minmax(0,1fr)}.bk-bh input[type=search]{width:100%}.bk-ev em{margin-left:0}}
+@media(max-width:520px){.bk-yan{grid-template-columns:minmax(0,1fr)}.bk-yon{grid-template-columns:minmax(0,1fr)}.bk-br{grid-template-columns:minmax(0,1fr) auto;padding-top:6px}.bk-br .bk-bd{grid-column:1/-1;grid-row:2;margin-top:-6px}}
+`;document.head.appendChild(st);})();
+
+S._bk={cfg:null,err:'',old:false,at:0,f:'hepsi',q:'',ay:false,no:'',kk:null,_p:null};
+
+/* ---------- saf yardımcılar (bk_dene.js bunları dener) ---------- */
+function bkYuv(n){n=Math.round((+n||0)*100)/100;return n||0;}
+function bkTL(n){n=bkYuv(n);var a=Math.abs(n),k=Math.abs(a-Math.round(a))>0.004;
+  return (n<0?'−':'')+a.toLocaleString('tr-TR',{minimumFractionDigits:k?2:0,maximumFractionDigits:2})+' ₺';}
+function bkIsaret(n){n=bkYuv(n);return (n>0?'+':'')+bkTL(n);}
+/* "1.250", "1250,50", "1 250 ₺", "-250" → sayı; anlaşılmayan yazı → NaN */
+function bkTutarOku(s){s=String(s==null?'':s).replace(/[\s₺]/g,'').replace(/TL$/i,'');if(!s)return NaN;
+  var eksi=/^[-−]/.test(s);if(eksi)s=s.slice(1);
+  if(!/^\d[\d.,]*$/.test(s))return NaN;
+  var c=s.indexOf(',')>=0,p=s.indexOf('.')>=0,n;
+  if(c&&p)n=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
+  else if(c)n=s.replace(',','.');
+  else if(p)n=/^\d{1,3}(\.\d{3})+$/.test(s)?s.replace(/\./g,''):s;
+  else n=s;
+  var v=Number(n);if(!isFinite(v))return NaN;return bkYuv(eksi?-v:v);}
+function bkTutarHata(tl,c){c=c||{};var alt=+c.alt||0,ust=+c.ust||250000;
+  if(!(tl>0))return y3('Yüklemek istediğin tutarı yaz','Enter the amount you want to add','请输入要充值的金额');
+  if(tl<alt)return y3('En az '+bkTL(alt)+' yüklenebilir','The minimum top-up is '+bkTL(alt),'最低充值 '+bkTL(alt));
+  if(tl>ust)return y3('Tek seferde en çok '+bkTL(ust)+' bildirilebilir','You can report at most '+bkTL(ust)+' at once','单次最多可申报 '+bkTL(ust));
+  return '';}
+function bkIban(s){return String(s||'').replace(/\s+/g,'').toUpperCase().replace(/(.{4})/g,'$1 ').trim();}
+function bkTarih(iso){var d=new Date(iso);if(!iso||isNaN(d))return '';var p=function(x){return (x<10?'0':'')+x;};
+  return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes());}
+function bkTurAd(t){return t==='yukleme'?y3('Bakiye yükleme','Balance top-up','余额充值'):t==='tedarik'?y3('Tedarik ve kargo ücreti','Supply and shipping fee','供货和运费'):
+  t==='iade'?y3('İade','Refund','退款'):t==='duzeltme'?y3('Düzeltme','Adjustment','调整'):String(t||'');}
+function bkDurumAd(d){return d==='bildirildi'?y3('onay bekliyor','awaiting approval','等待确认'):d==='onaylandi'?y3('tamamlandı','completed','已完成'):
+  d==='reddedildi'?y3('onaylanmadı','not approved','未通过'):d==='iptal'?y3('iptal edildi','cancelled','已取消'):String(d||'');}
+function bkDurumCls(d){return d==='bildirildi'?'bek':d==='onaylandi'?'ok':d==='reddedildi'?'red':'';}
+function bkSuz(rows,f,q){q=String(q||'').toLocaleLowerCase('tr').trim();
+  return (rows||[]).filter(function(o){
+    if(f==='gelen'&&!(o.tl>0))return false;
+    if(f==='giden'&&!(o.tl<0))return false;
+    if(!q)return true;
+    return [o.id,o.not,o.siparis,o.ad,o.kod,o.ref,bkTurAd(o.tur),bkDurumAd(o.durum),String(Math.abs(+o.tl||0))].join(' ').toLocaleLowerCase('tr').indexOf(q)>=0;});}
+/* yönetici özeti: bu ay onaylanan yükleme ve düşülen tutar */
+function bkAy(rows,nowMs){var d=new Date(nowMs||Date.now()),bas=new Date(d.getFullYear(),d.getMonth(),1).getTime(),yuk=0,dus=0;
+  (rows||[]).forEach(function(o){if(o.durum!=='onaylandi')return;var t=new Date(o.kapanis||o.at).getTime();if(!(t>=bas))return;
+    if(o.tl>0)yuk+=o.tl;else dus+=-o.tl;});
+  return {yuk:bkYuv(yuk),dus:bkYuv(dus)};}
+function bkToplam(kisiler){var b=0,eksi=0;(kisiler||[]).forEach(function(k){b+=+k.bakiye||0;if(k.bakiye<0)eksi++;});return {bakiye:bkYuv(b),eksi:eksi};}
+function bkYonetici(c){return !!(c&&Array.isArray(c.kisiler));}
+/* öğrencide sekme ve ana sayfa satırı yalnız yükleme açıksa ya da hesabında hareket varsa görünür */
+function bkGorunur(c,rol){if(rol==='admin')return true;if(rol!=='student'||!c)return false;
+  return !!(c.acik||(c.hareketler||[]).length||(+c.bakiye||0)!==0);}
+
+/* ---------- veri ---------- */
+async function bkLoad(force){var B=S._bk;
+  if(B._p)return B._p;
+  if(B.cfg&&!force)return B.cfg;
+  B._p=(async function(){
+    try{
+      var od=S._od&&S._od.cfg;
+      if(!od||!(+od.v>=2)||force)od=await odLoad(true);
+      if(!od){B.err=(S._od&&S._od.err)||'';return B.cfg;}
+      if(!(+od.v>=2)){B.old=true;B.cfg=null;B.err='';return null;}
+      B.old=false;B.cfg=await api('bakiyeConfig',S.pass);B.err='';
+    }catch(e){B.err=sdErr(e);}
+    finally{B.at=Date.now();B._p=null;}
+    return B.cfg;})();
+  return B._p;}
+function bkAcikMi(){return !!$('#modal').classList.contains('on');}
+
+/* ---------- ortak parçalar ---------- */
+function bkPill(d){return '<span class="bk-p '+bkDurumCls(d)+'"><i></i>'+esc(bkDurumAd(d))+'</span>';}
+function bkSatir(o,adm,dugmesiz){var gel=o.tl>0,ok=o.durum==='onaylandi',bek=o.durum==='bildirildi';
+  var alt=[adm&&o.ad?o.ad+(o.kod?' · #'+o.kod:''):'',o.siparis?y3('sipariş ','order ','订单 ')+o.siparis:'',o.not,adm&&o.ref?o.ref:'',o.id].filter(Boolean).join(' · ');
+  var dug='';
+  if(bek&&!adm)dug='<span class="bk-hx"><button type="button" data-a="bkIptal" data-id="'+esc(o.id)+'">'+esc(y3('Bildirimi iptal et','Cancel this notice','取消申报'))+'</button></span>';
+  if(bek&&adm&&!dugmesiz)dug='<span class="bk-hx"><button type="button" class="pri" data-a="bkOnay" data-id="'+esc(o.id)+'">'+esc(y3('Ödeme geldi','Payment received','已到账'))+'</button>'
+    +'<button type="button" data-a="bkRed" data-id="'+esc(o.id)+'">'+esc(y3('Reddet','Reject','拒绝'))+'</button></span>';
+  return '<li class="bk-h"><span class="bk-hi" aria-hidden="true">'+(gel?'↓':'↑')+'</span>'
+    +'<span class="bk-ha"><b>'+esc(bkTurAd(o.tur))+'</b><small>'+esc(alt)+'</small></span>'
+    +'<span class="bk-hd">'+bkPill(o.durum)+'</span>'
+    +'<span class="bk-ht">'+esc(bkTarih(o.at))+'</span>'
+    +'<span class="bk-hm '+(ok?(gel?'up':'dn'):bek?'bek':'yok')+'">'+esc(bkIsaret(o.tl))+'</span>'+dug+'</li>';}
+function bkListeHTML(c,adm){var B=S._bk,L=bkSuz(c.hareketler,B.f,B.q);
+  if(!(c.hareketler||[]).length)return '<div class="bk-bos">'+esc(adm?y3('Henüz hareket yok. Bir öğrenci havale bildirdiğinde ya da sen hareket eklediğinde burada görünür.','No movements yet. They appear here when a student reports a transfer or you add an entry.','暂无记录。学员申报转账或你添加记录后会显示在这里。')
+    :y3('Henüz hareketin yok. İlk yüklemen onaylandığında burada görünür.','No movements yet. Your first approved top-up will appear here.','暂无记录。首次充值确认后会显示在这里。'))+'</div>';
+  if(!L.length)return '<div class="bk-bos">'+esc(y3('Bu süzgece uyan hareket yok.','No movements match this filter.','没有符合筛选条件的记录。'))+'</div>';
+  return '<ul class="bk-hl">'+L.map(function(o){return bkSatir(o,adm,adm);}).join('')+'</ul>';}
+function bkHareketKart(c,adm){var B=S._bk,S3=[['hepsi',y3('Tümü','All','全部')],['gelen',y3('Gelen','In','收入')],['giden',y3('Giden','Out','支出')]];
+  return '<div class="card"><div class="bk-bh"><h2>'+esc(y3('Hesap hareketleri','Account movements','账户明细'))+'</h2><div class="kv">'
+    +'<div class="seg" role="group" aria-label="'+esc(y3('Hareket türü','Movement type','记录类型'))+'">'+S3.map(function(o){return '<button type="button" class="'+(o[0]===B.f?'on':'')+'" data-a="bkF" data-f="'+o[0]+'" aria-pressed="'+(o[0]===B.f?'true':'false')+'">'+esc(o[1])+'</button>';}).join('')+'</div>'
+    +'<input type="search" id="bk_q" data-i="bkQ" value="'+esc(B.q)+'" placeholder="'+esc(y3('Hareketlerde ara','Search movements','搜索记录'))+'" aria-label="'+esc(y3('Hareketlerde ara','Search movements','搜索记录'))+'">'
+    +'</div></div><div id="bk_liste">'+bkListeHTML(c,adm)+'</div></div>';}
+
+/* ---------- öğrenci sayfası ---------- */
+function bkOgrHTML(c){var bek=typeof c.bekleyen==='number'?c.bekleyen:0,bak=+c.bakiye||0;
+  var alt=bak<0?y3('Bakiyen ekside. Yeni siparişlerin tedariki için yükleme yapman gerekiyor.','Your balance is below zero. Top up so new orders can be supplied.','余额为负。请充值以便新订单可以供货。')
+    :y3('Tedarik ve kargo ücretlerin bu bakiyeden düşer.','Supply and shipping fees are taken from this balance.','供货和运费将从此余额中扣除。');
+  var h='<section class="bk-ust"><div class="bk-ana"><span class="l">'+esc(y3('Kullanılabilir bakiye','Available balance','可用余额'))+'</span>'
+    +'<span class="v">'+esc(bkTL(bak))+'</span><span class="s">'+esc(alt)+'</span>'+(bek>0?'<span class="s bk-bkl"><i></i><b>'+esc(y3('Onay bekleyen: ','Awaiting approval: ','等待确认：')+bkTL(bek))+'</b></span>':'')
+    +'<div class="bk-dg"><button type="button" class="bk-go" data-a="bkYukle"'+(c.acik?'':' disabled')+'>'+esc(y3('Bakiye yükle','Add balance','充值余额'))+'</button>'
+    +(c.acik?'':'<span class="s">'+esc(y3('Bakiye yükleme henüz açılmadı. Açıldığında buradan yükleyebileceksin.','Top-ups are not open yet. You will be able to add balance here once they are.','充值功能尚未开放，开放后可在此充值。'))+'</span>')+'</div></div>'
+    +'<div class="bk-yan"><div class="kk-s"><span class="l">'+esc(y3('Toplam yüklenen','Total added','累计充值'))+'</span><span class="v">'+esc(bkTL(c.gelen))+'</span><small>'+esc(y3('onaylanan havaleler ve iadeler','approved transfers and refunds','已确认的转账和退款'))+'</small></div>'
+    +'<div class="kk-s"><span class="l">'+esc(y3('Toplam harcanan','Total spent','累计支出'))+'</span><span class="v">'+esc(bkTL(c.giden))+'</span><small>'+esc(y3('tedarik ve kargo ücretleri','supply and shipping fees','供货和运费'))+'</small></div></div></section>';
+  return h+bkHareketKart(c,false);}
+
+/* ---------- bakiye yükle penceresi ---------- */
+function bkKopya(metin,ad){return '<button type="button" data-copy="'+esc(metin)+'" aria-label="'+esc(ad+': '+t('copy'))+'">'+esc(t('copy'))+'</button>';}
+function bkYukleHTML(c){var b=c.banka||{},R=[[y3('Banka','Bank','银行'),b.banka,b.banka],[y3('Alıcı','Recipient','收款人'),b.alici,b.alici],['IBAN',bkIban(b.iban),String(b.iban||'').replace(/\s+/g,'')],
+    [y3('Şube','Branch','支行'),b.sube,b.sube],[y3('Hesap no','Account no.','账号'),b.hesap,b.hesap]].filter(function(r){return String(r[1]||'').trim();});
+  var kod=String(c.kod||'');
+  return '<h2>'+esc(y3('Bakiye yükle','Add balance','充值余额'))+'</h2>'
+   +'<p class="hint">'+esc(y3('Havaleyi kendi bankandan gönder, ardından buradan bildir. Para hesabımıza ulaştığında bakiyen açılır.','Send the transfer from your own bank, then report it here. Your balance is added once the money reaches our account.','请先从你的银行转账，然后在此申报。款项到账后余额即会增加。'))+'</p>'
+   +'<div class="bk-yon"><div class="bk-yo on"><b>'+esc(y3('Havale / EFT','Bank transfer','银行转账'))+'</b><small>'+esc(y3('Ek ücret yok. Onay çoğunlukla aynı gün.','No extra fee. Usually approved the same day.','无额外费用，通常当天确认。'))+'</small></div>'
+   +'<div class="bk-yo kap" aria-disabled="true"><b>'+esc(y3('Banka kartı','Bank card','银行卡'))+'</b><small>'+esc(y3('Yakında açılacak.','Coming soon.','即将开放。'))+'</small></div></div>'
+   +'<ol class="bk-ad">'
+   +'<li><h3>'+esc(y3('Tutarı seç','Choose the amount','选择金额'))+'</h3><div class="bk-tut"><input id="bk_tl" data-i="bkTl" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="'+esc(y3('Yüklenecek tutar (TL)','Amount to add (TRY)','充值金额（里拉）'))+'"><span aria-hidden="true">₺</span></div>'
+   +'<div class="bk-hz">'+(c.hazir||[]).map(function(n){return '<button type="button" data-a="bkHazir" data-n="'+(+n)+'">'+esc(bkTL(n))+'</button>';}).join('')+'</div>'
+   +'<div class="hint" style="margin-top:6px">'+esc(y3('En az '+bkTL(c.alt)+' yüklenebilir.','The minimum top-up is '+bkTL(c.alt)+'.','最低充值 '+bkTL(c.alt)+'。'))+'</div></li>'
+   +'<li><h3>'+esc(y3('Havaleyi gönder','Send the transfer','发起转账'))+'</h3><div class="bk-bn">'+R.map(function(r){return '<div class="bk-br"><span class="bk-bk">'+esc(r[0])+'</span><span class="bk-bd">'+esc(r[1])+'</span>'+bkKopya(r[2],r[0])+'</div>';}).join('')+'</div>'
+   +(kod?'<div class="bk-kod"><span>'+esc(y3('Havale açıklamasına yalnız bu kodu yaz. Ödemeni bu kodla eşleştiriyoruz.','Write only this code in the transfer description. We match your payment with it.','转账备注只填写此代码，我们用它来匹配你的付款。'))+'</span><b>#'+esc(kod)+'</b>'
+     +'<button type="button" class="bk-go" data-copy="#'+esc(kod)+'" aria-label="'+esc(y3('Açıklama kodunu kopyala','Copy the description code','复制备注代码'))+'">'+esc(t('copy'))+'</button></div>':'')+'</li>'
+   +'<li><h3>'+esc(y3('Bildir','Report it','申报'))+'</h3><label class="bk-al">'+esc(y3('Not (isteğe bağlı)','Note (optional)','备注（可选）'))+'<input id="bk_not" maxlength="200" autocomplete="off" placeholder="'+esc(y3('Gönderdiğin banka ve saat','The bank and time you sent it','转账银行和时间'))+'"></label>'
+   +'<label class="bk-on"><input type="checkbox" id="bk_onay"><span>'+esc(y3('Bakiyenin ön ödeme olduğunu biliyorum; ','I understand the balance is a prepayment and I have read and accept ','我了解余额属于预付款，并已阅读且同意'))
+     +'<a href="'+UY_YASAL+'#mesafeli" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">'+esc(y3('ön bilgilendirme ve mesafeli satış koşullarını','the pre-contract information and distance selling terms','合同前信息和远程销售条款'))+'</a>'
+     +esc(y3(' okudum, kabul ediyorum.','.','。'))+'</span></label></li></ol>'
+   +'<ul class="bk-kur"><li>'+esc(y3('Bildirdiğin tutarla gönderdiğin tutar aynı olsun; tek havaleyle gönder.','Send exactly the amount you report, in a single transfer.','转账金额须与申报金额一致，并一次性转入。'))+'</li>'
+   +'<li>'+esc(y3('Önce havaleyi gönder, sonra bildir. Gönderilmemiş havale için bildirim açma.','Send the transfer first, then report it. Do not report a transfer you have not sent.','请先转账再申报，未转账请勿申报。'))+'</li>'
+   +'<li>'+esc(y3('Aynı anda en çok 3 bildirimin onay bekleyebilir.','You can have at most 3 notices awaiting approval at once.','最多可同时有 3 条申报等待确认。'))+'</li></ul>'
+   +'<div class="err" id="bk_err" role="alert"></div>'
+   +'<div class="bk-alt"><div><span>'+esc(y3('Bildirilecek tutar','Amount to report','申报金额'))+'</span><b id="bk_top">'+esc(bkTL(0))+'</b></div>'
+   +'<button type="button" class="pri" data-a="bkGonder">'+esc(y3('Bildirimi gönder','Send the notice','提交申报'))+'</button></div>';}
+function bkTutarCiz(){var e=$('#bk_tl'),t0=$('#bk_top');if(!e||!t0)return;var n=bkTutarOku(e.value);t0.textContent=bkTL(n>0?n:0);
+  document.querySelectorAll('.bk-hz button').forEach(function(b){b.classList.toggle('on',+b.dataset.n===n);});}
+ACT.bkYukle=async function(){var c=S._bk.cfg;
+  if(!c||bkYonetici(c))return;
+  if(!c.acik||!c.banka){toast(y3('Bakiye yükleme henüz açılmadı','Top-ups are not open yet','充值功能尚未开放'));return;}
+  if(!S._bk.no)S._bk.no=sdNo();
+  modal(bkYukleHTML(c));bkTutarCiz();try{$('#bk_tl').focus();}catch(e){}};
+ACT.bkHazir=function(x){var e=$('#bk_tl');if(!e)return;e.value=String(+x.dataset.n||'');bkTutarCiz();var er=$('#bk_err');if(er)er.textContent='';};
+INP.bkTl=function(){bkTutarCiz();};
+ACT.bkGonder=async function(x){var c=S._bk.cfg||{},er=$('#bk_err'),tl=bkTutarOku(($('#bk_tl')||{}).value),h=bkTutarHata(tl,c);
+  if(!h&&!($('#bk_onay')||{}).checked)h=y3('Devam etmek için onay kutusunu işaretle','Tick the consent box to continue','请勾选同意框后继续');
+  if(h){if(er)er.textContent=h;return;}
+  x.disabled=true;if(er)er.textContent='';
+  try{await api('bakiyeBildir',S.pass,{tl:tl,not:String(($('#bk_not')||{}).value||'').trim(),istekNo:S._bk.no,onay:true});
+    S._bk.no='';closeModal(true);toast(y3('Bildirimin alındı. Para hesabımıza ulaşınca bakiyen açılır ✓','Notice received. Your balance is added once the money arrives ✓','申报已收到，款项到账后余额即会增加 ✓'));
+    await bkLoad(true);render();}
+  catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};
+ACT.bkIptal=async function(x){
+  if(!await ask(y3('Bu bildirim iptal edilsin mi?','Cancel this notice?','要取消这条申报吗？'),{yes:y3('İptal et','Cancel it','取消申报'),hint:y3('Havaleyi gönderdiysen iptal etme; onay bekle.','If you already sent the transfer, do not cancel; wait for approval.','如果已转账请不要取消，等待确认即可。')}))return;
+  x.disabled=true;try{await api('bakiyeIptal',S.pass,x.dataset.id);toast(y3('Bildirim iptal edildi','Notice cancelled','申报已取消'));await bkLoad(true);render();}catch(e){x.disabled=false;oops(sdErr(e));}};
+
+/* ---------- yönetici sayfası ---------- */
+function bkAdmDurum(c){var ek=(c.eksik||[]),AD={unvan:y3('unvan','company name','公司名称'),vergi:y3('vergi no','tax no.','税号'),adres:y3('adres','address','地址'),eposta:y3('e-posta','e-mail','邮箱'),telefon:y3('telefon','phone','电话'),
+    banka:y3('banka adı','bank name','银行名称'),iban:'IBAN',alici:y3('alıcı adı','recipient name','收款人')};
+  var eksik=ek.map(function(k){return AD[k]||k;}).join(', '),firma=ek.some(function(k){return ['unvan','vergi','adres','eposta','telefon'].indexOf(k)>=0;});
+  var m,d='';
+  if(c.acik){m='<span><span class="bk-p ok"><i></i>'+esc(y3('açık','open','已开放'))+'</span> '+esc(y3('Öğrenciler havale bilgilerini görüyor ve bildirim gönderebiliyor.','Students can see the bank details and send notices.','学员可以看到转账信息并提交申报。'))+'</span>';
+    d='<button type="button" data-a="bkAc" data-v="0">'+esc(y3('Yüklemeyi kapat','Close top-ups','关闭充值'))+'</button>';}
+  else{m='<span><span class="bk-p"><i></i>'+esc(y3('kapalı','closed','已关闭'))+'</span> '+esc(ek.length?y3('Açmadan önce şu bilgiler girilmeli: ','Enter these before opening: ','开放前需填写：')+eksik+'.'
+      :y3('Bilgiler tamam. Açtığında öğrenciler "Bakiyem" sekmesini görür ve havale bildirebilir.','Details are complete. Once open, students see the balance tab and can report transfers.','信息已齐全。开放后学员会看到余额页并可申报转账。'))+'</span>';
+    d=(firma?'<button type="button" data-a="bkFirma">'+esc(y3('Satıcı bilgilerini gir','Enter seller details','填写卖家信息'))+'</button>':'')
+     +(ek.length?'':'<button type="button" class="pri" data-a="bkAc" data-v="1">'+esc(y3('Yüklemeyi aç','Open top-ups','开放充值'))+'</button>');}
+  return '<div class="bk-not">'+m+'<span class="kv">'+d+'<button type="button" data-a="bkAyar" aria-expanded="'+(S._bk.ay?'true':'false')+'">'+esc(y3('Banka ve tutar ayarları','Bank and amount settings','银行和金额设置'))+'</button></span></div>';}
+function bkAdmAyar(c){var b=c.banka||{},al=function(k,ad,ek){return '<label'+(ek==='tam'?' class="tam"':'')+'>'+esc(ad)+'<input id="bk_a_'+k+'" value="'+esc(k==='iban'?bkIban(b[k]):b[k]||'')+'" maxlength="'+(k==='alici'?120:60)+'" autocomplete="off"></label>';};
+  return '<div class="card"><div class="bk-bh"><h2>'+esc(y3('Banka ve tutar ayarları','Bank and amount settings','银行和金额设置'))+'</h2></div>'
+   +'<p class="hint">'+esc(y3('Bu bilgiler yalnız sunucuda durur ve yalnız giriş yapmış öğrenciye, yükleme açıkken gösterilir.','These details stay on the server and are shown only to signed-in students while top-ups are open.','这些信息仅保存在服务器上，且仅在充值开放时向已登录学员显示。'))+'</p>'
+   +'<div class="bk-fm">'+al('banka',y3('Banka adı','Bank name','银行名称'))+al('alici',y3('Alıcı adı (hesap sahibi)','Recipient (account holder)','收款人（账户持有人）'))+al('iban','IBAN','tam')
+   +al('sube',y3('Şube (isteğe bağlı)','Branch (optional)','支行（可选）'))+al('hesap',y3('Hesap no (isteğe bağlı)','Account no. (optional)','账号（可选）'))
+   +'<label>'+esc(y3('En az yükleme tutarı (TL)','Minimum top-up (TRY)','最低充值金额（里拉）'))+'<input id="bk_a_alt" inputmode="numeric" value="'+esc(String(c.alt||500))+'" maxlength="7" autocomplete="off"></label></div>'
+   +'<div class="err" id="bk_a_err" role="alert"></div><div class="kv" style="justify-content:flex-end"><button type="button" data-a="bkAyar">'+esc(y3('Kapat','Close','关闭'))+'</button><button type="button" class="pri" data-a="bkAyarKaydet">'+esc(y3('Ayarları kaydet','Save settings','保存设置'))+'</button></div></div>';}
+function bkAdmHTML(c){var T=bkToplam(c.kisiler),ay=bkAy(c.hareketler),bek=c.bekleyen||[],bekTop=bek.reduce(function(a,o){return a+(+o.tl||0);},0);
+  var h=bkAdmDurum(c)+(S._bk.ay?bkAdmAyar(c):'');
+  h+='<div class="kk-st"><div class="kk-s ana"><span class="l">'+esc(y3('Öğrencilerdeki toplam bakiye','Total balance held for students','学员余额合计'))+'</span><span class="v">'+esc(bkTL(T.bakiye))+'</span><small>'
+    +esc(T.eksi?y3(T.eksi+' kişinin bakiyesi ekside','Balance below zero: '+T.eksi,'余额为负的人数：'+T.eksi):y3('ön ödeme olarak sende duran tutar','the amount you hold as prepayment','你持有的预付款金额'))+'</small></div>'
+    +'<div class="kk-s"><span class="l">'+esc(y3('Onay bekleyen','Awaiting approval','等待确认'))+'</span><span class="v">'+esc(bkTL(bekTop))+'</span><small>'+esc(y3(bek.length+' bildirim','Notices: '+bek.length,'申报数：'+bek.length))+'</small></div>'
+    +'<div class="kk-s"><span class="l">'+esc(y3('Bu ay yüklenen','Added this month','本月充值'))+'</span><span class="v">'+esc(bkTL(ay.yuk))+'</span><small>'+esc(y3('onaylanan havale ve iadeler','approved transfers and refunds','已确认的转账和退款'))+'</small></div>'
+    +'<div class="kk-s"><span class="l">'+esc(y3('Bu ay düşülen','Deducted this month','本月扣除'))+'</span><span class="v">'+esc(bkTL(ay.dus))+'</span><small>'+esc(y3('tedarik ve kargo ücretleri','supply and shipping fees','供货和运费'))+'</small></div></div>';
+  h+='<div class="card"><div class="bk-bh"><h2>'+esc(y3('Onay bekleyen bildirimler','Notices awaiting approval','等待确认的申报'))+'</h2></div>'
+    +(bek.length?'<p class="hint">'+esc(y3('Parayı banka hesabında gördükten sonra onayla. Açıklamadaki kod kişinin kodu ile aynı olmalı.','Approve after you see the money in the bank account. The code in the description must match the person’s code.','在银行账户看到款项后再确认。备注中的代码须与该学员的代码一致。'))+'</p><ul class="bk-hl">'+bek.map(function(o){return bkSatir(o,true);}).join('')+'</ul>'
+      :'<div class="bk-bos">'+esc(y3('Bekleyen bildirim yok.','No notices are waiting.','没有等待确认的申报。'))+'</div>')+'</div>';
+  var K=(c.kisiler||[]).slice().sort(function(a,b){return (a.bakiye-b.bakiye)||String(a.ad).localeCompare(String(b.ad),'tr');});
+  h+='<div class="card"><div class="bk-bh"><h2>'+esc(y3('Kişi kişi bakiye','Balance by person','各学员余额'))+'</h2></div>'
+    +(K.length?'<div class="tscroll"><table class="ft bk-t"><thead><tr><th>'+esc(y3('Kişi','Person','学员'))+'</th><th class="num">'+esc(y3('Bakiye','Balance','余额'))+'</th><th class="num">'+esc(y3('Yüklenen','Added','充值'))+'</th><th class="num">'+esc(y3('Harcanan','Spent','支出'))+'</th><th class="num">'+esc(y3('Bekleyen','Pending','待确认'))+'</th><th></th></tr></thead><tbody>'
+      +K.map(function(k){return '<tr><td><b>'+esc(k.ad||k.kim)+'</b><small>#'+esc(k.kod)+'</small></td><td class="num"><b>'+esc(bkTL(k.bakiye))+'</b></td><td class="num">'+esc(bkTL(k.gelen))+'</td><td class="num">'+esc(bkTL(k.giden))+'</td><td class="num">'+esc(k.bekleyen?bkTL(k.bekleyen):'')+'</td>'
+        +'<td class="sag"><button type="button" data-a="bkHar" data-kim="'+esc(k.kim)+'">'+esc(y3('Hareket ekle','Add entry','添加记录'))+'</button></td></tr>';}).join('')+'</tbody></table></div>'
+      :'<div class="bk-bos">'+esc(y3('Henüz öğrenci yok.','No students yet.','暂无学员。'))+'</div>')+'</div>';
+  return h+bkHareketKart(c,true);}
+
+ACT.bkAyar=function(){S._bk.ay=!S._bk.ay;render();};
+ACT.bkFirma=function(){try{S._sd.tab='yonetim';S._sd.adm=null;S._zk.tab='';}catch(e){}goView('studyo');};
+ACT.bkAyarKaydet=async function(x){var er=$('#bk_a_err'),g=function(k){return String(($('#bk_a_'+k)||{}).value||'').trim();},alt=bkTutarOku(g('alt'));
+  if(!(alt>=1)){if(er)er.textContent=y3('En az yükleme tutarını yaz','Enter the minimum top-up amount','请输入最低充值金额');return;}
+  x.disabled=true;if(er)er.textContent='';
+  try{S._od.cfg=await api('odemeAyar',S.pass,{banka:{banka:g('banka'),alici:g('alici'),iban:g('iban'),sube:g('sube'),hesap:g('hesap')},bakiye:{alt:Math.round(alt)}});
+    toast(y3('Ayarlar kaydedildi ✓','Settings saved ✓','设置已保存 ✓'));S._bk.ay=false;await bkLoad(true);render();}
+  catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};
+ACT.bkAc=async function(x){var ac=x.dataset.v==='1';
+  if(ac&&!await ask(y3('Bakiye yükleme açılsın mı?','Open balance top-ups?','要开放余额充值吗？'),{yes:y3('Yüklemeyi aç','Open top-ups','开放充值'),hint:y3('Öğrenciler banka bilgilerini görür ve havale bildirebilir. IBAN ve alıcı adının doğru olduğundan emin ol.','Students will see the bank details and can report transfers. Make sure the IBAN and recipient name are correct.','学员将看到银行信息并可申报转账。请确认 IBAN 和收款人无误。')}))return;
+  x.disabled=true;try{S._od.cfg=await api('odemeAyar',S.pass,{bakiye:{acik:ac}});toast(ac?y3('Bakiye yükleme açıldı','Top-ups opened','充值已开放'):y3('Bakiye yükleme kapatıldı','Top-ups closed','充值已关闭'));await bkLoad(true);render();}
+  catch(e){x.disabled=false;oops(sdErr(e));}};
+function bkBul(id){var c=S._bk.cfg||{};return (c.bekleyen||[]).filter(function(o){return String(o.id)===String(id);})[0]||(c.hareketler||[]).filter(function(o){return String(o.id)===String(id);})[0]||null;}
+ACT.bkOnay=function(x){var o=bkBul(x.dataset.id);if(!o)return;S._bk.kk=o.id;
+  modal('<h2>'+esc(y3('Ödeme geldi mi?','Has the payment arrived?','款项到账了吗？'))+'</h2><p><b>'+esc(o.ad||'')+'</b> · #'+esc(o.kod||'')+' · '+esc(bkTL(o.tl))+'</p>'
+   +(o.not?'<p class="hint">'+esc(o.not)+'</p>':'')
+   +'<p class="hint">'+esc(y3('Onaylayınca tutar kişinin bakiyesine eklenir ve kendisine bildirim gider. Gelen tutar farklıysa aşağıda düzelt.','Approving adds the amount to the person’s balance and notifies them. Correct the amount below if a different sum arrived.','确认后金额将计入该学员余额并通知对方。如到账金额不同，请在下方修改。'))+'</p>'
+   +'<div class="bk-fm"><label>'+esc(y3('Gelen tutar (TL)','Amount received (TRY)','到账金额（里拉）'))+'<input id="bk_o_tl" inputmode="decimal" value="'+esc(String(o.tl))+'" autocomplete="off"></label>'
+   +'<label>'+esc(y3('Dekont / işlem notu (isteğe bağlı)','Receipt / note (optional)','回单 / 备注（可选）'))+'<input id="bk_o_ref" maxlength="80" autocomplete="off"></label></div>'
+   +'<div class="err" id="bk_o_err" role="alert"></div><div class="kv" style="justify-content:flex-end;margin-top:10px"><button type="button" data-a="close">'+esc(y3('Vazgeç','Back','返回'))+'</button><button type="button" class="pri" data-a="bkOnayGo">'+esc(y3('Onayla ve bakiyeye ekle','Approve and add to balance','确认并计入余额'))+'</button></div>');};
+ACT.bkOnayGo=async function(x){var er=$('#bk_o_err'),tl=bkTutarOku(($('#bk_o_tl')||{}).value);
+  if(!(tl>0)){if(er)er.textContent=y3('Gelen tutarı yaz','Enter the amount received','请输入到账金额');return;}
+  x.disabled=true;try{await api('bakiyeOnayla',S.pass,S._bk.kk,{tl:tl,ref:String(($('#bk_o_ref')||{}).value||'').trim()});closeModal(true);toast(y3('Onaylandı, bakiyeye eklendi ✓','Approved and added to the balance ✓','已确认并计入余额 ✓'));await bkLoad(true);render();}
+  catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};
+ACT.bkRed=function(x){var o=bkBul(x.dataset.id);if(!o)return;S._bk.kk=o.id;
+  modal('<h2>'+esc(y3('Bildirim reddedilsin mi?','Reject this notice?','要拒绝这条申报吗？'))+'</h2><p><b>'+esc(o.ad||'')+'</b> · #'+esc(o.kod||'')+' · '+esc(bkTL(o.tl))+'</p>'
+   +'<p class="hint">'+esc(y3('Bakiyeye bir şey eklenmez. Yazdığın neden kişiye bildirimle gider.','Nothing is added to the balance. The reason you write is sent to the person.','余额不会增加。你填写的原因会通知给对方。'))+'</p>'
+   +'<label class="bk-al">'+esc(y3('Neden','Reason','原因'))+'<input id="bk_r_not" maxlength="80" autocomplete="off" placeholder="'+esc(y3('Örnek: havale hesabımıza ulaşmadı','Example: the transfer did not reach our account','例如：转账未到账'))+'"></label>'
+   +'<div class="err" id="bk_r_err" role="alert"></div><div class="kv" style="justify-content:flex-end;margin-top:10px"><button type="button" data-a="close">'+esc(y3('Vazgeç','Back','返回'))+'</button><button type="button" class="dark" data-a="bkRedGo">'+esc(y3('Bildirimi reddet','Reject the notice','拒绝申报'))+'</button></div>');};
+ACT.bkRedGo=async function(x){var er=$('#bk_r_err');x.disabled=true;
+  try{await api('bakiyeReddet',S.pass,S._bk.kk,String(($('#bk_r_not')||{}).value||'').trim());closeModal(true);toast(y3('Bildirim reddedildi','Notice rejected','申报已拒绝'));await bkLoad(true);render();}
+  catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};
+ACT.bkHar=function(x){var c=S._bk.cfg||{},K=(c.kisiler||[]).slice().sort(function(a,b){return String(a.ad).localeCompare(String(b.ad),'tr');}),sec=(x&&x.dataset&&x.dataset.kim)||'';
+  if(!K.length){toast(y3('Henüz öğrenci yok','No students yet','暂无学员'));return;}
+  S._bk.no=sdNo();
+  modal('<h2>'+esc(y3('Hareket ekle','Add an entry','添加记录'))+'</h2><p class="hint">'+esc(y3('Tedarik ücreti bakiyeden düşer, iade bakiyeye eklenir. Düzeltmede eksi tutar bakiyeden düşer.','A supply fee is deducted, a refund is added. For an adjustment, a negative amount is deducted.','供货费从余额扣除，退款计入余额。调整时负数金额会被扣除。'))+'</p>'
+   +'<div class="bk-fm"><label>'+esc(y3('Kişi','Person','学员'))+'<select id="bk_h_kim">'+K.map(function(k){return '<option value="'+esc(k.kim)+'"'+(k.kim===sec?' selected':'')+'>'+esc((k.ad||k.kim)+' · '+bkTL(k.bakiye))+'</option>';}).join('')+'</select></label>'
+   +'<label>'+esc(y3('Tür','Type','类型'))+'<select id="bk_h_tur"><option value="tedarik">'+esc(y3('Tedarik ve kargo ücreti düş','Deduct supply and shipping fee','扣除供货和运费'))+'</option><option value="iade">'+esc(y3('İade yaz','Add a refund','记入退款'))+'</option><option value="duzeltme">'+esc(y3('Düzeltme','Adjustment','调整'))+'</option></select></label>'
+   +'<label>'+esc(y3('Tutar (TL)','Amount (TRY)','金额（里拉）'))+'<input id="bk_h_tl" inputmode="decimal" autocomplete="off" placeholder="0"></label>'
+   +'<label>'+esc(y3('Sipariş no (isteğe bağlı)','Order no. (optional)','订单号（可选）'))+'<input id="bk_h_sip" maxlength="60" autocomplete="off"></label>'
+   +'<label class="tam">'+esc(y3('Not (kişi de görür)','Note (the person sees it too)','备注（对方也能看到）'))+'<input id="bk_h_not" maxlength="200" autocomplete="off"></label></div>'
+   +'<div class="err" id="bk_h_err" role="alert"></div><div class="kv" style="justify-content:flex-end;margin-top:10px"><button type="button" data-a="close">'+esc(y3('Vazgeç','Back','返回'))+'</button><button type="button" class="pri" data-a="bkHarGo">'+esc(y3('Hareketi kaydet','Save the entry','保存记录'))+'</button></div>');};
+ACT.bkHarGo=async function(x){var er=$('#bk_h_err'),g=function(k){return String(($('#bk_h_'+k)||{}).value||'').trim();},tl=bkTutarOku(g('tl'));
+  if(!tl||isNaN(tl)){if(er)er.textContent=y3('Tutarı yaz','Enter the amount','请输入金额');return;}
+  x.disabled=true;if(er)er.textContent='';
+  try{await api('bakiyeHareket',S.pass,{kim:g('kim'),tur:g('tur'),tl:tl,siparis:g('sip'),not:g('not'),istekNo:S._bk.no});S._bk.no='';closeModal(true);toast(y3('Hareket kaydedildi ✓','Entry saved ✓','记录已保存 ✓'));await bkLoad(true);render();}
+  catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};
+
+/* ---------- sayfa ---------- */
+ACT.bkF=function(x){S._bk.f=x.dataset.f||'hepsi';render();};
+INP.bkQ=function(x){S._bk.q=x.value;var c=S._bk.cfg,e=$('#bk_liste');if(c&&e)e.innerHTML=bkListeHTML(c,bkYonetici(c));};
+ACT.bkYenile=async function(x){if(x)x.disabled=true;await bkLoad(true);render();};
+ACT.bkGit=function(){goView('bakiye');};
+VIEW.bakiye=async function(){var B=S._bk,adm=S.role==='admin';
+  if(!B.cfg&&!B.old)await bkLoad(true);
+  else if(Date.now()-B.at>120000){var imza=JSON.stringify(B.cfg||null);bkLoad(true).then(function(){if(S.view==='bakiye'&&!bkAcikMi()&&JSON.stringify(B.cfg||null)!==imza)render();},function(){});}
+  var c=B.cfg,yon=c?bkYonetici(c):adm;
+  var bas=vhead(yon?y3('Bakiyeler','Balances','余额'):y3('Hesap bakiyem','My balance','我的余额'),
+    yon?y3('Öğrencilerin ön ödemeli bakiyesi. Havale bildirimlerini onayla, tedarik ve kargo ücretlerini düş.','Students’ prepaid balances. Approve transfer notices and deduct supply and shipping fees.','学员的预付余额。确认转账申报，扣除供货和运费。')
+       :y3('Havale ile bakiye yükle, tedarik ve kargo ücretlerinin nereye gittiğini buradan izle.','Add balance by bank transfer and see where your supply and shipping fees go.','通过银行转账充值，并在此查看供货和运费的去向。'),
+    (yon&&c?'<button type="button" class="pri" data-a="bkHar">'+ic('plus')+' '+esc(y3('Hareket ekle','Add entry','添加记录'))+'</button>':'')
+    +'<button type="button" data-a="bkYenile" aria-label="'+esc(y3('Yenile','Refresh','刷新'))+'">'+ic('refresh')+'</button>')+subtabsHTML();
+  if(B.old)return bas+emptyBox('wallet',esc(y3('Bakiye sistemi hazırlanıyor','The balance system is being prepared','余额系统准备中')),esc(y3('Sunucu güncellemesi tamamlandığında bakiyen burada görünecek.','Your balance will appear here once the server update is complete.','服务器更新完成后，余额会显示在这里。')));
+  if(!c)return bas+emptyBox('alert',esc(y3('Bakiye bilgisi alınamadı','Could not load the balance','无法加载余额')),esc(B.err||''),'<button type="button" class="pri" data-a="bkYenile">'+esc(y3('Yeniden dene','Try again','重试'))+'</button>');
+  return bas+(yon?bkAdmHTML(c):bkOgrHTML(c));};
+
+/* ---------- ana sayfa satırı ---------- */
+function bkEvHTML(c,rol){
+  if(!c)return '';
+  if(bkYonetici(c)){var b=c.bekleyen||[];if(!b.length)return '';var top=b.reduce(function(a,o){return a+(+o.tl||0);},0);
+    return '<button type="button" class="bk-ev" id="bk_ev" data-a="bkGit"><span class="bk-p bek"><i></i>'+esc(y3('onay bekliyor','awaiting approval','等待确认'))+'</span><span>'+esc(y3(b.length+' bakiye bildirimi','Balance notices: '+b.length,'余额申报：'+b.length))+'</span><b>'+esc(bkTL(top))+'</b><em>'+esc(y3('Bakiyeleri aç','Open balances','打开余额'))+'</em></button>';}
+  if(!bkGorunur(c,rol))return '';
+  var bek=typeof c.bekleyen==='number'?c.bekleyen:0,bak=+c.bakiye||0;
+  return '<button type="button" class="bk-ev" id="bk_ev" data-a="bkGit"><span class="bk-mu">'+esc(bak<0?y3('Bakiyen ekside','Your balance is below zero','余额为负'):y3('Bakiyen','Your balance','你的余额'))+'</span><b>'+esc(bkTL(bak))+'</b>'
+    +(bek>0?'<span class="bk-p bek"><i></i>'+esc(y3('onay bekleyen ','awaiting approval ','等待确认 ')+bkTL(bek))+'</span>':'')
+    +'<em>'+esc(c.acik?y3('Bakiye yükle','Add balance','充值余额'):y3('Hareketleri gör','See movements','查看明细'))+'</em></button>';}
+function bkEvFill(){if(S.role!=='admin'&&S.role!=='student')return;var v=S.view,B=S._bk;
+  var ciz=function(){if(S.view!==v||$('#bk_ev'))return;var h=bkEvHTML(B.cfg,S.role);if(!h)return;var p=$('#eb_pano');if(p)p.insertAdjacentHTML('afterend',h);};
+  if(B.cfg&&Date.now()-B.at<300000){ciz();return;}
+  if(B.old&&Date.now()-B.at<300000)return;
+  bkLoad(true).then(ciz,function(){});}
+(function(){var a0=AFTER.home;AFTER.home=function(){if(a0){try{a0.apply(this,arguments);}catch(e){}}try{bkEvFill();}catch(e){}};
+  var a1=AFTER.sHome;AFTER.sHome=function(){if(a1){try{a1.apply(this,arguments);}catch(e){}}try{bkEvFill();}catch(e){}};})();
+
+/* ---------- gezinme kaydı ---------- */
+try{if(!STU_VIEWS.includes('bakiye'))STU_VIEWS.push('bakiye');}catch(e){}
+var __bkSO=spaceOf;spaceOf=function(v){if(v==='bakiye'){if(S.role==='admin')return 'finance';if(S.role==='student')return 'shop';}return __bkSO.apply(this,arguments);};
+var __bkST=subTabs;subTabs=function(sp){var r=__bkST.apply(this,arguments);try{var var_=function(x){return x[0]==='bakiye';},son=function(ad){var i=r.findIndex(function(x){return x[0]==='karsilastir';});if(i<0)i=r.findIndex(function(x){return x[0]===ad;});return i>=0?i+1:r.length;};
+  if(sp==='finance'&&S.role==='admin'&&!r.some(var_))r.splice(son('finance'),0,['bakiye',y3('Bakiyeler','Balances','余额')]);
+  if(sp==='shop'&&S.role==='student'&&!r.some(var_)&&bkGorunur(S._bk.cfg,'student'))r.splice(son('sFin'),0,['bakiye',y3('Bakiyem','My balance','我的余额')]);}catch(e){}return r;};
+/* öğrencide Mağazam grupları (v135): Bakiyem ve v149'un Karşılaştırma sekmesi "Diğer"e düşmesin, "Para" grubunda dursun */
+if(typeof sgGroups==='function'){var __bkSG=sgGroups;sgGroups=function(){var G=__bkSG.apply(this,arguments);try{var p=G.filter(function(g){return g&&g[0]==='para'&&Array.isArray(g[3]);})[0];
+  if(p)['karsilastir','bakiye'].forEach(function(v){if(p[3].indexOf(v)<0)p[3].push(v);});}catch(e){}return G;};}
+var __bkVV=validView;validView=function(v){if(v==='bakiye')return S.role==='admin'||S.role==='student';return __bkVV.apply(this,arguments);};
+(function(){var p0=palPages;palPages=function(){var P=p0.apply(this,arguments);try{
+  if(S.role==='admin')P.push({k:'page',ic:ic('wallet'),label:y3('Bakiyeler','Balances','余额'),kw:'bakiye bakiyeler havale bildirim onay tedarik ucret balance wallet 余额 充值',run:function(){goView('bakiye');}});
+  else if(S.role==='student'&&bkGorunur(S._bk.cfg,'student')){P.push({k:'page',ic:ic('wallet'),label:y3('Hesap bakiyem','My balance','我的余额'),kw:'bakiye bakiyem cuzdan hesap hareket balance wallet 余额',run:function(){goView('bakiye');}});
+    if(S._bk.cfg&&S._bk.cfg.acik)P.push({k:'page',ic:ic('plus'),label:y3('Bakiye yükle / ödeme bildirimi yap','Add balance / report a payment','充值余额 / 申报付款'),kw:'bakiye yukle odeme bildirimi havale eft iban top up 充值 申报',run:function(){goView('bakiye');setTimeout(function(){try{ACT.bkYukle();}catch(e){}},400);}});}
+  }catch(e){}return P;};})();
+
+/* yenilik kaydı */
+try{OH_NEWS.push([150,'💳','Hesap bakiyesi ve havale bildirimi','Tedarik ve kargo ücretleri için ön ödemeli bakiye geldi. Yükleme açıldığında Bakiyem sayfasında havale bilgilerini ve sana özel açıklama kodunu görür, gönderdiğin havaleyi bildirirsin; onaylanınca bakiyen açılır ve her hareket listede durur.','bakiye']);}catch(e){}
 </script>
 </body>
 </html>
