@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-T/akgZXoFNpUSudvUtLusm9EyS/00+HP5AqMgOd8Dvo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-3m9PM3Wl4ZcJWxMqNHCTGq8UHrdUi1lODu8gJ6cl1Dk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');}catch(e){}</script>
@@ -27285,6 +27285,185 @@ var __tbApi=api;
 api=function(fn){var p=__tbApi.apply(this,arguments);
   if(fn==='shopifyCostSave'){try{p.then(function(r){try{tbUcretSonrasi(r);}catch(e){}},function(){});}catch(e){}}
   return p;};
+/* ================= v154 (28.12.2026): 🚚 Yeni adrese geç: oturum tek dokunuşla orderhub.fun'a taşınır ================= */
+/* İstek (28.12.2026): ad her yerde Orderhub, adres orderhub.fun. Panel iki adresten de açılıyor ama oturum tarayıcıda
+   adrese bağlı durduğu için yeni adreste herkesin yeniden giriş yapması gerekiyordu. Bu sürüm onu kaldırır.
+
+   Eski adreste (giriş yapılmışken) üstte bir şerit çıkar: "Yeni adrese geç". Dokununca yeni adres yeni sekmede açılır ve
+   iki sayfa kendi aralarında el sıkışır:
+     1) eski sayfa rastgele bir numara üretir, yeni adresi "#devir=<numara>" ile açar (numara sunucuya gitmez);
+     2) yeni sayfa hazır olunca kendisini açan pencereye "hazır" der (yalnız eski adrese, numarayla);
+     3) eski sayfa yalnız KENDİ açtığı pencereye, yalnız yeni adrese ve yalnız aynı numarayla oturumu ve cihaz ayarlarını yollar;
+     4) yeni sayfa yalnız kendisini açan pencereden, yalnız eski adresten ve aynı numarayla gelen paketi kabul eder, yazar,
+        "tamam" der ve oturum açık olarak yeniden yüklenir.
+   Oturum anahtarı adres çubuğuna, sunucuya ya da başka bir sayfaya hiç çıkmaz. Yeni adreste zaten bir oturum varsa üstüne
+   yazılmaz. Yeni sekme engellenirse ya da karşı taraf yanıt vermezse şerit bunu söyler; kişi yeni adreste elle giriş yapar.
+   Eski adres çalışmaya devam eder; kimse zorla yönlendirilmez. Bu dosyada kişi, mağaza ya da tedarikçi adı yoktur. */
+(function(){var st=document.createElement('style');st.id='dvcss';st.textContent=`
+.dv-kap{padding:var(--s2) max(var(--s8),env(safe-area-inset-right,0px)) 0 max(var(--s8),env(safe-area-inset-left,0px));max-width:1480px}
+.dv-serit{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--pano-line,#24384a);border-radius:var(--r-l,16px);background:var(--pano,#0f1e2a);color:var(--pano-ink,#f2f6f7)}
+.dv-serit .ic{flex:none;width:20px;height:20px;color:var(--pano-mute,#a3b3bd)}
+.dv-yazi{flex:1 1 260px;min-width:0;font-size:14.5px;line-height:1.45}
+.dv-yazi b{font-weight:750;overflow-wrap:anywhere}
+.dv-dug{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dv-dug button,.dv-dug a{flex:none;min-height:40px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.dv-dug .dv-ana{background:#f2f6f7;color:#0f1e2a;border:1px solid #f2f6f7}
+.dv-dug .dv-ana:hover{background:#fff}
+.dv-dug .dv-yan{background:transparent;color:var(--pano-ink,#f2f6f7);border:1px solid var(--pano-line,#3a5166)}
+.dv-dug .dv-yan:hover{border-color:var(--pano-mute,#a3b3bd)}
+.dv-dug button:focus-visible,.dv-dug a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.dv-nokta{flex:none;width:10px;height:10px;border-radius:50%;background:var(--pano-mute,#a3b3bd);animation:dvNab 1.1s ease-in-out infinite}
+@keyframes dvNab{0%,100%{opacity:.35}50%{opacity:1}}
+.dv-perde{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:var(--pano,#0f1e2a);color:var(--pano-ink,#f2f6f7);font-size:17px;font-weight:650;text-align:center}
+.dv-perde span{display:inline-flex;align-items:center;gap:12px}
+@media(max-width:1100px){.dv-kap{padding-left:max(var(--s5),env(safe-area-inset-left,0px));padding-right:max(var(--s5),env(safe-area-inset-right,0px))}}
+@media(max-width:760px){.dv-kap{padding-left:max(var(--s4),env(safe-area-inset-left,0px));padding-right:max(var(--s4),env(safe-area-inset-right,0px))}
+  .dv-dug{width:100%}.dv-dug button,.dv-dug a{flex:1 1 auto;min-height:44px}}
+@media(prefers-reduced-motion:reduce){.dv-nokta{animation:none;opacity:.8}}
+`;document.head.appendChild(st);})();
+
+var DV_ESKI='https://'+OFFICIAL_HOST,DV_YENI='https://'+OFFICIAL_HOST2;
+var DV_ANAHTAR=/^oh_[\w.:\-]{1,80}$/,DV_OZEL=/^oh_dv_/,DV_JETON=/^tk_\S{6,400}$/,DV_NO=/^[0-9a-f]{24}$/;
+var DV_SINIR=4000000,DV_BEKLE=20000,DV_SUS=3*864e5;
+S._dv={n:'',w:null,t:0,dur:'',yanit:0};
+
+function dvEskide(){return location.protocol==='https:'&&location.hostname===OFFICIAL_HOST;}
+function dvYenide(){return location.protocol==='https:'&&location.hostname===OFFICIAL_HOST2;}
+/* Önizleme dosyası açıkken önizlemenin yeni adresteki karşılığı açılır; öteki her durumda panel. */
+function dvHedef(){return DV_YENI+(/\/onizleme\.html$/.test(location.pathname)?'/onizleme.html':'/panel');}
+function dvAdresYaz(){return OFFICIAL_HOST2+'/panel';}
+function dvNo(){var a=new Uint8Array(12),s='';crypto.getRandomValues(a);for(var i=0;i<a.length;i++)s+=(a[i]<16?'0':'')+a[i].toString(16);return s;}
+function dvSustu(){var z=+store.get('oh_dv_sus')||0;return z>0&&Date.now()-z<DV_SUS;}
+function dvTasindi(){return (+store.get('oh_dv_ok')||0)>0;}
+
+/* ---------- gönderen taraf (eski adres) ---------- */
+/* Paket: bu adresteki bütün "oh_" cihaz kayıtları (oturum, dil, görünüm, taslaklar). Taşıma işaretleri gitmez.
+   Oturum önce yazılır; kalan kayıtlar küçükten büyüğe eklenir, toplam sınırı aşan büyük kayıtlar dışarıda kalır. */
+function dvPaket(){var yerel={},gecici={},L=[],top=0;
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!DV_ANAHTAR.test(k)||DV_OZEL.test(k))continue;var v=localStorage.getItem(k);if(typeof v==='string')L.push([k,v]);}}catch(e){}
+  L.sort(function(a,b){return (a[0]==='oh_pass'?-1:b[0]==='oh_pass'?1:0)||(a[1].length-b[1].length);});
+  L.forEach(function(x){var n=x[0].length+x[1].length;if(top+n>DV_SINIR)return;top+=n;yerel[x[0]]=x[1];});
+  if(!yerel.oh_pass){var p=sess.get('oh_pass');if(p)gecici.oh_pass=p;}
+  return {yerel:yerel,gecici:gecici};}
+function dvBirak(pencereKalsin){var D=S._dv;clearTimeout(D.t);D.t=0;D.n='';D.yanit=0;if(!pencereKalsin)D.w=null;}
+function dvMesajEski(e){var D=S._dv,d=e&&e.data;
+  if(!D.n||!D.w||!e||e.origin!==DV_YENI||e.source!==D.w||!d||typeof d!=='object'||d.n!==D.n)return;
+  if(d.t==='oh-devir-hazir'){if(D.yanit>=3||!S.pass)return;D.yanit++;
+    try{D.w.postMessage({t:'oh-devir-veri',n:D.n,veri:dvPaket()},DV_YENI);}catch(err){}}
+  else if(d.t==='oh-devir-tamam'){D.dur=d.zaten?'zaten':'tamam';store.set('oh_dv_ok',String(Date.now()));store.del('oh_dv_sus');dvBirak();dvCiz();}
+  else if(d.t==='oh-devir-olmadi'){D.dur='olmadi';dvBirak();dvCiz();}}
+ACT.dvGec=function(){var D=S._dv;
+  if(!dvEskide()||!S.pass)return;
+  dvBirak();D.n=dvNo();D.dur='bekle';
+  var w=null;try{w=window.open(dvHedef()+'#devir='+D.n,'_blank');}catch(e){}
+  if(!w){D.n='';D.dur='engel';dvCiz();return;}
+  D.w=w;D.t=setTimeout(function(){if(S._dv.dur==='bekle'){S._dv.dur='sure';dvBirak();dvCiz();}},DV_BEKLE);
+  dvCiz();};
+ACT.dvSonra=function(){var D=S._dv;if(D.dur==='bekle')return;D.dur='';store.set('oh_dv_sus',String(Date.now()));dvCiz();};
+
+/* ---------- şerit ---------- */
+function dvDug(ana,yan){return '<div class="dv-dug">'+ana+(yan||'')+'</div>';}
+function dvB(a,yazi,ana){return '<button type="button" class="'+(ana?'dv-ana':'dv-yan')+'" data-a="'+a+'">'+esc(yazi)+'</button>';}
+function dvBag(yazi,ana){return '<a class="'+(ana?'dv-ana':'dv-yan')+'" href="'+esc(DV_YENI+'/panel')+'" target="_blank" rel="noopener">'+esc(yazi)+'</a>';}
+function dvSeritHTML(){var D=S._dv,dur=D.dur;
+  if(!dvEskide()||!S.role)return '';
+  if(!dur&&dvTasindi())dur='once';
+  if(!dur&&dvSustu())return '';
+  if(dur==='once'&&dvSustu())return '';
+  var adres='<b>'+esc(dvAdresYaz())+'</b>',gec=y3('Yeni adrese geç','Go to the new address','前往新地址'),ac=y3('Yeni adresi aç','Open the new address','打开新地址'),
+    sonra=y3('Sonra','Later','稍后'),yine=y3('Yeniden dene','Try again','重试'),ik=ic('ext'),yazi,dug;
+  if(dur==='bekle'){ik='<span class="dv-nokta" aria-hidden="true"></span>';yazi=esc(y3('Yeni sekme açıldı. Oturumun taşınıyor…','A new tab opened. Moving your session…','已打开新标签页，正在迁移登录状态…'));dug='';}
+  else if(dur==='tamam'||dur==='once'){yazi=y3('Oturumun yeni adrese taşındı. Bundan sonra {a} adresini kullan ve yer imini güncelle.','Your session moved to the new address. From now on use {a} and update your bookmark.','登录状态已迁移到新地址。今后请使用 {a}，并更新书签。');
+    dug=dvDug(dvBag(ac,true),dvB('dvSonra',y3('Tamam','OK','好的'))+(dur==='once'?dvB('dvGec',y3('Yeniden taşı','Move again','重新迁移')):''));}
+  else if(dur==='zaten'){yazi=y3('Yeni adreste zaten oturumun açık. Bundan sonra {a} adresini kullan.','You are already signed in at the new address. From now on use {a}.','新地址上已处于登录状态。今后请使用 {a}。');
+    dug=dvDug(dvBag(ac,true),dvB('dvSonra',y3('Tamam','OK','好的')));}
+  else if(dur==='engel'){yazi=y3('Tarayıcı yeni sekmeyi engelledi. Yeniden dene ya da {a} adresini açıp giriş yap.','The browser blocked the new tab. Try again, or open {a} and sign in.','浏览器拦截了新标签页。请重试，或打开 {a} 并登录。');
+    dug=dvDug(dvB('dvGec',yine,true),dvBag(ac)+dvB('dvSonra',sonra));}
+  else if(dur==='sure'||dur==='olmadi'){yazi=y3('Oturum taşınamadı. Yeniden dene ya da {a} adresini açıp giriş yap.','The session could not be moved. Try again, or open {a} and sign in.','登录状态迁移失败。请重试，或打开 {a} 并登录。');
+    dug=dvDug(dvB('dvGec',yine,true),dvBag(ac)+dvB('dvSonra',sonra));}
+  else{yazi=y3('Orderhub yeni adresine taşındı: {a}. Oturumunu tek dokunuşla taşı, şifre yazman gerekmez.','Orderhub has moved to a new address: {a}. Move your session in one tap, no password needed.','Orderhub 已启用新地址：{a}。一键迁移登录状态，无需输入密码。');
+    dug=dvDug(dvB('dvGec',gec,true),dvB('dvSonra',sonra));}
+  if(dur!=='bekle')yazi=esc(yazi).replace('{a}',adres);
+  return '<div class="dv-serit" role="status" aria-live="polite">'+ik+'<span class="dv-yazi">'+yazi+'</span>'+dug+'</div>';}
+function dvCiz(){var e=document.getElementById('dv_serit'),h='';
+  try{h=dvSeritHTML();}catch(err){h='';}
+  if(!h){if(e&&e.parentNode)e.parentNode.removeChild(e);return;}
+  if(!e){var a=document.getElementById('app');if(!a||!a.parentNode)return;
+    e=document.createElement('div');e.id='dv_serit';e.className='dv-kap';a.parentNode.insertBefore(e,a);}
+  if(e.__dvH!==h){e.innerHTML=h;e.__dvH=h;}}
+var __dvDS=drawShell;drawShell=function(){var r=__dvDS.apply(this,arguments);try{dvCiz();}catch(e){}return r;};
+
+/* ---------- alan taraf (yeni adres) ---------- */
+function dvPerde(ac){var e=document.getElementById('dv_perde');
+  if(!ac){if(e&&e.parentNode)e.parentNode.removeChild(e);return;}
+  if(e||!document.body)return;
+  e=document.createElement('div');e.id='dv_perde';e.className='dv-perde';e.setAttribute('role','status');
+  e.innerHTML='<span><i class="dv-nokta" aria-hidden="true"></i>'+esc(y3('Oturumun taşınıyor…','Moving your session…','正在迁移登录状态…'))+'</span>';
+  document.body.appendChild(e);}
+/* Paketi yazar. Dönen değer: 'tamam' | 'zaten' (burada oturum var, dokunulmadı) | 'gecersiz'. */
+function dvYaz(veri){
+  if(!veri||typeof veri!=='object')return 'gecersiz';
+  var Y=veri.yerel&&typeof veri.yerel==='object'?veri.yerel:{},G=veri.gecici&&typeof veri.gecici==='object'?veri.gecici:{};
+  var kalici=typeof Y.oh_pass==='string'&&DV_JETON.test(Y.oh_pass),jeton=kalici?Y.oh_pass:G.oh_pass;
+  if(typeof jeton!=='string'||!DV_JETON.test(jeton))return 'gecersiz';
+  if(savedPass())return 'zaten';
+  var top=0,n=0;
+  try{
+    if(kalici){localStorage.setItem('oh_pass',jeton);if(localStorage.getItem('oh_pass')!==jeton)return 'gecersiz';}
+    else{sessionStorage.setItem('oh_pass',jeton);if(sessionStorage.getItem('oh_pass')!==jeton)return 'gecersiz';}
+  }catch(e){return 'gecersiz';}
+  Object.keys(Y).forEach(function(k){var v=Y[k];
+    if(k==='oh_pass'||!DV_ANAHTAR.test(k)||DV_OZEL.test(k)||typeof v!=='string'||++n>3000)return;
+    top+=k.length+v.length;if(top>DV_SINIR)return;
+    try{localStorage.setItem(k,v);}catch(e){}});
+  store.set('oh_dv_geldi',String(Date.now()));
+  return 'tamam';}
+function dvAl(n,op){var bitti=false,say=0,tk=0;
+  var son=function(tur,ek){if(bitti)return;bitti=true;clearInterval(tk);window.removeEventListener('message',dinle);
+    var m={t:tur,n:n};if(ek)m.zaten=true;try{op.postMessage(m,DV_ESKI);}catch(e){}};
+  var hazir=function(){try{op.postMessage({t:'oh-devir-hazir',n:n},DV_ESKI);}catch(e){}};
+  var dinle=function(e){var d=e&&e.data;
+    if(bitti||!e||e.origin!==DV_ESKI||e.source!==op||!d||typeof d!=='object'||d.t!=='oh-devir-veri'||d.n!==n)return;
+    var r=dvYaz(d.veri);
+    if(r==='tamam'){son('oh-devir-tamam');location.replace(location.pathname+location.search);}
+    else if(r==='zaten'){son('oh-devir-tamam',true);dvPerde(false);toast(y3('Bu adreste zaten oturumun açık.','You are already signed in at this address.','此地址上已处于登录状态。'));}
+    else{son('oh-devir-olmadi');dvPerde(false);toast(y3('Oturum taşınamadı. Buradan giriş yapabilirsin.','The session could not be moved. You can sign in here.','登录状态迁移失败。可以在此登录。'),'err');}};
+  dvPerde(true);
+  window.addEventListener('message',dinle);
+  tk=setInterval(function(){if(bitti)return;
+    if(++say>30){son('oh-devir-olmadi');dvPerde(false);toast(y3('Oturum taşınamadı. Buradan giriş yapabilirsin.','The session could not be moved. You can sign in here.','登录状态迁移失败。可以在此登录。'),'err');return;}
+    hazir();},400);
+  hazir();}
+function dvBasla(){
+  if(dvEskide()){window.addEventListener('message',dvMesajEski);return 'eski';}
+  if(!dvYenide())return '';
+  var m=/[#&]devir=([0-9a-f]+)$/.exec(String(location.hash||''));
+  if(!m)return 'yeni';
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  if(!DV_NO.test(m[1]))return 'yeni';
+  var op=null;try{op=window.opener;}catch(e){}
+  if(!op||op===window)return 'yeni';
+  dvAl(m[1],op);return 'aliyor';}
+try{dvBasla();}catch(e){}
+
+/* Taşınan oturumla ilk açılışta bir kez haber ver. */
+(function(){var a0=afterLogin;afterLogin=function(){var r=a0.apply(this,arguments);
+  try{if(dvYenide()&&store.get('oh_dv_geldi')){store.del('oh_dv_geldi');
+    setTimeout(function(){toast(y3('Oturumun taşındı. Bu adresi yer imlerine ekle.','Your session has moved. Add this address to your bookmarks.','登录状态已迁移。请将此地址加入书签。'));},900);}}catch(e){}
+  return r;};})();
+
+/* ---------- Ayarlar ve arama ---------- */
+function dvAyarKart(){
+  if(!dvEskide()||!S.role)return '';
+  return '<div class="card" id="dv_ayar"><h2>'+esc(y3('Yeni adres','New address','新地址'))+'</h2><p class="hint">'
+    +esc(y3('Orderhub’ın yeni adresi {a}. Düğme yeni adresi açar ve oturumunu oraya taşır; şifre yazman gerekmez. Bu eski adres de çalışmaya devam eder.','Orderhub’s new address is {a}. The button opens it and moves your session there, no password needed. This old address keeps working too.','Orderhub 的新地址是 {a}。点击按钮会打开新地址并迁移登录状态，无需输入密码。旧地址仍可继续使用。')).replace('{a}','<b>'+esc(dvAdresYaz())+'</b>')
+    +'</p><div class="kv"><button type="button" class="pri" data-a="dvGec">'+esc(y3('Yeni adrese geç','Go to the new address','前往新地址'))+'</button></div></div>';}
+if(VIEW.settings){var __dvSet=VIEW.settings;VIEW.settings=async function(){var h=await __dvSet.apply(this,arguments);try{return typeof h==='string'?h+dvAyarKart():h;}catch(e){return h;}};}
+(function(){var p0=palPages;palPages=function(){var P=p0.apply(this,arguments);try{
+  if(dvEskide()&&S.role)P.push({k:'page',ic:ic('ext'),label:y3('Yeni adrese geç','Go to the new address','前往新地址')+' ('+OFFICIAL_HOST2+')',kw:'yeni adres orderhub fun tasi gec oturum new address move session 新地址 迁移',run:function(){ACT.dvGec();}});
+  }catch(e){}return P;};})();
+
+try{OH_NEWS.push([154,'🚚','Yeni adres: orderhub.fun','Orderhub’ın yeni adresi orderhub.fun/panel. Eski adresteysen ekranın üstündeki “Yeni adrese geç” düğmesine bas: oturumun yeni adrese taşınır, şifre yazman gerekmez. Eski adres de çalışmaya devam eder.','']);}catch(e){}
 </script>
 </body>
 </html>
