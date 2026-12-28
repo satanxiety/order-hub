@@ -1,4 +1,4 @@
-/* Order Hub service worker · v71 (08.12.2026)
+/* Orderhub service worker · v71 (08.12.2026), v146: görünen ad Orderhub
    Ağ öncelikli: her istek önce ağdan; ağ yoksa son başarılı kopya döner.
    Yalnız bu sitenin GET istekleri (sayfa, görseller, json) önbelleğe girer.
    Sunucu (script.google.com), Etsy görselleri ve başka siteler hiç önbelleğe alınmaz.
@@ -37,7 +37,7 @@ self.addEventListener('fetch', function (e) {
   }).catch(function () {
     return caches.open(KABUK).then(function (c) { return c.match(sayfa ? u.origin + u.pathname : r); }).then(function (m) {
       if (m) return m;
-      if (sayfa) return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Order Hub</title><body style="font:16px system-ui;padding:32px;max-width:520px;margin:auto"><h2>Bağlantı yok</h2><p>Order Hub açılamadı. İnternet gelince sayfayı yenile.</p></body>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      if (sayfa) return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Orderhub</title><body style="font:16px system-ui;padding:32px;max-width:520px;margin:auto"><h2>Bağlantı yok</h2><p>Orderhub açılamadı. İnternet gelince sayfayı yenile.</p></body>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       return Response.error();
     });
   }));

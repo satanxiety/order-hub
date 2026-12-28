@@ -1,6 +1,6 @@
 {
- "name": "Order Hub",
- "short_name": "Order Hub",
+ "name": "Orderhub",
+ "short_name": "Orderhub",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

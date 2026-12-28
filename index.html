@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-+ZeIR/w53a9Q9zlJ10+1LUHH2KxTEcIbdUs20H23SKg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-j8fje9yuX7nSgOzmgWCSJHH0X9G0QJz1z6+N3FxOiZc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Order Hub">
+<meta name="apple-mobile-web-app-title" content="Orderhub">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>Order Hub</title>
+<title>Orderhub</title>
 <style>
 /* ===== Order Hub v24 · tasarım sistemi (26.11.2026) =====
    Yön: sakin ve kararlı. Koyu ray + kâğıt tonlu zemin + tek vurgu rengi.
@@ -25473,6 +25473,40 @@ try{window.addEventListener('message',function(e){try{if(e.source!==window||e.or
   vrGo=function(){if(!S._vrW)S._vrW=setTimeout(dene,1500);return false;};
 })();
 try{OH_NEWS.push([145,'🔁','Yeni sürümden sonra otomatik yenileme takılmıyor','Yeni bir sürüm yayımlandığında açık sekme kendini artık eklenti çalışmıyorken yeniliyor. Önceden ilk otomatik yenileme “giriş yap” hatası verebiliyordu.','home']);}catch(e){}
+/* ================= v146 (28.12.2026): 🏷 Görünen ad her yerde Orderhub ================= */
+/* Kullanıcı kararı (28.12.2026): ad her noktada "Orderhub". v132 ve v145'in "Etsy Baronu" çevirisi kalkar.
+   Kaynak metinlerdeki "Order Hub" ile v132+ bloklarındaki "Etsy Baronu" ekrana yazılırken "Orderhub" olur:
+   metin düğümleri (v145 gözlemcisi aynen çalışır) + title / placeholder / aria-label öznitelikleri.
+   Dokunulmayanlar: adres, depolama anahtarları, sunucu adları, yazı alanları, sohbet balonları (.bub: kişinin kendi sözü). */
+OH_AD='Orderhub';
+var OH_AD_RE2=/(?:Novelle )?Order Hub|Etsy Baronu(?:([’'])(ndakileri|ndaki|ndan|nda|nun|na|nu)(?![a-zçğıöşü]))?/g;
+var OH_AD_EK={ndakileri:'dakileri',ndaki:'daki',ndan:'dan',nda:'da',nun:'ın',na:'a',nu:'ı'};
+var OH_AD_OZ=['title','placeholder','aria-label'];
+function ohAdVar(t){return !!t&&(t.indexOf('Order Hub')>=0||t.indexOf('Etsy Baronu')>=0);}
+ohAdCevir=function(t){
+  if(!ohAdVar(t))return t;
+  return String(t).replace(OH_AD_RE2,function(m,ap,ek){return (ap&&ek)?OH_AD+ap+OH_AD_EK[ek]:OH_AD;});};
+function ohAdOz(el){try{for(var i=0;i<OH_AD_OZ.length;i++){var v=el.getAttribute(OH_AD_OZ[i]);
+  if(v&&ohAdVar(v)){var y=ohAdCevir(v);if(y!==v)el.setAttribute(OH_AD_OZ[i],y);}}}catch(e){}}
+ohAdYuru=function(k){try{if(!k)return;if(k.nodeType===3){ohAdDugum(k);return;}if(k.nodeType!==1)return;
+  var w=document.createTreeWalker(k,NodeFilter.SHOW_TEXT,null),n,L=[];
+  while((n=w.nextNode())){if(ohAdVar(n.nodeValue))L.push(n);}
+  for(var i=0;i<L.length;i++)ohAdDugum(L[i]);
+  if(k.hasAttribute&&(k.hasAttribute('title')||k.hasAttribute('placeholder')||k.hasAttribute('aria-label')))ohAdOz(k);
+  var E=k.querySelectorAll('[title*="Order Hub"],[placeholder*="Order Hub"],[aria-label*="Order Hub"],[title*="Etsy Baronu"],[placeholder*="Etsy Baronu"],[aria-label*="Etsy Baronu"]');
+  for(var j=0;j<E.length;j++)ohAdOz(E[j]);}catch(e){}};
+ohAd=function(){try{
+  document.querySelectorAll('#rail .brand b,#login .brand b').forEach(function(b){if(b.textContent!==OH_AD)b.textContent=OH_AD;});
+  var t0=$('#top .tm');if(t0)t0.setAttribute('aria-label',OH_AD);
+  if(ohAdVar(document.title))document.title=ohAdCevir(document.title);
+  var f=$('#lgf');if(f){var p=f.querySelector('.oh-firma');
+    if(!p){p=document.createElement('p');p.className='hint oh-firma';p.style.cssText='margin:4px 0 0;text-align:center';f.appendChild(p);}
+    var y=OH_AD+' · '+OH_FIRMA;if(p.textContent!==y)p.textContent=y;}
+}catch(e){}};
+try{ohAdYuru(document.body);ohAd();setTimeout(ohAd,800);}catch(e){}
+/* eski ad duyuruları yenilikler penceresinden çıkar (yeni adla çelişmesin) */
+try{for(var ohAdI=OH_NEWS.length-1;ohAdI>=0;ohAdI--){if(/Etsy Baronu/.test(String(OH_NEWS[ohAdI][2])))OH_NEWS.splice(ohAdI,1);}
+  OH_NEWS.push([146,'🏷','Adımız artık her yerde Orderhub','Panelin adı bütün ekranlarda Orderhub oldu. Adres, giriş bilgilerin ve bütün kayıtların aynı.','']);}catch(e){}
 </script>
 </body>
 </html>
