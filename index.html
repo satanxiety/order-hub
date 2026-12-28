@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-zBIrnc2SgpmEJPBjLPXqLrXmPqKP51n6z/lMWAFiBCM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-T/akgZXoFNpUSudvUtLusm9EyS/00+HP5AqMgOd8Dvo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');}catch(e){}</script>
@@ -26991,6 +26991,300 @@ var __mnHR=hrItems;hrItems=function(){var Lh=__mnHR.apply(this,arguments);
   }catch(e){}return Lh;};
 try{OH_NEWS.push([152,'🧭','Menü sadeleşti','Menü bölümlere ayrıldı: en çok kullanılan sayfalar üstte, Atlas artık Kokpit’in içinde. Telefonda alt çubuktan Siparişler ve Para sayfalarına tek dokunuşla geçersin.','']);}catch(e){}
 try{S._shell=null;if(S.role)drawShell();}catch(e){}
+/* ================= v153 (28.12.2026): 📦 Tedarik ödemeleri: Shopify tedarik ücreti bakiyeden ödenir ================= */
+/* İstek (28.12.2026): Shopify'a düşen siparişlerin tedarik ve kargo ücreti öğrencinin bakiyesinden düşsün; bakiye
+   yetmiyorsa ücretler birikir, öğrenci seçip tek havaleyle toplu öder.
+
+   Öğrenci ("Hesap bakiyem" sayfası): "Tedarik ödemeleri" kartı. Ödeme bekleyen siparişler işaret kutusuyla seçilir,
+   toplam ve bakiye yan yana yazılır. Bakiye yetiyorsa "Bakiyemden öde"; yetmiyorsa "Eksik tutarı havale ile öde"
+   v150 yükleme penceresini eksik tutarla açar ve bildirim o siparişlere bağlanır (yönetici onaylayınca kendiliğinden kapanır).
+   Yönetici ("Bakiyeler" sayfası): "Tedarik borçları" kartı. Takip ve otomatik düşme anahtarları, kur ayarı, kişi kişi
+   borç ve bakiye karşılaştırması, satır işlemleri (dışarıdan ödendi, sil, geri al, farkı iade et).
+
+   Sunucu: Odeme.gs (BAKIYE_V 2): bakiyeConfig yanıtında "borc" bölümü; tedarikOde, tedarikEsitle, tedarikIslem;
+   ayar odemeAyar({bakiye:{borc:{acik,oto,pay,kur}}}). Sunucu eskiyse "borc" gelmez ve bu bloktaki hiçbir şey görünmez.
+   İki anahtar da KAPALI gelir; takip açılana kadar kimse için bir şey değişmez. Bu dosyada kişi, mağaza ya da
+   tedarikçi adı yoktur. */
+(function(){var st=document.createElement('style');st.id='tbcss';st.textContent=`
+.tb-liste{list-style:none;margin:0;padding:0}
+.tb-liste>li{border-top:1px solid var(--line)}
+.tb-liste>li:first-child{border-top:0}
+.tb-satir{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 2px;min-height:52px;cursor:pointer}
+.tb-satir.tb-duz{grid-template-columns:minmax(0,1fr) auto;cursor:default}
+.tb-satir input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--ink)}
+.tb-ad{min-width:0}
+.tb-ad b{display:block;font:650 14px/1.35 var(--font);overflow-wrap:anywhere}
+.tb-ad small{display:block;font:500 12px/1.45 var(--font);color:var(--mute);overflow-wrap:anywhere}
+.tb-tut{font:720 15px/1.25 var(--font-d,var(--font));font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.tb-tut small{display:block;font:500 12px/1.3 var(--font);color:var(--mute)}
+.tb-dg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tb-dg button{min-height:36px;padding:0 12px;font-size:13px}
+.tb-alt{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;margin-top:4px;padding:14px 0 2px;border-top:1px solid var(--line)}
+.tb-top{min-width:0;flex:1 1 220px}
+.tb-top span{display:block;font:600 12px/1.3 var(--font);color:var(--mute)}
+.tb-top b{display:block;font:760 22px/1.15 var(--font-d,var(--font));font-variant-numeric:tabular-nums;white-space:nowrap}
+.tb-top small{display:block;font:500 13px/1.45 var(--font);color:var(--mute);margin-top:2px}
+.tb-top small.tb-eksik{color:var(--red,#cf2a2a);font-weight:650}
+.tb-uyari{margin:0 0 12px;padding:10px 14px;border-radius:var(--r-m,11px);background:var(--surface-2);border:1px solid var(--orange,#c9500a);font:500 13px/1.5 var(--font);color:var(--ink)}
+.tb-ozet{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:14px 0 10px;font:500 14px/1.45 var(--font)}
+.tb-ozet b{font:760 22px/1.15 var(--font-d,var(--font));font-variant-numeric:tabular-nums}
+.tb-ozet span{color:var(--mute)}
+.tb-eksi{color:var(--red,#cf2a2a);font-weight:650}
+.tb-ara{margin:28px 0 4px;font:700 14px/1.3 var(--font)}
+@media(max-width:520px){.tb-satir{gap:4px 10px}.tb-alt .kv{width:100%}.tb-alt .kv button{flex:1 1 auto}}
+`;document.head.appendChild(st);})();
+
+S._tb={sec:null,no:'',hv:null,hvTl:0,ay:false,od:false,ino:{}};
+
+/* ---------- saf yardımcılar (tb_dene.js bunları dener) ---------- */
+function tbBorc(c){var b=c&&c.borc;
+  if(!b||typeof b!=='object')return {yok:true,acik:false,oto:false,liste:[],pay:0,kur:0,kurSon:null,kurHata:false};
+  return {yok:false,acik:b.acik===true,oto:b.oto===true,liste:Array.isArray(b.liste)?b.liste:[],pay:+b.pay||0,kur:+b.kur||0,
+    kurSon:(b.kurSon&&+b.kurSon.k>0)?b.kurSon:null,kurHata:!!b.kurHata};}
+function tbBekleyen(c){return tbBorc(c).liste.filter(function(o){return +o.kalan>0;});}
+/* seçim: S._tb.sec boşken bekleyenlerin hepsi seçilidir; kutu değişince açık bir eşleme tutulur */
+function tbSecili(c){var m=S._tb.sec,P=tbBekleyen(c);return m?P.filter(function(o){return m[o.hubId]===true;}):P;}
+function tbToplam(L){return bkYuv((L||[]).reduce(function(a,o){return a+(+o.kalan||0);},0));}
+/* bakiye eksideyse o da kapatılmalı: eksik = toplam − bakiye */
+function tbEksik(c,top){return bkYuv(Math.max(0,(+top||0)-(+(c&&c.bakiye)||0)));}
+function tbDoviz(n,cur){return (+n||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+String(cur||'');}
+function tbKurYaz(k){return (+k||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:4});}
+function tbSayi(n){return String(Math.round((+n||0)*10)/10).replace('.',',');}
+function tbSip(o){return y3('Sipariş ','Order ','订单 ')+String(o.ad||'');}
+function tbAcik(o,adm){return [o.magaza,o.etsy?'Etsy '+o.etsy:'',String(o.cur||'')!=='TRY'&&+o.kur>0?tbDoviz(o.tutar,o.cur)+' × '+tbKurYaz(o.kur):'',adm?bkTarih(o.at):''].filter(Boolean).join(' · ');}
+function tbDurumAd(o){var d=o.durum;
+  return d==='bekliyor'?y3('ödeme bekliyor','awaiting payment','待付款')
+    :d==='odendi'?((+o.dis>0&&!(+o.odenen>0))?y3('dışarıdan ödendi','paid outside','线下已付'):y3('ödendi','paid','已付'))
+    :d==='iptal'?y3('iptal','cancelled','已取消'):d==='silindi'?y3('silindi','removed','已删除'):String(d||'');}
+function tbDurumCls(o){return o.durum==='bekliyor'?'bek':o.durum==='odendi'?'ok':'';}
+function tbPill(o){return '<span class="bk-p '+tbDurumCls(o)+'"><i></i>'+esc(tbDurumAd(o))+'</span>';}
+/* yönetici: kişi kişi bekleyen borç ve bakiye; bakiyesi en çok eksik kalan en üstte */
+function tbKisiOzet(c){var m={},K={};((c&&c.kisiler)||[]).forEach(function(k){K[k.kim]=k;});
+  tbBekleyen(c).forEach(function(o){var q=m[o.kim]||(m[o.kim]={kim:o.kim,ad:o.kisi||(K[o.kim]||{}).ad||o.kim||'',n:0,borc:0,bakiye:+((K[o.kim]||{}).bakiye)||0});
+    q.n++;q.borc=bkYuv(q.borc+(+o.kalan||0));});
+  return Object.keys(m).map(function(k){var q=m[k];q.fark=bkYuv(q.bakiye-q.borc);return q;})
+    .sort(function(a,b){return (a.fark-b.fark)||String(a.ad).localeCompare(String(b.ad),'tr');});}
+function tbKurBilgi(b){var p=+b.pay||0,pay=p?y3(' + %'+tbSayi(p)+' pay',' + '+tbSayi(p)+'% margin','，另加 '+tbSayi(p)+'%'):'';
+  var son=b.kurSon?' '+y3('Son okunan: 1 $ = '+tbKurYaz(b.kurSon.k)+' ₺ ('+bkTarih(b.kurSon.at)+').','Last read: 1 $ = '+tbKurYaz(b.kurSon.k)+' ₺ ('+bkTarih(b.kurSon.at)+').','最近读取：1 $ = '+tbKurYaz(b.kurSon.k)+' ₺（'+bkTarih(b.kurSon.at)+'）。'):'';
+  return (+b.kur>0?y3('Kur: sabit 1 $ = '+tbKurYaz(b.kur)+' ₺'+pay+'; öteki para birimleri Merkez Bankası döviz satış kurundan.','Rate: fixed 1 $ = '+tbKurYaz(b.kur)+' ₺'+pay+'; other currencies use the central bank selling rate.','汇率：固定 1 $ = '+tbKurYaz(b.kur)+' ₺'+pay+'；其他货币按央行卖出价。')
+    :y3('Kur: Merkez Bankası döviz satış'+pay+'.','Rate: central bank selling rate'+pay+'.','汇率：央行卖出价'+pay+'。')+son)
+    +' '+y3('Kur, ücret borca yazıldığı anda sabitlenir.','The rate is fixed when the fee is recorded as a debt.','汇率在费用记为欠款时锁定。');}
+
+/* ---------- öğrenci kartı ---------- */
+function tbSatirOgr(o,secili){var od=(+o.odenen||0)+(+o.dis||0);
+  return '<li><label class="tb-satir"><input type="checkbox" data-a="tbSec" data-id="'+esc(o.hubId)+'"'+(secili?' checked':'')+' aria-label="'+esc(tbSip(o)+' · '+bkTL(o.kalan))+'">'
+    +'<span class="tb-ad"><b>'+esc(tbSip(o))+'</b><small>'+esc(tbAcik(o,false))+'</small></span>'
+    +'<span class="tb-tut">'+esc(bkTL(o.kalan))+(od>0?'<small>'+esc(y3('ödenen '+bkTL(od),'paid '+bkTL(od),'已付 '+bkTL(od)))+'</small>':'')+'</span></label></li>';}
+function tbSatirKapali(o){return '<li><div class="tb-satir tb-duz"><span class="tb-ad"><b>'+esc(tbSip(o))+'</b><small>'+esc(tbAcik(o,false))+'</small></span>'
+    +'<span class="tb-tut">'+esc(bkTL(o.tl))+'</span><span class="tb-dg">'+tbPill(o)+'</span></div></li>';}
+function tbAltIc(c){var P=tbBekleyen(c),L=tbSecili(c),top=tbToplam(L),bak=+c.bakiye||0,eksik=tbEksik(c,top),hepsi=L.length===P.length,yukle=!!(c.acik&&c.banka),yeter=L.length>0&&!(eksik>0);
+  var durum=!L.length?y3('Ödemek istediğin siparişi işaretle.','Tick the orders you want to pay.','请勾选要支付的订单。')
+    :eksik>0?y3('Bakiyen '+bkTL(bak)+'; '+bkTL(eksik)+' eksik.','Your balance is '+bkTL(bak)+'; '+bkTL(eksik)+' short.','余额 '+bkTL(bak)+'，还差 '+bkTL(eksik)+'。')
+    :y3('Ödemeden sonra bakiyen '+bkTL(bak-top)+' olur.','Your balance will be '+bkTL(bak-top)+' after paying.','支付后余额为 '+bkTL(bak-top)+'。');
+  var dg='<button type="button" data-a="tbHepsi">'+esc(hepsi?y3('Seçimi kaldır','Clear selection','取消选择'):y3('Tümünü seç','Select all','全选'))+'</button>';
+  if(L.length&&eksik>0&&yukle)dg+='<button type="button" class="pri" data-a="tbHavale">'+esc(y3('Eksik tutarı havale ile öde','Pay the shortfall by bank transfer','用银行转账补足差额'))+'</button>';
+  dg+='<button type="button"'+(yeter?' class="pri"':'')+' data-a="tbOde"'+(yeter?'':' disabled')+'>'+esc(y3('Bakiyemden öde','Pay from my balance','用余额支付'))+'</button>';
+  return '<div class="tb-top"><span>'+esc(y3('Seçilen '+L.length+' sipariş','Selected orders: '+L.length,'已选订单：'+L.length))+'</span><b>'+esc(bkTL(top))+'</b>'
+    +'<small'+(L.length&&eksik>0?' class="tb-eksik"':'')+'>'+esc(durum)+'</small>'
+    +(L.length&&eksik>0&&!yukle?'<small>'+esc(y3('Bakiye yükleme şu an kapalı. Açıldığında eksik tutarı buradan gönderebilirsin.','Top-ups are closed right now. You can send the shortfall here once they open.','充值目前关闭，开放后可在此补足差额。'))+'</small>':'')
+    +'</div><div class="kv">'+dg+'</div>';}
+function tbOgrKart(c){var b=tbBorc(c);if(!b.acik||!b.liste.length)return '';
+  var P=tbBekleyen(c),K=b.liste.filter(function(o){return !(+o.kalan>0);}),m=S._tb.sec;
+  var h='<div class="card" id="tb_ogr"><div class="bk-bh"><h2>'+esc(y3('Tedarik ödemeleri','Supply payments','供货付款'))+'</h2>'
+    +(P.length?'<span class="bk-p bek"><i></i>'+esc(y3(P.length+' sipariş ödeme bekliyor','Orders awaiting payment: '+P.length,'待付款订单：'+P.length))+'</span>'
+      :'<span class="bk-p ok"><i></i>'+esc(y3('ödenecek ücret yok','nothing to pay','没有待付款项'))+'</span>')+'</div>'
+    +'<p class="hint">'+esc(y3('Shopify tedarikçisine giden siparişlerinin ürün ve kargo ücreti. Tutar, ücretin okunduğu günün kuruyla TL’ye çevrilir ve sonradan değişmez.','Product and shipping fees of your orders sent to the Shopify supplier. The amount is converted to TRY at the rate of the day the fee was read and does not change afterwards.','发往 Shopify 供货商的订单的商品费和运费。金额按读取费用当天的汇率折算为里拉，之后不再变动。')
+      +(b.oto?' '+y3('Otomatik ödeme açık: bakiyen yettiğinde ücret kendiliğinden düşülür.','Automatic payment is on: fees are taken from your balance whenever it is enough.','自动付款已开启：余额足够时费用会自动扣除。'):''))+'</p>';
+  if(P.length)h+='<ul class="tb-liste">'+P.map(function(o){return tbSatirOgr(o,m?m[o.hubId]===true:true);}).join('')+'</ul><div class="tb-alt" id="tb_alt">'+tbAltIc(c)+'</div>';
+  if(K.length)h+='<div class="kv" style="margin-top:12px"><button type="button" data-a="tbOd" aria-expanded="'+(S._tb.od?'true':'false')+'">'
+      +esc(S._tb.od?y3('Ödenenleri gizle','Hide paid orders','隐藏已付订单'):y3('Ödenenleri göster ('+K.length+')','Show paid orders ('+K.length+')','显示已付订单（'+K.length+'）'))+'</button></div>'
+    +(S._tb.od?'<ul class="tb-liste">'+K.map(tbSatirKapali).join('')+'</ul>':'');
+  return h+'</div>';}
+function tbAltCiz(){var c=S._bk.cfg,e=$('#tb_alt');if(c&&e)e.innerHTML=tbAltIc(c);}
+
+ACT.tbSec=function(x){var c=S._bk.cfg;if(!c)return;var m=S._tb.sec;
+  if(!m){m={};tbBekleyen(c).forEach(function(o){m[o.hubId]=true;});}
+  m[x.dataset.id]=!!x.checked;S._tb.sec=m;S._tb.no='';tbAltCiz();};
+ACT.tbHepsi=function(){var c=S._bk.cfg;if(!c)return;var hepsi=tbSecili(c).length===tbBekleyen(c).length;
+  S._tb.sec=hepsi?{}:null;S._tb.no='';
+  try{document.querySelectorAll('#tb_ogr input[data-a="tbSec"]').forEach(function(i){i.checked=!hepsi;});}catch(e){}
+  tbAltCiz();};
+ACT.tbOd=function(){S._tb.od=!S._tb.od;render();};
+ACT.tbOde=async function(x){var c=S._bk.cfg;if(!c||bkYonetici(c))return;
+  var L=tbSecili(c),top=tbToplam(L),bak=+c.bakiye||0,eksik=tbEksik(c,top);
+  if(!L.length){toast(y3('Önce ödenecek siparişi işaretle','Tick the orders to pay first','请先勾选要支付的订单'));return;}
+  if(eksik>0){toast(y3('Bakiyen yetmiyor: '+bkTL(eksik)+' eksik','Your balance is not enough: '+bkTL(eksik)+' short','余额不足：还差 '+bkTL(eksik)));return;}
+  if(!await ask(y3(L.length+' siparişin tedarik ücreti bakiyenden ödensin mi?','Pay the supply fees of the selected orders from your balance? Orders: '+L.length,'要用余额支付所选订单的供货费吗？订单数：'+L.length),
+    {yes:y3(bkTL(top)+' öde','Pay '+bkTL(top),'支付 '+bkTL(top)),hint:y3('Ödemeden sonra bakiyen '+bkTL(bak-top)+' olur.','Your balance will be '+bkTL(bak-top)+' after paying.','支付后余额为 '+bkTL(bak-top)+'。')}))return;
+  if(!S._tb.no)S._tb.no=sdNo();
+  if(x)x.disabled=true;
+  try{var r=await api('tedarikOde',S.pass,{ids:L.map(function(o){return o.hubId;}),istekNo:S._tb.no,toplam:top});
+    S._tb.no='';S._tb.sec=null;var n=(r&&+r.n)||L.length;
+    toast(y3(n+' siparişin tedarik ücreti ödendi ✓','Supply fees paid ✓ Orders: '+n,'供货费已支付 ✓ 订单数：'+n));}
+  catch(e){oops(sdErr(e));}
+  await bkLoad(true);render();};
+/* eksik tutar için havale: v150 yükleme penceresi açılır, bildirim seçilen siparişlere bağlanır */
+ACT.tbHavale=function(){var c=S._bk.cfg;if(!c||bkYonetici(c))return;
+  var L=tbSecili(c),eksik=tbEksik(c,tbToplam(L));
+  if(!L.length){toast(y3('Önce ödenecek siparişi işaretle','Tick the orders to pay first','请先勾选要支付的订单'));return;}
+  if(!c.acik||!c.banka){toast(y3('Bakiye yükleme şu an kapalı','Top-ups are closed right now','充值目前关闭'));return;}
+  if(!(eksik>0)){toast(y3('Bakiyen yetiyor: "Bakiyemden öde" ile ödeyebilirsin','Your balance is enough: use "Pay from my balance"','余额足够：可直接用余额支付'));return;}
+  S._tb.hv=L.map(function(o){return o.hubId;});S._tb.hvTl=Math.ceil(eksik-0.004);S._bk.no=sdNo();
+  modal(bkYukleHTML(c));var e=$('#bk_tl');if(e)e.value=String(S._tb.hvTl);bkTutarCiz();};
+var __tbYH=bkYukleHTML;bkYukleHTML=function(c){var h=__tbYH.apply(this,arguments),hv=S._tb.hv;
+  if(!hv||!hv.length)return h;
+  try{var n=hv.length,tl=bkTL(S._tb.hvTl);
+    h=h.replace('<h2>'+esc(y3('Bakiye yükle','Add balance','充值余额'))+'</h2>','<h2>'+esc(y3('Tedarik ücretini havale ile öde','Pay supply fees by bank transfer','用银行转账支付供货费'))+'</h2>');
+    h=h.replace(esc(y3('En az '+bkTL(c.alt)+' yüklenebilir.','The minimum top-up is '+bkTL(c.alt)+'.','最低充值 '+bkTL(c.alt)+'。')),
+      esc(y3('Seçtiğin '+n+' sipariş için eksik tutar '+tl+'. Havale onaylanınca bu siparişlerin ücreti bakiyenden kendiliğinden ödenir; fazla gönderirsen kalanı bakiyende durur.',
+        'The shortfall for your selected orders ('+n+') is '+tl+'. Once the transfer is approved, the fees of these orders are paid from your balance automatically; anything extra stays in your balance.',
+        '所选 '+n+' 个订单还差 '+tl+'。转账确认后，这些订单的费用会自动从余额支付；多转的部分留在余额中。')));}catch(e){}
+  return h;};
+(function(){var y0=ACT.bkYukle;ACT.bkYukle=function(){if(S._tb.hv){S._tb.hv=null;S._bk.no='';}return y0.apply(this,arguments);};
+  var g0=ACT.bkGonder;ACT.bkGonder=async function(x){var hv=S._tb.hv;
+    if(!hv||!hv.length)return g0.apply(this,arguments);
+    var c=S._bk.cfg||{},er=$('#bk_err'),tl=bkTutarOku(($('#bk_tl')||{}).value),h=bkTutarHata(tl,{alt:1,ust:c.ust});
+    if(!h&&!($('#bk_onay')||{}).checked)h=y3('Devam etmek için onay kutusunu işaretle','Tick the consent box to continue','请勾选同意框后继续');
+    if(h){if(er)er.textContent=h;return;}
+    x.disabled=true;if(er)er.textContent='';
+    try{await api('bakiyeBildir',S.pass,{tl:tl,not:String(($('#bk_not')||{}).value||'').trim(),istekNo:S._bk.no,onay:true,borclar:hv.slice(0,80)});
+      S._bk.no='';S._tb.hv=null;S._tb.sec=null;closeModal(true);
+      toast(y3('Bildirimin alındı. Havale onaylanınca seçtiğin siparişlerin ücreti ödenir ✓','Notice received. The fees of your selected orders are paid once the transfer is approved ✓','申报已收到。转账确认后将支付所选订单的费用 ✓'));
+      await bkLoad(true);render();}
+    catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};})();
+
+/* ---------- yönetici kartı ---------- */
+function tbAdmDurum(c){var b=tbBorc(c),m,d;
+  if(b.acik){
+    m='<span><span class="bk-p ok"><i></i>'+esc(y3('takip açık','tracking on','跟踪已开启'))+'</span> '
+      +esc(y3('Shopify tedarikçisine giden öğrenci siparişlerinin ücreti borç olarak yazılıyor.','Fees of student orders sent to the Shopify supplier are recorded as debts.','发往 Shopify 供货商的学员订单费用正在记为欠款。')+' '
+        +(b.oto?y3('Bakiyesi yetenlerden kendiliğinden düşülüyor.','They are deducted automatically when the balance is enough.','余额足够时自动扣除。'):y3('Öğrenci borcunu kendisi öder.','Students pay their debts themselves.','由学员自行支付。')))+'</span>';
+    d='<button type="button" data-a="tbOto" data-v="'+(b.oto?'0':'1')+'">'+esc(b.oto?y3('Otomatik düşmeyi kapat','Turn off automatic deduction','关闭自动扣除'):y3('Otomatik düşmeyi aç','Turn on automatic deduction','开启自动扣除'))+'</button>'
+      +'<button type="button" data-a="tbTakip" data-v="0">'+esc(y3('Takibi kapat','Turn tracking off','关闭跟踪'))+'</button>';}
+  else{
+    m='<span><span class="bk-p"><i></i>'+esc(y3('takip kapalı','tracking off','跟踪已关闭'))+'</span> '
+      +esc(y3('Açtığında, o andan sonra Shopify tedarikçisine giden öğrenci siparişlerinin ücreti öğrencinin borcu olarak yazılır. Önceki siparişler, kendi mağazaların ve ortak mağazalar yazılmaz.',
+        'Once on, fees of student orders sent to the Shopify supplier from that moment are recorded as the student’s debt. Earlier orders, your own shops and shared shops are not recorded.',
+        '开启后，从那一刻起发往 Shopify 供货商的学员订单费用会记为该学员的欠款。之前的订单、你自己的店铺和合伙店铺不会记入。'))+'</span>';
+    d='<button type="button" class="pri" data-a="tbTakip" data-v="1">'+esc(y3('Takibi aç','Turn tracking on','开启跟踪'))+'</button>';}
+  return '<div class="bk-not">'+m+'<span class="kv">'+d+'</span></div>';}
+function tbAdmAyar(b){
+  return '<div class="bk-fm"><label>'+esc(y3('Kur payı (%)','Rate margin (%)','汇率加成（%）'))+'<input id="tb_pay" inputmode="decimal" value="'+esc(tbSayi(b.pay))+'" maxlength="5" autocomplete="off"></label>'
+   +'<label>'+esc(y3('Sabit dolar kuru (₺; boşsa Merkez Bankası kuru)','Fixed dollar rate (TRY; empty = central bank rate)','固定美元汇率（里拉；留空则用央行汇率）'))+'<input id="tb_kur" inputmode="decimal" value="'+esc(+b.kur>0?String(b.kur).replace('.',','):'')+'" maxlength="9" autocomplete="off"></label></div>'
+   +'<p class="hint">'+esc(y3('Pay, kur farkı ve banka kesintisi için kura eklenir (0 ile 25 arası). Değişiklik yalnız bundan sonra yazılan borçları etkiler.','The margin is added to the rate to cover exchange differences and bank charges (0 to 25). Changes affect only debts recorded from now on.','加成用于覆盖汇差和银行手续费（0 至 25）。修改只影响此后记入的欠款。'))+'</p>'
+   +'<div class="err" id="tb_a_err" role="alert"></div><div class="kv" style="justify-content:flex-end;margin-bottom:12px"><button type="button" data-a="tbAyar">'+esc(y3('Kapat','Close','关闭'))+'</button><button type="button" class="pri" data-a="tbAyarKaydet">'+esc(y3('Kur ayarını kaydet','Save rate settings','保存汇率设置'))+'</button></div>';}
+function tbSatirAdm(o){var kalan=+o.kalan||0,fazla=+o.fazla||0,id=esc(o.hubId),dg='';
+  var btn=function(is,ad,cls){return '<button type="button"'+(cls?' class="'+cls+'"':'')+' data-a="tbIs" data-is="'+is+'" data-id="'+id+'">'+esc(ad)+'</button>';};
+  if(kalan>0)dg+=btn('dis',y3('Dışarıdan ödendi','Paid outside','线下已付'))+btn('sil',y3('Sil','Remove','删除'));
+  if(fazla>0)dg+=btn('iade',y3('Farkı bakiyeye iade et: '+bkTL(fazla),'Refund the difference to the balance: '+bkTL(fazla),'把差额退回余额：'+bkTL(fazla)),'pri');
+  if(o.durum==='silindi')dg+=btn('geri',y3('Geri al','Undo','撤销'));
+  else if(+o.dis>0&&o.durum!=='iptal')dg+=btn('geri',y3('“Dışarıdan ödendi”yi geri al','Undo “paid outside”','撤销“线下已付”'));
+  var od=[+o.odenen>0?y3('bakiyeden '+bkTL(o.odenen),'from balance '+bkTL(o.odenen),'余额支付 '+bkTL(o.odenen)):'',+o.dis>0?y3('dışarıdan '+bkTL(o.dis),'outside '+bkTL(o.dis),'线下 '+bkTL(o.dis)):''].filter(Boolean).join(' · ');
+  return '<li><div class="tb-satir tb-duz"><span class="tb-ad"><b>'+esc([o.kisi||o.kim||'',tbSip(o)].filter(Boolean).join(' · '))+'</b><small>'+esc(tbAcik(o,true))+'</small></span>'
+    +'<span class="tb-tut">'+esc(bkTL(kalan>0?kalan:o.tl))+(od?'<small>'+esc(od)+'</small>':'')+'</span>'
+    +'<span class="tb-dg">'+tbPill(o)+dg+'</span></div></li>';}
+function tbAdmKart(c){var b=tbBorc(c);if(b.yok)return '';
+  var ilgi=function(o){return +o.kalan>0||+o.fazla>0;},A=b.liste.filter(ilgi),K=b.liste.filter(function(o){return !ilgi(o);}),Z=tbKisiOzet(c),P=tbBekleyen(c),top=tbToplam(P);
+  var h='<div class="card" id="tb_adm"><div class="bk-bh"><h2>'+esc(y3('Tedarik borçları','Supply debts','供货欠款'))+'</h2><div class="kv">'
+    +(b.acik?'<button type="button" data-a="tbEsitle">'+esc(y3('Şimdi eşitle','Sync now','立即同步'))+'</button>':'')
+    +'<button type="button" data-a="tbAyar" aria-expanded="'+(S._tb.ay?'true':'false')+'">'+esc(y3('Kur ayarı','Rate settings','汇率设置'))+'</button></div></div>'
+    +tbAdmDurum(c);
+  if(b.kurHata)h+='<div class="tb-uyari" role="status">'+esc(y3('Bugünkü kur okunamadı; bazı ücretler borca yazılamadı. Biraz sonra “Şimdi eşitle”ye bas ya da kur ayarından sabit kur gir.','Today’s rate could not be read, so some fees were not recorded. Press “Sync now” a little later or enter a fixed rate in the rate settings.','今天的汇率读取失败，部分费用未能记入。请稍后点击“立即同步”，或在汇率设置中填写固定汇率。'))+'</div>';
+  if(b.acik&&!c.acik)h+='<div class="tb-uyari" role="status">'+esc(y3('Bakiye yükleme kapalı: öğrenciler borçlarını yalnız mevcut bakiyeleriyle ödeyebilir.','Top-ups are closed: students can pay their debts only with their existing balance.','充值已关闭：学员只能用现有余额支付欠款。'))+'</div>';
+  h+='<p class="hint">'+esc(tbKurBilgi(b))+'</p>';
+  if(S._tb.ay)h+=tbAdmAyar(b);
+  if(A.length){
+    h+='<div class="tb-ozet"><b>'+esc(bkTL(top))+'</b><span>'+esc(y3('bekleyen borç · '+P.length+' sipariş · '+Z.length+' kişi','outstanding · orders: '+P.length+' · people: '+Z.length,'待付欠款 · 订单：'+P.length+' · 人数：'+Z.length))+'</span></div>';
+    if(Z.length)h+='<div class="tscroll"><table class="ft bk-t"><thead><tr><th>'+esc(y3('Kişi','Person','学员'))+'</th><th class="num">'+esc(y3('Sipariş','Orders','订单'))+'</th><th class="num">'+esc(y3('Borç','Debt','欠款'))+'</th><th class="num">'+esc(y3('Bakiye','Balance','余额'))+'</th><th class="num">'+esc(y3('Durum','Status','状态'))+'</th></tr></thead><tbody>'
+      +Z.map(function(q){return '<tr><td><b>'+esc(q.ad)+'</b></td><td class="num">'+q.n+'</td><td class="num"><b>'+esc(bkTL(q.borc))+'</b></td><td class="num">'+esc(bkTL(q.bakiye))+'</td><td class="num">'
+        +(q.fark<0?'<span class="tb-eksi">'+esc(y3(bkTL(-q.fark)+' eksik',bkTL(-q.fark)+' short','差 '+bkTL(-q.fark)))+'</span>':esc(y3('bakiye yetiyor','balance is enough','余额足够')))+'</td></tr>';}).join('')+'</tbody></table></div>';
+    h+='<h3 class="tb-ara">'+esc(y3('İşlem bekleyen kayıtlar','Records that need action','待处理记录'))+'</h3><ul class="tb-liste">'+A.map(tbSatirAdm).join('')+'</ul>';}
+  else h+='<div class="bk-bos">'+esc(b.acik?y3('Bekleyen borç yok. Tedarikçiye giden siparişlerin ücreti okunduğunda burada görünür.','No outstanding debts. Fees appear here once they are read for orders sent to the supplier.','没有待付欠款。发往供货商的订单费用读取后会显示在这里。')
+      :y3('Bekleyen borç yok.','No outstanding debts.','没有待付欠款。'))+'</div>';
+  if(K.length)h+='<div class="kv" style="margin-top:12px"><button type="button" data-a="tbOd" aria-expanded="'+(S._tb.od?'true':'false')+'">'
+      +esc(S._tb.od?y3('Kapananları gizle','Hide closed records','隐藏已结记录'):y3('Kapananları göster ('+K.length+')','Show closed records ('+K.length+')','显示已结记录（'+K.length+'）'))+'</button></div>'
+    +(S._tb.od?'<ul class="tb-liste">'+K.map(tbSatirAdm).join('')+'</ul>':'');
+  return h+'</div>';}
+
+function tbCfgAl(r){if(r&&typeof r==='object'&&r.v){S._bk.cfg=r;S._bk.at=Date.now();S._bk.err='';return true;}return false;}
+ACT.tbAyar=function(){S._tb.ay=!S._tb.ay;render();};
+ACT.tbAyarKaydet=async function(x){var er=$('#tb_a_err'),g=function(k){return String(($('#tb_'+k)||{}).value||'').trim();},ps=g('pay'),ks=g('kur'),pay=ps?bkTutarOku(ps):0,kur=ks?bkTutarOku(ks):0;
+  if(isNaN(pay)||pay<0||pay>25){if(er)er.textContent=y3('Kur payı 0 ile 25 arasında olmalı','The rate margin must be between 0 and 25','汇率加成须在 0 到 25 之间');return;}
+  if(isNaN(kur)||(kur&&(kur<1||kur>1000))){if(er)er.textContent=y3('Sabit kur 1 ile 1000 arasında olmalı; kullanmayacaksan boş bırak','The fixed rate must be between 1 and 1000; leave it empty if unused','固定汇率须在 1 到 1000 之间；不使用请留空');return;}
+  x.disabled=true;if(er)er.textContent='';
+  try{S._od.cfg=await api('odemeAyar',S.pass,{bakiye:{borc:{pay:pay,kur:kur}}});toast(y3('Kur ayarı kaydedildi ✓','Rate settings saved ✓','汇率设置已保存 ✓'));S._tb.ay=false;await bkLoad(true);render();}
+  catch(e){x.disabled=false;if(er)er.textContent=sdErr(e);}};
+ACT.tbTakip=async function(x){var ac=x.dataset.v==='1',c=S._bk.cfg||{};
+  if(!await ask(ac?y3('Tedarik borcu takibi açılsın mı?','Turn supply debt tracking on?','要开启供货欠款跟踪吗？'):y3('Tedarik borcu takibi kapatılsın mı?','Turn supply debt tracking off?','要关闭供货欠款跟踪吗？'),
+    {yes:ac?y3('Takibi aç','Turn tracking on','开启跟踪'):y3('Takibi kapat','Turn tracking off','关闭跟踪'),
+     hint:ac?y3('Bu andan sonra Shopify tedarikçisine giden öğrenci siparişlerinin ücreti, okunduğu günün kuruyla öğrencinin borcu olarak yazılır ve öğrenciye bildirim gider. Önceki siparişler yazılmaz.','From now on, fees of student orders sent to the Shopify supplier are recorded as the student’s debt at the rate of the day they are read, and the student is notified. Earlier orders are not recorded.','从现在起，发往 Shopify 供货商的学员订单费用会按读取当天的汇率记为该学员的欠款，并通知学员。之前的订单不会记入。')
+        +(c.acik?'':' '+y3('Bakiye yükleme şu an kapalı: öğrenciler yalnız mevcut bakiyeleriyle ödeyebilir.','Top-ups are closed right now: students can pay only with their existing balance.','充值目前关闭：学员只能用现有余额支付。'))
+      :y3('Öğrenciler borç listesini görmez, yeni ücretler borca yazılmaz. Kapalıyken tedarikçiye giden siparişler, takibi yeniden açsan da borç olmaz.','Students no longer see the debt list and new fees are not recorded. Orders sent to the supplier while it is off will not become debts even if you turn tracking on again.','学员将看不到欠款列表，新费用也不再记入。关闭期间发往供货商的订单，即使重新开启也不会记为欠款。')}))return;
+  x.disabled=true;
+  try{S._od.cfg=await api('odemeAyar',S.pass,{bakiye:{borc:{acik:ac}}});toast(ac?y3('Tedarik borcu takibi açıldı','Supply debt tracking is on','供货欠款跟踪已开启'):y3('Tedarik borcu takibi kapatıldı','Supply debt tracking is off','供货欠款跟踪已关闭'));await bkLoad(true);render();}
+  catch(e){x.disabled=false;oops(sdErr(e));}};
+ACT.tbOto=async function(x){var ac=x.dataset.v==='1';
+  if(ac&&!await ask(y3('Otomatik düşme açılsın mı?','Turn automatic deduction on?','要开启自动扣除吗？'),{yes:y3('Otomatik düşmeyi aç','Turn it on','开启自动扣除'),
+    hint:y3('Bakiyesi yeten öğrencinin tedarik ücreti, ücret okunduğunda sormadan bakiyesinden düşülür ve kendisine bildirim gider. Bakiyesi yetmeyenlerin borcu listede bekler.','When a fee is read, it is taken from the student’s balance without asking if the balance is enough, and the student is notified. Debts of students without enough balance stay in the list.','读取到费用时，如学员余额足够将直接扣除并通知学员；余额不足的欠款留在列表中等待。')}))return;
+  x.disabled=true;
+  try{S._od.cfg=await api('odemeAyar',S.pass,{bakiye:{borc:{oto:ac}}});toast(ac?y3('Otomatik düşme açıldı','Automatic deduction is on','自动扣除已开启'):y3('Otomatik düşme kapatıldı','Automatic deduction is off','自动扣除已关闭'));await bkLoad(true);render();}
+  catch(e){x.disabled=false;oops(sdErr(e));}};
+ACT.tbEsitle=async function(x){if(x)x.disabled=true;
+  try{var r=await api('tedarikEsitle',S.pass);if(!tbCfgAl(r))await bkLoad(true);toast(y3('Ücretler eşitlendi ✓','Fees synced ✓','费用已同步 ✓'));}
+  catch(e){oops(sdErr(e));}
+  render();};
+ACT.tbIs=async function(x){var c=S._bk.cfg;if(!c||!bkYonetici(c))return;
+  var id=String(x.dataset.id||''),is=String(x.dataset.is||''),o=tbBorc(c).liste.filter(function(q){return String(q.hubId)===id;})[0];if(!o)return;
+  var M={dis:[y3('Bu ücret dışarıdan ödendi olarak işaretlensin mi?','Mark this fee as paid outside?','要把这笔费用标记为线下已付吗？'),y3('Dışarıdan ödendi','Paid outside','线下已付'),
+      y3('Kalan '+bkTL(o.kalan)+' bakiyeden düşülmez; borç kapanır.','The remaining '+bkTL(o.kalan)+' is not taken from the balance; the debt is closed.','剩余 '+bkTL(o.kalan)+' 不从余额扣除，欠款结清。'),y3('Dışarıdan ödendi olarak işaretlendi ✓','Marked as paid outside ✓','已标记为线下已付 ✓')],
+    sil:[y3('Bu borç silinsin mi?','Remove this debt?','要删除这笔欠款吗？'),y3('Borcu sil','Remove the debt','删除欠款'),
+      y3('Öğrenci bu ücreti artık görmez. Bakiyeden ödenmiş bölümü varsa ayrıca iade edebilirsin.','The student no longer sees this fee. If part of it was paid from the balance, you can refund it separately.','学员将不再看到这笔费用。如已用余额支付部分，可另行退回。'),y3('Borç silindi','Debt removed','欠款已删除')],
+    geri:[y3('İşlem geri alınsın mı?','Undo this action?','要撤销此操作吗？'),y3('Geri al','Undo','撤销'),
+      y3('Borç yeniden hesaplanır; ödenmemiş tutar varsa öğrencinin listesine döner.','The debt is recalculated; any unpaid amount returns to the student’s list.','欠款将重新计算；未付金额会回到学员的列表中。'),y3('Geri alındı','Undone','已撤销')],
+    iade:[y3('Fazla ödenen '+bkTL(o.fazla)+' öğrencinin bakiyesine iade edilsin mi?','Refund the overpaid '+bkTL(o.fazla)+' to the student’s balance?','要把多付的 '+bkTL(o.fazla)+' 退回学员余额吗？'),y3('İade et','Refund','退回'),
+      y3('Bakiyeye iade hareketi yazılır ve öğrenciye bildirim gider.','A refund entry is added to the balance and the student is notified.','余额中会记入一笔退款，并通知学员。'),y3('İade bakiyeye yazıldı ✓','Refund added to the balance ✓','退款已计入余额 ✓')]}[is];
+  if(!M)return;
+  if(!await ask(M[0],{yes:M[1],hint:[o.kisi||'',tbSip(o)].filter(Boolean).join(' · ')+'. '+M[2]}))return;
+  var no='';if(is==='iade')no=S._tb.ino[id]||(S._tb.ino[id]=sdNo());
+  x.disabled=true;
+  try{var r=await api('tedarikIslem',S.pass,{hubId:id,is:is,istekNo:no});if(is==='iade')delete S._tb.ino[id];
+    if(!tbCfgAl(r))await bkLoad(true);toast(M[3]);render();}
+  catch(e){x.disabled=false;oops(sdErr(e));}};
+
+/* ---------- v150 sayfasına bağlama ---------- */
+/* öğrenci: kart hesap hareketlerinden önce durur */
+var __tbOgr=bkOgrHTML;bkOgrHTML=function(c){var h=__tbOgr.apply(this,arguments);
+  try{var k=tbOgrKart(c);if(!k)return h;var hk=bkHareketKart(c,false),i=h.lastIndexOf(hk);return i>=0?h.slice(0,i)+k+h.slice(i):h+k;}catch(e){return h;}};
+/* yönetici: kart "Kişi kişi bakiye" tablosundan önce durur */
+var __tbAdm=bkAdmHTML;bkAdmHTML=function(c){var h=__tbAdm.apply(this,arguments);
+  try{var k=tbAdmKart(c);if(!k)return h;var im='<div class="card"><div class="bk-bh"><h2>'+esc(y3('Kişi kişi bakiye','Balance by person','各学员余额'))+'</h2>',i=h.indexOf(im);return i>=0?h.slice(0,i)+k+h.slice(i):h+k;}catch(e){return h;}};
+/* öğrencide sekme ve ana sayfa satırı: yükleme kapalı olsa da ödenecek ya da ödenmiş ücreti varsa görünür */
+var __tbGor=bkGorunur;bkGorunur=function(c,rol){var r=__tbGor.apply(this,arguments);if(r||rol!=='student'||!c)return r;var b=tbBorc(c);return b.acik&&b.liste.length>0;};
+/* havale bildirimi tedarik ücretleri için gönderildiyse hareket satırında yazar */
+var __tbSat=bkSatir;bkSatir=function(o){var a=Array.prototype.slice.call(arguments);
+  if(o&&+o.borc>0){var q={};Object.keys(o).forEach(function(k){q[k]=o[k];});
+    q.not=[y3(o.borc+' siparişin tedarik ücreti için','For supply fees · orders: '+o.borc,'用于供货费 · 订单数：'+o.borc),o.not].filter(Boolean).join(' · ');a[0]=q;}
+  return __tbSat.apply(this,a);};
+/* ana sayfa: ödeme bekleyen ücret varsa bakiye satırının altında ikinci satır */
+var __tbEv=bkEvHTML;bkEvHTML=function(c,rol){var h=__tbEv.apply(this,arguments);
+  try{if(h&&c&&rol==='student'&&!bkYonetici(c)){var P=tbBekleyen(c);
+    if(tbBorc(c).acik&&P.length)h+='<button type="button" class="bk-ev" id="tb_ev" data-a="bkGit"><span class="bk-p bek"><i></i>'+esc(y3('ödeme bekliyor','awaiting payment','待付款'))+'</span><span>'
+      +esc(y3(P.length+' siparişin tedarik ücreti','Supply fees · orders: '+P.length,'供货费 · 订单数：'+P.length))+'</span><b>'+esc(bkTL(tbToplam(P)))+'</b><em>'+esc(y3('Öde','Pay','去支付'))+'</em></button>';}}catch(e){}
+  return h;};
+(function(){var p0=palPages;palPages=function(){var P=p0.apply(this,arguments);try{var c=S._bk.cfg;
+  if(S.role==='student'&&c&&tbBorc(c).acik&&tbBekleyen(c).length)P.push({k:'page',ic:ic('wallet'),label:y3('Tedarik ödemeleri','Supply payments','供货付款'),kw:'tedarik odeme borc kargo ucret shopify supply fee pay 供货 付款 欠款',run:function(){goView('bakiye');}});
+  }catch(e){}return P;};})();
+
+/* ---------- ücretler yeni okunduğunda borçları hemen eşitle (yönetici, takip açıkken) ---------- */
+function tbUcretSonrasi(r){
+  if(S.role!=='admin'||!r||!((r.yeni&&r.yeni.length)||(r.chg&&r.chg.length)||r.wrote||r.cleared))return null;
+  return Promise.resolve(S._bk.cfg||bkLoad()).then(function(c){
+    if(!c||!bkYonetici(c)||!tbBorc(c).acik)return null;
+    return api('tedarikEsitle',S.pass).then(function(n){if(tbCfgAl(n)&&S.view==='bakiye'&&!bkAcikMi())render();return n;});}).catch(function(){return null;});}
+var __tbApi=api;
+api=function(fn){var p=__tbApi.apply(this,arguments);
+  if(fn==='shopifyCostSave'){try{p.then(function(r){try{tbUcretSonrasi(r);}catch(e){}},function(){});}catch(e){}}
+  return p;};
 </script>
 </body>
 </html>
