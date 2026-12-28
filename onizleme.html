@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-cZ9nVyhfi1dZXi/uIymKz3kA/3PZospT2pMyhth+KMA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-ITjEh/HF9uNeUqpOOkOtOgsDavzR0FHQ2vu9iffw9Qo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');}catch(e){}</script>
@@ -27735,6 +27735,201 @@ ACT.sfDonem=function(x){S._sd.dn=x.dataset.k==='tum'?'tum':'d30';render();};
   }catch(e){}return P;};})();
 
 try{OH_NEWS.push([155,'🎬','Fotoğraftan video','Stüdyo’da kendi ürün fotoğrafını videoya çevirebilirsin: Yeni üretim › Fotoğraftan video. Fotoğrafı seç, hareketi ve süreyi (5 ya da 10 saniye) belirle. Stüdyo karesinden videoda da artık süre seçilir.','studyo']);}catch(e){}
+/* ================= v156 (28.12.2026): 💳 Ödenecekler · tedarikçi panelinde toplu seçim ================= */
+/* Tedarikçi panelinde durumu "Ödeme Bekliyor" olan Shopify siparişleri tek listede; "Panelde seç" özel köprü eklentisine (1.1.0+) bu siparişleri
+   panelde işaretletir ve panelin kendi ödeme onay penceresini açtırır. SON ödeme tıklamasını yazılım yapmaz: kullanıcı panelde kendi basar.
+   Yalnız yönetici görür. Sunucuya yeni bir şey yazılmaz; liste, köprünün zaten okuduğu ücret satırlarından çıkar. */
+(function(){var st=document.createElement('style');st.id='tpcss';st.textContent=`
+.tp-kart{margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:var(--f-s)}
+.tp-bas{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center}
+.tp-bas .tl{font-weight:700}
+.tp-bas .sp{flex:1 1 auto}
+.tp-bas b{font-variant-numeric:tabular-nums}
+.tp-li{margin:10px 0 0;border-top:1px solid var(--line)}
+.tp-sat{display:grid;grid-template-columns:auto minmax(64px,auto) 1fr auto auto;gap:4px 12px;align-items:center;min-height:40px;padding:6px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.tp-sat input{width:20px;height:20px;margin:0}
+.tp-sat .no{font-weight:650;font-variant-numeric:tabular-nums}
+.tp-sat .ma{color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp-sat .gu{color:var(--ink-2);white-space:nowrap}
+.tp-sat .tu{font-weight:650;font-variant-numeric:tabular-nums;text-align:right;min-width:72px}
+.tp-sat.x{cursor:default;color:var(--ink-2)}
+.tp-sat.x .no{font-weight:500}
+.tp-alt{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.tp-alt .sp{flex:1 1 auto}
+.tp-son{margin-top:10px;padding:8px 12px;border-radius:var(--r-s);background:var(--amber-bg);color:var(--ink);line-height:1.5}
+.tp-son.iyi{background:var(--green-bg,var(--amber-bg))}
+.tp-son p{margin:0 0 4px}.tp-son p:last-child{margin:0}
+@media (max-width:760px){.tp-sat{grid-template-columns:auto 1fr auto;min-height:48px}.tp-sat .ma{grid-column:2/4;grid-row:2}.tp-sat .gu{display:none}.tp-bas button,.tp-alt button{min-height:44px}.tp-sat input{width:24px;height:24px}.tp-alt .sp{display:none}}
+`;document.head.appendChild(st);})();
+
+S._tp={acik:false,sec:{},busy:false,son:null,kod:'',bekle:0,tazele:0};
+var TP_KOD={giris:['Tedarikçi panelinde oturum kapalı. Panele bu Chrome’da giriş yap, sonra yeniden dene.','You are signed out of the supplier panel. Sign in to it in this Chrome, then try again.','供应商面板未登录。请在此 Chrome 中登录后重试。'],
+  duzen:['Panelin sipariş listesi tanınmadı (düzeni değişmiş olabilir). Hiçbir satır işaretlenmedi.','The panel’s order list was not recognised (its layout may have changed). No row was ticked.','无法识别面板的订单列表（布局可能已更改）。未勾选任何行。'],
+  secim:['Paneldeki işaretler beklenen listeyle uyuşmadı; hepsi kaldırıldı ve ödeme penceresi açılmadı. Yeniden dene.','The ticks in the panel did not match the list; all were cleared and the payment window was not opened. Try again.','面板中的勾选与列表不一致；已全部取消，未打开付款窗口。请重试。'],
+  pencere:['Panelde açık bir pencere var. Onu kapat, sonra yeniden dene.','A window is open in the panel. Close it, then try again.','面板中有一个打开的窗口。请关闭后重试。'],
+  mesgul:['Köprü şu an başka bir iş yapıyor; birazdan yeniden dene.','The bridge is busy; try again in a moment.','桥接正忙，请稍后重试。'],
+  ag:['Tedarikçi paneline ulaşılamadı; birazdan yeniden dene.','The supplier panel could not be reached; try again in a moment.','无法连接供应商面板，请稍后重试。'],
+  zaman:['Köprü yanıt vermedi; bu sayfayı yenileyip yeniden dene.','The bridge did not answer; reload this page and try again.','桥接没有响应；请刷新此页面后重试。'],
+  eklenti:['Köprü güncellenmiş; bu sayfayı yenile.','The bridge was updated; reload this page.','桥接已更新；请刷新此页面。'],
+  eski:['Köprünün eski sürümü çalışıyor. chrome://extensions sayfasında köprüyü yeniden yükle, sonra bu sayfayı yenile.','An old version of the bridge is running. Reload the bridge on chrome://extensions, then reload this page.','正在运行旧版桥接。请在 chrome://extensions 页面重新加载桥接，然后刷新此页面。'],
+  bos:['Seçili sipariş yok.','No order is selected.','未选择订单。']};
+function tpKodText(k){var m=TP_KOD[k]||TP_KOD.ag;return y3(m[0],m[1],m[2]);}
+function tpOk(){try{return tucOk();}catch(e){return false;}}
+/* köprü 1.1.0 ve üstü panelde seçim yapabilir */
+function tpYeni(){var m=String(tucVer()||'').match(/^(\d+)\.(\d+)/);return !!m&&(+m[1]>1||(+m[1]===1&&+m[2]>=1));}
+function tpBekliyorMu(st){return String(st==null?'':st).replace(/\s+/g,' ').trim().toLocaleLowerCase('tr')==='ödeme bekliyor';}
+/* panelde ödeme bekleyen sipariş: Shopify'a gitmiş, ücreti kesin, panel durumu "Ödeme Bekliyor" */
+function tpAday(r){return !!(r&&r.st==='gonderildi'&&/^\d{11,20}$/.test(String(r.num||''))&&r.uc&&r.uc.ok&&tpBekliyorMu(r.uc.st));}
+/* ödenmemesi gerekenler: neden metni döner, yoksa '' */
+function tpNeden(r){
+  var k=r._s&&r._s.k,c=null;try{c=shtChg(r);}catch(e){}
+  if(r.hs==='cancelled'||(c&&c.c.indexOf('iptal')>=0))return y3('Etsy’de iptal edilmiş','cancelled on Etsy','Etsy 上已取消');
+  if(k==='iptal')return y3('Shopify’da iptal edilmiş','cancelled in Shopify','Shopify 中已取消');
+  if(k==='yok')return y3('Shopify’da bulunamadı','not found in Shopify','Shopify 中未找到');
+  return '';
+}
+/* ödenebilir ama bakılması gerekenler (varsayılan olarak işaretsiz gelir) */
+function tpUyari(r){
+  var c=null;try{c=shtChg(r);}catch(e){}
+  if(c&&c.c.length)return y3('Etsy’de değişiklik var, Shopify’a işlenmemiş','changed on Etsy, not yet applied in Shopify','Etsy 上有更改，尚未同步到 Shopify');
+  if(r.tagok==='0')return y3('Shopify etiketi bu siparişle eşleşmiyor','the Shopify tag does not match this order','Shopify 标签与此订单不符');
+  return '';
+}
+function tpListe(){
+  var A=((S.sht.D&&S.sht.D.rows)||[]).filter(tpAday),L=[],X=[];
+  A.forEach(function(r){var n=tpNeden(r);if(n)X.push({r:r,n:n});else L.push(r);});
+  L.sort(function(a,b){return String(a.by||'9999').localeCompare(String(b.by||'9999'))||String(a.name||'').localeCompare(String(b.name||''));});
+  return {L:L,X:X};
+}
+function tpSecili(r){var v=S._tp.sec[r.num];return v===true||v===false?v:!tpUyari(r);}
+function tpTutar(L){var T={},o=[];L.forEach(function(r){var c=r.uc.c||'USD';if(!(c in T)){T[c]=0;o.push(c);}T[c]+=+r.uc.t||0;});
+  return {tx:o.map(function(c){return tucPara(T[c],c);}).join(' + '),T:T,tek:o.length===1?o[0]:''};}
+function tpGun(r){
+  var d=null;try{d=shtDue(r);}catch(e){}
+  if(d==null)return '';
+  if(d<0)return y3('son gün {n} gün geçti','ship-by date passed {n} d ago','已超过发货期限 {n} 天').replace('{n}',-d);
+  if(d===0)return y3('son gün bugün','ship by today','今天须发货');
+  return y3('son güne {n} gün','ship by in {n} d','距发货期限 {n} 天').replace('{n}',d);
+}
+function tpAd(r){var a=String(r.name||r.no||'').replace(/^#/,'');return a?'#'+a:'';}
+function tpSonHTML(){
+  var Z=S._tp,s=Z.son,h='';
+  if(Z.busy)return '<div class="tp-son" role="status">'+esc(y3('Panel açılıyor ve siparişler işaretleniyor… Bu sekmeyi kapatma.','Opening the panel and ticking the orders… Keep this tab open.','正在打开面板并勾选订单… 请勿关闭此标签页。'))+'</div>';
+  if(Z.kod)return '<div class="tp-son" role="alert">⚠ '+esc(tpKodText(Z.kod))+'</div>';
+  if(!s)return '';
+  var p=function(t){return '<p>'+esc(t)+'</p>';},c=s.c||'USD';
+  if(!s.n)h+=p(y3('Panelde ödenecek sipariş bulunamadı: durumları değişmiş olabilir. “↻ Ücretleri al” ile listeyi tazele.','No payable order was found in the panel: their status may have changed. Refresh the list with “↻ Get fees”.','面板中没有可付款的订单：状态可能已变更。请用“↻ 获取费用”刷新列表。'));
+  else{
+    h+=p(y3('Panelde {n} sipariş işaretlendi, toplam {t}.','Ticked in the panel: {n}, total {t}.','已在面板中勾选 {n} 个订单，合计 {t}。').replace('{n}',s.n).replace('{t}',tucPara(s.t,c)));
+    if(s.hub!=null&&Math.abs(s.hub-s.t)>0.009)h+=p('⚠ '+y3('Paneldeki toplam buradaki listeden farklı ({a} yerine {b}). Ödemeden önce “↻ Ücretleri al” ile tazele.','The panel total differs from this list ({b} instead of {a}). Refresh with “↻ Get fees” before paying.','面板合计与此列表不同（应为 {a}，实际 {b}）。付款前请用“↻ 获取费用”刷新。').replace('{a}',tucPara(s.hub,c)).replace('{b}',tucPara(s.t,c)));
+    if(s.pen){
+      if(s.bak!=null&&s.yeter===false)h+=p('⚠ '+y3('Panel bakiyen {b}; bu ödeme için {e} eksik. Önce panele bakiye yükle.','Your panel balance is {b}; this payment is {e} short. Top up the panel first.','面板余额为 {b}；本次付款还差 {e}。请先向面板充值。').replace('{b}',tucPara(s.bak,c)).replace('{e}',tucPara(Math.max(0,(s.tutar!=null?s.tutar:s.t)-s.bak),c)));
+      else if(s.bak!=null)h+=p(y3('Panel bakiyen {b}; ödemeden sonra {k} kalır.','Your panel balance is {b}; {k} remains after the payment.','面板余额为 {b}；付款后剩余 {k}。').replace('{b}',tucPara(s.bak,c)).replace('{k}',tucPara(s.kalan!=null?s.kalan:s.bak-s.t,c)));
+      h+=p(y3('Ödeme penceresi panel sekmesinde açık. Listeyi orada kontrol et; son “Öde” düğmesine sen basarsın.','The payment window is open in the panel tab. Check the list there; you press the final “Pay” button yourself.','付款窗口已在面板标签页中打开。请在那里核对列表；最后的“付款”按钮由你自己点击。'));
+    }else h+=p(y3('Ödeme penceresi açılamadı. Panel sekmesinde üstteki “Öde” düğmesine bas; siparişler işaretli.','The payment window could not be opened. Press “Pay” at the top of the panel tab; the orders are ticked.','无法打开付款窗口。请在面板标签页顶部点击“付款”；订单已勾选。'));
+  }
+  if(s.miss)h+=p(y3('{m} sipariş panelde bulunamadı ya da artık ödeme beklemiyor; işaretlenmedi.','Not ticked: {m} (not found in the panel or no longer awaiting payment).','{m} 个订单在面板中未找到或已不再待付款；未勾选。').replace('{m}',s.miss));
+  return '<div class="tp-son'+(s.n&&s.pen&&s.yeter!==false?' iyi':'')+'" role="status">'+h+'</div>';
+}
+function tpHTML(){
+  if(!tpOk())return '';
+  var D=S.sht.D||{};if(!D.set||!tucSon())return '';
+  var Z=S._tp,Q=tpListe(),L=Q.L,X=Q.X;
+  if(!L.length&&!X.length&&!Z.son&&!Z.kod)return '';
+  var tum=tpTutar(L),sec=L.filter(tpSecili),st=tpTutar(sec);
+  var h='<div class="tp-kart" id="tp_kart"><div class="tp-bas"><span class="tl">💳 '+esc(y3('Ödenecekler','To pay','待付款'))+'</span>'
+    +(L.length?'<span><b>'+L.length+'</b> '+esc(y3('sipariş tedarikçi panelinde ödeme bekliyor · toplam','awaiting payment in the supplier panel · total','个订单在供应商面板中待付款 · 合计'))+' <b>'+esc(tum.tx)+'</b></span>'
+      :'<span>'+esc(y3('ödeme bekleyen sipariş yok','no order awaits payment','没有待付款订单'))+'</span>')
+    +'<span class="sp"></span>'+(L.length||X.length?'<button class="sm" data-a="tpAc" aria-expanded="'+(Z.acik?'true':'false')+'">'+esc(Z.acik?y3('Listeyi kapat','Hide list','收起列表'):y3('Listeyi aç','Show list','展开列表'))+'</button>':'')+'</div>';
+  if(Z.acik&&(L.length||X.length)){
+    h+='<div class="tp-li">'+L.map(function(r){var u=tpUyari(r),o='';try{o=shtOwner(r.store);}catch(e){}
+      return '<label class="tp-sat"><input type="checkbox" data-c="tpSec" data-n="'+esc(r.num)+'"'+(tpSecili(r)?' checked':'')+(Z.busy?' disabled':'')+'><span class="no">'+esc(tpAd(r))+'</span>'
+        +'<span class="ma">'+esc(r.store||'')+(o?' · '+esc(y3('öğrenci mağazası','student shop','学员店铺')):'')+(u?' <span class="chip y">'+esc(u)+'</span>':'')+'</span><span class="gu">'+esc(tpGun(r))+'</span><b class="tu">'+esc(tucPara(r.uc.t,r.uc.c))+'</b></label>';}).join('')
+      +X.map(function(x){return '<div class="tp-sat x"><span></span><span class="no">'+esc(tpAd(x.r))+'</span><span class="ma">'+esc(y3('ödenmeyecek','will not be paid','不付款'))+': '+esc(x.n)+'</span><span class="gu"></span><span class="tu">'+esc(tucPara(x.r.uc.t,x.r.uc.c))+'</span></div>';}).join('')+'</div>';
+    if(L.length){
+      h+='<div class="tp-alt"><span>'+esc(y3('Seçili','Selected','已选'))+': <b>'+sec.length+'</b> · <b>'+esc(sec.length?st.tx:tucPara(0,tum.tek||'USD'))+'</b></span>'
+        +'<button class="sm" data-a="tpHepsi" data-on="'+(sec.length===L.length?'0':'1')+'"'+(Z.busy?' disabled':'')+'>'+esc(sec.length===L.length?y3('Hiçbirini seçme','Select none','全不选'):y3('Hepsini seç','Select all','全选'))+'</button><span class="sp"></span>'
+        +(tpYeni()?'<button class="pri" data-a="tpGo"'+(Z.busy||!sec.length?' disabled':'')+'>'+esc(Z.busy?y3('Panelde işaretleniyor…','Ticking in the panel…','正在面板中勾选…'):y3('Panelde seç ve ödeme penceresini aç','Tick in the panel and open the payment window','在面板中勾选并打开付款窗口'))+'</button>'
+          :'<span class="hint">'+esc(tucVer()?y3('Panelde seçim için köprünün yeni sürümü gerekir (şimdiki: {v}).','Ticking in the panel needs the new bridge version (now: {v}).','在面板中勾选需要新版桥接（当前：{v}）。').replace('{v}',tucVer()):y3('Bu tarayıcıda köprü yok.','No bridge in this browser.','此浏览器中没有桥接。'))+'</span><button class="sm" data-a="tuckur">'+esc(y3('Nasıl güncellenir?','How to update?','如何更新？'))+'</button>')
+        +'</div><p class="hint" style="margin:8px 0 0">'+esc(y3('Düğme tedarikçi panelini açar, seçili siparişleri işaretler ve panelin ödeme onay penceresini getirir. Ödemeyi yazılım yapmaz: son düğmeye panelde sen basarsın.','The button opens the supplier panel, ticks the selected orders and brings up the panel’s payment confirmation. The software never pays: you press the final button in the panel.','此按钮会打开供应商面板、勾选所选订单并调出面板的付款确认窗口。软件不会付款：最后的按钮由你在面板中点击。'))+'</p>';
+    }
+  }
+  return h+tpSonHTML()+'</div>';
+}
+function tpPaint(){try{if(S.view==='shpTakip')shtPaint();}catch(e){}}
+(function(){var t0=shtTopHTML;shtTopHTML=function(){var h=t0.apply(this,arguments);try{h+=tpHTML();}catch(e){}return h;};})();
+
+/* ---------- köprüyle konuşma ---------- */
+function tpAsk(ids){
+  return new Promise(function(res){
+    var rid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),tm=0;
+    var on=function(e){
+      if(e.source!==window||e.origin!==window.origin)return;var d=e.data||{};
+      if(d.kopru!==1||d.type!=='oh-odeme'||d.rid!==rid)return;
+      clearTimeout(tm);window.removeEventListener('message',on);res(d);};
+    window.addEventListener('message',on);
+    tm=setTimeout(function(){window.removeEventListener('message',on);res({kod:'zaman'});},120000);
+    window.postMessage({toKopru:1,type:'oh-odeme-sec',rid:rid,ids:ids},window.origin);
+  });
+}
+function tpSayi(v){return typeof v==='number'&&isFinite(v)?v:null;}
+
+/* ---------- işlemler ---------- */
+ACT.tpAc=function(){S._tp.acik=!S._tp.acik;tpPaint();};
+CHG.tpSec=function(x){var n=String(x.dataset.n||'');if(!/^\d{11,20}$/.test(n)||S._tp.busy)return;S._tp.sec[n]=!!x.checked;S._tp.son=null;S._tp.kod='';tpPaint();
+  try{var y=document.querySelector('#tp_kart input[data-n="'+n+'"]');if(y)y.focus();}catch(e){}};
+ACT.tpHepsi=function(x){if(S._tp.busy)return;var on=x.dataset.on==='1';tpListe().L.forEach(function(r){S._tp.sec[r.num]=on;});S._tp.son=null;S._tp.kod='';tpPaint();};
+ACT.tpGo=async function(){
+  var Z=S._tp;if(!tpOk()||Z.busy)return;
+  if(!tpYeni()){ACT.tuckur();return;}
+  var L=tpListe().L.filter(tpSecili);
+  if(!L.length){toast(y3('Önce en az bir sipariş seç','Select at least one order first','请先至少选择一个订单'));return;}
+  var hub=tpTutar(L);Z.busy=true;Z.kod='';Z.son=null;tpPaint();
+  try{
+    var m=await tpAsk(L.map(function(r){return String(r.num);}));
+    if(!tpOk())return;
+    if(m&&m.ok===true){
+      Z.son={n:Math.max(0,Math.round(+m.n)||0),t:tpSayi(m.t)||0,c:String(m.c||hub.tek||'USD').slice(0,3),pen:m.pen===true,bak:tpSayi(m.bak),tutar:tpSayi(m.tutar),kalan:tpSayi(m.kalan),
+        yeter:m.yeter===true?true:m.yeter===false?false:null,miss:Array.isArray(m.miss)?m.miss.length:0,hub:hub.tek&&(Array.isArray(m.miss)?m.miss.length:0)===0?Math.round(hub.T[hub.tek]*100)/100:null,at:Date.now()};
+      if(Z.son.n)Z.bekle=Date.now();
+    }else Z.kod=TP_KOD[m&&m.kod]?m.kod:'ag';
+  }catch(e){Z.kod='ag';}
+  finally{Z.busy=false;tpPaint();}
+};
+/* panelden dönünce ücretler yeniden okunur: ödenenler listeden düşer (yarım saat boyunca, dakikada en çok bir kez) */
+try{document.addEventListener('visibilitychange',function(){try{
+  var Z=S._tp,now=Date.now();
+  if(document.visibilityState!=='visible'||!Z.bekle||now-Z.bekle>30*60000||now-Z.tazele<60000)return;
+  if(!tpOk()||!tucVer()||S.tuc.busy||Z.busy)return;
+  Z.tazele=now;Promise.resolve(tucRun(false)).then(function(){tpPaint();},function(){});
+}catch(e){}});}catch(e){}
+
+/* ---------- köprü kurulum ve güncelleme anlatımı (üç dilde; yeni adres için 1.1.0 gerekir) ---------- */
+ACT.tuckur=function(){
+  if(S.role!=='admin')return;
+  var v=tucVer();
+  modal('<h2>💵 '+esc(y3('Tedarikçi köprüsü','Supplier bridge','供应商桥接'))+'</h2>'
+    +'<p>'+esc(y3('Tedarikçinin panelinde dışa açık bir bağlantı yok; ücretleri, panele giriş yaptığın Chrome’daki küçük bir köprü eklentisi okur. 1.1.0 sürümü ayrıca ödenecek siparişleri panelde işaretler; ödemeyi kendisi yapmaz.','The supplier’s panel has no public connection; a small bridge extension in the Chrome where you are signed in to the panel reads the fees. Version 1.1.0 can also tick the orders to pay in the panel; it never pays by itself.','供应商面板没有对外接口；费用由你登录面板的 Chrome 中的小型桥接扩展读取。1.1.0 版还可在面板中勾选待付款订单；它不会自行付款。'))+'</p>'
+    +(v?'<p><b>'+esc(y3('Bu tarayıcıdaki köprü: {v}','Bridge in this browser: {v}','此浏览器中的桥接：{v}').replace('{v}',v))+'</b></p>':'')
+    +'<h3>'+esc(y3('Köprü zaten kuruluysa (güncelleme)','If the bridge is already installed (update)','如果已安装桥接（更新）'))+'</h3>'
+    +'<ol class="tt-steps"><li>'+y3('Adres çubuğuna <b>chrome://extensions</b> yaz.','Type <b>chrome://extensions</b> in the address bar.','在地址栏输入 <b>chrome://extensions</b>。')+'</li>'
+    +'<li>'+y3('“Ücret Köprüsü” kartındaki <b>↻ yeniden yükle</b> düğmesine bas. Yeni izin sorarsa onayla (yeni adres orderhub.fun içindir).','Press <b>↻ reload</b> on the “Ücret Köprüsü” card. If it asks for a new permission, accept it (it is for the new address orderhub.fun).','点击“Ücret Köprüsü”卡片上的 <b>↻ 重新加载</b>。如提示新权限，请同意（用于新地址 orderhub.fun）。')+'</li>'
+    +'<li>'+y3('Bu sayfayı yenile.','Reload this page.','刷新此页面。')+'</li></ol>'
+    +'<h3>'+esc(y3('İlk kurulum','First install','首次安装'))+'</h3>'
+    +'<ol class="tt-steps"><li>'+y3('Tedarikçi paneline <b>giriş yaptığın Chrome</b>’da <b>chrome://extensions</b> sayfasını aç; sağ üstte <b>Geliştirici modu</b> açık olsun.','In the <b>Chrome where you are signed in</b> to the supplier panel open <b>chrome://extensions</b>; turn on <b>Developer mode</b> at the top right.','在<b>已登录</b>供应商面板的 Chrome 中打开 <b>chrome://extensions</b>；开启右上角的<b>开发者模式</b>。')+'</li>'
+    +'<li>'+y3('<b>Paketlenmemiş öğe yükle</b> → Orderhub dosyalarının durduğu klasördeki <b>order-hub-ucret-koprusu</b> klasörünü seç.','<b>Load unpacked</b> → choose the <b>order-hub-ucret-koprusu</b> folder next to the Orderhub files.','<b>加载已解压的扩展程序</b> → 选择 Orderhub 文件旁的 <b>order-hub-ucret-koprusu</b> 文件夹。')+'</li>'
+    +'<li>'+y3('Bu sayfayı yenile. Ücretler 10 dakikada bir kendiliğinden, <b>↻ Ücretleri al</b> ile hemen gelir.','Reload this page. Fees arrive every 10 minutes on their own, or at once with <b>↻ Get fees</b>.','刷新此页面。费用每 10 分钟自动更新，或点击 <b>↻ 获取费用</b> 立即更新。')+'</li></ol>'
+    +'<p class="hint">'+esc(y3('Bu eklenti yalnız senin içindir; öğrencilere verilmez.','This extension is only for you; it is not given to students.','此扩展仅供你使用，不提供给学员。'))+'</p>'
+    +'<div class="kv"><button class="pri" data-a="close">'+esc(y3('Tamam','OK','好的'))+'</button></div>');
+};
+
+/* ---------- arama, yardım, yenilikler ---------- */
+(function(){var p0=palPages;palPages=function(){var P=p0.apply(this,arguments);try{
+  if(tpOk())P.push({k:'page',ic:ic('wallet'),label:y3('Ödenecekler (tedarikçi paneli)','To pay (supplier panel)','待付款（供应商面板）'),kw:'odenecek odeme toplu tedarikci panel ode shopify ucret pay supplier bulk 付款 供应商 批量',run:function(){S._tp.acik=true;goView('shpTakip');}});
+  }catch(e){}return P;};})();
+(function(){var h0=hrItems;hrItems=function(){var L=h0.apply(this,arguments);try{if(S.role==='admin'&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];
+  if(g&&Array.isArray(g[1]))g[1].push(['💳',y3('Tedarikçiye toplu ödeme','Paying the supplier in bulk','向供应商批量付款'),y3('Shopify › Sipariş takibi’ndeki “Ödenecekler” kartı, tedarikçi panelinde ödeme bekleyen siparişleri toplar. “Panelde seç” bu siparişleri panelde işaretler ve ödeme onay penceresini açar; son “Öde” düğmesine sen basarsın. Etsy’de ya da Shopify’da iptal edilmiş siparişler listeye girmez.','The “To pay” card under Shopify › Order tracking collects the orders that await payment in the supplier panel. “Tick in the panel” ticks them there and opens the payment confirmation; you press the final “Pay” button. Orders cancelled on Etsy or in Shopify are left out.','Shopify › 订单跟踪中的“待付款”卡片汇总了供应商面板中待付款的订单。“在面板中勾选”会在面板中勾选它们并打开付款确认；最后的“付款”按钮由你点击。Etsy 或 Shopify 中已取消的订单不会列入。'),function(){S._tp.acik=true;goView('shpTakip');},'odenecek toplu odeme tedarikci panel pay supplier 付款']);}}catch(e){}return L;};})();
+try{OH_NEWS.push([156,'💳','Tedarikçiye toplu ödeme','Shopify › Sipariş takibi’nde yeni “Ödenecekler” kartı: tedarikçi panelinde ödeme bekleyen siparişler tek listede. “Panelde seç” hepsini panelde işaretler ve ödeme onay penceresini açar; son düğmeye sen basarsın. Köprü eklentisinin 1.1.0 sürümü gerekir (karttaki “Nasıl güncellenir?”).','shpTakip','a']);}catch(e){}
 </script>
 </body>
 </html>
