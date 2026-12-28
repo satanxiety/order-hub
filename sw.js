@@ -1,4 +1,4 @@
-/* Orderhub service worker · v71 (08.12.2026), v146: görünen ad Orderhub
+/* Orderhub service worker · v71 (08.12.2026), v146: görünen ad Orderhub, v148: yazı tipi dosyaları da saklanır
    Ağ öncelikli: her istek önce ağdan; ağ yoksa son başarılı kopya döner.
    Yalnız bu sitenin GET istekleri (sayfa, görseller, json) önbelleğe girer.
    Sunucu (script.google.com), Etsy görselleri ve başka siteler hiç önbelleğe alınmaz.
@@ -27,7 +27,7 @@ self.addEventListener('fetch', function (e) {
   if (/[?&]nosw\b/.test(u.search)) return;
   if (/\/sw\.js$/.test(u.pathname)) return;
   var sayfa = r.mode === 'navigate';
-  if (!sayfa && !/\.(png|jpe?g|webp|gif|svg|ico|json|webmanifest|txt)$/i.test(u.pathname)) return;
+  if (!sayfa && !/\.(png|jpe?g|webp|gif|svg|ico|json|webmanifest|txt|woff2)$/i.test(u.pathname)) return;
   e.respondWith((sayfa ? sayfaGetir(r, u) : fetch(r)).then(function (y) {
     if (y && y.ok && y.type === 'basic') {
       var kopya = y.clone();

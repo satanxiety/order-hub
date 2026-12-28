@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OfXjZ9JYutpGx2cxM/6hjg3ozBwYotLd7GbOQ1HdsmM=' 'sha256-tUf/1DeCXm8a6sGSQ/gjxdRnV0etSAYxDqIcmCOpc/c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-gYQ9Wl3kWOFVMTkfN5jGK9pQ0CLXA+DeiENFGNmq6Os='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
-<script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);}catch(e){}</script>
+<script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -20,6 +20,7 @@
    Yön: sakin ve kararlı. Koyu ray + kâğıt tonlu zemin + tek vurgu rengi.
    Renk yalnız durum ve aciliyet anlatır; geri kalan her şey nötrdür.
    Bütün değerler aşağıdaki değişkenlerden gelir; rengi ya da ölçüyü buradan değiştir. */
+:root.eb2{--bg:#f1f4f5}
 :root{
   --bg:#f2f2ed;--surface:#fff;--surface-2:#f8f8f5;--surface-3:#eeeee8;
   --ink:#15171a;--ink-2:#3c4147;--mute:#666c73;
@@ -25514,6 +25515,161 @@ try{for(var ohAdI=OH_NEWS.length-1;ohAdI>=0;ohAdI--){if(/Etsy Baronu/.test(Strin
    bağlantılar (davet, giriş bilgisi, bildirim) sayfanın açıldığı adresi taşır. Eski adres aynen çalışır; kimse taşınmaz.
    Değişiklikler yama.json'da (OFFICIAL_HOST2, HUB_URL, service worker koşulu); burada yalnız ekip daveti bağlantısı var. */
 ekipLink=function(){return HUB_URL+'#zh';};
+/* ================= v148 (28.12.2026): ✨ Yeni görünüm (eb2): ferah zemin, Archivo yazı tipi, açık menü, tek geçiş hareketi ================= */
+/* Tasarım kararı (kısa):
+   Konu: sipariş ve para takibi yapan Etsy satıcısı; iş: ilk bakışta "ne bekliyor, ne kazandım" sorusunu yanıtlamak.
+   Renk: Sis #f1f4f5 (zemin) · Kâğıt #ffffff (yüzey) · Mürekkep #0f1e2a (yazı, seçili menü, koyu pano) · Gri mavi #58656f (ikincil yazı)
+         · Çizgi #dde3e6 · vurgu = kullanıcının seçtiği renk (varsayılan lime). Renk yalnız durum bildirir; kabuk nötrdür.
+   Yazı: tek aile, Archivo (değişken: kalınlık 100-900, genişlik %62-125; kendi sitemizden yüklenir). Rakam ve başlık geniş (%106-118),
+         gövde %100. Etiketler küçük harf düzeninde (BÜYÜK HARF etiket yok).
+   Düzen: açık renkli menü zeminle aynı tonda; seçili sayfa mürekkep renkli hap. Köşe sırası: kap 18, iç 11, küçük 8.
+   Hareket: yalnız sayfa değişince tek bir giriş (bütün içerik birlikte) ve gösterge rakamlarının bir kez sayması; "hareketi azalt" ayarında kapalı.
+   Geri dönüş: Ayarlar › Görünüm › Tasarım: Yeni / Eski (bu cihazda oh_gorunum). Eski görünümde bu bloktaki hiçbir kural çalışmaz (hepsi .eb2 altında).
+   Sayfaların HTML'i değişmedi; sunucu değişmedi; veri okunmaz ve yazılmaz. */
+(function(){var st=document.createElement('style');st.id='eb2css';st.textContent=`
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(yazi/archivo-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(yazi/archivo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ---------- değişkenler: açık ---------- */
+:root.eb2{
+  --bg:#f1f4f5;--surface:#fff;--surface-2:#f7f9fa;--surface-3:#e9edef;
+  --ink:#0f1e2a;--ink-2:#34434e;--mute:#58656f;--gray:#58656f;--gray-bg:#e9edef;
+  --line:#dde3e6;--line-2:#e6eaed;--line-3:#bcc6cb;--field-line:#7a858d;
+  --rail:var(--bg);--rail-2:#e9edef;--rail-ink:var(--ink);--rail-mute:#55626c;
+  --overlay:rgba(15,30,42,.46);
+  --r-s:8px;--r:11px;--r-l:18px;--r-xl:26px;
+  --sh-1:0 1px 2px rgba(15,30,42,.06);--sh-2:0 12px 30px -10px rgba(15,30,42,.18);--sh-3:0 30px 70px -20px rgba(15,30,42,.36);
+  --font:'Archivo',-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+  --font-d:'Archivo',-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+  --nav-on:var(--ink);--nav-on-ink:#fff;
+  --pano:#0f1e2a;--pano-2:#18293a;--pano-ink:#f2f6f7;--pano-mute:#a3b3bd;--pano-line:#24384a;
+}
+/* ---------- değişkenler: koyu ---------- */
+:root.eb2[data-theme="dark"]{
+  --bg:#0b1218;--surface:#131c24;--surface-2:#18232c;--surface-3:#212e39;--ink:#e9eff2;--ink-2:#c3ced5;--mute:#93a2ad;--gray:#93a2ad;--gray-bg:#212e39;
+  --line:#243340;--line-2:#1e2b36;--line-3:#3c4d5a;--field-line:#6b7b87;--rail:var(--bg);--rail-2:#1a2630;--rail-ink:var(--ink);--rail-mute:#93a2ad;
+  --overlay:rgba(2,6,10,.68);--nav-on:#22313d;--nav-on-ink:#fff;--pano:#16232e;--pano-2:#1d2d3a;--pano-ink:#eef3f5;--pano-mute:#a3b3bd;--pano-line:#2b3e4e}
+@media (prefers-color-scheme:dark){:root.eb2:not([data-theme="light"]){
+  --bg:#0b1218;--surface:#131c24;--surface-2:#18232c;--surface-3:#212e39;--ink:#e9eff2;--ink-2:#c3ced5;--mute:#93a2ad;--gray:#93a2ad;--gray-bg:#212e39;
+  --line:#243340;--line-2:#1e2b36;--line-3:#3c4d5a;--field-line:#6b7b87;--rail:var(--bg);--rail-2:#1a2630;--rail-ink:var(--ink);--rail-mute:#93a2ad;
+  --overlay:rgba(2,6,10,.68);--nav-on:#22313d;--nav-on-ink:#fff;--pano:#16232e;--pano-2:#1d2d3a;--pano-ink:#eef3f5;--pano-mute:#a3b3bd;--pano-line:#2b3e4e}}
+/* ---------- yüksek karşıtlık (v103 ile aynı kurallar, yeni tonlarla) ---------- */
+:root.eb2[data-contrast="more"]{--mute:#3f4b55;--gray:#3f4b55;--ink-2:#25323c;--line:#8a959c;--line-2:#9aa4aa;--line-3:#5a666f;--field-line:#5a666f;--rail-mute:#3f4b55}
+@media (prefers-contrast:more){:root.eb2:not([data-contrast="normal"]){--mute:#3f4b55;--gray:#3f4b55;--ink-2:#25323c;--line:#8a959c;--line-2:#9aa4aa;--line-3:#5a666f;--field-line:#5a666f;--rail-mute:#3f4b55}}
+:root.eb2[data-contrast="more"][data-theme="dark"]{--mute:#c3ccd2;--gray:#c3ccd2;--ink-2:#e0e6ea;--line:#566573;--line-2:#495866;--line-3:#8795a0;--field-line:#8795a0;--rail-mute:#c3ccd2}
+@media (prefers-color-scheme:dark){:root.eb2[data-contrast="more"]:not([data-theme="light"]){--mute:#c3ccd2;--gray:#c3ccd2;--ink-2:#e0e6ea;--line:#566573;--line-2:#495866;--line-3:#8795a0;--field-line:#8795a0;--rail-mute:#c3ccd2}}
+@media (prefers-contrast:more){:root.eb2:not([data-contrast="normal"])[data-theme="dark"]{--mute:#c3ccd2;--gray:#c3ccd2;--ink-2:#e0e6ea;--line:#566573;--line-2:#495866;--line-3:#8795a0;--field-line:#8795a0;--rail-mute:#c3ccd2}}
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root.eb2:not([data-contrast="normal"]):not([data-theme="light"]){--mute:#c3ccd2;--gray:#c3ccd2;--ink-2:#e0e6ea;--line:#566573;--line-2:#495866;--line-3:#8795a0;--field-line:#8795a0;--rail-mute:#c3ccd2}}
+
+/* ---------- yazı ---------- */
+.eb2 h1,.eb2 h2,.eb2 h3,.eb2 h4{letter-spacing:-.018em}
+.eb2 .vh h1{font-weight:720;font-stretch:106%;letter-spacing:-.03em}
+.eb2 .vh h1 small{font-stretch:100%;font-weight:520;letter-spacing:-.01em}
+.eb2 .hero h1{font-weight:740;font-stretch:110%;letter-spacing:-.042em}
+.eb2 .hero h1 mark,.eb2 .lg-art h1 mark{background:none;color:inherit;padding:0;border-radius:0}
+.eb2 .hero p{font-size:var(--f-m)}
+.eb2 .card>h3,.eb2 .hcard>h3{font-weight:680}
+.eb2 .sec>h4,.eb2 .rail-h{font:600 var(--f-xs)/1.2 var(--font);letter-spacing:0;text-transform:none}
+.eb2 .ft th{font:600 var(--f-xs)/1.3 var(--font);letter-spacing:0;text-transform:none}
+.eb2 .hint{line-height:1.45}
+
+/* ---------- menü (ray): açık, seçili sayfa mürekkep hap ---------- */
+.eb2 #rail{background:var(--bg);border-right:1px solid var(--line);gap:3px;padding:var(--s5) var(--s3) var(--s4)}
+.eb2 .brand{padding:0 var(--s2) var(--s6)}
+.eb2 .brand-mark{border-radius:11px}
+.eb2 #rail .brand b,.eb2 #login .brand b{font-weight:760;font-stretch:112%;letter-spacing:-.035em;font-size:18px}
+.eb2 .rn{font-weight:560;min-height:42px;color:var(--rail-mute)}
+.eb2 .rn:hover{background:var(--rail-2);color:var(--rail-ink)}
+.eb2 .rn.on{background:var(--nav-on);color:var(--nav-on-ink);font-weight:650;box-shadow:var(--sh-1)}
+.eb2 .rn.on .ic{color:var(--acc)}
+.eb2 .rn .bd{background:var(--surface);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line)}
+.eb2 .rn.on .bd{background:color-mix(in srgb,var(--nav-on-ink) 18%,transparent);color:var(--nav-on-ink);box-shadow:none}
+.eb2 .rn .bd.hot,.eb2 .rn.on .bd.hot{background:var(--red);color:var(--on-red,#fff);box-shadow:none}
+.eb2 .rail-h{opacity:1;color:var(--rail-mute);padding-top:var(--s5)}
+.eb2 .rail-foot{border-top:1px solid var(--line)}
+.eb2 .ava{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+
+/* ---------- üst çubuk ---------- */
+.eb2 #top{background:color-mix(in srgb,var(--bg) 84%,transparent)}
+.eb2 .hsearch{border-radius:var(--pill);padding:0 var(--s4);border-color:var(--line);box-shadow:var(--sh-1)}
+.eb2 .hsearch:hover{border-color:var(--line-3);background:var(--surface)}
+.eb2 .sync{background:transparent}
+
+/* ---------- kart ve gösterge: rakam önce ---------- */
+.eb2 .kpis,.eb2 .cards{gap:var(--s4)}
+.eb2 .kpi,.eb2 .sc{padding:var(--s5);gap:6px}
+.eb2 .kpi .v,.eb2 .sc .v{font-weight:700;font-stretch:112%;letter-spacing:-.035em;font-size:calc(var(--f-2xl) + 2px);overflow-wrap:anywhere}
+.eb2 .kpi .l,.eb2 .sc .l{font-weight:520}
+.eb2 button.kpi,.eb2 button.sc{transition:border-color var(--fast),box-shadow var(--fast),transform var(--fast)}
+.eb2 button.kpi:hover,.eb2 button.sc:hover{border-color:var(--ink);box-shadow:var(--sh-2);transform:translateY(-2px)}
+.eb2 button.kpi:active,.eb2 button.sc:active{transform:none}
+.eb2 .quick button,.eb2 .quick a{border-radius:var(--r)}
+.eb2 .ai{border-radius:var(--r)}
+.eb2 .subtabs{border-radius:14px;padding:4px}
+.eb2 .subtabs button{border-radius:10px}
+.eb2 .oh-osw{border-radius:16px;border-color:var(--line)}
+
+/* ---------- telefon alt çubuğu ---------- */
+.eb2 #tabbar button.on .tbi{background:var(--nav-on);color:var(--acc)}
+
+/* ---------- giriş ekranı: tek koyu pano ---------- */
+.eb2 .lg-art{background:var(--pano);color:var(--pano-ink)}
+.eb2 .lg-art h1{font-weight:740;font-stretch:110%;letter-spacing:-.042em}
+.eb2 .lg-art li{color:var(--pano-mute)}
+.eb2 .lg-art li b{color:var(--pano-ink)}
+.eb2 .lg-art li .ai{background:var(--pano-line);color:var(--acc)}
+.eb2 .lg-art .brand small{color:var(--pano-mute)}
+.eb2 .lg-card h2{font-weight:720;font-stretch:106%}
+
+/* ---------- koyu pano (ana sayfa göstergeleri ve grafik için; v149+ kullanır) ---------- */
+.eb2 .pano{background:var(--pano);color:var(--pano-ink);border-radius:var(--r-xl);padding:var(--s6);border:1px solid var(--pano-line)}
+.eb2 .pano .hint,.eb2 .pano small{color:var(--pano-mute)}
+
+/* ---------- hareket: sayfa değişince tek giriş ---------- */
+@media (prefers-reduced-motion:no-preference){
+@keyframes ebIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.eb2 #app.oh-in>*{animation:none}
+.eb2 #app.oh-in{animation:ebIn .26s var(--ease) backwards}
+}
+.eb-row .seg button{min-width:72px}
+`;document.head.appendChild(st);})();
+
+/* ---------- v148 seçim ve rakam sayacı (saf) ---------- */
+var EB_KEY='oh_gorunum';
+var EB_L={tr:['Tasarım','Yeni','Eski','Yeni görünüm: ferah zemin, yeni yazı tipi, sade menü. Alışamazsan eskiye dönebilirsin; seçim bu cihazda kalır.'],
+  en:['Design','New','Classic','New look: lighter background, new typeface, simpler menu. You can switch back any time; the choice stays on this device.'],
+  zh:['界面设计','新版','旧版','新版界面：更清爽的底色、新字体、更简洁的菜单。不习惯可以随时切换回旧版；该选择只保存在本设备上。']};
+function ebL(){return EB_L[S&&S.lang]||EB_L.tr;}
+/* yalnız düz tam sayı (1234 ya da 1.234) sayar; para, yüzde, tarih ve karışık metin olduğu gibi kalır */
+function ebSayNe(tx){tx=String(tx==null?'':tx).trim();if(!/^(\d{1,3}(\.\d{3})+|\d{1,7})$/.test(tx))return null;
+  var n=+tx.replace(/\./g,'');return n>1&&isFinite(n)?{n:n,nokta:tx.indexOf('.')>=0}:null;}
+function ebSayYaz(n,nokta){var s=String(Math.round(n));return nokta?s.replace(/\B(?=(\d{3})+(?!\d))/g,'.'):s;}
+function ebRowHTML(on){var L=ebL();
+  return '<div class="setrow eb-row" id="ebrow"><div><b>'+esc(L[0])+'</b><div class="hint">'+esc(L[3])+'</div></div><div class="seg" role="group" aria-label="'+esc(L[0])+'">'
+    +[['yeni',L[1],on],['eski',L[2],!on]].map(function(x){return '<button class="'+(x[2]?'on':'')+'" data-a="setGorunum" data-k="'+x[0]+'" aria-pressed="'+(x[2]?'true':'false')+'">'+esc(x[1])+'</button>';}).join('')+'</div></div>';}
+/* Ayarlar › Görünüm kartının ilk satırı olur */
+function ebSettingsPatch(h,on){h=String(h||'');if(h.indexOf('id="ebrow"')>=0)return h;
+  var i=h.indexOf('<div class="setrow">');if(i<0)return h;return h.slice(0,i)+ebRowHTML(on)+h.slice(i);}
+
+/* ---------- v148 (tarayıcı) ---------- */
+function ebOn(){try{return store.get(EB_KEY)!=='eski';}catch(e){return true;}}
+function ebRM(){try{return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){return true;}}
+function ebApply(){var on=ebOn();try{document.documentElement.classList.toggle('eb2',on);
+    var m=document.querySelector('meta[name=theme-color]');if(m&&on)m.content=konDark()?'#0b1218':'#f1f4f5';}catch(e){}return on;}
+function ebSay(el,ms){if(!el||el.children.length)return false;var tx=el.textContent,o=ebSayNe(tx);if(!o)return false;var t0=0,son=ebSayYaz(0,o.nokta);
+  function adim(t){if(!el.isConnected||el.textContent!==son)return;if(!t0)t0=t;var p=Math.min(1,(t-t0)/ms);
+    if(p>=1){el.textContent=tx;return;}son=ebSayYaz(o.n*(1-Math.pow(1-p,3)),o.nokta);el.textContent=son;requestAnimationFrame(adim);}
+  el.textContent=son;requestAnimationFrame(adim);return true;}
+function ebSayAll(){try{var L=document.querySelectorAll('#app .kpi .v,#app .sc .v');for(var i=0;i<L.length&&i<12;i++)ebSay(L[i],520);}catch(e){}}
+function setGorunum(k){try{if(k==='eski')store.set(EB_KEY,'eski');else store.del(EB_KEY);}catch(e){}
+  ebApply();try{applyTheme();}catch(e){}var L=ebL();try{toast(L[0]+': '+L[k==='eski'?2:1]);}catch(e){}if(S.role)render();}
+ACT.setGorunum=function(x){setGorunum(x&&x.dataset?x.dataset.k:'');};
+(function(){var a0=applyTheme;applyTheme=function(){var r=a0.apply(this,arguments);try{ebApply();}catch(e){}return r;};})();
+try{ebApply();}catch(e){}
+if(VIEW.settings){var __ebSet=VIEW.settings;VIEW.settings=async function(){var h=await __ebSet.apply(this,arguments);try{return ebSettingsPatch(h,ebOn());}catch(e){return h;}};}
+(function(){var r0=render,last='';render=async function(){var out=await r0.apply(this,arguments);
+  try{var k=S.role+'|'+S.view;if(k!==last){last=k;if(ebOn()&&!ebRM())ebSayAll();}}catch(e){}return out;};})();
+try{OH_NEWS.push([148,'✨','Yeni görünüm','Daha ferah bir zemin, yeni yazı tipi ve açık renkli menü geldi. Rakamlar büyüdü, renk yalnız durum bildiriyor. Eski görünüme Ayarlar › Görünüm › Tasarım’dan dönebilirsin.','settings']);}catch(e){}
 </script>
 </body>
 </html>
