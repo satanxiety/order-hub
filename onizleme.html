@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-ITjEh/HF9uNeUqpOOkOtOgsDavzR0FHQ2vu9iffw9Qo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-HSHwUdC9nGYOUkx/+c0xGg5fbh6aCGU9czMDYH66+mY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');}catch(e){}</script>
@@ -27930,6 +27930,72 @@ ACT.tuckur=function(){
 (function(){var h0=hrItems;hrItems=function(){var L=h0.apply(this,arguments);try{if(S.role==='admin'&&Array.isArray(L)){var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];
   if(g&&Array.isArray(g[1]))g[1].push(['💳',y3('Tedarikçiye toplu ödeme','Paying the supplier in bulk','向供应商批量付款'),y3('Shopify › Sipariş takibi’ndeki “Ödenecekler” kartı, tedarikçi panelinde ödeme bekleyen siparişleri toplar. “Panelde seç” bu siparişleri panelde işaretler ve ödeme onay penceresini açar; son “Öde” düğmesine sen basarsın. Etsy’de ya da Shopify’da iptal edilmiş siparişler listeye girmez.','The “To pay” card under Shopify › Order tracking collects the orders that await payment in the supplier panel. “Tick in the panel” ticks them there and opens the payment confirmation; you press the final “Pay” button. Orders cancelled on Etsy or in Shopify are left out.','Shopify › 订单跟踪中的“待付款”卡片汇总了供应商面板中待付款的订单。“在面板中勾选”会在面板中勾选它们并打开付款确认；最后的“付款”按钮由你点击。Etsy 或 Shopify 中已取消的订单不会列入。'),function(){S._tp.acik=true;goView('shpTakip');},'odenecek toplu odeme tedarikci panel pay supplier 付款']);}}catch(e){}return L;};})();
 try{OH_NEWS.push([156,'💳','Tedarikçiye toplu ödeme','Shopify › Sipariş takibi’nde yeni “Ödenecekler” kartı: tedarikçi panelinde ödeme bekleyen siparişler tek listede. “Panelde seç” hepsini panelde işaretler ve ödeme onay penceresini açar; son düğmeye sen basarsın. Köprü eklentisinin 1.1.0 sürümü gerekir (karttaki “Nasıl güncellenir?”).','shpTakip','a']);}catch(e){}
+/* ================= v157 (28.12.2026): 📜 Yasal metinler tamam · cihazda tutulan kayıtlar bildirimi ================= */
+/* Plan Faz 6, ilk bölüm. kurumsal.html'in yeni sürümüyle birlikte yayınlanır (metin sürümü 28.12.2026):
+     - ön bilgilendirme formu ve mesafeli satış sözleşmesi tam metin (#on-bilgi, #sozlesme; eski #mesafeli bağlantıları aynı bölüme iner)
+     - bakiye ve tedarik ödemesi maddeleri, tek iade kuralı, video üretimi, yeni adres, alan adı sağlayıcısı
+   Bu blok:
+   1) Giriş ekranında tek seferlik bilgilendirme: çerez yok, yalnız çalışması için gereken kayıtlar cihazda tutulur.
+      Onay istenmez (zorunlu kayıtlar için gerekmez); "Anladım" cihaza oh_cz=1 yazar, kutu bir daha çıkmaz.
+   2) Ayarlar'ın sonunda "Yasal metinler" kartı ve aramada giriş: giriş yapmış kişi de metinlere ulaşır.
+   3) Kurulum durumu listesinde iki satır (alan adı, hukuk) güncellenir. Alan adı açıklamasını v155 zaten değiştirmişti;
+      burada o metin, dosyaların hâlâ eski barındırmadan okunduğunu söyleyen metinle değişir.
+   4) Yenilikler: metinlerin güncellendiği herkese duyurulur.
+   5) Çeviri katmanında saat kısaltması kuralı daraltılır (İngilizce metinlerde "sales" → "hrles" hatası). */
+(function(){if(document.getElementById('czcss'))return;var st=document.createElement('style');st.id='czcss';st.textContent=`
+.cz-not{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;color:var(--mute)}
+.cz-not span{flex:1 1 210px}
+.cz-not a{color:inherit;font-weight:600}
+.cz-not button{flex:0 0 auto;margin-left:auto}
+@media(max-width:760px){#cz_not button{min-height:44px;min-width:88px}}
+.cz-liste{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cz-liste a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;font-weight:600;font-size:14px}
+.cz-liste a:hover,.cz-liste a:focus-visible{text-decoration:underline}
+`;document.head.appendChild(st);})();
+
+function czBolum(){return [['kvkk',y3('KVKK aydınlatma metni','Privacy notice (KVKK)','个人数据告知（KVKK）')],['gizlilik',y3('Gizlilik ve çerezler','Privacy and cookies','隐私与 Cookie')],['uyelik',y3('Üyelik sözleşmesi','Membership agreement','会员协议')],
+  ['on-bilgi',y3('Ön bilgilendirme formu','Pre-contract information','订约前信息')],['sozlesme',y3('Mesafeli satış sözleşmesi','Distance sales contract','远程销售合同')],['iade',y3('İptal ve iade','Cancellation and refunds','取消与退款')],['iletisim',y3('İletişim','Contact','联系方式')]];}
+function czYasal(){return typeof UY_YASAL==='string'&&UY_YASAL?UY_YASAL:'kurumsal.html';}
+function czGor(){return store.get('oh_cz')!=='1';}
+
+/* ---------- giriş ekranı: tek seferlik bilgilendirme ---------- */
+function czLogin(){var f=$('#lgf');if(!f||f.querySelector('#cz_not')||!czGor())return;
+  var d=document.createElement('div');d.className='cz-not';d.id='cz_not';d.setAttribute('role','note');
+  d.innerHTML='<span>'+esc(y3('Orderhub çerez kullanmaz. Oturumun ve tercihlerin yalnız bu cihazda tutulur; izleme ya da reklam yoktur.','Orderhub uses no cookies. Your session and preferences are kept only on this device; there is no tracking or advertising.','Orderhub 不使用 Cookie。你的登录状态和偏好设置仅保存在此设备上；没有跟踪或广告。'))
+    +' <a href="'+esc(czYasal())+'#gizlilik" target="_blank" rel="noopener">'+esc(y3('Ayrıntı','Details (in Turkish)','详情（土耳其语）'))+'</a></span>'
+    +'<button type="button" class="sm" data-a="czTamam">'+esc(y3('Anladım','Got it','知道了'))+'</button>';
+  f.appendChild(d);}
+(function(){var l0=loginView;loginView=function(){var r=l0.apply(this,arguments);try{czLogin();}catch(e){}return r;};try{czLogin();}catch(e){}})();
+ACT.czTamam=function(){store.set('oh_cz','1');var d=$('#cz_not');if(d)d.remove();};
+
+/* ---------- Ayarlar: yasal metinler kartı ---------- */
+function czAyarKart(){
+  return '<div class="card" id="cz_ayar"><h2>'+esc(y3('Yasal metinler','Legal texts','法律文本'))+'</h2><p class="hint">'
+    +esc(y3('Metin sürümü 28.12.2026. Orderhub çerez kullanmaz; cihazında tutulan kayıtlar “Gizlilik ve çerezler” bölümünde yazar. Metinler Türkçedir.','Text version 28.12.2026. Orderhub uses no cookies; what is kept on your device is listed under “Privacy and cookies”. The texts are in Turkish.','文本版本 2026-12-28。Orderhub 不使用 Cookie；保存在你设备上的内容见“隐私与 Cookie”。文本为土耳其语。'))
+    +'</p><div class="cz-liste">'+czBolum().map(function(x){return '<a href="'+esc(czYasal())+'#'+x[0]+'" target="_blank" rel="noopener">'+esc(x[1])+'</a>';}).join('')+'</div></div>';
+}
+if(VIEW.settings){var __czSet=VIEW.settings;VIEW.settings=async function(){var h=await __czSet.apply(this,arguments);try{return typeof h==='string'&&h.indexOf('id="cz_ayar"')<0?h+czAyarKart():h;}catch(e){return h;}};}
+
+/* ---------- Kurulum durumu: eskiyen satırlar ---------- */
+(function(){if(typeof sdYonetimHTML!=='function')return;var y0=sdYonetimHTML;sdYonetimHTML=function(){var h=y0.apply(this,arguments);try{if(typeof h!=='string')return h;
+    h=h.split('Kendi alan adı alındı ve site oraya taşındı').join(esc(y3('Alan adı alındı: orderhub.fun','Domain bought: orderhub.fun','已购买域名：orderhub.fun')));
+    h=h.split(esc(y3('Alan adı orderhub.fun alındı; panel orderhub.fun/panel adresinde açılıyor. Eski adres de çalışmaya devam ediyor.','The domain orderhub.fun is bought; the panel opens at orderhub.fun/panel. The old address keeps working too.','已购买域名 orderhub.fun；面板可通过 orderhub.fun/panel 打开。旧地址仍可继续使用。'))).join(esc(y3('Panel orderhub.fun/panel adresinde açılıyor. Dosyalar hâlâ GitHub Pages’ten okunuyor; orası ticari hizmet barındırmaya izin vermediği için satış açılmadan önce dosyaların Cloudflare’e taşınması gerekiyor.','The panel opens at orderhub.fun/panel. The files are still read from GitHub Pages, which does not allow hosting a commercial service, so they must move to Cloudflare before sales open.','面板地址为 orderhub.fun/panel。文件仍从 GitHub Pages 读取；该服务不允许托管商业服务，因此在开放销售前需迁移到 Cloudflare。')));
+    h=h.split('KVKK aydınlatma, mesafeli satış, iade metinleri ve KDV/fatura düzeni.').join(esc(y3('Kurumsal sayfadaki metinler (sürüm 28.12.2026): KVKK aydınlatma, ön bilgilendirme formu, mesafeli satış sözleşmesi, bakiye ve iade koşulları; ayrıca KDV/fatura düzeni.','The texts on the legal page (version 28.12.2026): privacy notice, pre-contract information, distance sales contract, balance and refund terms; also VAT and invoicing.','法律页面上的文本（版本 2026-12-28）：个人数据告知、订约前信息、远程销售合同、余额与退款条款；以及增值税和发票安排。')));
+  }catch(e){}return h;};})();
+
+/* ---------- çeviri katmanı düzeltmesi: "{1} sa{2}" (saat kısaltması) yalnız rakamdan sonra ----------
+   Sözlükteki dizinsiz kalıp "{1} sa{2}" → "{1} hr{2}" baştaki yeri isteğe bağlı saydığı için, zaten İngilizce yazılmış
+   metinlerde " sa" ile başlayan her sözcüğü bozuyordu ("sales" → "hrles", "same" → "hrme"; v149'dan beri 23 metin).
+   Yeni kural: "sa" ya metnin başındadır ya da bir rakamdan sonra gelir ve ardından harf gelmez ("3 sa", "2 gün 3 sa", "sa"). */
+var CZ_SA=/^(?:([\s\S]*?\d) )?sa((?![A-Za-zÇĞİÖŞÜçğıöşü])[\s\S]*?)$/;
+function czSaDar(){try{if(typeof DL!=='object'||!DL)return 0;var n=0;(DL.gev||[]).forEach(function(o){if(o&&o.t==='{1} sa{2}'){o.r=CZ_SA;n++;}});if(n&&DL.h&&DL.h.clear)DL.h.clear();return n;}catch(e){return 0;}}
+(function(){if(typeof dlSozluk!=='function')return;var d0=dlSozluk;dlSozluk=function(){var r=d0.apply(this,arguments);czSaDar();return r;};czSaDar();})();
+
+/* ---------- arama, yardım, yenilikler ---------- */
+(function(){var p0=palPages;palPages=function(){var P=p0.apply(this,arguments);try{
+  P.push({k:'page',ic:ic('shield'),label:y3('Yasal metinler (KVKK, sözleşmeler, iade)','Legal texts (privacy, contracts, refunds)','法律文本（隐私、合同、退款）'),kw:'yasal hukuk kvkk gizlilik cerez çerez sozlesme sözleşme mesafeli iade cayma on bilgilendirme legal privacy cookie contract refund terms 法律 隐私 合同 退款',run:function(){goView('settings');setTimeout(function(){var e=document.getElementById('cz_ayar');if(e)e.scrollIntoView({block:'center'});},600);}});
+  }catch(e){}return P;};})();
+try{OH_NEWS.push([157,'📜','Yasal metinler güncellendi','Ön bilgilendirme formu, mesafeli satış sözleşmesi, bakiye ve iade koşulları kurumsal sayfada yayımlandı (metin sürümü 28.12.2026). Orderhub çerez kullanmaz; cihazında tutulan kayıtlar aynı sayfada yazar. Bağlantılar Ayarlar’ın sonundaki “Yasal metinler” kartında.','settings']);}catch(e){}
 </script>
 </body>
 </html>
