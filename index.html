@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-T5OeN5RZDpIlluVg1bmT3m2xvMuO8lsCNiYA/mUuJ48='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-6U4TH4SDpi70TgxVbxpjNpv+fw3Cv7I/HtLhSjKWLbw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');}catch(e){}</script>
@@ -28412,6 +28412,525 @@ try{if(typeof gsApply==='function'){var __eaGS=gsApply;gsApply=function(st){var 
 
 /* yenilik kaydı */
 try{OH_NEWS.push([158,'📣','Etsy Ads, ilan performansı, vergi ve kargo','Üç yeni sayfa: Etsy Ads’te reklam harcaman, reklam satışın ve ilan ilan getiri; İlan performansı’nda son 30 günün ziyaret, favori ve sipariş sayıları ile düzeltilecek ilanlar; Vergi ve kargo’da alıcıların ödediği tutarın dökümü. Rakamlar Orderhub Yardımcısı 2.2.0 ile Etsy’den okunur; eklenti kendini günceller.','etsyads']);}catch(e){}
+/* ================= v159 (29.12.2026): 🗄️ Sipariş arşivi · bugün gelen siparişler · sade sipariş kartı ================= */
+/* Üç iş:
+   1) Sipariş arşivi (yalnız yönetici). Deneme siparişleri listenin üstündeki şeritten ya da karttaki düğmeyle, öteki siparişler
+      ayrıntıdaki "Arşivle" ile arşive gider. Durum çiplerinin sonundaki "Arşiv" arşivdekileri listeler ve geri alır.
+      Sunucu: siparisArsiv + arsivListe (Ek.gs v29). Sunucu eskiyse arşivleme saveOrder ile sürer, liste açılmaz.
+   2) Ana sayfa: "Bugün gelen siparişler" kartı (yönetici ve öğrenci), göstergelerin hemen altında; dün ve son 7 gün de seçilir.
+   3) Sipariş kartı sadeleşir: tedarik seçimi şeridi kartta tek çipe iner (dokununca açılır; hata ya da teklif varsa açık kalır),
+      sipariş seçilmeden boş ayrıntı paneli yer tutmaz, açık ayrıntı panelinin kapatma düğmesi olur. */
+(function(){if(document.getElementById('arcss'))return;var st=document.createElement('style');st.id='arcss';st.textContent=`
+@media(min-width:1180px){.split:has(> .split-side > .od-ph){grid-template-columns:minmax(0,1fr)}.split-side:has(> .od-ph){display:none}}
+.ar-xw{position:sticky;top:0;height:0;z-index:3;display:flex;justify-content:flex-end;overflow:visible}
+.ar-xw .ar-x{flex:none;width:40px;height:40px;min-height:40px;margin:10px 10px 0 0;padding:0;border-radius:50%;border-color:transparent;background:var(--surface-3)}
+.ar-xw + .od .od-h{padding-right:36px}
+.oc.ar-kis .rt{display:none}
+.oc .ar-rt{display:inline-flex;align-items:center;gap:4px;min-height:24px;height:24px;padding:0 8px;border-radius:var(--r-s);border-color:transparent;background:var(--surface-3);color:var(--ink-2);font-size:var(--f-xs);font-weight:650;white-space:nowrap;max-width:100%;min-width:0;overflow:hidden;justify-content:flex-start}
+.oc .ar-rt .ar-ad{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oc .ar-rt:hover{background:var(--surface-3);border-color:var(--line-3)}
+.oc .ar-rt small{font-size:1em;font-weight:500;color:var(--mute);margin-left:2px}
+.oc .ar-rt i{flex:none;font-style:normal;color:var(--mute);margin-left:2px}
+.oc .ar-b{min-height:28px;padding:0 10px;gap:6px}
+.ar-sr{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0 0 var(--s3);padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface-2);font-size:var(--f-s);color:var(--ink-2);line-height:1.45}
+.ar-sr>span{flex:1 1 260px;min-width:0}
+.ar-sr.ok{background:var(--green-bg);border-color:transparent;color:var(--ink)}
+.chips button.ar-cp{border-style:dashed;gap:6px}
+.chips button.ar-cp.on{border-style:solid}
+.chips button.ar-cp .ic{width:15px;height:15px}
+@media(min-width:761px){.chips button.ar-cp{margin-left:auto}}
+.ar-bilgi{margin:0 0 var(--s3);max-width:84ch;color:var(--mute);font-size:var(--f-s);line-height:1.55}
+.ar-bilgi button{margin-left:6px;vertical-align:baseline}
+.ar-l{display:flex;flex-direction:column;gap:8px}
+.ar-s{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l)}
+.ar-s>img,.ar-s>.noimg{width:48px;height:48px;border-radius:var(--r);object-fit:cover;background:var(--surface-3);display:grid;place-items:center;color:var(--mute)}
+.ar-s .b{min-width:0}
+.ar-s .t{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-s .m{display:flex;gap:2px 8px;flex-wrap:wrap;align-items:center;margin-top:2px;font-size:var(--f-s);color:var(--mute)}
+.ar-s .m b{color:var(--ink-2);font-weight:600}
+.ar-s .r{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;justify-content:flex-end}
+.bs-k{padding:var(--s4) var(--s5)}
+.bs-h{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.bs-h h3{margin:0;font-size:var(--f-l);font-weight:750;letter-spacing:-.01em}
+.bs-h .seg{flex:0 1 auto;max-width:100%;flex-wrap:wrap}
+.bs-l{display:flex;flex-direction:column;max-height:432px;overflow:auto;margin-top:var(--s3)}
+.bs-r{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;justify-content:stretch;width:100%;min-height:60px;padding:8px 6px;border:0;border-top:1px solid var(--line-2);border-radius:0;background:transparent;text-align:left;font-weight:400;flex:none}
+.bs-r:first-child{border-top:0}
+.bs-r:hover{background:var(--surface-2)}
+.bs-r>img,.bs-r>.noimg{width:44px;height:44px;border-radius:var(--r-s);object-fit:cover;background:var(--surface-3);display:grid;place-items:center;color:var(--mute)}
+.bs-r .b{min-width:0}
+.bs-r .t{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bs-r .m{display:flex;gap:2px 8px;flex-wrap:wrap;align-items:center;margin-top:2px;font-size:var(--f-s);color:var(--mute)}
+.bs-r .m b{color:var(--ink-2);font-weight:600}
+.bs-r .e{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}
+.bs-r .e small{color:var(--mute);font-size:var(--f-xs);font-variant-numeric:tabular-nums}
+.bs-bos{margin-top:var(--s3);padding:var(--s4) 0 var(--s2);border-top:1px solid var(--line-2);color:var(--mute);font-size:var(--f-s);line-height:1.5}
+.bs-bos b{display:block;color:var(--ink);font-size:var(--f-m,1rem);font-weight:650;margin-bottom:2px}
+.bs-alt{display:flex;justify-content:flex-end;margin-top:var(--s2)}
+@media(max-width:760px){
+ .oc .ar-rt{min-height:36px;height:36px;padding:0 10px}
+ .oc .ar-b{min-height:36px}
+ .ar-s{grid-template-columns:40px minmax(0,1fr)}
+ .ar-s>img,.ar-s>.noimg{width:40px;height:40px}
+ .ar-s .t{white-space:normal}
+ .ar-s .r{grid-column:1/-1;justify-content:space-between}
+ .bs-k{padding:var(--s4)}
+ .bs-h .seg{width:100%}
+ .bs-h .seg button{flex:1 1 auto}
+ .ar-d .lbl-d{display:inline}
+ .bs-r{grid-template-columns:40px minmax(0,1fr)}
+ .bs-r>img,.bs-r>.noimg{width:40px;height:40px}
+ .bs-r .e{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between}
+ .bs-l{max-height:none}
+}
+`;document.head.appendChild(st);})();
+
+S._ar={liste:null,suzgec:null,busy:false,son:null,rtAc:{},q:'',suz:'',lim:60,eski:false,nesil:0};
+S._bs={d:'bugun'};
+
+/* ---------- saf hesap (ar_dene.js bunları dener) ---------- */
+/* Deneme siparişi: sample/test/deneme/demo ile başlayan sipariş numarası; numarası Etsy numarası olmayan (boş ya da elle yazılmış)
+   siparişte böyle adlandırılmış ürün. Gerçek Etsy numarası taşıyan sipariş, adı ne olursa olsun deneme sayılmaz. */
+function arDenemeMi(o){
+  if(!o)return false;
+  var no=String(o.etsyOrderId==null?'':o.etsyOrderId).trim(),ad=String(o.productName==null?'':o.productName).trim();
+  if(/^(sample|test|deneme|demo)(?![a-z0-9])/i.test(no))return true;
+  if(/^\d{6,}(-\d+)?$/.test(no))return false;          /* gerçek Etsy sipariş numarası: ürün adı "Test…" diye başlasa da deneme sayılmaz */
+  if(/^(pricing sample|test order|(test|deneme) s[iıİI]par[iıİI][sşSŞ](?:[iıİI]|ler[iİ]?)?)(?![a-zçğıöşüİ])/i.test(ad))return true;
+  return /^(\[(test|deneme)\]|(test|deneme)\s*[-:–—|])/i.test(ad);
+}
+/* Arşivlemeden önce sorulacak soru. null: sormadan arşivlenir (deneme siparişi). d: {shp: Shopify'da açık, ds: takip no Etsy'ye girilmemiş, maliyet: maliyeti girilmiş} */
+function arUyari(o,d){
+  d=d||{};var st=(o&&o.status)||'new',son=st==='delivered'||st==='cancelled';
+  if(arDenemeMi(o)&&!d.shp)return null;
+  var soru=y3('Bu sipariş arşivlensin mi?','Archive this order?','归档这个订单吗？'),geri=y3('Arşiv’den geri alabilirsin.','You can bring it back from the Archive.','可以在“归档”中恢复。'),ip;
+  if(d.shp&&!son&&st!=='shipped')ip=y3('Bu sipariş Shopify’da açık. Arşivlemek Shopify siparişini iptal etmez: tedarikçi hazırlamayı ve ücreti sürdürür, gelen takip numarası listelerde görünmez.','This order is open in Shopify. Archiving does not cancel the Shopify order: the supplier keeps preparing and charging, and the tracking number will not show in the lists.','此订单在 Shopify 中处于打开状态。归档不会取消 Shopify 订单：供应商会继续备货并收费，之后的物流单号不会显示在列表中。');
+  else if(son)ip=y3('Listelerden ve sayılardan çıkar; maliyeti Finans ve Muhasebe hesaplarına girmez.','It leaves the lists and counts; its cost is no longer included in Finance and Accounting.','它会从列表和计数中移除；其成本不再计入财务和会计。');
+  else if(st==='new')ip=y3('Bu sipariş henüz tedarikçiye verilmedi. Arşivlersen ajanın listesinden ve tekliflerden çıkar, gecikme uyarısı gelmez; Etsy’de açık kalır.','This order has not been given to a supplier yet. If you archive it, it leaves the agent’s list and the bids, and no late warning will come; it stays open on Etsy.','此订单尚未交给供应商。归档后它会从代理的列表和报价中移除，也不会再有逾期提醒；它在 Etsy 上仍然是打开的。');
+  else if(st==='shipped')ip=d.ds?y3('Takip numarası Etsy’ye girilmedi. Arşivlersen “Etsy’ye girilecekler” listesinden çıkar; önce Etsy’ye gir.','The tracking number has not been entered on Etsy. If you archive it, it leaves the “to enter on Etsy” list; enter it on Etsy first.','物流单号尚未填入 Etsy。归档后它会从“待填入 Etsy”列表中移除；请先填入 Etsy。')
+    :y3('Bu sipariş yolda. Arşivlersen kargo takibinden çıkar.','This order is on its way. If you archive it, it leaves shipment tracking.','此订单正在运输途中。归档后它会从物流跟踪中移除。');
+  else ip=y3('Bu sipariş tedarikçide hazırlanıyor. Arşivlersen ajanın panelinden de çıkar; takip numarası ve maliyet girilemez.','This order is being prepared by the supplier. If you archive it, it also leaves the agent’s panel; tracking number and cost cannot be entered.','此订单正在由供应商备货。归档后它也会从代理面板中移除；无法再填写物流单号和成本。');
+  /* yoldaki ya da hazırlanan siparişin girilmiş maliyeti de hesaplardan çıkar: teslim edilenlerde bu zaten söyleniyor */
+  if(!son&&d.maliyet)ip+=' '+y3('Girilen maliyeti Finans ve Muhasebe hesaplarına girmez.','Its entered cost is no longer included in Finance and Accounting.','已填写的成本将不再计入财务和会计。');
+  return {soru:soru,ipucu:ip+' '+geri,tehlike:!son};
+}
+/* İstanbul günü (UTC+3, yaz saati yok): 'YYYY-AA-GG' */
+function bsGunu(v){var ms=typeof v==='number'?v:Date.parse(String(v==null?'':v));if(!isFinite(ms)||!ms)return '';return new Date(ms+108e5).toISOString().slice(0,10);}
+function bsSaat(v,d){var ms=Date.parse(String(v==null?'':v));if(!isFinite(ms)||!ms)return '';
+  var x=new Date(ms+108e5),s=x.toISOString(),gun='';
+  if(d==='hafta'){gun=s.slice(8,10)+'.'+s.slice(5,7);                 /* Türkçe: GG.AA; öteki dillerde ay adıyla (05.01 ay-gün diye okunmasın) */
+    try{if(S.lang==='en'||S.lang==='zh')gun=x.toLocaleDateString(S.lang==='zh'?'zh-CN':'en-GB',{day:'numeric',month:'short',timeZone:'UTC'});}catch(e){}
+    gun+=' ';}
+  return gun+s.slice(11,16);}
+/* d: 'bugun' | 'dun' | 'hafta' (bugün dahil son 7 gün). En yeni önce. */
+function bsListe(L,d,now){
+  var bugun=bsGunu(now),dun=bsGunu(now-864e5),alt=bsGunu(now-6*864e5);
+  return (L||[]).filter(function(o){var g=bsGunu(o&&o.created);if(!g)return false;return d==='dun'?g===dun:d==='hafta'?(g>=alt&&g<=bugun):g===bugun;})
+    .sort(function(a,b){return (Date.parse(b.created)||0)-(Date.parse(a.created)||0);});
+}
+function arSuz(rows,f){
+  f=f||{};var q=String(f.q||'').trim().toLowerCase();
+  return (rows||[]).filter(function(r){
+    if(!r)return false;
+    if(f.store&&f.store!=='*'&&r.store!==f.store)return false;
+    if(f.suz&&r.nasil!==f.suz)return false;
+    return !q||[r.id,r.etsyOrderId,r.productName,r.variant,r.store,r.country].join(' ').toLowerCase().indexOf(q)>=0;});
+}
+/* Sipariş kartı: tedarik şeridini tek çipe indirir, deneme rozetini ve (yöneticide) deneme siparişinin arşiv düğmesini ekler.
+   k: {acik: şerit açık kalsın, mesgul: tedarik seçimi kaydediliyor, yonetici} */
+function arKart(h,o,k){
+  if(typeof h!=='string'||!o)return h;
+  k=k||{};
+  var i=h.indexOf('<div class="rt" data-rt="'),r0=h.indexOf('<div class="oc-r">');
+  if(i>6&&r0>i&&!k.acik&&!k.mesgul&&h.slice(i-6,i)==='</div>'){
+    var j=h.lastIndexOf('</div>',r0),row=j>i?h.slice(i,j):'';
+    if(row&&row.indexOf('class="rt-n r"')<0&&row.indexOf('class="rt-b"')<0&&row.split('class="rt-n').length<=2){
+      var re=/<button type="button" aria-pressed="[^"]*" class="([^"]*)"[^>]*>([\s\S]*?)<\/button>/g,m,ic0='',secili=false;
+      while((m=re.exec(row))){var c=' '+m[1]+' ';if(c.indexOf(' on ')>=0||c.indexOf(' def ')>=0){ic0=(c.indexOf(' shp ')<0?'👤 ':'')+m[2].replace(/^✓ /,'');secili=c.indexOf(' on ')>=0;break;}}
+      if(ic0){
+        var not=((row.match(/<span class="rt-n">([\s\S]*?)<\/span>/)||[])[1]||'').replace(/<[^>]*>/g,'');
+        var cip='<button type="button" class="ar-rt" data-a="arRtAc" data-id="'+esc(o.id)+'" title="'+esc(y3('Tedarikçiyi değiştir','Change the supplier','更换供应商'))+'"><span class="ar-ad">'+ic0+(secili&&not?'<small>'+not+'</small>':'')+'</span><i aria-hidden="true">▾</i></button>';
+        h=h.slice(0,i-6)+cip+h.slice(i-6);
+        h=h.replace('<div class="oc ','<div class="oc ar-kis ');
+      }
+    }
+  }
+  if(arDenemeMi(o)){
+    var a='<div class="oc-r"><div>',p=h.indexOf(a);
+    if(p>=0){
+      h=h.slice(0,p+a.length)+'<span class="chip y ar-dn">'+esc(y3('Deneme','Test','测试'))+'</span>'+h.slice(p+a.length);
+      if(k.yonetici){var e=h.indexOf('</div>',p+a.length);
+        if(e>=0)h=h.slice(0,e)+'<button type="button" class="sm ar-b" data-a="arBir" data-id="'+esc(o.id)+'">'+ic('folder','sm')+' '+esc(t('archive'))+'</button>'+h.slice(e);}
+    }
+  }
+  return h;
+}
+
+/* ---------- sipariş kartı ve ayrıntı ---------- */
+var __arOC=ocard;ocard=function(o){
+  var h=__arOC.apply(this,arguments);
+  try{h=arKart(h,o,{acik:!!(o&&S._ar.rtAc[o.id]),mesgul:!!(o&&S._rtBusy&&S._rtBusy[o.id]),yonetici:S.role==='admin'});}catch(e){}
+  return h;};
+function arKartYenile(id,yalnizKisa){
+  var o=(S.orders||[]).filter(function(q){return q.id===id;})[0];if(!o)return;
+  var L=document.querySelectorAll('.oc[data-id]'),i;
+  for(i=0;i<L.length;i++){var el=L[i];
+    if(el.getAttribute('data-id')!==id||(yalnizKisa&&!el.classList.contains('ar-kis')))continue;
+    var od=false;try{od=!!(document.activeElement&&el.contains(document.activeElement));}catch(e){}
+    var tmp=document.createElement('div');tmp.innerHTML=ocard(o);var yeni=tmp.firstElementChild;if(!yeni)continue;
+    el.replaceWith(yeni);
+    /* odak sökülen kartın içindeyse yeni karta verilir (klavyeyle gezen kullanıcı sayfanın başına düşmesin); düğmeye değil karta:
+       ikinci Enter yanlışlıkla tedarikçi seçmesin */
+    if(od)try{yeni.focus({preventScroll:true});}catch(e){}}
+}
+ACT.arRtAc=function(x){var id=x&&x.dataset&&x.dataset.id;if(!id)return;S._ar.rtAc[id]=1;arKartYenile(id,false);};
+/* tedarik durumu arka planda değişince (Shopify listesi geldi, gönderim bitti) kısa karttaki çip de yenilenir */
+try{(function(){if(typeof rtPaint!=='function')return;var p0=rtPaint;rtPaint=function(id){var r=p0.apply(this,arguments);try{arKartYenile(id,true);}catch(e){}return r;};})();}catch(e){}
+
+function arKapatHTML(){var k=y3('Ayrıntıyı kapat','Close the details','关闭详情');return '<div class="ar-xw"><button type="button" class="ar-x" data-a="arKapat" aria-label="'+esc(k)+'" title="'+esc(k)+'">'+ic('x')+'</button></div>';}
+var __arOH=odetailHTML;odetailHTML=function(){var h=__arOH.apply(this,arguments);try{if(S.cur&&typeof h==='string'&&h.indexOf('class="od-ph"')<0)h=arKapatHTML()+h;}catch(e){}return h;};
+var __arSO=showOrder;showOrder=function(o){
+  var r=__arSO.apply(this,arguments);
+  try{var d=document.getElementById('odetail');
+    if(d&&S.cur&&isWide()&&!d.querySelector('.ar-x')&&!d.querySelector('.od-ph')){d.insertAdjacentHTML('afterbegin',arKapatHTML());
+      var el=document.querySelector('.oc.on');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});}}catch(e){}
+  return r;};
+ACT.arKapat=async function(){
+  if(!await dirtyOk())return;
+  S.cur=null;
+  var L=document.querySelectorAll('.oc.on'),i;for(i=0;i<L.length;i++)L[i].classList.remove('on');
+  var d=document.getElementById('odetail');if(d)d.innerHTML=odetailHTML();
+};
+/* ayrıntıdaki çöp kutusu simgesi yerine adı yazan "Arşivle" */
+var __arDT=orderDetail;orderDetail=function(o){
+  var h=__arDT.apply(this,arguments);
+  try{if(S.role==='admin'&&o&&typeof h==='string')h=h.replace(/<button class="icon ghost" data-a="oarch"[^>]*>[\s\S]*?<\/button>/,function(){
+    var ip=y3('Listelerden kaldırır; Arşiv’den geri alınır','Removes it from the lists; the Archive can bring it back','从列表中移除；可在“归档”中恢复');
+    return '<button type="button" class="ghost ar-d" data-a="arBir" data-id="'+esc(o.id)+'" title="'+esc(ip)+'" aria-label="'+esc(t('archive'))+'">'+ic('folder')+'<span class="lbl-d">'+esc(t('archive'))+'</span></button>';});}catch(e){}
+  return h;};
+
+/* ---------- arşivle / geri al ---------- */
+function arShopifyAcik(o){
+  try{if(typeof shtSentRow==='function'&&shtSentRow(o.id))return true;}catch(e){}
+  try{var r=typeof rt7Row==='function'?rt7Row(o):null;return !!(r&&r.sec==='shopify'&&r.st==='gonderildi');}catch(e2){return false;}
+}
+function arEskiMi(e){return /Unknown function/i.test(String((e&&e.message)||e));}
+/* sunucuya yazar. Yeni uç yoksa (sunucu geri alınmışsa) siparişleri tek tek saveOrder ile işaretler. */
+async function arGonder(ids,ac){
+  var out={ok:true,ac:!!ac,n:0,ayni:0,yok:0,sira:0,shp:0,ids:[],biten:[]},i,r;      /* biten: sunucunun işlediği kimlikler (yarıda kesilirse de) */
+  try{
+    if(!S._ar.eski){
+      try{
+        for(i=0;i<ids.length;i+=100){
+          r=await api('siparisArsiv',S.pass,{ids:ids.slice(i,i+100),ac:!!ac})||{};
+          out.n+=+r.n||0;out.ayni+=+r.ayni||0;out.yok+=+r.yok||0;out.sira+=+r.sira||0;out.shp+=+r.shp||0;out.ids=out.ids.concat(Array.isArray(r.ids)?r.ids:[]);
+          out.biten=out.biten.concat(ids.slice(i,i+100));}
+        return out;
+      }catch(e){if(!arEskiMi(e)||out.biten.length)throw e;S._ar.eski=true;}
+    }
+    for(i=0;i<ids.length;i++){await api('saveOrder',S.pass,{id:ids[i],archived:ac?'true':'false'});out.n++;out.ids.push(ids[i]);out.biten.push(ids[i]);}
+    return out;
+  }catch(e2){try{e2.arKismi=out;}catch(e3){}throw e2;}
+}
+/* sunucu yanıtından sonra: kullanıcı o arada bir forma yazıyorsa ekran yeniden çizilmez (yazdığı silinmesin), yalnız kabuk yenilenir */
+async function arCiz(){try{if(typeof busy==='function'&&busy()){S._shell=null;drawShell();}else await render();}catch(e){}}
+/* önceki arşiv işlemi sürerken gelen tıklama sessizce yutulmaz */
+function arMesgul(){if(!S._ar.busy)return false;toast(y3('Önceki arşiv işlemi sürüyor; bitince yeniden dene.','The previous archive action is still running; try again when it finishes.','上一个归档操作仍在进行；完成后请重试。'),'err');return true;}
+function arCikar(ids){var n=0,i;for(i=S.orders.length-1;i>=0;i--)if(ids.indexOf(S.orders[i].id)>=0){S.orders.splice(i,1);n++;}return n;}
+/* Arşiv önbellekleri silinmez, bayat sayılır: ekrandaki liste onlardan çizili; satır bilgisi, arama kutusu ve "daha fazla" yeni okuma
+   gelene dek çalışmalı. nesil: bu andan önce başlamış bir okuma önbelleğe yazılmaz (arYukle, arSuzYukle yeniden okur). */
+function arOnbellekSifirla(){try{var A=S._ar;A.nesil=(A.nesil||0)+1;if(A.liste)A.liste.at=0;if(A.suzgec)A.suzgec.at=0;S._cs=null;if(S.shp)S.shp.at=0;if(S.sht)S.sht.at=0;if(S._mo)S._mo.at=0;}catch(e){}}
+/* arşivden çıkan siparişler bellekteki arşiv listesinden de düşer: yeni okuma gelene dek ekrandaki liste doğru kalsın. n: sunucunun çıkardığı sayı */
+function arListedenCikar(ids,n){
+  var A=S._ar,d=A.liste&&A.liste.d,c=A.suzgec,k=0,e=0,n0;
+  if(d&&Array.isArray(d.rows)){d.rows=d.rows.filter(function(q){if(ids.indexOf(q.id)<0)return true;k++;if(q.nasil!=='oto')e++;return false;});
+    d.toplam=Math.max(0,(+d.toplam||0)-Math.max(k,+n||0));d.elle=Math.max(0,(+d.elle||0)-e);}
+  if(c&&Array.isArray(c.rows)){n0=c.rows.length;c.rows=c.rows.filter(function(q){return ids.indexOf(q.id)<0;});c.uyan=Math.max(0,(+c.uyan||0)-(n0-c.rows.length));}
+}
+/* "son arşivlenenler" şeridinden geri alınanlar düşer; hiçbiri kalmadıysa şerit kapanır. Başka bir siparişin geri alınması şeride dokunmaz. */
+function arSonDus(ids){var s=S._ar.son;if(!s||!s.ids)return;s.ids=s.ids.filter(function(i){return ids.indexOf(i)<0;});if(!s.ids.length)S._ar.son=null;}
+/* sunucunun bilinen iletisi ekran diline çevrilir (bileşik hata satırında sözlük katmanı parçayı çevirmez) */
+function arHata(e){var m=String((e&&e.message)||e);
+  return /Shopify gönderimi sürüyor/.test(m)?y3('Bir Shopify gönderimi sürüyor; yarım dakika sonra yeniden dene','A Shopify send is running; try again in half a minute','正在向 Shopify 发送；请半分钟后重试'):m;}
+/* ekran hemen güncellenir, sunucuya arka planda yazılır; hata olursa siparişler yerine döner */
+async function arArsivle(ids){
+  if(S.role!=='admin'||S._ar.busy||!ids||!ids.length)return false;
+  S._ar.busy=true;
+  var al=[],i;
+  for(i=S.orders.length-1;i>=0;i--)if(ids.indexOf(S.orders[i].id)>=0){al.push([i,S.orders[i]]);S.orders.splice(i,1);}
+  S._cs=null;if(S.cur&&ids.indexOf(S.cur)>=0)S.cur=null;
+  try{if(document.querySelector('#sheet .od'))closeModal();}catch(e){}
+  try{await render();}catch(e){}
+  try{
+    var r=await arGonder(ids,true);
+    arCikar(ids);                                     /* araya giren bir yükleme siparişi geri getirdiyse */
+    S._ar.son={ids:(r.ids&&r.ids.length?r.ids:ids).slice(),at:Date.now(),sira:+r.sira||0};
+    arOnbellekSifirla();
+    try{cacheSave();}catch(e){}
+    if(r.shp>0)toast(y3('Arşivlendi. Dikkat: Shopify’da açık kalan sipariş: {n}','Archived. Note: orders still open in Shopify: {n}','已归档。注意：仍在 Shopify 中打开的订单：{n}').replace('{n}',r.shp),'err');
+    else toast(y3('Arşivlenen sipariş: {n}','Orders archived: {n}','已归档订单：{n}').replace('{n}',S._ar.son.ids.length)+(r.sira>0?' · '+y3('Shopify sırasından çıkarılan: {n}','Taken out of the Shopify queue: {n}','已移出 Shopify 队列：{n}').replace('{n}',r.sira):''));
+    await arCiz();
+    softSync(3000);
+    return true;
+  }catch(e){
+    /* yarıda kesildiyse sunucunun arşivlediği siparişler geri konmaz; yalnız işlenmeyenler listeye döner */
+    var kismi=(e&&e.arKismi&&e.arKismi.biten)||[];
+    al.reverse().forEach(function(x){if(kismi.indexOf(x[1].id)<0&&!S.orders.some(function(o){return o.id===x[1].id;}))S.orders.splice(Math.min(x[0],S.orders.length),0,x[1]);});
+    S._cs=null;
+    if(kismi.length){S._ar.son={ids:kismi.slice(),at:Date.now(),sira:+(e.arKismi.sira)||0};arOnbellekSifirla();try{cacheSave();}catch(e3){}}
+    oops(y3('Arşivlenemedi','Could not archive','无法归档')+': '+arHata(e)+(kismi.length?' · '+y3('Arşivlenen sipariş: {n}','Orders archived: {n}','已归档订单：{n}').replace('{n}',kismi.length):''));
+    await arCiz();
+    softSync(1500);                                   /* sunucudaki gerçek durum ekrana gelsin */
+    return false;
+  }finally{S._ar.busy=false;}
+}
+async function arGeriAl(ids){
+  if(S.role!=='admin'||S._ar.busy||!ids||!ids.length)return false;
+  S._ar.busy=true;
+  /* Shopify sırası uyarısı yalnız geri alınanlar son arşivlenenler arasındaysa geçerlidir (başka bir siparişte yanlış uyarı çıkmasın) */
+  var r,son=S._ar.son,ortak=son&&son.ids?ids.filter(function(i){return son.ids.indexOf(i)>=0;}):[],sira=ortak.length?(+son.sira||0):0;
+  try{r=await arGonder(ids,false);}
+  catch(e){
+    S._ar.busy=false;
+    oops(y3('Arşivden çıkarılamadı','Could not restore','无法恢复')+': '+arHata(e));
+    var bit=(e&&e.arKismi&&e.arKismi.biten)||[];
+    if(bit.length){arListedenCikar(bit,bit.length);arSonDus(bit);arOnbellekSifirla();arListeBoya();softSync(1500);}
+    return false;
+  }
+  S._ar.busy=false;                                   /* yükleme sürerken ikinci bir geri alma engellenmesin */
+  arListedenCikar(ids,r.n);arSonDus(ids);arOnbellekSifirla();
+  arListeBoya();                                      /* arşiv sayfası açıksa liste hemen düzelir (arama kutusuna dokunmadan) */
+  /* arşivlenirken Shopify sırasından çıkan sipariş sıraya kendiliğinden dönmez: söylenir */
+  toast(y3('Arşivden çıkarılan sipariş: {n}','Orders restored: {n}','已恢复订单：{n}').replace('{n}',r.n)
+    +(sira>0?' · '+y3('Shopify sırasına geri konmadı; gerekiyorsa tedarikçiyi karttan yeniden seç.','Not put back in the Shopify queue; choose the supplier on the card again if needed.','未放回 Shopify 队列；如有需要，请在卡片上重新选择供应商。'):''),sira>0?'err':undefined);
+  /* siparişler yeniden okunur; ekran, kullanıcı o arada bir şey yazmıyorsa çizilir (reload yüklemeden sonra bakmadan çizerdi) */
+  try{var d=await api('load',S.pass);applyLoad(d);try{cacheSave();}catch(e3){}await arCiz();}catch(e2){softSync(300);}
+  return true;
+}
+ACT.arBir=async function(x){
+  if(S.role!=='admin')return;
+  var id=x&&x.dataset&&x.dataset.id,o=(S.orders||[]).filter(function(q){return q.id===id;})[0];if(!o)return;
+  if(arMesgul())return;
+  if(!await dirtyOk())return;
+  var ds=false;try{ds=!!(VIEWS.shippedDs&&VIEWS.shippedDs(o));}catch(e){}
+  var u=arUyari(o,{shp:arShopifyAcik(o),ds:ds,maliyet:!!(+o.costProduct||+o.costShip)});
+  if(u&&!await ask(u.soru,{hint:u.ipucu,danger:u.tehlike,yes:t('archive')}))return;
+  var f=document.querySelector('.upd.is-dirty');if(f)f.classList.remove('is-dirty');
+  await arArsivle([id]);
+};
+function arDenemeler(){return (S.orders||[]).filter(inStore).filter(arDenemeMi);}
+ACT.arDenemeTopla=async function(){
+  if(S.role!=='admin')return;
+  var D=arDenemeler();if(!D.length)return;
+  if(arMesgul())return;
+  if(!await dirtyOk())return;
+  D=arDenemeler();if(!D.length)return;
+  var shp=D.filter(arShopifyAcik).length;
+  var ip=D.slice(0,8).map(function(o){return '#'+(o.etsyOrderId||o.id);}).join(', ')+(D.length>8?' +'+(D.length-8):'')+' · '+y3('Arşiv’den geri alabilirsin.','You can bring them back from the Archive.','可以在“归档”中恢复。')
+    +(shp?' '+y3('Dikkat: Shopify’da açık olan var ({n}); arşiv Shopify siparişini iptal etmez.','Note: some are open in Shopify ({n}); archiving does not cancel the Shopify order.','注意：其中有在 Shopify 中打开的订单（{n}）；归档不会取消 Shopify 订单。').replace('{n}',shp):'');
+  if(!await ask(y3('Deneme siparişleri arşivlensin mi? ({n})','Archive the test orders? ({n})','归档测试订单吗？（{n}）').replace('{n}',D.length),{hint:ip,yes:t('archive'),danger:!!shp}))return;
+  var f=document.querySelector('.upd.is-dirty');if(f)f.classList.remove('is-dirty');
+  await arArsivle(D.map(function(o){return o.id;}));
+};
+ACT.arSonGeri=async function(x){
+  var s=S._ar.son;if(!s||!s.ids||!s.ids.length)return;
+  if(arMesgul())return;
+  if(!await dirtyOk())return;
+  var f=document.querySelector('.upd.is-dirty');if(f)f.classList.remove('is-dirty');
+  if(x)x.disabled=true;
+  if(!await arGeriAl(s.ids.slice())&&x)x.disabled=false;
+};
+ACT.arSonKapat=function(x){S._ar.son=null;var k=x&&x.closest&&x.closest('.ar-sr');if(k)k.remove();};
+
+/* ---------- Siparişler sayfası: "Arşiv" çipi ve şerit ---------- */
+function arCip(on){
+  /* sayı yalnız Arşiv sayfasında yazılır (orada taze okunur); Siparişler sayfasında bayat sayı göstermemek için yazılmaz */
+  var n=on&&S._ar.liste&&S._ar.liste.d?S._ar.liste.d.toplam:null;
+  return '<button type="button" class="ar-cp'+(on?' on':'')+'" data-v="arsiv">'+ic('folder','sm')+esc(y3('Arşiv','Archive','归档'))+(n!=null?' <span>'+esc(n)+'</span>':'')+'</button>';
+}
+function arSerit(){
+  var h='',son=S._ar.son;
+  if(son&&son.ids&&son.ids.length&&Date.now()-son.at<6e5)h+='<div class="ar-sr ok" role="status"><span>'+esc(y3('Arşivlenen sipariş: {n}','Orders archived: {n}','已归档订单：{n}').replace('{n}',son.ids.length)+(son.sira>0?' · '+y3('Shopify sırasından çıkarılan: {n}','Taken out of the Shopify queue: {n}','已移出 Shopify 队列：{n}').replace('{n}',son.sira):''))+'</span>'
+    +'<button type="button" class="sm" data-a="arSonGeri">'+esc(y3('Geri al','Undo','撤销'))+'</button><button type="button" class="sm" data-v="arsiv">'+esc(y3('Arşivi aç','Open the archive','打开归档'))+'</button>'
+    +'<button type="button" class="icon ghost sm" data-a="arSonKapat" aria-label="'+esc(t('close'))+'" title="'+esc(t('close'))+'">'+ic('x','sm')+'</button></div>';
+  var D=arDenemeler();
+  if(D.length)h+='<div class="ar-sr"><span>'+esc(y3('Listede deneme siparişi var: {n}. Gerçek sipariş değiller; arşivlersen listelerden ve sayılardan çıkar, Arşiv’den geri alınır.','There are test orders in the list: {n}. They are not real orders; archiving removes them from the lists and counts, and the Archive can bring them back.','列表中有测试订单：{n}。它们不是真实订单；归档后会从列表和计数中移除，可在“归档”中恢复。').replace('{n}',D.length))+'</span>'
+    +'<button type="button" class="pri sm" data-a="arDenemeTopla">'+esc(y3('Deneme siparişlerini arşivle','Archive the test orders','归档测试订单'))+'</button></div>';
+  return h;
+}
+function arSayfa(h){
+  var i=h.indexOf('<div class="tool"><div class="sfield">'),j=i>0?h.lastIndexOf('</div>',i):-1;
+  if(j>0&&h.indexOf('data-v="arsiv"')<0)h=h.slice(0,j)+arCip(false)+h.slice(j);
+  var s=arSerit(),k=s?h.indexOf('<div class="split">'):-1;
+  if(k>=0)h=h.slice(0,k)+s+h.slice(k);
+  return h;
+}
+(function(){var v0=VIEW.orders;if(typeof v0!=='function')return;
+  VIEW.orders=async function(){var h=await v0.apply(this,arguments);
+    try{if(typeof h==='string'&&S.role==='admin')h=arSayfa(h);}catch(e){}
+    return h;};})();
+
+/* ---------- Arşiv sayfası (yalnız yönetici) ---------- */
+async function arYukle(){
+  var A=S._ar,g=A.nesil||0;
+  if(A.liste&&Date.now()-A.liste.at<6e4)return A.liste.d;
+  if(A.eski)throw new Error('ESKI');
+  try{var d=await api('arsivListe',S.pass,{lim:300})||{};
+    if((A.nesil||0)!==g)return arYukle();              /* okuma sürerken arşiv değişti: yanıt bayat, yeniden okunur */
+    var R=Array.isArray(d.rows)?d.rows:[],top=+d.toplam||0;
+    A.liste={at:Date.now(),d:{rows:R,toplam:top,elle:+d.elle||0,gun:+d.gun||0,tam:top<=R.length}};return A.liste.d;}   /* tam: arşivin hepsi bellekte */
+  catch(e){if(arEskiMi(e)){A.eski=true;throw new Error('ESKI');}throw e;}
+}
+/* Arşiv bir okumaya sığmıyorsa (tam değil) arama, mağaza ve elle/otomatik süzgeci sunucuda yapılır: eski kayıtlar da bulunur */
+function arSuzAnahtar(){var A=S._ar,st=S.store&&S.store!=='*'?String(S.store):'';return [String(A.q||'').trim().toLowerCase(),A.suz||'',st].join('\u0001');}
+function arSuzVar(){return arSuzAnahtar()!=='\u0001\u0001';}
+async function arSuzYukle(){
+  var A=S._ar,k=arSuzAnahtar(),c=A.suzgec,g=A.nesil||0;
+  if(c&&c.k===k&&!c.hata&&Date.now()-c.at<6e4)return c;
+  try{var d=await api('arsivListe',S.pass,{q:String(A.q||'').trim(),nasil:A.suz||'',store:S.store&&S.store!=='*'?String(S.store):'',lim:300})||{};
+    c={k:k,at:Date.now(),rows:Array.isArray(d.rows)?d.rows:[],uyan:+d.uyan||0,hata:''};}
+  catch(e){c={k:k,at:Date.now(),rows:[],uyan:0,hata:String((e&&e.message)||e)};}
+  if((A.nesil||0)!==g)return arSuzYukle();             /* arama sürerken arşiv değişti: yanıt bayat, yeniden aranır */
+  if(arSuzAnahtar()===k)A.suzgec=c;                    /* yazarken eskiyen yanıt yeni aramanın üstüne yazmaz */
+  return c;
+}
+function arSatir(r){
+  var st=r.status||'new';
+  return '<div class="ar-s">'
+    +(r.foto?'<img src="'+esc(thumb(r.foto,96))+'" alt="" loading="lazy" decoding="async">':'<span class="noimg">'+ic('box','sm')+'</span>')
+    +'<div class="b"><div class="t" data-dl0="1">'+(esc(r.productName)||'—')+'</div><div class="m">'
+      +(r.etsyOrderId?'<span data-dl0="1">#'+esc(r.etsyOrderId)+'</span>':'')+(r.variant?'<b data-dl0="1">'+esc(String(r.variant).split('\n').join(' / '))+'</b>':'')+'<span>×'+esc(bsAdet(r.qty))+'</span>'
+      +(r.country?'<span>'+flag(r.country)+'</span>':'')+'<span data-dl0="1">'+esc(r.store)+'</span><span>'+esc(fmtDate(r.created))+'</span></div></div>'
+    +'<div class="r">'+(arDenemeMi(r)?'<span class="chip y">'+esc(y3('Deneme','Test','测试'))+'</span>':'')+'<span class="pill p-'+esc(st)+'">'+esc(t('st_'+st))+'</span>'
+      +'<span class="chip">'+esc(r.nasil==='oto'?y3('otomatik arşiv','archived automatically','自动归档'):y3('elle arşiv','archived by hand','手动归档'))+' · '+esc(fmtDate(r.arsivAt||r.updated))+'</span>'
+      +'<button type="button" class="sm" data-a="arGeri" data-id="'+esc(r.id)+'" data-st="'+esc(st)+'">'+esc(y3('Arşivden çıkar','Restore','恢复'))+'</button></div></div>';
+}
+function arListeHTML(d){
+  var A=S._ar,lim=A.lim||60,suz=arSuzVar(),L,uyan;
+  if(!d.tam&&suz){                                     /* süzgeç sunucuda: yanıt gelene dek bekleme satırı */
+    var c=A.suzgec;
+    if(!c||c.k!==arSuzAnahtar())return '<p class="ar-bilgi" role="status">'+esc(y3('Arşivde aranıyor…','Searching the archive…','正在搜索归档…'))+'</p>';
+    if(c.hata)return emptyBox('alert',esc(y3('Arşivde aranamadı','The archive could not be searched','无法搜索归档')),'<span data-dl0="1">'+esc(c.hata)+'</span>','<button type="button" data-a="arYenile">'+esc(y3('Yeniden dene','Try again','重试'))+'</button>');
+    L=c.rows;uyan=c.uyan;
+  }else{L=arSuz(d.rows,{q:A.q,suz:A.suz,store:S.store});uyan=suz?L.length:d.toplam;}
+  /* liste kesildiyse hem dolu hem boş durumda söylenir */
+  var not=uyan>L.length?'<p class="ar-bilgi">'+esc((suz?y3('Bu süzgece uyan {m} siparişten en son arşivlenen {n} tanesi gösteriliyor; aramayı daralt.','Showing the {n} most recently archived of {m} matching orders; narrow the search.','符合条件的 {m} 个订单中显示最近归档的 {n} 个；请缩小搜索范围。')
+      :y3('Arşivdeki {m} siparişten en son arşivlenen {n} tanesi gösteriliyor. Eskisini bulmak için ara ya da mağaza seç.','Showing the {n} most recently archived of {m} orders. To find an older one, search or pick a shop.','归档的 {m} 个订单中显示最近归档的 {n} 个。要找更早的订单，请搜索或选择店铺。')).replace('{m}',uyan).replace('{n}',L.length))+'</p>':'';
+  if(!L.length)return emptyBox('folder',esc(d.toplam?y3('Bu süzgece uyan arşiv kaydı yok','Nothing in the archive matches this filter','没有符合此筛选的归档'):y3('Arşiv boş','The archive is empty','归档为空')),
+    esc(d.toplam?y3('Aramayı, mağazayı ya da süzgeci değiştir.','Change the search, the shop or the filter.','请更改搜索、店铺或筛选条件。'):y3('Arşivlediğin siparişler burada durur.','Orders you archive are kept here.','你归档的订单保存在这里。')));
+  return L.slice(0,lim).map(arSatir).join('')+(L.length>lim?'<button type="button" class="more" data-a="arDaha">'+esc(t('show_more'))+' · '+(L.length-lim)+'</button>':'')+not;
+}
+function arListeBoya(){var b=document.getElementById('ar_list'),d=S._ar.liste&&S._ar.liste.d;if(b&&d)b.innerHTML=arListeHTML(d);}
+VIEW.arsiv=async function(){
+  if(S.role!=='admin')return '';
+  var A=S._ar,d=null,hata='';
+  try{d=await arYukle();}catch(e){hata=String((e&&e.message)||e);}
+  if(d&&!d.tam&&arSuzVar())await arSuzYukle();            /* mağaza ya da süzgeç seçiliyse sonuç ilk çizimde hazır olsun */
+  var c=counts();
+  var bas=vhead(esc(t('nv_orders')),esc(y3('Arşivdeki siparişler. Listelerde ve sayılarda görünmezler; buradan geri alınır.','Archived orders. They do not show in the lists or counts; restore them here.','已归档的订单。它们不会出现在列表和计数中；可在此恢复。')),
+    '<button type="button" data-a="arYenile">'+ic('refresh')+' '+esc(y3('Yenile','Refresh','刷新'))+'</button>',d?esc(d.toplam):'');
+  var cips='<div class="chips">'+ORD_TABS.map(function(v){return '<button class="'+(v==='urgent'&&c[v]?'hot':'')+'" data-v="'+v+'"><i class="dot" style="background:'+VIEW_DOT[v]+'"></i>'+esc(t('nav_'+v))+' <span>'+c[v]+'</span></button>';}).join('')+arCip(true)+'</div>';
+  if(!d)return bas+cips+(hata==='ESKI'
+    ?emptyBox('folder',esc(y3('Arşiv listesi şu an açılamıyor','The archive list is not available right now','归档列表暂时无法打开')),esc(y3('Sunucu güncellenince liste burada görünür. Arşivleme çalışmaya devam eder.','The list will show here once the server is updated. Archiving keeps working.','服务器更新后列表会显示在这里。归档功能仍可使用。')))
+    :emptyBox('alert',esc(y3('Arşiv okunamadı','The archive could not be read','无法读取归档')),'<span data-dl0="1">'+esc(hata)+'</span>','<button type="button" data-a="arYenile">'+esc(y3('Yeniden dene','Try again','重试'))+'</button>'));
+  var bilgi='<p class="ar-bilgi">'+esc(y3('Arşivdeki sipariş: {n}. Elle arşivlenen: {m}.','Orders in the archive: {n}. Archived by hand: {m}.','归档中的订单：{n}。手动归档：{m}。').replace('{n}',d.toplam).replace('{m}',d.elle))+' '
+    +esc(d.gun>0?y3('Teslim edilen ve iptal edilen siparişler son işlemden {g} gün sonra kendiliğinden arşive geçer.','Delivered and cancelled orders move to the archive by themselves {g} days after their last change.','已送达和已取消的订单会在最后一次变动 {g} 天后自动归档。').replace('{g}',d.gun)
+      :y3('Otomatik arşiv kapalı.','Automatic archiving is off.','自动归档已关闭。'))
+    +'<button type="button" class="sm" data-v="auto">'+esc(y3('Ayarı aç','Open the setting','打开设置'))+'</button></p>';
+  var L3=[['',y3('Hepsi','All','全部')],['elle',y3('Elle','By hand','手动')],['oto',y3('Otomatik','Automatic','自动')]];
+  var seg='<div class="seg" role="group" aria-label="'+esc(y3('Arşiv türü','Archive type','归档类型'))+'">'+L3.map(function(x){var on=(A.suz||'')===x[0];return '<button type="button" class="'+(on?'on':'')+'" data-a="arSuzSec" data-s="'+x[0]+'" aria-pressed="'+on+'">'+esc(x[1])+'</button>';}).join('')+'</div>';
+  var arac='<div class="tool"><div class="sfield">'+ic('search')+'<input id="arq" data-i="arq" placeholder="'+esc(y3('Arşivde ara: ürün, sipariş no, mağaza','Search the archive: product, order no, shop','搜索归档：商品、订单号、店铺'))+'" value="'+esc(A.q||'')+'" enterkeyhint="search" autocomplete="off"></div>'+seg+'</div>';
+  return bas+storeChips()+cips+bilgi+arac+'<div class="ar-l" id="ar_list">'+arListeHTML(d)+'</div>';
+};
+/* telefonda durum çipleri yatay kayar: seçili “Arşiv” çipi sıranın sonunda, görünür yere kaydırılır (sayfa kaymaz) */
+AFTER.arsiv=function(){try{var c=document.querySelector('.chips .ar-cp.on'),k=c&&c.parentElement;
+  if(k&&k.scrollWidth>k.clientWidth+2)k.scrollLeft=k.scrollWidth;}catch(e){}};
+INP.arq=function(x){
+  var A=S._ar;A.q=x.value;A.lim=60;clearTimeout(A._t);
+  var d=A.liste&&A.liste.d;
+  if(!d){arYukle().then(arListeBoya,function(){});return;}      /* liste bellekte yoksa yeniden okunur */
+  arListeBoya();
+  if(d.tam||!arSuzVar())return;
+  A._t=setTimeout(function(){arSuzYukle().then(arListeBoya,function(){});},450);     /* yazma bitince sunucuda ara */
+};
+ACT.arSuzSec=function(x){S._ar.suz=(x&&x.dataset&&x.dataset.s)||'';S._ar.lim=60;render();};
+ACT.arDaha=function(){S._ar.lim=(S._ar.lim||60)+60;if(S._ar.liste&&S._ar.liste.d)arListeBoya();else arYukle().then(arListeBoya,function(){});};
+ACT.arYenile=function(){S._ar.nesil=(S._ar.nesil||0)+1;S._ar.liste=null;S._ar.suzgec=null;S._ar.eski=false;render();};
+ACT.arGeri=async function(x){
+  if(S.role!=='admin')return;
+  var id=x&&x.dataset&&x.dataset.id;if(!id)return;
+  if(arMesgul())return;
+  var d=S._ar.liste&&S._ar.liste.d,c=S._ar.suzgec,r=(d?d.rows||[]:[]).concat(c?c.rows||[]:[]).filter(function(q){return q.id===id;})[0]||null;
+  var st=r?(r.status||'new'):((x.dataset&&x.dataset.st)||'new');     /* satır bellekte yoksa düğmedeki durum; o da yoksa sorulur */
+  if(st==='new'&&!await ask(y3('Bu sipariş arşivden çıkarılsın mı?','Restore this order from the archive?','从归档中恢复这个订单吗？'),
+    {hint:y3('“Yapılacak” listesine döner. Tedarikçisi seçilmemişse Tek tık çalışınca kendiliğinden Shopify’a geçebilir.','It goes back to the “To do” list. If no supplier is chosen, it may move to Shopify by itself when One click runs.','它会回到“待处理”列表。如果尚未选择供应商，运行“一键”时它可能会自动转到 Shopify。'),yes:y3('Arşivden çıkar','Restore','恢复')}))return;
+  if(x)x.disabled=true;
+  if(!await arGeriAl([id])&&x)x.disabled=false;
+};
+
+/* ---------- ana sayfa: bugün gelen siparişler ---------- */
+/* çok ürünlü siparişte adet satır satır gelir ("1\n1"): toplamı yazılır; sayı değilse olduğu gibi kalır */
+function bsAdet(v){var P=String(v==null?'':v).split(/[\n+]/).map(function(x){return x.trim();}).filter(Boolean),n=0,i;
+  if(!P.length)return '1';
+  for(i=0;i<P.length;i++){if(!/^\d{1,4}$/.test(P[i]))return P.join(' + ');n+=+P[i];}
+  return String(n||1);}
+function bsSatir(o,d,cok){
+  var st=o.status||'new',ph=String(o.photos||'').split('\n').filter(Boolean)[0],ad=String(TX(o.productName)||'').split('\n').filter(Boolean);
+  var vr=o.variant?String(TX(vClean(o.variant))).split('\n').join(' / '):'',tutar=0;
+  try{tutar=osVal(o.orderValue).usd||0;}catch(e){}
+  return '<button type="button" class="bs-r" data-a="hord" data-id="'+esc(o.id)+'">'
+    +(ph?'<img src="'+esc(thumb(ph,96))+'" alt="" loading="lazy" decoding="async">':'<span class="noimg">'+ic('box','sm')+'</span>')
+    +'<span class="b"><span class="t" data-dl0="1">'+(esc(ad[0])||'—')+(ad.length>1?' +'+(ad.length-1):'')+'</span><span class="m">'
+      +(vr?'<b data-dl0="1">'+esc(vr)+'</b>':'')+'<span>×'+esc(bsAdet(o.qty))+'</span>'+(o.country?'<span>'+flag(o.country)+'</span>':'')
+      +(cok?'<span data-dl0="1">'+esc(o.store)+'</span>':'')+(tutar?'<span>'+esc(usd(tutar))+'</span>':'')+'</span></span>'
+    +'<span class="e"><small>'+esc(bsSaat(o.created,d))+'</small><span>'+(arDenemeMi(o)?'<span class="chip y">'+esc(y3('Deneme','Test','测试'))+'</span> ':'')+'<span class="pill p-'+esc(st)+'">'+esc(t('st_'+st))+'</span></span></span></button>';
+}
+function bsKart(){
+  var d=S._bs.d==='dun'||S._bs.d==='hafta'?S._bs.d:'bugun',now=Date.now(),src=S.orders||[];
+  var L=bsListe(src,d,now),n1=d==='bugun'?L.length:bsListe(src,'bugun',now).length,n2=d==='dun'?L.length:bsListe(src,'dun',now).length,n7=d==='hafta'?L.length:bsListe(src,'hafta',now).length;
+  var cok=S.role==='admin'&&(S.stores||[]).length>1,G=[['bugun',y3('Bugün','Today','今天'),n1],['dun',y3('Dün','Yesterday','昨天'),n2],['hafta',y3('7 gün','7 days','7 天'),n7]];
+  var seg='<div class="seg" role="group" aria-label="'+esc(y3('Hangi günün siparişleri','Which day’s orders','哪一天的订单'))+'">'+G.map(function(x){var on=x[0]===d;return '<button type="button" class="'+(on?'on':'')+'" data-a="bsGun" data-d="'+x[0]+'" aria-pressed="'+on+'">'+esc(x[1])+' · '+x[2]+'</button>';}).join('')+'</div>';
+  var bas=d==='dun'?y3('Dün gelen siparişler','Orders that came in yesterday','昨天收到的订单'):d==='hafta'?y3('Son 7 günde gelen siparişler','Orders of the last 7 days','最近 7 天收到的订单'):y3('Bugün gelen siparişler','Orders that came in today','今天收到的订单');
+  var govde=L.length?'<div class="bs-l">'+L.slice(0,60).map(function(o){return bsSatir(o,d,cok);}).join('')+'</div>'
+    :'<div class="bs-bos"><b>'+esc(d==='dun'?y3('Dün sipariş gelmedi','No orders came in yesterday','昨天没有订单'):d==='hafta'?y3('Son 7 günde sipariş gelmedi','No orders in the last 7 days','最近 7 天没有订单'):y3('Bugün henüz sipariş gelmedi','No orders yet today','今天还没有订单'))+'</b>'
+      +esc(y3('Yeni siparişler Etsy senkronundan ya da Tek tık’tan sonra burada görünür.','New orders show up here after an Etsy sync or One click.','新订单会在 Etsy 同步或“一键”之后显示在这里。'))+'</div>';
+  var alt=L.length?'<div class="bs-alt"><button type="button" class="sm ghost" data-v="all" data-sort="new">'+esc(L.length>60?y3('İlk 60 sipariş gösteriliyor · hepsini aç','Showing the first 60 orders · open all','显示前 60 个订单 · 打开全部'):y3('Bütün siparişleri aç','Open all orders','打开全部订单'))+'</button></div>':'';
+  return '<section class="card bs-k" id="bs_kart" aria-label="'+esc(bas)+'"><div class="bs-h"><h3>'+esc(bas)+'</h3>'+seg+'</div>'+govde+alt+'</section>';
+}
+function bsEkle(h){
+  if(typeof h!=='string'||h.indexOf('id="bs_kart"')>=0)return h;
+  var k=bsKart(),i=h.indexOf('<div class="kpis">'),j=i>=0?h.indexOf('</div>',i):-1;
+  if(j>=0)return h.slice(0,j+6)+k+h.slice(j+6);
+  i=h.indexOf('<div class="cols">');
+  return i>=0?h.slice(0,i)+k+h.slice(i):h+k;
+}
+ACT.bsGun=function(x){S._bs.d=(x&&x.dataset&&x.dataset.d)||'bugun';var el=document.getElementById('bs_kart');if(!el)return;
+  var tmp=document.createElement('div');tmp.innerHTML=bsKart();if(tmp.firstElementChild)el.replaceWith(tmp.firstElementChild);};
+(function(){var h0=VIEW.home;if(typeof h0!=='function')return;
+  VIEW.home=async function(){var h=await h0.apply(this,arguments);
+    try{if(S.role==='admin')h=bsEkle(h);}catch(e){}
+    return h;};})();
+(function(){var s0=VIEW.student;if(typeof s0!=='function')return;
+  VIEW.student=async function(){var h=await s0.apply(this,arguments);
+    try{if(S.role==='student'&&S.view==='sHome')h=bsEkle(h);}catch(e){}
+    return h;};})();
+
+/* ---------- gezinme kaydı ---------- */
+var __arVV=validView;validView=function(v){if(v==='arsiv')return S.role==='admin';return __arVV.apply(this,arguments);};
+var __arSP=spaceOf;spaceOf=function(v){if(v==='arsiv'&&S.role==='admin')return 'orders';return __arSP.apply(this,arguments);};
+/* Arşiv, Siparişler sayfasının bir sekmesi gibi durur: sipariş ekranları şeridi orada da çizilir */
+try{(function(){if(typeof oswDraw!=='function')return;var d0=oswDraw;oswDraw=function(){
+  if(S.view!=='arsiv'||S.role!=='admin')return d0.apply(this,arguments);
+  var v=S.view;S.view=(SPACE_FIRST&&SPACE_FIRST.orders)||'todo';
+  try{return d0.apply(this,arguments);}finally{S.view=v;}};})();}catch(e){}
+try{if(OH_READ.indexOf('arsivListe')<0)OH_READ.push('arsivListe');}catch(e){}
+(function(){var p0=palPages;palPages=function(){var P=p0.apply(this,arguments);try{if(S.role==='admin')
+  P.push({k:'page',ic:ic('folder'),label:y3('Sipariş arşivi: arşivdekiler, geri al','Order archive: archived orders, restore','订单归档：已归档订单、恢复'),kw:'arsiv arşiv archive geri al deneme sample test siparis 归档 恢复',run:function(){goView('arsiv');}});}catch(e){}return P;};})();
+(function(){var h0=hrItems;hrItems=function(){var L=h0.apply(this,arguments);try{if(S.role==='admin'&&Array.isArray(L)&&L[0]&&Array.isArray(L[0][1]))
+  L[0][1].push(['🗄️',y3('Sipariş arşivi','Order archive','订单归档'),y3('Deneme siparişlerini Siparişler’in üstündeki şeritten, öteki siparişleri ayrıntıdaki “Arşivle” ile arşive gönderirsin. Durum çiplerinin sonundaki “Arşiv” arşivdekileri listeler; “Arşivden çıkar” siparişi listelere geri getirir.','Send test orders to the archive from the strip above Orders, and other orders with “Archive” in the details. “Archive” at the end of the status chips lists what is archived; “Restore” brings an order back to the lists.','测试订单可从“订单”上方的提示条归档，其他订单用详情里的“归档”。状态标签末尾的“归档”会列出已归档订单；“恢复”可把订单放回列表。'),function(){goView('arsiv');},'arsiv arşiv archive geri al deneme sample test']);}catch(e){}return L;};})();
+
+/* yenilik kaydı */
+try{OH_NEWS.push([159,'🗄️','Bugün gelen siparişler ve sipariş arşivi','Ana sayfada yeni kart: bugün gelen bütün siparişler tek listede; dün ve son 7 gün de seçilir. Sipariş kartları sadeleşti: tedarik seçimi tek çipe indi (dokununca açılır) ve sipariş seçilmeden boş ayrıntı paneli yer tutmaz. Yönetici için sipariş arşivi: deneme siparişleri tek düğmeyle, öteki siparişler ayrıntıdaki “Arşivle” ile arşive gider; durum çiplerinin sonundaki “Arşiv” hepsini listeler ve geri alır.','']);}catch(e){}
 </script>
 </body>
 </html>
