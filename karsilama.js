@@ -2,6 +2,8 @@
    1) Panelde oturumu açık olan ziyaretçi doğrudan panele gider.
    2) Açılış sahnesi: kâr sayacı ve sütunların sırası (çizimin kendisi CSS'te).
    3) Tanıtım videosu bloğu gizli başlar: dosya sunucuda varsa açılır, yüklenemezse yeniden gizlenir.
+      Sessiz döner; "Sesli izle" baştan başlatır, bitince yeniden sessiz döngüye geçer.
+   4) Kısa filmler (yalnız Türkçe sayfa): kapağa dokununca pencerede sesli açılır. Pencere desteklenmiyorsa bağlantı dosyayı açar.
    Adres parametreleri: ?durgun=1 hareketi atlar, son hali gösterir. ?kal=1 oturum açıkken de bu sayfada kalır. */
 (function () {
   'use strict';
@@ -62,16 +64,22 @@
     if (!kutu) return;
     var video = kutu.querySelector('video');
     var kaynak = kutu.querySelector('source');
+    var sesli = kutu.querySelector('.sesli');
     function gizle() { kutu.hidden = true; }
+    function oynat() { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
     function goster() {
       kutu.hidden = false;
       if (azHareket || !('IntersectionObserver' in window)) return;
       new IntersectionObserver(function (g) {
-        if (g[0].isIntersecting) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
-        else video.pause();
+        if (g[0].isIntersecting) oynat(); else video.pause();
       }, { threshold: 0.5 }).observe(video);
     }
     if (!video || !kaynak || !window.fetch) { gizle(); return; }
+    if (sesli) {
+      sesli.addEventListener('click', function () { video.muted = false; video.loop = false; video.currentTime = 0; oynat(); });
+      video.addEventListener('volumechange', function () { sesli.hidden = !video.muted; });
+      video.addEventListener('ended', function () { video.muted = true; video.loop = true; if (!azHareket) oynat(); });
+    }
     video.addEventListener('error', gizle);
     kaynak.addEventListener('error', gizle);
     fetch(kaynak.getAttribute('src'), { method: 'HEAD' }).then(function (y) {
@@ -79,8 +87,39 @@
     }).catch(gizle);
   }
 
+  function filmler() {
+    var kart = document.querySelectorAll('.film-kart');
+    var pencere = document.getElementById('film-pencere');
+    if (!kart.length || !pencere || !pencere.showModal) return;
+    var video = pencere.querySelector('video');
+    var sira = 0;
+    function ac(i) {
+      sira = i % kart.length;
+      var k = kart[sira], t = document.querySelector('#tanitim video');
+      if (t) t.pause();
+      pencere.setAttribute('aria-label', k.querySelector('.film-ad').textContent);
+      video.poster = k.querySelector('img').src;
+      video.src = k.href;
+      if (!pencere.open) pencere.showModal();
+      var p = video.play(); if (p && p.catch) p.catch(function () {});
+    }
+    function dinle(k, i) {
+      k.addEventListener('click', function (o) {
+        if (o.ctrlKey || o.metaKey || o.shiftKey || o.altKey) return;
+        o.preventDefault();
+        ac(i);
+      });
+    }
+    for (var i = 0; i < kart.length; i++) dinle(kart[i], i);
+    pencere.querySelector('.film-siradaki').addEventListener('click', function () { ac(sira + 1); });
+    pencere.querySelector('.film-kapat').addEventListener('click', function () { pencere.close(); });
+    pencere.addEventListener('click', function (o) { if (o.target === pencere) pencere.close(); });
+    pencere.addEventListener('close', function () { video.pause(); video.removeAttribute('src'); video.load(); });
+  }
+
   hazir(function () {
     if (canli) { sutunlar(); sayac(); }
     tanitim();
+    filmler();
   });
 })();

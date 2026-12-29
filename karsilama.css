@@ -182,12 +182,43 @@ h1{font-size:clamp(2.125rem,6.2vw + .75rem,3.75rem);line-height:.98}
 .cift dd{margin-top:8px;max-width:26em;color:var(--soluk)}
 @media (min-width:640px){.cift{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* beş kısa film: yalnız Türkçe sayfa. Telefonda yana kayar, geniş ekranda beşi birden görünür. */
+.film{background:var(--pano);color:var(--pano-yazi);--odak:var(--lime)}
+.film .giris{max-width:38em;color:var(--pano-soluk)}
+.film-dizi{display:grid;grid-auto-flow:column;grid-auto-columns:min(58vw,236px);gap:14px;margin:clamp(28px,4vw,48px) calc(-1*var(--kenar)) 0;padding:4px var(--kenar) 18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--kenar);scrollbar-width:thin;scrollbar-color:var(--pano-sutun) transparent}
+.film-dizi li{min-width:0;scroll-snap-align:start}
+.film-kart{display:block;text-decoration:none}
+.film-kapak{position:relative;display:block;aspect-ratio:9/16;overflow:hidden;border-radius:var(--r-3);background:var(--pano-2)}
+.film-kapak img{display:block;width:100%;height:100%;object-fit:cover}
+.film-oynat{position:absolute;left:14px;bottom:14px;display:grid;place-items:center;width:52px;height:52px;border:2px solid var(--lime);border-radius:50%;background:var(--pano);color:var(--lime);transition:background-color .16s,color .16s}
+.film-oynat svg{width:18px;height:20px;margin-left:4px}
+.film-kart:hover .film-oynat{background:var(--lime);color:var(--pano)}
+.film-ad{display:block;margin-top:14px;max-width:15em;font-weight:680;line-height:1.28;letter-spacing:-.01em}
+.film-kart:hover .film-ad{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;text-decoration-color:var(--lime)}
+.film-sure{display:block;margin-top:4px;font-size:.8125rem;color:var(--pano-soluk);font-variant-numeric:tabular-nums}
+.film-not{margin-top:clamp(14px,2vw,28px);max-width:44em;font-size:.8125rem;line-height:1.5;color:var(--pano-soluk)}
+@media (min-width:960px){.film-dizi{grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,1.7vw,24px);margin-inline:0;padding:0;overflow:visible}}
+
+.film-pencere{width:fit-content;max-width:none;height:fit-content;max-height:none;margin:auto;padding:0;border:0;background:transparent;color:var(--pano-yazi);--odak:var(--lime)}
+.film-pencere::backdrop{background:rgba(6,12,18,.96)}
+.film-pencere video{display:block;height:min(100vh - 88px,100vw*16/9);height:min(100dvh - 88px,100vw*16/9);aspect-ratio:9/16;border-radius:var(--r-3);background:#000}
+.film-dugme{display:flex;align-items:center;justify-content:center;gap:8px;padding-top:14px}
+.film-dugme .dugme{min-height:48px;padding:0 20px;font:inherit;font-size:1rem;font-weight:700;cursor:pointer}
+.film-dugme button.dugme{background:transparent}
+.film-dugme button.dugme:hover{background:var(--pano-2)}
+html:has(.film-pencere[open]){overflow:hidden}
+
 /* nasıl çalışır */
 .bas{max-width:44em}
 .bas .giris{max-width:31em}
 .tanitim{margin-top:clamp(32px,4vw,52px);max-width:calc(72vh*16/9)}
 .tanitim video{display:block;width:100%;aspect-ratio:16/9;border-radius:var(--r-4);background:var(--pano);object-fit:cover}
-.tanitim figcaption{margin-top:12px;font-size:.875rem;color:var(--soluk)}
+.tanitim figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:14px;font-size:.875rem;color:var(--soluk)}
+.tanitim figcaption span{flex:1 1 16em}
+.sesli{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px 0 16px;border:0;border-radius:var(--r-2);background:var(--lime);color:var(--murekkep);font:inherit;font-size:1rem;font-weight:700;letter-spacing:-.005em;cursor:pointer;transition:background-color .16s,transform .16s}
+.sesli:hover{background:var(--lime-2)}
+.sesli:active{transform:translateY(1px)}
+.tanitim figcaption .sesli span{flex:none}
 .adim{display:grid;grid-template-columns:minmax(0,1fr);gap:36px clamp(28px,4vw,56px);margin-top:clamp(40px,5vw,64px)}
 .adim li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:start;padding-top:22px;border-top:2px solid var(--murekkep)}
 .adim .no{grid-row:1/3;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:var(--r-2);background:var(--lime);color:var(--murekkep);font-size:1.375rem;font-weight:800;font-stretch:120%;line-height:1}
