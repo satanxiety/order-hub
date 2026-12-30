@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-lgA5++XCT9kWgNqd8yN07tmyMdbiCu4fb59yg6g96SQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-AtHr/qQvMHInaHA1Yu7bdnAn2O3Nm24SUK4au2aGVco='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');}catch(e){}</script>
@@ -29842,6 +29842,441 @@ ACT.tdHaber=function(){tdGit('td_ay');};
   }catch(e){}return L;};})();
 try{OH_NEWS.push([160,'💳','Tedarikçiye ödeme: panelin içinde kutu, öğrenciye ayrı izin','Köprü eklentisinin 1.2.0 sürümü tedarikçi panelinin içine bir Orderhub kutusu ekler: ödeme bekleyen siparişlerini tek tıkla işaretler ve ödeme penceresini getirir; son “Öde” düğmesine sen basarsın. İstersen bir öğrenci mağazasına da açarsın: öğrenci yalnız kendi siparişlerini seçip öder (Shopify › Sipariş takibi › Kontroller ve ayarlar).','act:tdHaber','a']);}catch(e){}
 try{OH_NEWS.push([160,'📣','Başvurular nereden geldi?','Reklamdan ya da profil bağlantısından gelen başvuru artık kaynağıyla kaydediliyor. Başvuru kartında ve “Başvurular nereden geldi?” tablosunda hangi videonun kaç başvuru getirdiğini görürsün.','act:uySayac','a']);}catch(e){}
+/* ================= v161 (30.12.2026): 🧹 Arayüz düzeni: örtülen düğmeler, telefonda kısa başlık yığını, ilk ekranda asıl iş ================= */
+/* Dört denetçinin bulgularından çıkan 12 düzeltme (plan: v161-plan.json). Hiçbir sayfa, özellik, ayar ya da ödeme akışı değişmez; yalnız görünüm ve yerleşim.
+   Yöntem:
+     - bütün yeni kurallar tek stil bloğunda (d61css), yeni sınıflar d61- önekiyle;
+     - çizimden sonra çalışan tek, yinelenebilir işlev d61Duzen(): render sarmalayıcısından ve #app üstündeki 80 ms gecikmeli gözlemciden çağrılır.
+       Her DOM taşıması bir işaretle (dataset.d61 ya da d61- sınıfı) korunur: ikinci çağrı hiçbir şeyi değiştirmez, gözlemci döngüye girmez;
+     - dizgi düzeyinde gereken yerlerde en dıştaki sarmalayıcı (VIEW.home, VIEW.student, VIEW.odeme, VIEW.muhasebe, VIEW.calc, subTabs, oswDraw, orderDetail,
+       ebPanoHTML, drawNotifSettings): içteki blokların aradığı dizgiler onlardan SONRA değişir, çapalar bozulmaz.
+   Oyun şeridi, robot ve oyun kayıtlarına dokunulmaz; yalnız içeriği örtmeleri çözülür. */
+(function(){if(document.getElementById('d61css'))return;var st=document.createElement('style');st.id='d61css';st.textContent=`
+/* 1) Bildirimler: kurulum cümlesindeki satır içi kalınlar blok olmasın; zil panelinde ayarlar katlanır */
+.nset .hint b{display:inline}
+.d61-nk>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:650;color:var(--ink-2);list-style:none}
+.d61-nk>summary::-webkit-details-marker{display:none}
+.d61-nk>summary::after{content:'';flex:none;width:8px;height:8px;margin:0 6px 4px auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.d61-nk[open]>summary::after{margin-bottom:-4px;transform:rotate(-135deg)}
+.d61-nk>summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
+.d61-nk .nbox>h3:first-child{display:none}
+/* 2) Masaüstü: açık sipariş panelinin boyu oyun şeridini (96 px + 12 px boşluk) hesaba katar; robot düğmesi Kaydet çubuğunun son düğmesine yapışmaz
+      (plandaki +40 px üçüncü düğmeyi alt satıra düşürüyordu: +12 px boşluk, Kaydet'in taban eni 12 px küçülür; sarma eşiği aynı kalır).
+      Sayfa en üstteyken panel başlığın ve süzgeçlerin altında başlar (üste yapışmamıştır): boy, panelin o anki üst kenarından (--d61-ust; d61Panel yazar)
+      hesaplanır, böylece Kaydet çubuğu kaydırmadan da şeridin üstünde kalır. Değişken yokken (ilk çizim) eski, üste yapışık boy geçerlidir; şerit kapalı
+      ya da hap kipindeyken yapışık boy v160 ile aynıdır. Liste kısayken sayfa yine panel üste yapışana dek kayabilsin diye .split'e taban boy verilir. */
+@media(min-width:1180px){
+  .split-side{max-height:max(240px,calc(100vh - var(--d61-ust,calc(var(--top-h) + var(--s2))) - var(--s5) + var(--s2)))}
+  body.rpg-on .split-side{max-height:max(240px,calc(100vh - var(--d61-ust,calc(var(--top-h) + var(--s2))) - var(--s5) + var(--s2) - 112px))}
+  .split:has(> .split-side > .od){min-height:calc(100vh - var(--top-h) - var(--s2))}
+  body:has(#rb_fab) .split-side .savebar{padding-right:calc(var(--s4) + 12px)}
+  body:has(#rb_fab) .split-side .savebar .pri{flex-basis:108px}
+}
+/* 3) Telefon: robot ve oyun hapı alt çubuğun üstünde tek sırada (hap robotun solunda); aşağı kaydırırken ikisi de çekilir, yukarı kaydırınca döner.
+      Şerit açık kipi (body.rpg-on) ve masaüstü konumları değişmez. */
+@media(max-width:760px){
+  body:has(#rpg_pill) .rb-fab{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+  body:has(#rb_fab):not(.rb-open) .rpg-pill{right:calc(max(12px,env(safe-area-inset-right,0px)) + 56px)}
+  /* visibility:hidden → çekilmişken klavye odağı almaz, ekran okuyucuya da kapalıdır */
+  body.d61-in .rb-fab,body.d61-in .rpg-pill{transform:translateY(150px);opacity:0;pointer-events:none;visibility:hidden}
+}
+/* geçiş listeleri eskisinin üstüne yazılır: hapın renk / gölge geçişleri (genel düğme kuralı) korunur, yalnız opaklık eklenir */
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+  .rb-fab{transition:transform .2s ease,opacity .2s ease}
+  .rpg-pill{transition:background .16s,border-color .16s,box-shadow .16s,color .16s,transform .2s ease,opacity .2s ease}
+  body.d61-in .rb-fab{transition:transform .2s ease,opacity .2s ease,visibility 0s .2s}
+  body.d61-in .rpg-pill{transition:background .16s,border-color .16s,box-shadow .16s,color .16s,transform .2s ease,opacity .2s ease,visibility 0s .2s}
+}
+/* 4) Uyarı şeridi (.ty-bar): telefonda tek başlık + yan yana iki düğme (açıklama ve 17TRACK bağlantısı "Paneli aç" penceresinde zaten var);
+      Kargo radarında şerit gizlenir: aynı sayı "Varış kontrolü bekleyen" kutusunda, panel düğmesi de sayfada. Metin DOM'da kalır (çeviri, ekran okuyucu). */
+.ty-bar .ty-x b{font-size:var(--f-m)}
+#app:has(.kg-kpi)>.ty-bar{display:none}
+@media(max-width:760px){
+  .ty-bar{gap:8px 10px;padding:10px 12px}
+  .ty-bar .ty-x{flex:1 1 0;font-size:0;line-height:0}
+  .ty-bar .ty-x b{font-size:var(--f-m);line-height:1.35}
+  .ty-bar .ty-x .hint{display:none}
+  .ty-bar .ty-a{flex:1 1 100%;flex-wrap:nowrap}
+  .ty-bar .ty-a .trk{display:none}
+  .ty-bar .ty-a button{flex:1 1 0;min-height:44px}
+}
+/* 5) Kargo radarı: iş listesi 360 px'lik iç kutudan çıkar (dcT satır içi max-height yazdığı için !important; yalnız bu sayfada), başlık satırı kaydırırken sabit */
+#app:has(.kg-kpi) .dc-tw>.tscroll{max-height:min(70vh,720px)!important}
+#app:has(.kg-kpi) .ds-t thead th{position:sticky;top:0;z-index:1;background:var(--surface)}
+@media(max-width:760px){#app:has(.kg-kpi) .dc-tw>.tscroll{max-height:55vh!important}}   /* telefonda kutunun dışında sayfayı kaydıracak yer kalsın */
+/* 6) Telefon: sekme ve süzgeç şeritleri tek satırda yana kayar (HTML ve data-* çapaları aynı); grup karoları tek sırada; yalnız simgeli yenile düğmesi tam ene yayılmaz */
+@media(max-width:760px){
+  .sg .subtabs.sg-s{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .sg .subtabs.sg-s::-webkit-scrollbar{display:none}
+  .sg .subtabs.sg-s button{flex:none;white-space:nowrap}
+  .sd-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .sd-tabs::-webkit-scrollbar{display:none}
+  .sd-tabs button{flex:none;white-space:nowrap}
+  /* kredi rozeti şeridin sonuna, ekran dışına itilmesin: kalan krediyi gösteren rozet (d61-sb; yönetici dışı) sağda sabit durur, opak zeminle
+     (altından geçen sekme görünmez). Yöneticinin sabit "kredisiz" yazısı şeridin sonunda kalır: sabitlenince şeridin üçte birini kaplıyordu.
+     Düğmeler rozet yüzünden uzamaz. */
+  .sd-tabs{align-items:center}
+  .sd-tabs .sd-pill{flex:none;white-space:nowrap;font-size:var(--f-xs);padding:6px 10px}
+  .sd-tabs .sd-pill.d61-sb{position:sticky;right:0;background:color-mix(in srgb,var(--ink) 10%,var(--bg));box-shadow:-12px 0 10px -2px var(--bg)}
+  .kk-f .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;-webkit-overflow-scrolling:touch}
+  .kk-f .seg::-webkit-scrollbar{display:none}
+  .kk-f .seg button{flex:none;white-space:nowrap}
+  .vh-act>button[data-a="bkYenile"]{flex:0 0 44px;width:44px;padding:0}
+  .vh-act:has(>button[data-a="bkYenile"]:only-child){justify-content:flex-end}
+}
+@media(max-width:560px){
+  .sg-g{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+  .sg-g button{position:relative;flex-direction:column;gap:2px;min-height:52px;padding:4px 2px;font-size:var(--f-xs);line-height:1.15}
+  .sg-g button small{display:none}
+  .sg-g .bd{position:absolute;top:4px;right:4px}
+}
+/* 7) Ödeme günleri: uyarıların toplandığı tek katlanır özet */
+/* genel .warn kuralı (satır içi çip: nowrap, küçük kalın yazı) uyarı satırına bulaşmasın */
+details.og-al.warn{display:block;min-height:0;padding:0;font-size:inherit;font-weight:inherit;white-space:normal;color:inherit}
+.d61-ou>div{padding:8px 12px 4px}
+.d61-ou .og-al{margin-bottom:6px;background:var(--surface)}
+/* 8) Yönetici ana sayfası: "Sıradaki işler" + "Bugün gelen siparişler" göstergelerin hemen üstünde (masaüstünde yan yana, telefonda önce yapılacaklar) */
+.d61-iki{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr);margin:0 0 var(--s4)}
+@media(min-width:1100px){.d61-iki:not(.d61-tek){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+.d61-iki>.card,.d61-iki>section{margin:0}
+.act.d61-gz{display:none}
+.d61-hep{margin-top:var(--s2)}
+.d61-iki .bs-k:has(.bs-bos) .bs-bos{margin-top:8px;padding:8px 0 0}
+.d61-iki .bs-k:has(.bs-bos) .bs-bos b{display:inline;margin-right:6px}
+@media(max-width:760px){button.sm.d61-hep,tr.d61-vyo button.sm{min-height:44px}}   /* telefonda dokunma hedefi (genel button.sm kuralı 36 px) */
+/* 9) Para panosu: telefonda 30 günlük grafik ve altındaki satır katlanır (başlık satırına dokununca açılır); masaüstünde hep açık */
+@media(max-width:760px){
+  #eb_pano:not(.d61-gr) .kp-ch,#eb_pano:not(.d61-gr) .kp-rf{display:none}
+  #eb_pano{gap:12px}
+  #eb_pano .kp-l{gap:14px}
+  /* üçüncü kutu (tam en) tek satırlık özet: etiket ve alt bilgi solda, değer sağda */
+  #eb_pano .kp-ts .kp-t:last-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:1px;padding:9px 14px}
+  #eb_pano .kp-ts .kp-t:last-child .l{grid-column:1;grid-row:1}
+  #eb_pano .kp-ts .kp-t:last-child .s{grid-column:1;grid-row:2}
+  #eb_pano .kp-ts .kp-t:last-child .v{grid-column:2;grid-row:1/3}
+  #eb_pano .kp-rh[data-d61]{cursor:pointer;min-height:44px;align-items:center;flex-wrap:nowrap}
+  #eb_pano .kp-rh[data-d61] span{margin-left:auto;text-align:right}
+  #eb_pano .kp-rh[data-d61]::after{content:'';flex:none;width:8px;height:8px;margin:0 4px 4px 8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+  #eb_pano.d61-gr .kp-rh[data-d61]::after{margin-bottom:-4px;transform:rotate(-135deg)}
+  #eb_pano .kp-rh[data-d61]:focus-visible{outline:2px solid var(--acc,#c6f24e);outline-offset:3px;border-radius:6px}
+}
+/* 10) Sipariş ayrıntısı: "Sıradaki adım" kutusu durum düğmelerine götürür (durumu değiştirmez); tedarik açıklaması iki satır, dokununca açılır;
+       dosya ve kaydırıcı alanları tarayıcının ham görünümünden çıkar; masaüstünde panel yeni sipariş seçilince kısa bir girişle gelir */
+.nextstep-b[data-d61]{cursor:pointer}
+.nextstep-b[data-d61]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.flow button.d61-sira{box-shadow:0 0 0 2px var(--acc),0 0 0 5px color-mix(in srgb,var(--acc) 30%,transparent)}
+.od .rt-h[data-d61]{cursor:pointer}
+.od .rt-h[data-d61]:not(.d61-ac){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+@media(max-width:760px){.od .rt-h[data-d61]{min-height:44px;padding:2px 0}}
+.upd .flow[tabindex="-1"]:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:8px}
+.od .rt-h[data-d61]:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+/* :where → özgüllük yalnız "input" kadar: var olan özel kurallar (ör. .ft-pick input{font-size:0}, görünmez seçiciler) aynen geçerli kalır */
+input:where([type=file]){font:inherit;font-size:var(--f-s);color:var(--mute);max-width:100%}
+input:where([type=file])::file-selector-button{font:600 var(--f-s)/1 var(--font);min-height:36px;padding:0 var(--s3);margin-right:var(--s3);border:1px solid var(--line-3);border-radius:var(--r-s);background:var(--surface);color:var(--ink);cursor:pointer}
+input:where([type=range]){accent-color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.split-side>.od.d61-gir{animation:ohUp .16s ease backwards}}
+/* 11) Finans küçük paket: koyu temada ana kart beyaza dönmesin; verisi olmayan mağazalar tek satırda; para değeri iki satıra bölünmesin; gösterge etiketi kart dışına taşmasın */
+:root[data-theme="dark"] .fx-k.fx-hero{background:var(--surface-2);border-color:var(--acc);color:var(--ink)}
+:root[data-theme="dark"] .fx-k.fx-hero .l,:root[data-theme="dark"] .fx-k.fx-hero small{color:var(--mute);opacity:1}
+table:not(.d61-vya) tr.d61-vy{display:none}
+tr.d61-vyo td{padding:6px 8px}
+.card[class*="dc-"] .kvrow>b,.card[class*="fx-"] .kvrow>b{white-space:nowrap;flex:none}
+.fx-meter span.d61-sol{transform:none}
+.fx-meter span.d61-sag{transform:translateX(-100%)}
+/* 12) Teklifler: kurulum bitmişken "Nasıl çalışır?" adımları katlanır (açık artırma satırı dışarıda kalır); Kullanıcılar tablosunda telefonda eylem sütunu sağda sabit */
+.d61-nc>summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px}
+.d61-nc>summary::-webkit-details-marker{display:none}
+.d61-nc>summary h3{margin:0}
+.d61-nc>summary::after{content:'';flex:none;width:8px;height:8px;margin:0 6px 4px auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.d61-nc[open]>summary::after{margin-bottom:-4px;transform:rotate(-135deg)}
+.d61-nc>summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
+@media(max-width:760px){
+  .utbl .uact,.utbl thead th:last-child{position:sticky;right:0;background:var(--surface)}
+  .utbl .uact{box-shadow:-10px 0 10px -10px rgba(0,0,0,.25)}
+  .utbl th,.utbl td{padding-left:6px;padding-right:6px}
+}
+`;document.head.appendChild(st);})();
+
+var D61={n:0,y:0,rf:0};   /* n: d61Duzen kaç kez çalıştı (deneme betiği boşta kalışta saymak için okur); y: son kaydırma konumu */
+/* Finans şeridindeki ve sayfa başlıklarındaki iki emoji (11. madde): para kanatlı ve defter */
+var D61_EM=/^(?:\u{1F4B8}|\u{1F4D2})\uFE0F?\s*/u,D61_EMH=/<h1>(?:\u{1F4B8}|\u{1F4D2})\uFE0F?\s*/u;
+
+/* ---------- 1) zil paneli: bildirim ayarları katlanır (Ayarlar sayfasındaki kart açık kalır) ---------- */
+/* drawNotifSettings her anahtar değişiminde #nsetw içini yeniden yazar: sarma her çizimden sonra yinelenir, açık / kapalı durumu S._d61Nk'da durur.
+   Düğümler taşınır (innerHTML ile yeniden yazılmaz): #nsnd, #ntest, #nperm ve data-tcopy / ttest / tnew bağları yaşar. */
+function d61Zil(){
+  var w=$('#sheet #nsetw');if(!w||!w.firstChild||w.querySelector(':scope > .d61-nk'))return;
+  var d=document.createElement('details'),s=document.createElement('summary');d.className='d61-nk';if(S._d61Nk)d.open=true;
+  s.textContent=nt('settings');d.appendChild(s);
+  while(w.firstChild)d.appendChild(w.firstChild);
+  w.appendChild(d);
+  d.addEventListener('toggle',function(){S._d61Nk=d.open;});}
+(function(){var n0=drawNotifSettings;drawNotifSettings=function(){var r=n0.apply(this,arguments);try{d61Zil();}catch(e){}return r;};})();
+
+/* ---------- 3) telefon: aşağı kaydırırken robot ve oyun hapı çekilir ---------- */
+/* Yalnız dar ekranda; robot açıkken ya da bir pencere (kip) açıkken hiçbir şey gizlenmez. Öğeler kaldırılmaz, yalnız ekran dışına kayar. */
+function d61Kaydir(){
+  var b=document.body,y=window.scrollY||document.documentElement.scrollTop||0,dar=false;
+  try{dar=window.matchMedia('(max-width:760px)').matches;}catch(e){}
+  if(!dar||b.classList.contains('rb-open')||document.querySelector('#modal.on')){b.classList.remove('d61-in');D61.y=y;return;}
+  var son=D61.y||0,dip=document.documentElement.scrollHeight-window.innerHeight;
+  if(y<80||y>=dip-40||y<son-12){b.classList.remove('d61-in');D61.y=y;}
+  else if(y>son+12&&y>160){b.classList.add('d61-in');D61.y=y;}}
+/* ---------- 2) masaüstü: açık sipariş panelinin boyu panelin o anki üst kenarına göre ---------- */
+/* Panel üste yapışıkken (sayfa kaydırılmış) üst kenar sabittir; sayfa en üstteyken daha aşağıda başlar ve eski boyla alt kenarı (Kaydet çubuğu) pencerenin
+   dışına / oyun şeridinin altına düşerdi. Yalnız bir CSS değişkeni yazılır (boy kuralı stil bloğunda); değer değişmediyse hiçbir şey yazılmaz. */
+function d61Panel(){
+  var s=document.getElementById('odetail');if(!s)return;
+  var genis=false;try{genis=window.matchMedia('(min-width:1180px)').matches;}catch(e){}
+  if(!genis||!s.querySelector(':scope > .od')){if(s.style.getPropertyValue('--d61-ust'))s.style.removeProperty('--d61-ust');return;}
+  var yap=parseFloat(getComputedStyle(s).top)||0,u=Math.max(yap,Math.round(s.getBoundingClientRect().top))+'px';
+  if(s.style.getPropertyValue('--d61-ust')!==u)s.style.setProperty('--d61-ust',u);}
+try{window.addEventListener('scroll',function(){if(D61.rf)return;D61.rf=requestAnimationFrame(function(){D61.rf=0;try{d61Kaydir();}catch(e){}try{d61Panel();}catch(e){}});},{passive:true});
+  window.addEventListener('resize',function(){try{d61Panel();}catch(e){}});}catch(e){}
+/* oyun hapının içeriği yalnız "1-2 · 28" gibi bir kısaltma: ekran okuyucu için ad (dil değişince yenilenir) */
+function d61Hap(){
+  var p=document.getElementById('rpg_pill');if(!p)return;
+  /* ad, görünen kısaltmayı da içerir (sesle komut verenler görünen metni söyler); kısaltma ya da dil değişince yenilenir */
+  var g=(p.textContent||'').replace(/\s+/g,' ').trim(),iz=S.lang+'|'+g;if(p.dataset.d61===iz)return;
+  p.dataset.d61=iz;p.setAttribute('aria-label',y3('Oyun: macerayı aç','Game: open the adventure','游戏：打开冒险')+(g?' ('+g+')':''));}
+/* hap çizimden bağımsız bir anda (oyun başlayınca) kurulur: kurulduktan hemen sonra adı verilir; oyunun kendisi değişmez */
+try{if(typeof rpgBarBuild==='function'){(function(){var b0=rpgBarBuild;rpgBarBuild=function(){var r=b0.apply(this,arguments);try{d61Hap();}catch(e){}return r;};})();}}catch(e){}
+
+/* ---------- 5) sipariş ekranları şeridi hep sayfa başlığının altında ---------- */
+/* Şerit "ilk çocuk .vh ise ondan sonra" kuralıyla ekleniyor; Kargo radarında ilk çocuk uyarı şeridi olduğu için sayfanın en tepesine düşüyordu.
+   Konum doğruysa hiçbir şey taşınmaz (gözlemci döngüsü oluşmaz). v152 ve v159 sarmalayıcılarına dokunulmaz. */
+(function(){if(typeof oswDraw!=='function')return;var o0=oswDraw;oswDraw=function(){var r=o0.apply(this,arguments);
+  try{var box=$('#app'),d=box&&box.querySelector(':scope > .oh-osw'),vh=box&&box.querySelector(':scope > .vh');
+    if(d&&vh&&d.previousElementSibling!==vh){vh.after(d);var a=box.querySelector(':scope > .mn-oa');if(a)d.after(a);}}catch(e){}
+  return r;};})();
+
+/* ---------- 6) telefon: yana kayan şeritte seçili düğme görünür olsun (yalnız görünür alanın dışındaysa; elle kaydırma bozulmaz) ---------- */
+function d61Serit(){
+  /* Stüdyo: kalan kredi rozeti (yönetici dışındaki roller) telefonda şeridin sağında sabit durur; kural stil bloğunda, burada yalnız işaret */
+  var bk=document.getElementById('sd_bak');if(bk){var sb=S.role!=='admin';if(bk.classList.contains('d61-sb')!==sb)bk.classList.toggle('d61-sb',sb);}
+  document.querySelectorAll('#app .sd-tabs,#app .kk-f .seg').forEach(function(el){
+    if(el.scrollWidth<=el.clientWidth+2)return;var b=el.querySelector('button.on');if(!b)return;
+    var E=el.getBoundingClientRect(),B=b.getBoundingClientRect();
+    if(B.left<E.left||B.right>E.right)el.scrollLeft=Math.max(0,el.scrollLeft+B.left-E.left-12);});}
+
+/* ---------- 7) Ödeme günleri: "Sıradaki ödeme" en üstte, uyarılar tek katlanır özet ---------- */
+/* En dıştaki sarmalayıcı: v78-v86 ve v122 '<div class="og-top">' dizgisini bulmuş olur. Öğeler silinmez, yalnız yer değiştirir ve sarılır;
+   .og-top kökün doğrudan çocuğu kalır. Sınıflandırma Türkçe kaynak dizgiye bakar (çeviri sonradan DOM'da yapılır); eşleşmezse satır "not" sayılır. */
+function d61Odeme(h){
+  if(typeof h!=='string'||h.indexOf('class="og-top"')<0)return h;
+  var T=document.createElement('template');T.innerHTML=h;var R=T.content,top=R.querySelector('.og-top');if(!top||top.parentNode!==R)return h;
+  var A=[].slice.call(R.children).filter(function(el){return el.tagName==='DETAILS'&&el.classList.contains('og-al')&&!!(el.compareDocumentPosition(top)&4);});
+  if(!A.length)return h;
+  var ozet=function(el){var z=el.querySelector('summary');return z?(z.textContent||''):'';},dur=[],kal=[];
+  R.insertBefore(top,A[0]);
+  A.forEach(function(el){if(ozet(el).indexOf('ödeme göndermiyor')>=0){el.classList.add('warn');dur.push(el);}else kal.push(el);});
+  var son=top;dur.forEach(function(el){son.after(el);son=el;});   /* ödemesi duran mağaza: panonun hemen altında, açık satır */
+  if(kal.length>2){
+    var n=kal.length,k=kal.filter(function(el){return /Etsy verisi .+ önce alındı/.test(ozet(el));}).length;
+    var d=document.createElement('details');d.className='og-al d61-ou';
+    d.innerHTML='<summary><span>'+esc(y3(n+' not daha',n+' more notes','另有 '+n+' 条提示'))
+      +(k?' · '+esc(y3(k+' mağazanın Etsy verisi eski','shops with out-of-date Etsy data: '+k,k+' 家店铺的 Etsy 数据已过期')):'')+'</span><span class="og-c">'+ic('right')+'</span></summary><div></div>';
+    R.insertBefore(d,kal[0]);var govde=d.querySelector('div');kal.forEach(function(el){govde.appendChild(el);});}
+  return T.innerHTML;}
+(function(){var v0=VIEW.odeme;if(typeof v0!=='function')return;VIEW.odeme=async function(){var h=await v0.apply(this,arguments);try{h=d61Odeme(h);}catch(e){}
+  try{if(typeof h==='string')h=h.replace(D61_EMH,'<h1>');}catch(e){}   /* 11) sayfa başlığındaki emoji */
+  return h;};})();
+
+/* ---------- 8) yönetici ana sayfası: yapılacaklar ilk ekranda ---------- */
+/* HTML dizgisine dokunulmaz (bsEkle, ebPanoEkle, tyBar, oyHero ve "önem sırasıyla</span></h3>" çapaları dizgide arıyor); kart çizimden sonra taşınır.
+   İşaret: kart.dataset.d61 + sarıcı .d61-iki. İkinci çağrıda hiçbir şey taşınmaz. */
+function d61Ev(){
+  if(S.role!=='admin'||S.view!=='home')return;
+  var box=$('#app');if(!box)return;
+  var sar=box.querySelector(':scope > .d61-iki'),kart;
+  if(!sar){
+    var kp=box.querySelector(':scope > .kpis'),cols=box.querySelector(':scope > .cols'),sol=cols&&cols.firstElementChild;
+    kart=sol&&sol.firstElementChild;
+    if(!kp||!kart||!kart.classList.contains('card')||!kart.querySelector(':scope > .act'))return;
+    /* göstergelerin ÜSTÜNE: altında kalınca 1000 px'lik ekranda oyun şeridi açıkken tek satır, dizüstünde hiç satır görünmüyordu (denetim).
+       Para panosu ve varsa bakiye bildirimi şeridi (#bk_ev, panodan hemen sonra eklenir) yukarıda kalır. */
+    sar=document.createElement('div');sar.className='d61-iki';kp.before(sar);
+    sar.appendChild(kart);kart.dataset.d61='1';
+    var bs=document.getElementById('bs_kart');if(bs&&bs.parentNode===box)sar.appendChild(bs);else sar.classList.add('d61-tek');}
+  kart=sar.querySelector(':scope > .card[data-d61]');if(!kart)return;
+  /* uzun liste: ilk beş iş açık, gerisi tek düğmenin arkasında. Kırmızı ve turuncu (acil) satır kaçıncı sırada olursa olsun GİZLENMEZ:
+     sonraki blokların eklediği satırlar yüzünden kırmızı bir uyarı altıncı sıradan sonraya düşebiliyor. */
+  var A=[].slice.call(kart.querySelectorAll(':scope > .act')),n=A.length,dg=kart.querySelector(':scope > .d61-hep');
+  var K=A.filter(function(a,i){return i>=5&&!a.querySelector('.ai.red,.ai.orange');});   /* katlanabilen satırlar */
+  if(K.length){
+    A.forEach(function(a){var g=!S._d61Hep&&K.indexOf(a)>=0;if(a.classList.contains('d61-gz')!==g)a.classList.toggle('d61-gz',g);});
+    if(!dg){dg=document.createElement('button');dg.type='button';dg.className='sm ghost d61-hep';dg.setAttribute('data-a','d61Hep');kart.appendChild(dg);}
+    if(!kart.id)kart.id='d61_isler';dg.setAttribute('aria-controls',kart.id);
+    /* Çince ayraç biçimi sözlükteki eski "Hepsini göster ({1})" kalıbıyla aynı (Buybox düğmesi de o kalıbı kullanır) */
+    var tx=S._d61Hep?y3('Daha az göster','Show less','收起'):y3('Hepsini göster ('+n+')','Show all ('+n+')','显示全部 ('+n+')');
+    if(dg.textContent!==tx)dg.textContent=tx;
+    dg.setAttribute('aria-expanded',S._d61Hep?'true':'false');}
+  else{if(dg)dg.remove();A.forEach(function(a){if(a.classList.contains('d61-gz'))a.classList.remove('d61-gz');});}}
+ACT.d61Hep=function(){S._d61Hep=!S._d61Hep;try{d61Duzen();}catch(e){}};
+/* selamın altındaki sayı listedeki satır sayısıyla aynı olsun (sonradan eklenen satırların bir bölümü sayıyı artırmıyordu). Metin kalıbı aynı kalır. */
+function d61EvSayi(h){
+  if(typeof h!=='string'||S.role!=='admin'||!/\d+ konu seni bekliyor/.test(h))return h;
+  var T=document.createElement('template');T.innerHTML=h;
+  var cols=[].slice.call(T.content.children).filter(function(el){return el.classList&&el.classList.contains('cols');})[0],sol=cols&&cols.firstElementChild,kart=sol&&sol.firstElementChild;
+  if(!kart)return h;
+  var n=[].slice.call(kart.children).filter(function(el){return el.classList.contains('act')&&el.tagName==='BUTTON';}).length;
+  return n>0?h.replace(/\d+ konu seni bekliyor/,n+' konu seni bekliyor'):h;}
+(function(){var h0=VIEW.home;if(typeof h0!=='function')return;VIEW.home=async function(){var h=await h0.apply(this,arguments);
+  try{h=d61EvSayi(h);}catch(e){}
+  try{h=d61Ad(h);}catch(e){}
+  return h;};})();
+
+/* ---------- 9) para panosu: telefonda grafik katlanır, öğrencide kapsam yazılır, tek mağazada doğru düğme ---------- */
+/* ebPanoHTML en dıştan sarılır (ebPanoFill genel adı çağırır). Dizgi eşlemeleri v149'un y3 ile ürettiği aynı metne bakar: metin değişirse ek sessizce düşer.
+   Kutu sayısı (üç kutu) ve data-a / data-v çapaları değişmez. */
+function d61Dar(){try{return window.matchMedia('(max-width:760px)').matches;}catch(e){return false;}}
+function d61Pano(h){
+  if(typeof h!=='string'||h.indexOf('<div class="kp-rh">')<0)return h;
+  h=h.replace('<div class="kp-rh">','<div class="kp-rh" data-d61="gr">');
+  var n=kkMagazalar('own').length,ogr=S.role==='student';
+  if(ogr&&n>1){
+    h=h.replace('<div class="kp-lab">'+esc(y3('Bu ay net kâr','Net profit this month','本月净利润'))+'</div>',
+      '<div class="kp-lab">'+esc(y3('Bu ay net kâr · '+n+' mağaza toplamı','Net profit this month · total of '+n+' shops','本月净利润 · '+n+' 家店铺合计'))+'</div>');
+    /* kapsam kutunun alt satırına yazılır: etikete eklenince iki satıra bölünüyor, yan yana kutuların değerleri kayıyordu */
+    h=h.replace(/(<button type="button" class="kp-t" data-v="todo">[\s\S]*?<span class="s">)([^<]*)(<\/span>)/,
+      function(m,a,b,c){return a+b+' · '+esc(y3('bu mağaza','this shop','本店'))+c;});}
+  if(n<2)h=h.replace('<button type="button" class="kp-go" data-a="kkGit" data-d="30">'+esc(y3('Mağazaları karşılaştır','Compare shops','对比店铺'))+'</button>',
+    '<button type="button" class="kp-go" data-v="'+(ogr?'sFin':'finance')+'">'+esc(y3('Para ayrıntısı','Money details','资金明细'))+'</button>');
+  return h;}
+/* katlama durumu S._d61Gr'de durur (pano her çizimde yeniden üretilir); başlık satırı yalnız dar ekranda düğme olur */
+function d61PanoDom(){
+  var el=document.getElementById('eb_pano');if(!el)return;
+  el.classList.toggle('d61-gr',!!S._d61Gr);
+  var b=el.querySelector('.kp-rh[data-d61]');if(!b)return;
+  if(d61Dar()){b.setAttribute('role','button');b.setAttribute('tabindex','0');b.setAttribute('aria-expanded',S._d61Gr?'true':'false');
+    var ch=el.querySelector('.kp-ch');if(ch){if(!ch.id)ch.id='d61_kpch';b.setAttribute('aria-controls',ch.id);}}
+  else if(b.hasAttribute('role')){b.removeAttribute('role');b.removeAttribute('tabindex');b.removeAttribute('aria-expanded');b.removeAttribute('aria-controls');}}
+function d61PanoTik(e){
+  var x=e.target&&e.target.closest&&e.target.closest('[data-d61="gr"]');if(!x||!d61Dar())return false;
+  S._d61Gr=!S._d61Gr;d61PanoDom();return true;}
+(function(){if(typeof ebPanoHTML!=='function')return;
+  var e0=ebPanoHTML;ebPanoHTML=async function(){var h=await e0.apply(this,arguments);try{h=d61Pano(h);}catch(e){}return h;};
+  if(typeof ebPanoFill==='function'){var f0=ebPanoFill;ebPanoFill=async function(){var r=await f0.apply(this,arguments);try{d61PanoDom();}catch(e){}return r;};}
+  document.addEventListener('click',function(e){try{d61PanoTik(e);}catch(x){}});
+  document.addEventListener('keydown',function(e){try{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('[data-d61="gr"]')&&d61PanoTik(e))e.preventDefault();}catch(x){}});
+  try{window.matchMedia('(max-width:760px)').addEventListener('change',function(){try{d61PanoDom();}catch(e){}});}catch(e){}
+})();
+
+/* ---------- 10) sipariş ayrıntısı ---------- */
+/* "Sıradaki adım" kutusu düğme gibi görünüyordu ama tıklanmıyordu; durum düğmeleri panelin çok aşağısında. Kutu artık oraya götürür ve sıradaki
+   adımın düğmesini kısa süre vurgular. Durum DEĞİŞMEZ, kayıt yapılmaz: yalnız kaydırma ve vurgu. En dıştaki sarmalayıcı: yalnız öznitelik eklenir. */
+function d61AzHareket(){try{return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){return true;}}
+(function(){if(typeof orderDetail!=='function')return;var o0=orderDetail;orderDetail=function(o){var h=o0.apply(this,arguments);
+  try{if(typeof h==='string'){
+    h=h.replace('<div class="nextstep-b">','<div class="nextstep-b" data-d61="adim" role="button" tabindex="0" title="'+esc(y3('Durum düğmelerine git','Go to the status buttons','前往状态按钮'))+'">');
+    /* masaüstü paneli: başka bir sipariş seçilince bir kez kısa giriş; aynı sipariş yeniden çizilince (kayıt, otomatik yenileme) yinelenmez */
+    var id=String((o&&o.id)||'');
+    if(id&&id!==S._d61Od){S._d61Od=id;h=h.replace('<div class="od" data-od=','<div class="od d61-gir" data-od=');}}}catch(e){}
+  try{setTimeout(function(){try{d61Panel();}catch(e){}},0);}catch(e){}   /* dizgi sayfaya yazıldıktan sonra panel boyu (2. madde) */
+  return h;};})();
+function d61Adim(x,klavye){
+  var od=x.closest('.od'),f=od&&od.querySelector('.upd .flow');if(!f)return false;
+  try{f.scrollIntoView({block:'center',behavior:d61AzHareket()?'auto':'smooth'});}catch(e){try{f.scrollIntoView();}catch(e2){}}
+  var on=f.querySelector('button.on'),b=on&&on.nextElementSibling;   /* sorunlu / iptal durumda akışta seçili adım yok: vurgu yapılmaz */
+  if(b&&b.tagName==='BUTTON'){
+    b.classList.add('d61-sira');setTimeout(function(){try{b.classList.remove('d61-sira');}catch(e){}},1600);}
+  /* klavye: odak durum düğmesinin kendisine değil akış kabına verilir; ikinci bir Enter hiçbir durumu seçmez, sıradaki Tab ilk düğmeye gider */
+  if(klavye){try{f.setAttribute('tabindex','-1');f.focus({preventScroll:true});}catch(e){}}
+  return true;}
+/* tedarik kutusundaki açıklama: ajan seçiliyken iki satır (dokununca tamamı). İki satır: Shopify düğmesine basmanın sonucu ("… seçilince sipariş hemen
+   Shopify mağazasına açılır") kısaltılmış hâlde de okunur; tek satırda tam o cümlenin başında kesiliyordu (denetim). Seçim yapılmamışken, Shopify
+   varsayılanken ya da sipariş Shopify'da açıkken metin bir uyarıdır (seçimden ÖNCE okunmalı): o durumlarda hiç kısaltılmaz. rtPaint şeridi yeniden
+   çizdiği için işaret dizgiye yazılır; kişinin açtığı açıklama o sipariş için açık kalır (S._d61Rt). */
+(function(){if(typeof rtHTML!=='function')return;var r0=rtHTML;rtHTML=function(o,wide){var h=r0.apply(this,arguments);
+  try{if(wide&&typeof h==='string'&&/class="on(?: [^"]*)?" data-a="rtset" data-id="[^"]*" data-r="a:/.test(h)){
+    var ac=!!S._d61Rt&&S._d61Rt===String((o&&o.id)||'');
+    h=h.replace('<div class="rt-h">','<div class="rt-h'+(ac?' d61-ac':'')+'" data-d61="rt" role="button" tabindex="0" aria-expanded="'+(ac?'true':'false')+'" title="'+esc(y3('Açıklamanın tamamı','Full note','完整说明'))+'">');}}catch(e){}
+  return h;};})();
+function d61Not(x){var ac=!x.classList.contains('d61-ac'),od=x.closest('.od'),id=od?String(od.getAttribute('data-od')||''):'';
+  x.classList.toggle('d61-ac',ac);x.setAttribute('aria-expanded',ac?'true':'false');
+  if(ac)S._d61Rt=id;else if(S._d61Rt===id)S._d61Rt='';
+  return true;}
+(function(){
+  var tik=function(e,klavye){var t=e.target&&e.target.closest?e.target:null;if(!t)return false;
+    var a=t.closest('[data-d61="adim"]');if(a)return d61Adim(a,klavye);
+    var n=t.closest('.od [data-d61="rt"]');if(n)return d61Not(n);
+    return false;};
+  document.addEventListener('click',function(e){try{tik(e,false);}catch(x){}});
+  document.addEventListener('keydown',function(e){try{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('[data-d61="adim"],[data-d61="rt"]')&&tik(e,true))e.preventDefault();}catch(x){}});
+})();
+
+/* ---------- 11) Finans küçük tutarlılık paketi ---------- */
+/* sekme şeridinde dokuz sekmeden yalnız ikisi emojiliydi: etiket en dışta temizlenir (iç sarmalayıcılar sekmeyi görünüm anahtarıyla bulur, rozet korunur) */
+(function(){if(typeof subTabs!=='function')return;var s0=subTabs;subTabs=function(){var r=s0.apply(this,arguments);
+  try{if(Array.isArray(r))r=r.map(function(x){return (Array.isArray(x)&&(x[0]==='odeme'||x[0]==='muhasebe')&&typeof x[1]==='string'&&D61_EM.test(x[1]))?[x[0],x[1].replace(D61_EM,'')].concat(x.slice(2)):x;});}catch(e){}
+  return r;};})();
+(function(){var m0=VIEW.muhasebe;if(typeof m0!=='function')return;VIEW.muhasebe=async function(){var h=await m0.apply(this,arguments);
+  try{if(typeof h==='string')h=h.replace(D61_EMH,'<h1>');}catch(e){}return h;};})();
+/* "Kâr hesaplama" sekmesinin sayfa başlığı "Finans" yazıyordu */
+(function(){var c0=VIEW.calc;if(typeof c0!=='function')return;VIEW.calc=async function(){var h=await c0.apply(this,arguments);
+  try{if(typeof h==='string'&&S.view==='calc')h=h.replace('<h1>'+esc(t('nv_finance')),'<h1>'+esc(y3('Kâr hesaplama','Profit calculator','利润计算')));}catch(e){}return h;};})();
+/* Finans özeti: aynı "Finans verisi yok…" cümlesi mağaza sayısı kadar yineleniyordu. Satırlar DOM'da kalır (tr[data-a=finpick] çapası), yalnız tek satırın
+   arkasına katlanır. "Yüklenemedi · Yeniden dene" satırları (içinde düğme var) katlanmaz. */
+function d61Fin(){
+  if(S.view!=='finance')return;
+  var tb=document.querySelector('#app table.fxo > tbody');if(!tb)return;
+  var Y=[].slice.call(tb.querySelectorAll(':scope > tr')).filter(function(tr){var td=tr.querySelector(':scope > td[colspan="9"]');return !!td&&!td.querySelector('button');});
+  var oz=tb.querySelector(':scope > tr.d61-vyo'),tbl=tb.parentNode;
+  if(Y.length<2){if(oz)oz.remove();Y.forEach(function(tr){tr.classList.remove('d61-vy');});return;}
+  Y.forEach(function(tr){if(!tr.classList.contains('d61-vy'))tr.classList.add('d61-vy');});
+  if(tbl.classList.contains('d61-vya')!==!!S._d61Vy)tbl.classList.toggle('d61-vya',!!S._d61Vy);
+  if(!oz){oz=document.createElement('tr');oz.className='d61-vyo';oz.innerHTML='<td colspan="10"><button type="button" class="sm ghost" data-a="d61Vy"></button></td>';tb.appendChild(oz);}
+  else if(oz!==tb.lastElementChild)tb.appendChild(oz);
+  var n=Y.length,dg=oz.querySelector('button'),tx=S._d61Vy?y3('Verisi olmayanları gizle','Hide shops without data','隐藏无数据的店铺')
+    :y3(n+' mağazanın finans verisi yok · göster','Shops without finance data: '+n+' · show',n+' 家店铺没有财务数据 · 显示');
+  if(dg.textContent!==tx)dg.textContent=tx;
+  if(!tb.id)tb.id='d61_fxo';if(dg.getAttribute('aria-controls')!==tb.id)dg.setAttribute('aria-controls',tb.id);
+  dg.setAttribute('aria-expanded',S._d61Vy?'true':'false');}
+ACT.d61Vy=function(){S._d61Vy=!S._d61Vy;try{d61Duzen();}catch(e){}};
+/* reklam planlayıcı göstergesi: etiket uçlara yakınken ortalanınca kartın dışına taşıp kırpılıyordu */
+function d61Gosterge(){
+  document.querySelectorAll('#app .fx-meter span').forEach(function(s){
+    var v=parseFloat(s.style.left);if(isNaN(v))return;
+    var sol=v<8,sag=v>92;
+    if(s.classList.contains('d61-sol')!==sol)s.classList.toggle('d61-sol',sol);
+    if(s.classList.contains('d61-sag')!==sag)s.classList.toggle('d61-sag',sag);});}
+
+/* ---------- 12) küçük düzeltmeler ---------- */
+/* Teklifler: dört adımlı "Nasıl çalışır?" kartı kurulum bitmişken de hep açıktı. Adımlar katlanır (açık ajan yoksa açık gelir); kişinin seçimi S._d61Nc'de durur.
+   Açık artırma satırı (.bd-cfg, data-a=bidopen) katlamanın DIŞINDA, görünür kalır. Düğümler taşınır, yeniden yazılmaz. */
+function d61Teklif(){
+  if(S.view!=='teklif'||S.role!=='admin')return;
+  var ol=document.querySelector('#app .card > ol.bk-st');if(!ol)return;
+  var kart=ol.parentNode,h3=kart.querySelector(':scope > h3');if(!h3||!kart.querySelector(':scope > .bd-cfg'))return;
+  var acik=0;try{acik=agList().filter(function(a){return a&&a.id!=='shopify'&&!a.sys&&!a.off;}).length;}catch(e){acik=1;}
+  var d=document.createElement('details'),s=document.createElement('summary');d.className='d61-nc';
+  d.open=(S._d61Nc==null)?acik===0:!!S._d61Nc;
+  kart.insertBefore(d,h3);s.appendChild(h3);d.appendChild(s);d.appendChild(ol);
+  d.addEventListener('toggle',function(){S._d61Nc=d.open;});}
+/* selamdaki ad sözlükte aranmasın (kişi adı çevrilmez) */
+function d61Ad(h){return typeof h==='string'?h.replace(/(<h1>[^<]*)<mark>/,'$1<mark data-dl0="1">'):h;}
+(function(){var s0=VIEW.student;if(typeof s0!=='function')return;VIEW.student=async function(){var h=await s0.apply(this,arguments);try{h=d61Ad(h);}catch(e){}return h;};})();
+
+/* ---------- çizimden sonra düzen ---------- */
+function d61Duzen(){
+  D61.n++;
+  try{d61Hap();}catch(e){}
+  try{d61Serit();}catch(e){}
+  try{d61Ev();}catch(e){}
+  try{d61PanoDom();}catch(e){}
+  try{d61Fin();}catch(e){}
+  try{d61Gosterge();}catch(e){}
+  try{d61Teklif();}catch(e){}
+  try{d61Panel();}catch(e){}
+  try{if((window.scrollY||0)<80)document.body.classList.remove('d61-in');}catch(e){}
+}
+(function(){var r0=render;render=async function(){var out=await r0.apply(this,arguments);
+  try{d61Duzen();}catch(e){}
+  return out;};})();
+try{new MutationObserver(function(){clearTimeout(S._d61T);S._d61T=setTimeout(function(){try{d61Duzen();}catch(e){}},80);}).observe($('#app'),{childList:true});}catch(e){}
+/* yenilik kaydı: ilki herkese (telefon ve pano), ikincisi yalnız yöneticiye (ana sayfa, sipariş paneli, Finans) */
+try{OH_NEWS.push([161,'🧹','Ekran düzeni toparlandı','Telefonda sekme şeritleri tek satıra indi; robot ile oyun rozeti yan yana durur ve aşağı kaydırırken çekilir. Para panosunun grafiği telefonda dokununca açılır. Ödeme günleri’nde “Sıradaki ödeme” en üste geldi, notlar tek satırlık özetin altında toplandı.','']);}catch(e){}
+try{OH_NEWS.push([161,'🧭','Asıl iş ilk ekranda','Ana sayfada “Sıradaki işler” göstergelerin üstüne çıktı. Açık sipariş panelinde Kaydet düğmesi artık oyun şeridinin altında kalmıyor; “Sıradaki adım” kutusuna basınca durum düğmelerine gidersin. Finans’ta verisi olmayan mağazalar tek satırda toplandı.','','a']);}catch(e){}
 </script>
 </body>
 </html>
