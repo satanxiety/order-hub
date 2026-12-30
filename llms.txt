@@ -25,9 +25,14 @@ Orderhub is an independent tool. It is not endorsed or sponsored by Etsy. Etsy i
 2. The panel passes each order to the supplier; product and shipping fees are recorded on the order.
 3. The supplier's tracking number comes back to the panel, late orders are flagged, and the recorded costs count towards the shop's net profit.
 
+## Before you apply
+
+- Before and after: without Orderhub a seller copies each order from Etsy to the supplier by hand, matches tracking numbers to orders by hand, notices a late order when the buyer writes, adds up profit in a spreadsheet at month end and works out payout days alone. With Orderhub one click brings new orders into the panel and passes them to the supplier, the same click brings tracking numbers back next to their orders, orders past their ship-by date are flagged, net profit shows shop by shop, and the estimated day and amount of the next payouts sit in a calendar.
+- Common concerns: no shop is needed to apply, because the mentoring programme starts with opening one. A seller without a supplier starts with the supplier Orderhub works with and can add their own later. No stock is kept: an order goes to the supplier only after it arrives from Etsy. Setup moves step by step and the mentor sees which step the member is on. Payout days and amounts shown in the panel are estimates; Etsy sets the final day and amount. The application form does not ask for card details, and the account opens once the application is approved.
+
 ## Pages
 
-- [Orderhub, Türkçe](https://orderhub.fun/): product overview, how it works, features, who it is for, frequently asked questions (Turkish, main page)
+- [Orderhub, Türkçe](https://orderhub.fun/): product overview, how it works, before and after comparison, features, who it is for, common concerns before starting, frequently asked questions (Turkish, main page)
 - [Orderhub, English](https://orderhub.fun/en/): the same page in English
 - [Orderhub, 简体中文](https://orderhub.fun/zh/): the same page in Simplified Chinese
 - [Kurumsal bilgiler](https://orderhub.fun/kurumsal.html): company information, KVKK notice, privacy, membership agreement and contact (Turkish)
