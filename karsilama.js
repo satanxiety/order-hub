@@ -4,6 +4,7 @@
    3) Tanıtım videosu bloğu gizli başlar: dosya sunucuda varsa açılır, yüklenemezse yeniden gizlenir.
       Sessiz döner; "Sesli izle" baştan başlatır, bitince yeniden sessiz döngüye geçer.
    4) Kısa filmler (yalnız Türkçe sayfa): kapağa dokununca pencerede sesli açılır. Pencere desteklenmiyorsa bağlantı dosyayı açar.
+   5) Reklam ya da profil bağlantısının kısa adı (?k=silik-tuslar) "Başvur" ve dil bağlantılarının adresine eklenir. Cihazda saklanmaz.
    Adres parametreleri: ?durgun=1 hareketi atlar, son hali gösterir. ?kal=1 oturum açıkken de bu sayfada kalır. */
 (function () {
   'use strict';
@@ -23,6 +24,17 @@
   try { azHareket = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   var canli = !durgun && !azHareket;
   if (canli) kok.classList.add('canli');
+
+  /* Aynı süzgeç panelde (uyKod) ve sunucuda (uyeKod_) var; "s-" ile başlayanlar formdaki sorunun yanıtlarına ayrılmıştır. */
+  function kaynakTasi() {
+    var k = (/[?&]k=([a-z0-9][a-z0-9-]{0,23})(?:&|$)/.exec(sorgu) || [])[1];
+    if (!k || k.indexOf('s-') === 0) return;
+    var a = document.querySelectorAll('a[data-k]');
+    for (var i = 0; i < a.length; i++) {
+      var h = a[i].getAttribute('href').split('#');
+      a[i].setAttribute('href', h[0] + '?k=' + k + (h.length > 1 ? '#' + h[1] : ''));
+    }
+  }
 
   function hazir(f) {
     if (document.readyState !== 'loading') f();
@@ -118,6 +130,7 @@
   }
 
   hazir(function () {
+    kaynakTasi();
     if (canli) { sutunlar(); sayac(); }
     tanitim();
     filmler();

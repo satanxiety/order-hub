@@ -6,18 +6,18 @@ Orderhub is an independent tool. It is not endorsed or sponsored by Etsy. Etsy i
 
 ## What Orderhub does
 
-- Orders and shipping: one click pulls new Etsy orders into the panel, passes them to the supplier (an agent or a Shopify-based supply flow) and brings the tracking numbers back. Orders that are past their ship-by date or whose records do not match are flagged. Supplier and shipping fees are recorded per order. The day's orders sit in one list on the home page.
+- Orders and shipping: one click pulls new Etsy orders into the panel, passes them to the supplier (an agent or a Shopify-based supply flow) and brings the tracking numbers back. Sellers can add their own supplier or start with the supplier Orderhub works with. Orders that are past their ship-by date or whose records do not match are flagged. Supplier and shipping fees are recorded per order. The day's orders sit in one list on the home page.
 - Money: net profit per shop after Etsy fees, ads, product cost and shipping and supply cost. An Etsy payout calendar shows the estimated day and amount of the next payouts. Shops can be compared side by side with charts. There is a yearly summary for the accountant and bank statement matching.
-- Listings and ads: an Etsy Ads page shows ad spend and the sales it brought, listing by listing. A listing performance page gathers the listings that get visits but no sales. A listing check compares the title, the 13 tags and the description with the rules while the seller writes, and a photo checker looks at listing photos before they are published. These pages only show figures; they change nothing on Etsy. Studio (product photos and short videos from the seller's own photo) is not open yet.
-- Learning: Akademi lessons, a question bank and live lessons. A mentor follows each student's setup steps and homework.
+- Listings and ads: an Etsy Ads page shows ad spend and the sales it brought, listing by listing. A listing performance page gathers the listings that get visits but no sales. A listing check compares the title, the 13 tags and the description with the rules while the seller writes, and a photo checker looks at listing photos before they are published. An ad candidates page shows products that get orders but are not advertised, and a Pinterest page builds a bulk pin file from the product photos. These pages only show figures; they change nothing on Etsy. Studio (product photos and short videos from the seller's own photo) is not open yet.
+- Mentoring: setup steps in order, homework and a weekly task list, ready product options and a question bank. The mentor sees each member's setup steps, homework and shop figures. People without a shop can apply. No earnings are promised.
 - Security: the seller signs in to Etsy in their own browser. The extension does not ask for the Etsy password and changes nothing on Etsy.
-- General: the panel works in Turkish, English and Chinese, has a light and a dark theme and is phone friendly. The seller's data stays in the seller's own account.
+- General: the panel works in Turkish, English and Chinese, has a light and a dark theme and is phone friendly. Members cannot see each other's shops.
 
 ## Who it is for
 
-- Turkish Etsy sellers first, especially students of an Etsy mentoring programme.
+- Turkish Etsy sellers first, including people who are setting up their first shop in the mentoring programme.
 - Any Etsy seller who ships through a supplier or an agent.
-- Sellers with more than one shop, and mentors who follow students.
+- Sellers with more than one shop, and mentors who follow members.
 
 ## How it works
 
@@ -34,4 +34,4 @@ Orderhub is an independent tool. It is not endorsed or sponsored by Etsy. Etsy i
 
 ## Türkçe özet
 
-Orderhub, Etsy'de satış yapan ve ürünlerini tedarikçi ya da ajan üzerinden gönderen satıcılar için bir web paneli ve Chrome eklentisidir. Yeni Etsy siparişlerini tek tıkla panele alır, tedarikçiye iletir ve takip numaralarını geri getirir. Her mağazanın Etsy kesintisi, reklam, ürün ve kargo sonrası net kârını ve sıradaki Etsy ödemelerinin tahmini gününü gösterir. Reklam harcamasını ve ilan performansını ilan ilan gösterir. Etsy şifresini istemez, Etsy'de bir şey değiştirmez. Akademi dersleri, soru bankası ve mentor takibi panelin içindedir. Orderhub bağımsız bir araçtır; Etsy tarafından onaylanmış ya da desteklenen bir ürün değildir.
+Orderhub, Etsy'de satış yapan ve ürünlerini tedarikçi ya da ajan üzerinden gönderen satıcılar için bir web paneli ve Chrome eklentisidir. Yeni Etsy siparişlerini tek tıkla panele alır, tedarikçiye iletir ve takip numaralarını geri getirir. Her mağazanın Etsy kesintisi, reklam, ürün ve kargo sonrası net kârını ve sıradaki Etsy ödemelerinin tahmini gününü gösterir. Reklam harcamasını ve ilan performansını ilan ilan gösterir. Etsy şifresini istemez, Etsy'de bir şey değiştirmez. Mentorluk programı panelin içindedir: kurulum adımları, ödevler, ürün seçenekleri ve soru bankası. Mağazası olmayan da başvurabilir. Orderhub bağımsız bir araçtır; Etsy tarafından onaylanmış ya da desteklenen bir ürün değildir.
