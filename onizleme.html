@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-6U4TH4SDpi70TgxVbxpjNpv+fw3Cv7I/HtLhSjKWLbw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-lgA5++XCT9kWgNqd8yN07tmyMdbiCu4fb59yg6g96SQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
 <script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');}catch(e){}</script>
@@ -1111,7 +1111,7 @@ window.addEventListener('message',async e=>{
   if(!/^https:\/\/([a-z]+\.)?etsy\.com$/.test(e.origin))return;
   if(!['admin','student'].includes(S.role))return;
   let store=S.role==='student'?(S.stores[0]||d.store||''):(d.store||(S.finStore!=='*'&&S.finStore)||S.stores[0]||'');
-  if(S.role==='admin'&&d.store){try{store=await ohBind(d,d.store);}catch(err){toast('Finans atlandı: '+(err.message||err));return;}}
+  if((S.role==='admin'&&d.store)||(S.role==='student'&&(S.myStores||[]).length>1)){try{store=await ohBind(d,d.store||'');}catch(err){toast('Finans atlandı: '+(err.message||err));return;}}
   const data={shopId:d.shopId,at:d.at,ledger:d.ledger||[],pending:d.pending||[],balance:d.balance||null,stats:d.stats||null};
   S._finGot=true;S.oldBookmark=false;
   try{const r=await api('saveFinance',S.pass,store,data);
@@ -1362,7 +1362,7 @@ window.addEventListener('message',async e=>{
 });
 
 /* ================= 🔔 Notifications: sound, banners, desktop + phone push (ntfy) ================= */
-const HUB_URL=location.hostname==='orderhub.fun'?'https://orderhub.fun/':'https://satanxiety.github.io/order-hub/';
+const HUB_URL=location.hostname==='orderhub.fun'?'https://orderhub.fun/panel':'https://satanxiety.github.io/order-hub/';
 const NT={sound:store.get('oh_sound')!=='0',ac:null};
 const NTX={
  tr:{title:'Bildirimler',settings:'Bildirim ayarları',sound:'🔊 Ses',soundHint:'Yeni sipariş: zil · Sorun: uyarı sesi · Mesaj: kısa ses',test:'▶︎ Dene',desktop:'🖥️ Masaüstü bildirimi',desktopHint:'Sekme arkadayken de ekranın köşesinde çıkar',allow:'İzin ver',granted:'✓ açık',denied:'Tarayıcıda engellenmiş (adres çubuğundaki 🔒 → Bildirimler → İzin ver)',unsupported:'Bu tarayıcı desteklemiyor — telefon için aşağıdaki ntfy’yi kullan',phone:'📱 Telefon bildirimi (ntfy)',phoneHint:'Uygulama kapalıyken bile telefonun çalar. Ücretsiz, hesap gerekmez.',create:'Oluştur',renew:'Yenile',copy:'Kopyala',sendTest:'Test gönder',steps:'<b>Kurulum (1 dk):</b> 1) iPhone: App Store’dan <a href="https://apps.apple.com/app/id1625396347" target="_blank">ntfy</a> indir (Android: Play Store “ntfy”). 2) Uygulamada <b>+</b> → konu adını yapıştır → <b>Subscribe</b>. 3) Buradan <b>Test gönder</b> → telefon çalmalı. Bildirime izin ver de.',empty:'Henüz bildirim yok.',types:'Telefona hangi bildirimler gitsin?',now:'az önce',min:'dk',hour:'sa',day:'g',newData:'🔄 Yeni veriler var — yenilemek için dokun',myTopic:'Senin konu adın',ivyTopic:'Ivy’nin konu adı',relay:'Telefon bildirimleri, bilgisayarındaki Order Hub açıkken gönderilir (yeni siparişler de zaten oradan geliyor). Konu adını kimseyle paylaşma.',none:'Henüz yok',sent:'Test gönderildi — telefonuna bak 📱'},
@@ -1789,7 +1789,7 @@ function inviteText(s){
   modal(`<h2>📤 Davet mesajı</h2><div class="hint">Şifre mesajda yok — onu ayrıca sen ilet.</div><div class="sharebox" style="margin-top:8px">${esc(tx)}</div>
    <div class="bigbtns" style="margin-top:12px"><button class="pri" id="ivs">📤 Paylaş</button><a class="wa" target="_blank" href="https://wa.me/?text=${encodeURIComponent(tx)}">WhatsApp</a><button id="ivc">📋 Kopyala</button></div>
    <div class="kv" style="justify-content:flex-end;margin-top:10px"><button id="ivx">${t('close')}</button></div>`);
-  $('#ivs').onclick=()=>doShare(tx,'Order Hub');$('#ivc').onclick=()=>navigator.clipboard.writeText(tx).then(()=>toast(t('copied')+' ✓'));$('#ivx').onclick=closeModal;
+  $('#ivs').onclick=()=>doShare(tx,'Orderhub');$('#ivc').onclick=()=>navigator.clipboard.writeText(tx).then(()=>toast(t('copied')+' ✓'));$('#ivx').onclick=closeModal;
 }
 function curEditor(){
   modal(`<h2>📘 Müfredat (yol haritası)</h2>
@@ -2388,7 +2388,7 @@ async function render(){
   if(!S.role)return;
   const seq=++S._rs,box=$('#app');
   drawShell();
-  let done=false;const sk=setTimeout(()=>{if(!done&&seq===S._rs)box.innerHTML=skeleton();},160);
+  let done=false;const sk=setTimeout(()=>{if(!done&&seq===S._rs&&!S._bas)box.innerHTML=skeleton();},160);
   let html;
   try{html=await viewHTML();}catch(e){html=emptyBox('alert',esc(t('load_fail')),esc(e.message||e)+ohRenderErr(e),`<button class="pri" data-a="reload">${esc(t('retry'))}</button>`);}
   done=true;clearTimeout(sk);
@@ -3371,7 +3371,7 @@ VIEW.security=async function(){
 function genPass(){const C='bcdfghjkmnprstvyz',V='aeiu',D='23456789',r=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;};
   const w=()=>{const s=C[r(C.length)]+V[r(V.length)]+C[r(C.length)]+V[r(V.length)];return s[0].toUpperCase()+s.slice(1);};
   return w()+'-'+w()+'-'+D[r(D.length)]+D[r(D.length)];}
-const loginInfo=u=>`Order Hub: ${HUB_URL}\nKullanıcı adı: ${u.user}\nŞifre: ${u.pw}`;
+const loginInfo=u=>`Orderhub: ${HUB_URL}\nKullanıcı adı: ${u.user}\nŞifre: ${u.pw}`;
 VIEW.users=async function(){
   let U=null;try{U=await api('accountList',S.pass);S._users=U;}catch(e){}
   const sh=!!S._pwShow,role={admin:'Yönetici',agent:'Tedarik',student:'Öğrenci'};
@@ -3383,7 +3383,7 @@ VIEW.users=async function(){
   return vhead('Ayarlar','Herkesin kullanıcı adı ve şifresi. Kişiye sen iletirsin.')+subtabsHTML()
    +`<div class="card"><div class="kv" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Kullanıcılar</h3><button data-a="pwShow">${sh?'Şifreleri gizle':'Şifreleri göster'}</button></div>
      ${U?`<div class="utbl-w"><table class="utbl"><thead><tr><th>Kim</th><th>Kullanıcı adı</th><th>Şifre</th><th>Durum</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="hint">Liste yüklenemedi (sunucu güncel değilse önce Apps Script güncellenmeli).</div>'}
-     <div class="hint" style="margin-top:10px;line-height:1.7">“Henüz bilinmiyor”: şifre bu tablodan önce belirlendi ve sistem yalnız özetini saklıyordu. Kişi bir sonraki girişinde ya da sen yeni şifre oluşturduğunda burada görünür.<br>Öğrenci kendi şifresini değiştirirse yenisi burada görünür ve sana bildirim gelir. Öğrenciye şifre değiştirme ekranında “bu şifreyi koçun görebilir” notu gösterilir.<br>Yeni öğrenci hesabı Mentörlük › öğrenci formundan açılır.</div></div>`;
+     <div class="hint" style="margin-top:10px;line-height:1.7">Şifreler okunur hâlde saklanmaz, burada da görünmez. Şifresini unutan kişiye “Düzenle” ile yeni bir şifre atarsın.<br>Öğrenci kendi şifresini değiştirirse sana bildirim gelir.<br>Yeni öğrenci hesabı Mentörlük › öğrenci formundan açılır.</div></div>`;
 };
 ACT.pwShow=()=>{S._pwShow=!S._pwShow;render();};
 ACT.userInfo=x=>{const u=(S._users||[]).find(y=>y.key===x.dataset.k);if(u&&u.pw)copyText(loginInfo(u));};
@@ -3413,7 +3413,7 @@ function pwChangeModal(force){
   const known=force&&S._lastPw;
   modal(`<h2>${force?'Kendi şifreni belirle':'Şifremi değiştir'}</h2>
    <p class="hint" style="margin-top:0">${force?'Koçunun verdiği geçici şifre yerine kendi şifreni seç. Bundan sonra bu şifreyle girersin.':'Yeni şifren hemen geçerli olur; diğer cihazlarında yeniden giriş yaparsın.'}</p>
-   <div class="box note" style="margin:10px 0">Bu şifreyi koçun da görebilir. Başka bir yerde (e-posta, banka, Etsy) kullandığın bir şifreyi seçme.</div>
+   <div class="box note" style="margin:10px 0">Şifren okunur hâlde saklanmaz; mentörün göremez, unutursan sana yenisini atar. Başka bir yerde (e-posta, banka, Etsy) kullandığın bir şifreyi seçme.</div>
    <div class="grid">${known?'':'<label class="full">Mevcut şifre<input id="pc_o" type="password" autocomplete="current-password"></label>'}
     <label class="full">Yeni şifre<div class="kv" style="flex-wrap:nowrap"><input id="pc_n" type="text" autocomplete="new-password" spellcheck="false" placeholder="en az 8 karakter, harf ve rakam" style="flex:1;min-width:0"><button type="button" id="pc_g">🎲 Benim için oluştur</button></div></label>
     <label class="full">Yeni şifre (tekrar)<input id="pc_r" type="text" autocomplete="new-password" spellcheck="false"></label></div>
@@ -3610,7 +3610,7 @@ ACT.popen=(x,e)=>{if(e.target.closest('input,a'))return;const p=(S.cat||[]).find
   if(S.catSel){S.sel.has(p.listingId)?S.sel.delete(p.listingId):S.sel.add(p.listingId);render();return;}productSheet(p);};
 ACT.pedit=x=>{const p=(S.cat||[]).find(r=>r.listingId===x.dataset.id);if(p)productSheet(p,'edit');};
 const selItems=()=>(S.cat||[]).filter(r=>S.sel.has(r.listingId));
-ACT.sshare=()=>doShare(shareText(selItems()),'Order Hub');
+ACT.sshare=()=>doShare(shareText(selItems()),'Orderhub');
 ACT.scopy=()=>copyText(shareText(selItems()));
 ACT.sclear=()=>{S.sel.clear();render();};
 ACT.sall=()=>{catFiltered().forEach(x=>S.sel.add(x.listingId));render();};
@@ -13128,7 +13128,7 @@ function kvStuRows(s,o){s=s&&typeof s==='object'?s:{};o=o||{};var P=o.P&&typeof 
       ['Telefon',kvStr(s.contactPhone,40)||'—'],['E-posta',kvStr(s.contactEmail,120)||'—'],
       ['Kimlik',s.idNo?idt+' · '+kvMask(s.idNo)+(s.idType==='foreign'&&s.idCountry?' · '+kvStr(s.idCountry,40):''):'—',s.idNo?'Ekranda ve indirilen dosyada yalnız son 3 hane görünür.':''],
       ['Kimlik onayı',s.consentAt?kvDM(kvTR(s.consentAt)):'—'],
-      ['Şifre','Girişte özeti kontrol edilir; mentörün hesap yönetimi için şifreni de görebilir.','Başka bir yerde kullandığın şifreyi burada kullanma.'],
+      ['Şifre','Okunur hâlde saklanmaz; girişte yalnız özeti kontrol edilir. Mentörün göremez, unutursan sana yenisini atar.','Başka bir yerde kullandığın şifreyi burada kullanma.'],
       ['Son görülme',s.seenStudent?kvDM(kvTR(s.seenStudent)):'—','Mentörün, uygulamayı en son ne zaman açtığını görür.']]},
     {g:'Program',r:[['Program',kvStr(s.program,120)||'—'],['Başlangıç → bitiş',kvDayOr(s.startDate)+' → '+kvDayOr(s.endDate)],['Durum',KV_ST[s.status]||kvStr(s.status,20)||'—'],
       ['Hedef ve odak',[s.goalMonthly?'aylık hedef '+kvStr(s.goalMonthly,60):'',s.weeklyHours?'haftada '+kvStr(s.weeklyHours,20)+' saat':'',s.focus?'odak: '+kvStr(s.focus,120):''].filter(Boolean).join(' · ')||'—'],
@@ -13145,7 +13145,7 @@ function kvStuRows(s,o){s=s&&typeof s==='object'?s:{};o=o||{};var P=o.P&&typeof 
   return G;}
 /* kim görür, nerede durur: [simge, başlık, açıklama, durum] */
 function kvWhoRows(o){o=o||{};return [
-  ['👩‍🏫','Mentörün','Hesabındaki her şeyi görür: iletişim ve kimlik bilgilerin, program, raporlar, ödevler, mesajlar, siparişlerin ve plan verilerin. Senin göremediğin özel notlar tutabilir; hesap yönetimi için şifreni görebilir.',''],
+  ['👩‍🏫','Mentörün','Hesabındaki her şeyi görür: iletişim ve kimlik bilgilerin, program, raporlar, ödevler, mesajlar, siparişlerin ve plan verilerin. Senin göremediğin özel notlar tutabilir. Şifreni göremez.',''],
   ['👥','Diğer öğrenciler','Yalnız Başarı duvarına paylaştıklarını, ilk adınla görür. Başka hiçbir verini göremez.',''],
   ['📦','Tedarik ajanı','Kendisine atanan siparişleri (ürün, varyant, alıcının adı ve teslimat adresi) tedarik ve kargo için görür. Senin iletişim ve kimlik bilgilerini görmez.',''],
   ['🗄️','Google','Veritabanı mentörünün Google hesabında (Apps Script ve E-Tablolar) durur, her gün Google Drive’a yedeklenir. Sunucular yurt dışında olabilir.',''],
@@ -16855,7 +16855,7 @@ function kuReq(s,c){s=s||{};c=c||{};var td=c.today,R=[],B=kuStart(s,td),A=c.A||k
     else if(c.full)add('giris','info','s','Giriş kanıtı yok; güvenlik kaydı yalnız son 60 olayı tutuyor, eski bir giriş düşmüş olabilir.');
     else add('giris',B.days>=7?'past':'due','s','Giriş yaptığına dair kayıt yok'+prog,
       'Davet mesajını yeniden gönder (panel linki ve kullanıcı adı), şifreyi ayrıca ilet.',
-      'Order Hub paneline bir kez gir'+(uname?' (kullanıcı adın: '+uname+')':'')+'. Şifreni ayrıca iletiyorum.','invite');}
+      'Orderhub paneline bir kez gir'+(uname?' (kullanıcı adın: '+uname+')':'')+'. Şifreni ayrıca iletiyorum.','invite');}
   /* 3 girişteki zorunlu hesap formu (kapatılamıyor) */
   var shP='Panele girince açılan formda telefon ya da e-postanı ve kimlik numaranı yaz. Bu bilgileri yalnız sen ve ben görürüz; form doldurulmadan panel açılmıyor.',
       shW='Girişte telefon ya da e-postanı ve kimlik numaranı isteyen bir form açılacak; bilgileri yalnız sen ve ben görürüz. Formu doldurunca panel açılır.';
@@ -16911,7 +16911,7 @@ function kuOut(R){return (R||[]).some(function(r){return (r.k==='giris'&&(r.st==
 function kuMsg(name,R,url){R=R||[];var g=R.some(function(r){return r.k==='giris'&&(r.st==='past'||r.st==='due');});
   var L=R.filter(function(r){return r.who==='s'&&r.sh&&(r.st==='past'||r.st==='due'||(g&&r.k==='profil'&&r.st==='info'));});if(!L.length)return '';
   var first=String(name||'').trim().split(/\s+/)[0]||'',T=[];
-  T.push('Merhaba'+(first?' '+first:'')+' 👋','','Order Hub panelini birlikte hazır hâle getirelim. Senden '+(L.length===1?'bir şey':L.length+' şey')+' rica ediyorum:');
+  T.push('Merhaba'+(first?' '+first:'')+' 👋','','Orderhub panelini birlikte hazır hâle getirelim. Senden '+(L.length===1?'bir şey':L.length+' şey')+' rica ediyorum:');
   L.forEach(function(r,i){T.push((i+1)+'. '+r.sh);});
   if(g&&url)T.push('','Panel adresi: '+url);
   T.push('','Takıldığın yer olursa yaz, görüşmede birlikte yaparız. 💪');return T.join('\n');}
@@ -17826,7 +17826,7 @@ function p2Ozet(d,o){o=o||{};var P=(d&&d.partners)||[],E=(d&&d.entries)||[],N=p2
       else s=nm(e.who)+' gider ödedi '+v+' ('+(e.cat||'Diğer')+')';
       L.push(p2Dm(e.date)+' '+s+(p2TraceSplit(p2Note(e)).trail.length?' ✏️ düzeltildi':''));});
     if(E.length>8)L.push('… toplam '+E.length+' kayıt');}
-  L.push('','Order Hub ortaklık defterinden');
+  L.push('','Orderhub ortaklık defterinden');
   return L.join('\n');}
 /* CSV: Excel (Türkçe) için ; ayraç, ondalık virgül, UTF-8 BOM; = + - @ ile başlayan hücre formül sayılmasın diye ' alır */
 function p2CsvCell(v){var s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[;"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
@@ -19094,7 +19094,7 @@ async function ohxEtsy(d){
 }
 async function ohxFinance(d){
   var store=S.role==='student'?(S.stores[0]||d.store||''):(d.store||(S.finStore!=='*'&&S.finStore)||S.stores[0]||'');
-  if(S.role==='admin'&&d.store)store=await ohBind(d,d.store);
+  if((S.role==='admin'&&d.store)||(S.role==='student'&&(S.myStores||[]).length>1))store=await ohBind(d,d.store||'');
   var data={shopId:d.shopId,at:d.at,ledger:d.ledger||[],pending:d.pending||[],balance:d.balance||null,stats:d.stats||null};
   S._finGot=true;S.oldBookmark=false;
   var r=await api('saveFinance',S.pass,store,data);
@@ -22887,14 +22887,14 @@ ACT.ekoff=async function(x){
   x.disabled=true;try{EKIP.D=await api('agentEkip',S.pass,{id:x.dataset.id,off:off});var b=document.getElementById('ekip_b');if(b)b.innerHTML=ekipHTML();}catch(e){x.disabled=false;oops(String((e&&e.message)||e));}
 };
 function ekipMetin(e){
-  return '你好！这是订单系统 Order Hub 的团队账号，大家共用一个账号，可以多人同时登录。\n\n1. 打开下一条消息里的链接（建议用 Chrome）\n2. 用户名：'+e.user+'\n3. 密码：\n\n登录后点左边的“Shopify”：每个订单都有 SKU、颜色、尺码、产品链接、快递单号。\n主供应商没货时，直接买 ALT 1，再没货买 ALT 2，不用问我们。\n红框的订单表示已取消或有改动，请先不要备货。';
+  return '你好！这是订单系统 Orderhub 的团队账号，大家共用一个账号，可以多人同时登录。\n\n1. 打开下一条消息里的链接（建议用 Chrome）\n2. 用户名：'+e.user+'\n3. 密码：\n\n登录后点左边的“Shopify”：每个订单都有 SKU、颜色、尺码、产品链接、快递单号。\n主供应商没货时，直接买 ALT 1，再没货买 ALT 2，不用问我们。\n红框的订单表示已取消或有改动，请先不要备货。';
 }
 ACT.ekdavet=function(x){
   var e=((EKIP.D&&EKIP.D.ekip)||[]).filter(function(a){return a.id===x.dataset.id;})[0];if(!e)return;
   modal('<h2>Davet metni (Çince)</h2><p class="hint">İki ayrı mesaj gönder: önce metin, sonra yalnız bağlantı. Bağlantının yanına başka bir şey yazma; yazı bağlantıya yapışırsa sayfa açılmaz. Şifreyi <b>Ayarlar › Kullanıcılar</b>’dan alıp “密码：” satırına ekle.</p>'
     +'<b>1. mesaj</b><div class="ek-msg" data-dl0="1">'+esc(ekipMetin(e))+'</div><button data-a="ekcopy" data-k="m" data-id="'+esc(e.id)+'">📋 Metni kopyala</button>'
     +'<div style="height:16px"></div><b>2. mesaj</b><div class="ek-msg" data-dl0="1">'+esc(ekipLink())+'</div><button data-a="ekcopy" data-k="l" data-id="'+esc(e.id)+'">📋 Bağlantıyı kopyala</button>'
-    +'<details class="hint" style="margin-top:14px"><summary>Metnin Türkçesi</summary><div data-dl0="1" style="white-space:pre-wrap;margin-top:6px">Merhaba! Bu, sipariş sistemimiz Order Hub’ın ekip hesabı; herkes aynı hesabı kullanır, aynı anda birden çok kişi girebilir.\n1. Sonraki mesajdaki bağlantıyı aç (Chrome önerilir)\n2. Kullanıcı adı\n3. Şifre\nGirince soldan “Shopify”a bas: her siparişte SKU, renk, beden, ürün bağlantısı ve takip no var.\nAsıl üreticide stok yoksa doğrudan ALT 1’i, o da yoksa ALT 2’yi al, bize sorma.\nKırmızı kutulu sipariş iptal ya da değişmiş demektir; hazırlama.</div></details>'
+    +'<details class="hint" style="margin-top:14px"><summary>Metnin Türkçesi</summary><div data-dl0="1" style="white-space:pre-wrap;margin-top:6px">Merhaba! Bu, sipariş sistemimiz Orderhub’ın ekip hesabı; herkes aynı hesabı kullanır, aynı anda birden çok kişi girebilir.\n1. Sonraki mesajdaki bağlantıyı aç (Chrome önerilir)\n2. Kullanıcı adı\n3. Şifre\nGirince soldan “Shopify”a bas: her siparişte SKU, renk, beden, ürün bağlantısı ve takip no var.\nAsıl üreticide stok yoksa doğrudan ALT 1’i, o da yoksa ALT 2’yi al, bize sorma.\nKırmızı kutulu sipariş iptal ya da değişmiş demektir; hazırlama.</div></details>'
     +'<div class="kv" style="justify-content:flex-end;margin-top:14px"><button data-a="agents">Geri</button><button class="pri" data-a="close">Tamam</button></div>',{cls:'wide'});
 };
 ACT.ekcopy=function(x){var e=((EKIP.D&&EKIP.D.ekip)||[]).filter(function(a){return a.id===x.dataset.id;})[0];if(e)copyText(x.dataset.k==='l'?ekipLink():ekipMetin(e));};
@@ -24275,7 +24275,7 @@ function obOzetTxt(d,store){var C=obClose(d),P=C.P,sh=p2Sh(P),L=[],nm=function(i
     L.push('• '+p.name+' (%'+(Math.round(sh[p.id]*1000)/10).toLocaleString('tr-TR')+'): '+s.join(', ')+' → '+(b>0.5?p2Tl(b)+' alacaklı':b<-0.5?p2Tl(-b)+' borçlu':'hesap denk'));});
   L.push('','Kapanış');
   if(C.N.debts.length)C.N.debts.forEach(function(x){L.push('• '+nm(x.from)+', '+p2Dat(nm(x.to))+' '+p2Tl(x.amt)+' öder');});else L.push('✓ Hesap denk: kimse kimseye borçlu değil.');
-  L.push('','Order Hub ortaklık defterinden');return L.join('\n');}
+  L.push('','Orderhub ortaklık defterinden');return L.join('\n');}
 /* tek kişilik defter: ay ay toplam */
 function tkAgg(E){var o={};(E||[]).forEach(function(e){if(!e)return;var k=p2Ym(e.date);if(!/^\d{4}-\d{2}$/.test(k))return;
     var m=o[k]||(o[k]={gider:0,aldi:0,n:0,cats:{}}),v=p2V(e);
@@ -24756,7 +24756,7 @@ ACT.uyOnayGo=async function(x){if(S.role!=='admin')return;var r=S._uyR,er=$('#uo
     if(/SIFRE_CAKISMA/.test(m)){de('Başvurudaki şifre bu sistemde kullanılamıyor. Geçici bir şifreyle onaylayabilirsin; kişi ilk girişte kendi şifresini seçer.');x.dataset.gecici='1';x.textContent='Geçici şifreyle onayla';}
     else de(uyErr(e));return;}
   S._uyL=(res&&res.list)||[];S._uyR=null;S.mentor=null;closeModal(true);
-  var info='Etsy Baronu hesabın onaylandı.\n'+HUB_URL+'\nKullanıcı adın: '+res.user+(d.newPass?'\nGeçici şifren: '+d.newPass+'\nİlk girişte kendi şifreni seçeceksin.':'\nBaşvuruda seçtiğin şifreyle giriş yap.');
+  var info='Orderhub hesabın onaylandı.\n'+HUB_URL+'\nKullanıcı adın: '+res.user+(d.newPass?'\nGeçici şifren: '+d.newPass+'\nİlk girişte kendi şifreni seçeceksin.':'\nBaşvuruda seçtiğin şifreyle giriş yap.');
   modal('<h2>✅ Hesap açıldı</h2><p class="hint">Bu bilgiyi '+esc(d.name)+' kişisine ilet.</p><div class="sharebox" style="white-space:pre-wrap">'+esc(info)+'</div>'
     +'<div class="kv" style="justify-content:flex-end;margin-top:8px"><button data-a="close">Kapat</button><button class="pri" data-copy="'+esc(info)+'">'+ic('copy','sm')+' Kopyala</button></div>',{onClose:function(){reload().catch(function(){});}});
   try{await loadMentor(true);}catch(e){}};
@@ -28931,6 +28931,917 @@ try{if(OH_READ.indexOf('arsivListe')<0)OH_READ.push('arsivListe');}catch(e){}
 
 /* yenilik kaydı */
 try{OH_NEWS.push([159,'🗄️','Bugün gelen siparişler ve sipariş arşivi','Ana sayfada yeni kart: bugün gelen bütün siparişler tek listede; dün ve son 7 gün de seçilir. Sipariş kartları sadeleşti: tedarik seçimi tek çipe indi (dokununca açılır) ve sipariş seçilmeden boş ayrıntı paneli yer tutmaz. Yönetici için sipariş arşivi: deneme siparişleri tek düğmeyle, öteki siparişler ayrıntıdaki “Arşivle” ile arşive gider; durum çiplerinin sonundaki “Arşiv” hepsini listeler ve geri alır.','']);}catch(e){}
+/* ================= v160 (29.12.2026): 💳 Tedarikçiye ödeme: panelde kutu · öğrenci yalnız kendi siparişini öder ================= */
+/* İstek (29.12.2026): köprüde görsel bir arayüz ve otomatik seçme olsun; öğrenci tıklayınca yalnız kendi siparişlerini hızlıca ödesin,
+   köprü yöneticide de öğrencilerde de bulunsun, son ödemeyi kişi panelde bakiyeyle kendisi yapsın.
+
+   Üç parça birlikte çalışır:
+     - köprü eklentisi 1.2.0: tedarikçi panelinin içinde bir kutu açar, yalnız kişinin kendi siparişlerini işaretler, ödeme penceresini getirir;
+     - sunucu eki 30: odemeListe (kimin hangi siparişi), odemeIzin (öğrenci mağazasına ödemeyi aç / kapat), odemeOldu (kutunun ödendiğini gördüğü
+       siparişler), kopruIndir (kurulum paketi);
+     - bu blok: listeyi köprüye verir, öğrenciye "Tedarikçiye ödeme" kartını, yöneticiye mağaza mağaza izin düğmelerini çizer.
+   Son "Öde" düğmesine yazılım basmaz. Panelde bütün mağazalar tek hesabı ve tek bakiyeyi kullanır: bu yüzden öğrenci mağazaları KAPALI başlar.
+   Köprüye giden liste yalnız Shopify sipariş kimliği, sipariş adı, mağaza adı, son gönderim günü ve "ödenmesin" nedenini taşır
+   (alıcı, adres, ürün, tutar, oturum anahtarı gitmez). Öğrenci önizlemesinde ve ajan girişinde liste hiç verilmez.
+
+   "Ödeme bekliyor" bilgisi üç yerden gelir: sunucudaki son panel okuması (yöneticinin köprüsü yazar), öğrencinin kendi köprüsünün okuması (yalnız
+   ekranda kalır) ve paneldeki kutunun "ödendi / sonucu bekleniyor" iletisi (oh-odendi). Hangisi yeniyse o geçerlidir: ödenmiş sipariş, sunucu
+   paneli yeniden okuyana kadar da listeye geri dönmez. */
+(function(){if(document.getElementById('tdcss'))return;var st=document.createElement('style');st.id='tdcss';st.textContent=`
+.td-k{margin:0 0 14px;padding:18px 20px;border-radius:var(--r-xl,20px);background:var(--pano,#0f1e2a);color:var(--pano-ink,#f2f6f7);border:1px solid var(--pano-line,#24384a)}
+.td-k h3{margin:0;font-size:var(--f-l,1.1rem);font-weight:700;color:inherit;outline:0}
+.td-b{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+.td-k .td-s{color:var(--pano-mute,#a3b3bd);font-size:var(--f-s)}
+.td-t{display:flex;gap:2px 12px;flex-wrap:wrap;align-items:baseline;margin:12px 0 14px}
+.td-t b{font-size:clamp(30px,5vw,42px);line-height:1.05;font-weight:760;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.td-t span{color:var(--pano-mute,#a3b3bd)}
+.td-k p{margin:10px 0 0;max-width:72ch;color:var(--pano-mute,#a3b3bd);font-size:var(--f-s);line-height:1.5}
+.td-d{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.td-t + .td-d{margin-top:0}
+.td-k button.td-go,.td-k button.td-iki{min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;box-shadow:none}
+.td-k button.td-go{background:var(--acc,#c6f24e);color:var(--on-acc,#161b03);border:1px solid transparent}
+.td-k button.td-go:hover{filter:brightness(1.06)}
+.td-k button.td-iki{background:transparent;color:inherit;border:1px solid var(--pano-line,#24384a)}
+.td-k button.td-iki:hover{background:var(--pano-2,#18293a)}
+.td-k button:disabled{opacity:.6;cursor:default}
+.td-li{margin-top:14px;border-top:1px solid var(--pano-line,#24384a)}
+.td-r{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;min-height:40px;padding:7px 0;border-bottom:1px solid var(--pano-line,#24384a);font-size:var(--f-s)}
+.td-r .no{font-weight:650;font-variant-numeric:tabular-nums}
+.td-r .ma,.td-r .gu{color:var(--pano-mute,#a3b3bd)}
+.td-r .ma{min-width:0;overflow-wrap:anywhere}
+.td-r .ma i{font-style:normal;color:#f0b541}
+.td-r .tu{font-weight:650;text-align:right;min-width:70px;font-variant-numeric:tabular-nums}
+.td-r.x .no,.td-r.x .tu{color:var(--pano-mute,#a3b3bd);font-weight:500}
+.td-k .td-n{margin-top:14px;padding:10px 14px;border-radius:12px;background:var(--pano-2,#18293a)}
+.td-k .td-n p{margin:0 0 4px;color:inherit}.td-k .td-n p:last-child{margin:0}
+.td-g{display:flex;gap:4px 10px;flex-wrap:wrap;align-items:center;min-height:44px;padding:8px 2px 4px;border-bottom:1px solid var(--line)}
+.td-g .sp{flex:1 1 auto}
+.td-ay{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:var(--f-s);line-height:1.5;scroll-margin-top:90px;outline:0}
+.td-ay p{margin:4px 0 8px;max-width:84ch;color:var(--ink-2)}
+.td-mr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(76px,auto);gap:4px 12px;align-items:center;min-height:44px;padding:6px 0;border-top:1px solid var(--line)}
+.td-mr button{justify-content:center}
+.td-son{margin-top:16px}
+.td-mr .a{min-width:0;overflow-wrap:anywhere}
+.td-mr .a small{display:block;color:var(--ink-2);font-size:1em}
+.td-lnk,.td-lnk:hover{display:inline-flex;align-items:center;min-height:32px;padding:0 2px;border:0;border-radius:6px;background:none;box-shadow:none;color:inherit;font:inherit;font-weight:650;text-decoration:underline;text-underline-offset:3px;white-space:normal;text-align:left;cursor:pointer}
+.td-lnk:disabled{opacity:.6;cursor:default}
+.td-kop{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.tp-sat.x .bo{width:20px}
+.uy-r{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line-2)}
+.uy-r:last-child{border-bottom:0}
+.uy-r .b{flex:1 1 230px;min-width:0;overflow-wrap:anywhere;line-height:1.5}
+#uy_ob>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}
+#uy_sy .tscroll{margin-top:12px}#uy_sy .ft{min-width:0}#uy_sy th.num{white-space:normal}
+.ea-t tbody tr:not(.git){cursor:default}
+/* v150'nin .bk-go düğme stili, v111'deki aynı adlı kapsayıcı kutuya da bulaşıyordu: boydan boya yeşil şerit, koyu temada okunmayan düğme yazısı */
+div.bk-go{appearance:auto;background:none;color:inherit;font:inherit;padding:0;border-radius:0;min-height:0;cursor:auto}
+div.bk-go:hover{background:none;filter:none}
+@media (max-width:760px){
+ #uy_sy .ft{font-size:12px}#uy_sy .ft td,#uy_sy .ft th{padding:8px 4px}
+ .td-k{padding:16px}
+ .td-k button.td-go,.td-k button.td-iki{flex:1 1 100%;min-height:48px}
+ .td-r{grid-template-columns:minmax(0,1fr) auto}
+ .td-r .ma{grid-column:1/3;grid-row:2}.td-r .gu{display:none}
+ .td-g button,.td-mr button,.td-lnk,.td-lnk:hover{min-height:44px}
+ .tp-sat.x .bo{width:24px}
+ /* uyarı çipi tek satıra sığmayınca kesiliyordu: alt satıra iner */
+ .tp-sat .ma{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+ .tp-sat .ma .chip{white-space:normal;margin-top:2px}
+}
+`;document.head.appendChild(st);})();
+
+/* köprü bu işareti görünce listenin sayfadan istenebileceğini bilir */
+try{document.documentElement.dataset.ohOdeme='1';}catch(e){}
+S._td={D:null,tok:'',at:0,_p:null,_y:null,dene:0,acik:false,is:'',son:null,kod:'',bekle:0,ind:0,hafif:false,ev:null,od:{O:{},K:{},ilk:true},sod:{},yaz:{},pan:null,oku:false,okuAt:0};
+try{if(OH_READ.indexOf('odemeListe')<0)OH_READ.push('odemeListe');}catch(e){}
+/* bu uçlar öğrencinin o an açık olan mağazasına bağlı değildir: mağaza geçişi sürerken beklemez */
+try{MS_SERBEST.odemeListe=1;MS_SERBEST.kopruIndir=1;}catch(e){}
+
+/* 1: hiç seçilmez · 0: kutuda işaretsiz gelir (kural eklentideki ortak.js ile aynıdır) */
+var TD_NEDEN={
+  iptal:[1,'Etsy’de iptal edilmiş','cancelled on Etsy','Etsy 上已取消'],
+  spiptal:[1,'Shopify’da iptal edilmiş','cancelled in Shopify','Shopify 中已取消'],
+  spyok:[1,'Shopify’da bulunamadı','not found in Shopify','Shopify 中未找到'],
+  kapali:[1,'bu mağazanın ödemesi sana açılmamış','payment is not open to you for this shop','该店铺的付款未对你开放'],
+  cift:[0,'aynı Etsy siparişi iki kez gönderilmiş','the same Etsy order was sent twice','同一 Etsy 订单已提交两次'],
+  gitti:[0,'Orderhub’da kargolanmış görünüyor','marked as shipped in Orderhub','在 Orderhub 中已显示发货'],
+  devir:[0,'silinen öğrencinin eski siparişi','an old order of a deleted student','已删除学员的旧订单'],
+  degisim:[0,'Etsy’de değişiklik var','changed on Etsy','Etsy 上有更改'],
+  etiket:[0,'Shopify etiketi uyuşmuyor','the Shopify tag does not match','Shopify 标签不符'],
+  arsiv:[0,'Orderhub’da arşivde','archived in Orderhub','已在 Orderhub 归档'],
+  bak:[0,'önce siparişi kontrol et','check the order first','请先核对订单']};
+function tdNeden(k){var m=TD_NEDEN[k]||TD_NEDEN.bak;return y3(m[1],m[2],m[3]);}
+TP_KOD.fark=['Ödeme penceresindeki siparişler ya da tutar listeyle uyuşmadı. Hiçbir şey ödenmedi; paneli yenileyip yeniden dene.','The orders or the amount in the payment window did not match the list. Nothing was paid; reload the panel and try again.','付款窗口中的订单或金额与列表不一致。未付款；请刷新面板后重试。'];
+TP_KOD.yavas=['Panel şu an çok istek alıyor. Bir dakika bekleyip yeniden dene.','The panel is receiving too many requests. Wait a minute and try again.','面板请求过多。请等待一分钟后重试。'];
+TP_KOD.liste=['Sipariş listen köprüye ulaşmadı. Bu sayfayı yenile, sonra yeniden dene.','Your order list did not reach the bridge. Reload this page, then try again.','你的订单列表未送达桥接。请刷新此页面后重试。'];
+TP_KOD.oturum=['Orderhub oturumun kapanmış. Bu sayfayı yenile ve yeniden giriş yap.','You have been signed out of Orderhub. Reload this page and sign in again.','Orderhub 登录已失效。请刷新此页面并重新登录。'];
+TP_KOD.bekle=['Az önceki ödemenin sonucu bekleniyor. Panel sekmesine bak; birkaç saniye sonra yeniden dene.','Waiting for the result of the last payment. Look at the panel tab and try again in a few seconds.','正在等待上一笔付款的结果。请查看面板标签页，几秒后重试。'];
+TP_KOD.ceviri=['Chrome panel sayfasını çeviriyor; siparişler güvenle tanınamaz. Panelde sayfa çevirisini kapat, sonra yeniden dene.','Chrome is translating the panel page, so the orders cannot be recognised reliably. Turn off page translation in the panel, then try again.','Chrome 正在翻译面板页面，无法可靠识别订单。请在面板中关闭网页翻译，然后重试。'];
+TP_KOD.kapandi=['Seçim bitmeden panel sekmesi kapandı ya da başka sayfaya geçti. Hiçbir şey ödenmedi; yeniden dene.','The panel tab was closed or moved to another page before the selection finished. Nothing was paid; try again.','选择完成前，面板标签页已关闭或跳转到其他页面。未付款；请重试。'];
+
+/* ---------- saf yardımcılar ---------- */
+function tdSurum(v){var m=/^(\d+)\.(\d+)(?:\.(\d+))?/.exec(String(v||''));return m?(+m[1])*1e6+(+m[2])*1e3+(+m[3]||0):0;}
+/* paneldeki kutu ve "siparişlerimi seç" köprünün 1.2.0 sürümüyle gelir */
+function tdYeni(){return tdSurum(tucVer())>=1002000;}
+/* yöneticinin "Panelde seç" düğmesi de yalnız bu sürümle: 1.1.0 siparişleri işaretler ama aynı siparişin iki kez ödenmesini önleyemez */
+tpYeni=function(){return tdYeni();};
+/* liste yalnız onu isteyen oturumun listesidir: önizleme ya da yeni giriş eskisini geçersiz kılar */
+function tdD(){var Z=S._td;return Z.D&&Z.tok&&Z.tok===S.pass?Z.D:null;}
+function tdOk(){return shpRole()&&!S._pv&&(!tdEskiSrv()||!!tdD());}
+/* sunucu eki 30'dan eski olduğu BİLİNİYORSA (okunamadıysa bilinmiyor sayılır: uyarılar okunmadan sipariş işaretlenmez) */
+function tdEskiSrv(){return S.ek>0&&S.ek<30;}
+function tdGecerli(d){return !!d&&typeof d==='object'&&d.v===1&&(d.rol==='admin'||d.rol==='student')&&Array.isArray(d.mg)&&Array.isArray(d.s)&&Array.isArray(d.acik);}
+/* Köprüye giden liste: yalnız bu alanlar. sp: liste alındığında Shopify bilgisi kaç ms önce okunmuştu (-1: bilinmiyor) · yas: liste kaç ms önce alındı */
+function tdPaket(D){
+  var a=Date.parse(D.at),b=Date.parse(D.spAt);
+  return {v:1,rol:D.rol,kim:String(D.kim||''),dil:S.lang==='en'||S.lang==='zh'?S.lang:'tr',sp:a>0&&b>0?Math.max(0,a-b):-1,yas:Math.max(0,Date.now()-S._td.at),
+    mg:D.mg.map(function(m){return {a:String((m&&m.a)||''),b:m&&m.b===1?1:0};}),
+    s:D.s.slice(-5000).map(function(x){return {i:String(x.i),n:String(x.n),m:x.m,g:String(x.g||''),k:String(x.k||'')};})};
+}
+/* paneldeki kutu bu siparişin ödendiğini, verilen okumadan sonra gördü mü? (panelin okunması zaman alır: bir dakikalık pay) */
+function tdOdendi(i,okuma){var o=Math.max(S._td.od.O[i]||0,(tdD()&&S._td.sod[i])||0);return o>0&&o>(okuma||0)-60000;}
+/* siparişin bilinen son durumu → u 1 ödeme bekliyor · 2 fiyatı bekleniyor · 3 ödemesi gönderildi, sonucu bekleniyor · 0 öteki */
+function tdDurum(x,D){
+  var Z=S._td,uc=Date.parse(D.ucAt)||0,p=Z.pan&&Z.pan.tok===Z.tok&&Z.pan.at>uc?Z.pan.M[x.i]:null,u=p?p.u:x.u===1||x.u===2?x.u:0;
+  if(u===1&&tdOdendi(x.i,p?Z.pan.at:uc))u=0;
+  if(u===1&&Z.od.K[x.i])u=3;
+  return {u:u,t:p?p.t:x.t,c:(p?p.c:x.c)||'USD'};
+}
+/* tutarların toplamı; biri bile eksikse '' */
+function tdTutar(A){
+  var T={},o=[],tam=true;A.forEach(function(x){if(typeof x.t!=='number'||!(x.t>0)){tam=false;return;}if(!(x.c in T)){T[x.c]=0;o.push(x.c);}T[x.c]+=x.t;});
+  return A.length&&tam?o.map(function(c){return tucPara(T[c],c);}).join(' + '):'';
+}
+/* Kişinin siparişleri: L ödenecek (kutu kendiliğinden işaretler) · U ödeme bekliyor ama uyarılı (işaretsiz gelir) · X ödenmeyecek · K sonucu bekleniyor · F fiyatı beklenen sayısı */
+function tdOdenecek(D){
+  D=D===undefined?tdD():D;var L=[],U=[],X=[],K=[],F=0;
+  if(D)D.s.forEach(function(x){
+    if(!x)return;var d=tdDurum(x,D),m=x.k?TD_NEDEN[x.k]||TD_NEDEN.bak:null;
+    if(d.u===2){if(!m||!m[0])F++;return;}
+    if(d.u===1||d.u===3)(d.u===3?K:m&&m[0]?X:m?U:L).push(Object.assign({},x,{t:d.t,c:d.c}));
+  });
+  var sira=function(a,b){return String(a.g||'9999').localeCompare(String(b.g||'9999'))||(+a.n)-(+b.n);},kim=function(A){return A.map(function(x){return x.i;}).join();};
+  [L,U,X,K].forEach(function(A){A.sort(sira);});
+  var tx=tdTutar(L);return {L:L,U:U,X:X,K:K,F:F,tx:tx,utx:tdTutar(U),ev:D?[kim(L),kim(U),X.length,K.length,F,tx].join('|'):''};
+}
+/* 1 yöneticinin kendi mağazası · 0 öğrenci mağazası · null daha bilinmiyor (o zaman seçilemez) */
+function tdKendi(st){
+  var D=tdD(),M=S.mentor,i;if(D&&D.rol==='admin')for(i=0;i<D.mg.length;i++)if(D.mg[i].a===st)return D.mg[i].b===1?1:0;
+  /* liste daha gelmediyse öğrenci kaydına bakılır; okunamayan kayıtta "role" alanı yoktur. Arşivdeki öğrencinin mağazası da öğrenci mağazasıdır. */
+  if(S.role!=='admin'||!M||!M.role||!Array.isArray(M.students))return null;
+  return M.students.some(function(s){return !!s&&[s.store].concat(s.stores||[]).indexOf(st)>=0&&!(s.ortak||{})[st];})?0:1;
+}
+/* sunucunun bu sipariş için verdiği "ödenmesin / önce bak" kodu */
+function tdKod(num){var D=tdD(),i;if(D)for(i=0;i<D.s.length;i++)if(D.s[i].i===num)return D.s[i].k||'';return '';}
+function tdBekle(ms){return new Promise(function(r){setTimeout(r,ms);});}
+/* telefon, tablet ya da Chrome tabanlı olmayan tarayıcı: ödeme eklentisi kurulamaz (pencerenin darlığı telefon demek değildir) */
+function tdKurulamaz(){
+  try{var u=String(navigator.userAgent||''),d=navigator.userAgentData;
+    if((d&&d.mobile)||/Android|iPhone|iPad|iPod|Mobile/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return true;
+    return !/(Chrome|Chromium)\//.test(u);
+  }catch(e){return false;}
+}
+
+/* ---------- sunucudan liste ---------- */
+function tdOku(zorla){
+  var Z=S._td;
+  if(Z._p&&Z._pt===S.pass)return Z._p;
+  if(!zorla&&tdD()&&Date.now()-Z.at<5*60000)return Promise.resolve(Z.D);
+  if(!shpRole()||!S.pass||(S.ek>0&&S.ek<30))return Promise.resolve(null);
+  var tok=S.pass,p=api('odemeListe',tok).then(function(d){
+    if(Z._p===p)Z._p=null;
+    if(S.pass!==tok)return null;                 /* bu arada oturum değişti */
+    if(!tdGecerli(d))throw new Error('odemeListe');
+    Z.D=d;Z.tok=tok;Z.at=Date.now();
+    Z.sod=Object.create(null);d.s.forEach(function(x){if(x&&+x.o>0)Z.sod[x.i]=+x.o;});   /* başka bilgisayarda ödendiği görülenler (sunucudan) */
+    setTimeout(tdOlduYaz,0);
+    tdYaz(!tdOnde());                            /* her yeni liste köprüye de verilir: kutu eski listeyle kalmasın. Yanıt gelirken sekme arkadaysa öndeki hesabın listesine dokunulmaz. */
+    return d;
+  },function(e){if(Z._p===p)Z._p=null;throw e;});
+  Z._p=p;Z._pt=tok;return p;
+}
+function tdBoya(){
+  try{
+    var D=tdD(),e=S.role==='student'&&D&&D.acik.length?tdOdenecek(D).ev:'',Z=S._td;
+    if(S.view==='shpTakip'){Z.ev=e;shtPaint();return;}
+    /* öğrencinin ana sayfasındaki "Bugün" kartı: yalnız ödenecekler değiştiyse */
+    if(S.role==='student'&&S.view==='sHome'&&!busy()&&e!==Z.ev){var bos=Z.ev===null&&!/^[^|]+\||^\|[^|]+/.test(e);Z.ev=e;if(!bos)render();}
+  }catch(x){}
+}
+/* sayfa ya da giriş tazelenince: liste 4 dakikadan eskiyse yeniden alınır (onde: kişi bu sekmeye yeni geçti, daha kısa aralıkla denenir) */
+function tdArka(onde){
+  var Z=S._td,now=Date.now();
+  if(!shpRole()||S._authDead||(S.ek>0&&S.ek<30))return;
+  if(tdD()&&now-Z.at<4*60000){tdOtoOku();return;}
+  if(now-Z.dene<(onde===true?8000:45000)&&Z.denTok===S.pass)return;
+  Z.dene=now;Z.denTok=S.pass;
+  /* liste hiç yokken okunamadıysa kart görünmez: sayfa açık durdukça 45 saniyede bir yeniden denenir */
+  tdOku(true).then(function(D){if(!D)return;tdBoya();tdOtoOku();},function(){if(!tdD()&&(S.view==='shpTakip'||S.view==='sHome')&&!document.hidden)setTimeout(tdArka,46000);});
+}
+
+/* ---------- köprüyle konuşma ---------- */
+function tdIleti(tip,ek,yanit,sure){
+  return new Promise(function(res){
+    var rid='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),tm=0;
+    var on=function(e){
+      if(e.source!==window||e.origin!==window.origin)return;var d=e.data||{};
+      if(d.kopru!==1||d.type!==yanit||d.rid!==rid)return;
+      clearTimeout(tm);window.removeEventListener('message',on);res(d);};
+    window.addEventListener('message',on);
+    tm=setTimeout(function(){window.removeEventListener('message',on);res({kod:'zaman'});},sure);
+    window.postMessage(Object.assign({toKopru:1,type:tip,rid:rid},ek||{}),window.origin);
+  });
+}
+/* sekme şu an kişinin önünde mi */
+function tdOnde(){return document.visibilityState!=='hidden';}
+/* eldeki listeyi köprüye yazar → '' yazıldı · neden. arka: iş arkadaki sekmede başladı ve bitti; köprüde başka hesabın listesi varsa ona dokunulmaz. */
+function tdYaz(arka){
+  var Z=S._td,D=tdD();if(!D||D.pv||S._pv||S._authDead||!tdYeni())return Promise.resolve('liste');
+  var p=tdIleti('oh-odeme-liste',arka?{L:tdPaket(D),arka:1}:{L:tdPaket(D)},'oh-odeme-liste',8000).then(function(r){return r&&r.ok===true?'':r&&r.kod==='eklenti'?'eklenti':'liste';});
+  Z._y={D:D,at:Date.now(),p:p,arka:!!arka};return p;
+}
+/* kendi listemi köprüye ver (zorla: önce sunucudan tazele · oto: düğmeyle değil kendiliğinden) → '' tamam · neden */
+async function tdGonder(zorla,oto){
+  var Z=S._td,on=!oto&&tdOnde();if(!tdYeni())return 'eski';if(!shpRole()||S._pv)return 'liste';if(S._authDead)return 'oturum';
+  try{
+    var D=await tdOku(!!zorla);if(S._authDead)return 'oturum';
+    if(!D||D.pv||S._pv||D!==tdD())return 'liste';
+    var arka=!on&&!tdOnde();
+    return await (Z._y&&Z._y.D===D&&Date.now()-Z._y.at<3000&&(arka||!Z._y.arka)?Z._y.p:tdYaz(arka));
+  }catch(e){return /AUTH|LOCKED/.test(String((e&&e.message)||e))?'oturum':'liste';}
+}
+/* Seçim isteği. Köprü bu sayfanın kendi başlattığı panel okumasıyla meşgulse bitmesi beklenir (en çok bir dakika): ilk basış boşa gitmesin.
+   Başka bir nedenle meşgulse (başka sekmenin seçimi sürüyor) beklenmez: onun açtığı ödeme penceresi arkasından değiştirilmesin. */
+async function tdSira(ek){
+  for(var b=Date.now()+60000,oku,m;;){oku=!!S._td.oku||!!(S.tuc&&S.tuc.busy);
+    m=await tdIleti('oh-odeme-sec',Object.assign({kim:String((tdD()||{}).kim||'')},ek),'oh-odeme',170000);
+    if(!m||m.kod!=='mesgul'||!oku||Date.now()>b)return m;await tdBekle(600);}
+}
+function tdTemizle(){try{if(tdYeni())window.postMessage({toKopru:1,type:'oh-odeme-temizle',rid:'t'+Date.now().toString(36)},window.origin);}catch(e){}}
+/* yönetici okuması her zaman bütün satırları alır: köprüde o an bir öğrencinin listesi duruyor olabilir */
+tucAsk=function(ids){return tdIleti('oh-ucret-oku',{ids:ids,hepsi:1},'oh-ucret',180000).then(function(m){return m&&m.ok===true&&m.eksik?{kod:String(m.eksik)}:m;});};   /* yarım okuma da kaydedilmez */
+/* oturumun durumu: '' hazır · bekle · giris · rol · pv */
+function tdHal(){
+  if(S._pv)return 'pv';
+  if(S._authDead)return 'giris';
+  if(S.role==='agent')return 'rol';
+  if(shpRole()&&S.pass)return '';
+  return document.getElementById('un')?'giris':'bekle';
+}
+/* paneldeki kutu (ya da kapanacak arka plan sekmesi) taze liste istiyor */
+async function tdYanit(rid){
+  var gon=function(m){window.postMessage(Object.assign({toKopru:1,type:'oh-odeme-liste',rid:rid},m),window.origin);};
+  var son=Date.now()+30000,k=tdHal();
+  while(k==='bekle'&&Date.now()<son){await tdBekle(250);k=tdHal();}
+  if(k){gon({kod:k==='bekle'?'ag':k});return;}
+  try{
+    var D=await tdOku(true);k=tdHal();
+    if(k||(D&&D.pv)){gon({kod:k&&k!=='bekle'?k:D&&D.pv?'pv':'ag'});return;}
+    if(!D||D!==tdD()){gon({kod:'ag'});return;}
+    gon({L:tdPaket(D)});
+  }catch(e){gon({kod:/AUTH|LOCKED/.test(String((e&&e.message)||e))?'giris':'ag'});}
+}
+/* Paneldeki kutunun ödeme defteri değişti: O ödendiği görülen siparişler [[kimlik, zaman]] · K ödemesi gönderilmiş, sonucu beklenenler */
+function tdOdendiGeldi(d){
+  var Z=S._td,O=Object.create(null),K=Object.create(null),yeni=[],ilk=Z.od.ilk,no=/^\d{11,20}$/;
+  (Array.isArray(d.O)?d.O:[]).slice(0,5000).forEach(function(x){var i=String((x&&x[0])||''),t=+(x&&x[1]);if(!no.test(i)||!(t>0))return;O[i]=Math.min(t,Date.now());if(!ilk&&!Z.od.O[i])yeni.push(i);});
+  (Array.isArray(d.K)?d.K:[]).slice(0,5000).forEach(function(i){i=String(i||'');if(no.test(i))K[i]=1;});
+  /* yeni bir ödeme gönderildi: "ödeme penceresi açıldı" iletisi artık geçersiz */
+  var yeniK=Object.keys(K).some(function(i){return !Z.od.K[i];});Z.od={O:O,K:K,ilk:false};if(yeniK){Z.son=null;S._tp.son=null;}
+  if(yeni.length&&!S._pv){
+    var D=tdD(),n=0;
+    if(S.role==='student'){n=D?D.s.filter(function(x){return yeni.indexOf(x.i)>=0;}).length:0;if(n){Z.kod='';Z.son={od:n};}}
+    else if(tpOk()){n=((S.sht.D&&S.sht.D.rows)||[]).filter(function(r){return yeni.indexOf(String(r.num||''))>=0;}).length;if(n){S._tp.kod='';S._tp.son={od:n};}tdUcretCek();}
+  }
+  tdOlduYaz();tdBoya();
+}
+/* Kutunun ödendiğini gördüğü siparişler sunucuya da yazılır. Sunucu paneli yalnız yöneticinin köprüsünden öğrenir: yazılmazsa sipariş başka bilgisayarda
+   hâlâ ödenecek görünür, "yeniden aç" ya da "başka ajan" ile yenisi açılıp ikinci kez ödenebilirdi. Panel o andan sonra okunduysa gerek yoktur. */
+function tdOlduYaz(){
+  var Z=S._td,D=tdD(),uc=D?Date.parse(D.ucAt)||0:0,now=Date.now(),L=[];if(!D||D.pv||S._pv||S._authDead||!(S.ek>=30)||Z.olduIs)return;
+  D.s.forEach(function(x){var t=Z.od.O[x.i];if(t&&(x.u===1||x.u===2)&&x.k!=='kapali'&&t>uc-60000&&!Z.yaz[x.i])L.push([x.i,Math.max(0,now-t)]);});
+  if(!L.length)return;L=L.slice(0,300);Z.olduIs=true;L.forEach(function(x){Z.yaz[x[0]]=1;});
+  api('odemeOldu',S.pass,{ids:L}).then(function(){Z.olduIs=false;},function(){Z.olduIs=false;L.forEach(function(x){delete Z.yaz[x[0]];});});   /* yazılamadıysa sonraki listede yeniden denenir */
+}
+/* siparişin ödemesi yapıldı mı ya da gönderildi mi (r: takip sayfasındaki satır) */
+function tdOdemesiVar(r){
+  var D=tdD(),i=String((r&&r.num)||''),n=String((r&&r.name)||'').replace(/\D/g,''),s=!i&&n&&D?D.s.filter(function(q){return q.n===n;})[0]:null;if(s)i=s.i;
+  return !!i&&(!!S._td.od.K[i]||tdOdendi(i,Math.max(D?Date.parse(D.ucAt)||0:0,Date.parse((tucSon()||{}).at)||0)));
+}
+/* yönetici: ödeme görülünce ücretler sırası beklenmeden yeniden okunur, öğrencinin sayfası da güncel kalır. Açık sekmelerden yalnız biri okur (tucTick). */
+function tdUcretCek(){
+  try{var u=tucLs(),n=Date.now()+5000+Math.floor(Math.random()*4000);if(u.kod==='yavas'&&(+u.next||0)>n)return;
+    if((+u.next||0)>n)tucLs(Object.assign({},u,{next:n}));setTimeout(tucTick,n-Date.now()+400);}catch(e){}
+}
+window.addEventListener('message',function(e){
+  if(e.source!==window||e.origin!==window.origin)return;var d=e.data||{};if(d.kopru!==1)return;
+  if(d.type==='oh-liste-iste'){var rid=String(d.rid||'').slice(0,60);if(rid)tdYanit(rid);return;}
+  if(d.type==='oh-odendi'){tdOdendiGeldi(d);return;}
+  if(d.type==='oh-kopru-hazir'){var k=tdHal();if(!k)tdGonder(false,true);else if(k==='giris'||k==='rol')tdTemizle();if(S.view==='shpTakip'&&!k)tdBoya();}
+});
+
+/* ---------- öğrencinin kendi köprüsüyle okuma ---------- */
+/* Yalnız kendi siparişlerinin durumu gelir (süzgeç eklentide); sunucuya bir şey yazılmaz. → '' okundu · neden */
+async function tdPanelOku(){
+  var Z=S._td,D=tdD();if(!D||S.role!=='student'||S._pv||!tdYeni()||!D.acik.length)return 'yok';
+  if(Z.oku)return 'mesgul';
+  var gun=new Date(Date.now()-30*86400000).toISOString().slice(0,10),I=D.s.filter(function(x){return (x.u===1||(x.u===2&&(!x.g||x.g>=gun)))&&['iptal','spiptal','spyok'].indexOf(x.k)<0;}).map(function(x){return x.i;});
+  if(!I.length)return 'yok';
+  var bas=Date.now(),tok=Z.tok;Z.oku=true;Z.okuAt=bas;
+  try{
+    var m=await tdIleti('oh-ucret-oku',{ids:I},'oh-ucret',180000);
+    if(Z.tok!==tok||S.pass!==tok)return 'yok';
+    /* panelde oturum yoksa kendiliğinden okuma durur: her seferinde boşuna arka plan sekmesi açılmasın (düğmeyle okunabilir) */
+    Z.girisYok=!!m&&m.kod==='giris';
+    if(!m||m.ok!==true||!Array.isArray(m.rows))return (m&&m.kod)||'ag';
+    var M=Object.create(null);m.rows.forEach(function(r){if(!r||!r.num)return;var t=tpSayi(r.total);M[String(r.num)]={u:tpBekliyorMu(r.st)?1:/^\s*fiyatland/i.test(String(r.st||''))?2:0,t:t>0?t:undefined,c:String(r.cur||'USD').slice(0,3)};});
+    if(m.eksik)return String(m.eksik);           /* panelin bütün sayfaları okunamadı: eldeki bilgi yeni saatle gösterilmez */
+    Z.pan={at:bas,tok:tok,M:M};return '';
+  }finally{Z.oku=false;}
+}
+/* yöneticinin köprüsü bir saattir okumadıysa öğrencinin sayfası paneli kendi köprüsüyle okur (10 dakikada en çok bir kez, yalnız sayfa açıkken) */
+function tdOtoOku(){
+  var Z=S._td,D=tdD(),now=Date.now();
+  if(!D||S.role!=='student'||S.view!=='shpTakip'||document.visibilityState!=='visible'||Z.is||Z.oku||Z.girisYok||now-Z.okuAt<10*60000)return;
+  if(now-Math.max(Date.parse(D.ucAt)||0,Z.pan&&Z.pan.tok===Z.tok?Z.pan.at:0)<60*60000)return;
+  tdPanelOku().then(tdBoya,tdBoya);
+}
+/* panelden dönünce: seçim yapıldıysa ya da panel oturumu kapalıydıysa son durum yeniden okunur (45 saniyede en çok bir kez; erken dönüşte süre dolunca) */
+function tdDonus(){
+  var Z=S._td,now=Date.now(),kal=45000-(now-Z.okuAt);clearTimeout(Z._dn);
+  if(S.role!=='student'||!Z.bekle||now-Z.bekle>30*60000||Z.is)return;
+  if(kal>0){Z._dn=setTimeout(function(){if(document.visibilityState==='visible')tdDonus();},kal+200);return;}
+  tdPanelOku().then(function(k){if(!k&&Z.kod==='giris')Z.kod='';tdBoya();},tdBoya);
+}
+/* bu sekmeye dönülünce köprüdeki liste yine bu hesabınki olur (o sırada başka bir sekme başka hesabınkini yazmış olabilir) */
+try{document.addEventListener('visibilitychange',function(){try{
+  if(document.visibilityState!=='visible'||S._td.hafif||S._pv||S._authDead)return;
+  if(!tdD()){tdArka(true);return;}                  /* liste hiç alınamamıştı: sekmeye dönülünce beklemeden yeniden denenir */
+  S._td._y=null;                                 /* az önce yazılmış olsa da yeniden yazılır: arada öteki sekme kendi listesini yazmış olabilir */
+  tdGonder(false,true);tdDonus();
+}catch(e){}});}catch(e){}
+
+/* ---------- giriş, çıkış, kapanacak sekme ---------- */
+/* Açık Orderhub sekmesi yokken köprü paneli arka planda "#kopru" ile açar ve listeyi alınca kapatır: o sekmede yalnız oturum ve liste gerekir.
+   Sekme görünür olursa (kişi üstüne tıklarsa) sayfa olağan biçimde yeniden yüklenir. */
+try{(function(){
+  if(!/^#kopru$/.test(String(location.hash||'')))return;
+  history.replaceState(null,'',location.pathname+location.search);
+  if(document.visibilityState!=='hidden')return;
+  S._td.hafif=true;S._nwOnce=1;S._rpgOnce=1;S._oyOnce=1;S._v104Once=1;
+  document.addEventListener('visibilitychange',function(){if(S._td.hafif&&document.visibilityState==='visible'){S._td.hafif=false;location.reload();}});
+})();}catch(e){}
+(function(){
+  /* kapanacak sekme panelden ücret okumaz */
+  var o0=tucOk;tucOk=function(){return !S._td.hafif&&o0.apply(this,arguments);};
+  var a0=afterLogin;afterLogin=function(){
+    if(S._td.hafif)return;
+    var r=a0.apply(this,arguments);
+    try{if(S._td.girTok!==S.pass){S._td.girTok=S.pass;setTimeout(function(){if(S.role==='agent')tdTemizle();else tdArka();},5000);}}catch(e){}
+    return r;};
+  var l0=loginView;loginView=function(){var r=l0.apply(this,arguments);S._td.girTok='';tdTemizle();return r;};
+  /* başka hesapla girilince ya da öğrenci önizlemesi açılınca önceki oturumun takip listesi ekranda kalmaz */
+  var y0=applyLoad;applyLoad=function(){try{var Z=S.sht;if(Z._tok&&Z._tok!==S.pass){Z.D=null;Z.at=0;}Z._tok=S.pass;}catch(e){}return y0.apply(this,arguments);};
+  var s0=shtLoad;shtLoad=function(){
+    var Z=S.sht,tok=S.pass,ben=this,ek=arguments,git=function(){var p=s0.apply(ben,ek);if(Z._p)Z._pTok=tok;return p;};
+    /* önceki oturumun süren isteği yeni oturuma verilmez: bitmesi beklenir, sonucu atılır */
+    var p=Z._p&&Z._pTok&&Z._pTok!==tok?Promise.resolve(Z._p).then(function(){Z.D=null;Z.at=0;return S.pass===tok?git():Z;}):git();
+    try{if(!S._td.hafif)Promise.resolve(p).then(function(){if(S.pass!==tok){if(Z._pTok===tok){Z.D=null;Z.at=0;}return;}tdArka();},function(){});}catch(e){}
+    return p;};
+  /* kart sonradan belirip sayfayı itmesin: liste takip sayfasıyla birlikte beklenir (en çok 2,5 sn). Eldeki liste arkada tazelenir;
+     ödemesi daha açılmamış öğrencide daha sık (mentoru o sırada açıyor olabilir). */
+  var v0=VIEW.shpTakip;VIEW.shpTakip=async function(){
+    try{if(shpRole()&&!(S.ek>0&&S.ek<30)){var D=tdD();
+      if(!D){Promise.resolve(shtLoad(false)).catch(function(){});await Promise.race([tdOku(false).catch(function(){}),tdBekle(2500)]);}
+      else if(Date.now()-S._td.at>(S.role==='student'&&!D.acik.length?20000:90000))tdOku(true).then(tdBoya,function(){});
+    }}catch(e){}
+    return v0.apply(this,arguments);};
+  /* dil değişince paneldeki kutu da o dile geçer */
+  var d0=setLang;setLang=function(){var r=d0.apply(this,arguments);try{if(tdD())tdYaz();}catch(e){}return r;};
+  /* mentor ödemeyi açtı ya da kapattı: bildirimle birlikte kart da güncellenir */
+  var e0=onEvents;onEvents=function(E){var r=e0.apply(this,arguments);try{if((E||[]).some(function(e){return !!e&&/Tedarikçiye ödeme (açıldı|kapatıldı)/.test(String(e.title||''));}))tdOku(true).then(tdBoya,function(){});}catch(x){}return r;};
+  /* kart yeniden çizilince klavye odağı aynı düğmede kalır; düğme o an kapalıysa kartın başlığına geçer */
+  var p0=shtPaint,K='#td_kart,#tp_kart,#td_ay',kim=function(x){var d=x.dataset||{};return [d.a||'',d.c||'',d.st||d.g||d.n||''].join('|');};
+  shtPaint=function(){
+    var a=null,k=null,im='';try{a=document.activeElement;k=a&&a.closest?a.closest(K):null;if(k){im=kim(a);k=k.id;}}catch(e){}
+    var r=p0.apply(this,arguments);
+    try{if(k&&!a.isConnected){var y=document.getElementById(k),b=y?[].slice.call(y.querySelectorAll('button,input')).filter(function(x){return !x.disabled&&kim(x)===im;})[0]||tdOdak(y):null;if(b)b.focus({preventScroll:true});}}catch(e){}
+    return r;};
+})();
+/* karşılama sayfasındaki "Başvur" (panel#v=kayit) giriş ekranında kalmaz: başvuru formu kendiliğinden açılır. Oturumu açık kişide bağlantı bir şey yapmaz. */
+(function(){
+  var ac=function(){try{
+    if(S.role||!/[#&]v=kayit(&|$)/.test(String(location.hash||''))||!document.getElementById('lgf')||document.querySelector('#modal.on'))return;
+    history.replaceState(null,'',location.pathname+location.search);ACT.uyKayit();
+  }catch(e){}};
+  var l0=loginView;loginView=function(){var r=l0.apply(this,arguments);setTimeout(ac,0);return r;};
+  setTimeout(ac,60);window.addEventListener('hashchange',ac);
+})();
+/* ---------- kayıt başvurusu: nereden geldi, bekleyenler, sayılar ---------- */
+/* Reklam bağlantısı panel?k=silik-tuslar#v=kayit biçimindedir. Kısa ad yalnız adresten okunur, bu cihaza yazılmaz; "s-" ile başlayanlar formdaki isteğe
+   bağlı soruya ayrılmıştır. Sunucu (Uyelik.gs v2) aynı süzgeci uygular: adı başvuruyla saklar, kişisel bilgi içermeyen günlük sayıyı ayrı tutar.
+   Eski sunucu bu alanı yok sayar; başvuru yine yürür. */
+function uyKod(){var m=/[?&]k=([a-z0-9][a-z0-9-]{0,23})(?:&|$)/.exec(String(location.search||''));return m&&m[1].indexOf('s-')!==0?m[1]:'';}
+function uySoru(){return [['s-instagram','Instagram'],['s-facebook','Facebook'],['s-tiktok','TikTok'],['s-youtube','YouTube'],['s-google',y3('Google araması','Google search','谷歌搜索')],['s-tanidik',y3('Bir tanıdığım önerdi','Someone I know recommended it','熟人推荐')],['s-diger',y3('Başka bir yer','Somewhere else','其他渠道')]];}
+function uyKaynak(k){k=String(k||'');var x=uySoru().filter(function(y){return y[0]===k;})[0];return x?x[1]:k;}
+(function(){
+  var k0=ACT.uyKayit;ACT.uyKayit=function(){var r=k0.apply(this,arguments);try{
+    var g=document.querySelector('#modal .grid'),k=uyKod();if(!g)return r;
+    if(k)g.insertAdjacentHTML('afterend','<p class="hint" id="uk_kn" data-dl0="1">'+esc(y3('Buraya bir bağlantımızdan geldin ({k}). Bu kısa ad başvurunla birlikte saklanır; yalnız hangi bağlantının başvuru getirdiğini saymak için kullanılır.','You came here from one of our links ({k}). This short name is stored with your application; it is used only to count which link brings applications.','你是通过我们的链接（{k}）来到这里的。该短名会与你的申请一起保存，仅用于统计哪个链接带来申请。').replace('{k}',k))+'</p>');
+    else g.insertAdjacentHTML('beforeend','<label class="full" data-dl0="1">'+esc(y3('Bizi nerede gördün? (isteğe bağlı)','Where did you hear about us? (optional)','你从哪里了解到我们？（可选）'))+'<select id="uk_k"><option value="">'+esc(y3('Seç…','Choose…','请选择…'))+'</option>'+uySoru().map(function(x){return '<option value="'+x[0]+'">'+esc(x[1])+'</option>';}).join('')+'</select></label>');
+  }catch(e){}return r;};
+  var a0=api;api=function(fn,f){
+    if(fn==='registerApply'&&f&&typeof f==='object')try{var k=uyKod()||String((document.getElementById('uk_k')||{}).value||'');if(k)f.k=k;}catch(e){}
+    return a0.apply(this,arguments);};
+})();
+/* Bekleyen başvurular: eldeki liste hemen gösterilir, 3 dakikadan eskiyse arkada yenilenir; yeni başvuru bildirimi gelince beklemeden okunur. */
+S._uyP=null;S._uyAt=0;S._uyAc=false;S._uyG=30;S._uyN=0;
+function uyKimlik(L){return (L||[]).map(function(r){return r&&r.id;}).join();}
+uyLoad=async function(force){
+  if(S.role!=='admin')return [];
+  if(S._uyL&&!force){if(Date.now()-S._uyAt>180000)uyTaze();return S._uyL;}
+  if(!S._uyP)S._uyP=(async function(){
+    var tok=S.pass,once=S._uyL,L=null;try{L=await api('registerList',tok);}catch(e){}
+    S._uyP=null;S._uyAt=Date.now()-(L?0:150000);
+    /* okuma sürerken onaylanan ya da reddedilen başvuru eski listeyle geri gelmez */
+    if(S.pass===tok&&S._uyL===once)S._uyL=Array.isArray(L)?L:(once||[]);
+  })();
+  await S._uyP;return S._uyL||[];};
+function uyTaze(){var o=uyKimlik(S._uyL);return uyLoad(true).then(function(L){if(S.role==='admin'&&uyKimlik(L)!==o&&(S.view==='home'||(S.view==='mentor'&&!S.mSid))&&!busy())render();}).catch(function(){});}
+uyCardHTML=function(){
+  if(S.role!=='admin')return '';
+  var L=S._uyL||[],say='<button type="button" class="td-lnk" data-a="uySayac">'+esc(y3('Başvurular nereden geldi?','Where did applications come from?','申请来自哪里？'))+'</button>';
+  if(!L.length)return S.view==='mentor'?'<p class="hint" style="margin:0 0 12px">'+say+'</p>':'';
+  var sat=function(r){
+    var B=[y3('kullanıcı adı','username','用户名')+' '+r.user,r.shop?y3('mağaza','shop','店铺')+' '+r.shop:y3('mağaza adı yazmamış','no shop name given','未填写店铺名'),r.phone,r.email,r.k?y3('nereden','from','来源')+': '+uyKaynak(r.k):'',ago(r.at)];
+    return '<div class="uy-r"><span class="b"><b data-dl0="1">'+esc(r.name)+'</b><br><span class="hint" data-dl0="1">'+esc(B.filter(Boolean).join(' · '))+'</span></span><span class="kv"><button type="button" class="sm pri" data-a="uyOnay" data-id="'+esc(r.id)+'">'+esc(y3('İncele ve onayla','Review and approve','查看并批准'))+'</button><button type="button" class="sm" data-a="uyRed" data-id="'+esc(r.id)+'">'+esc(y3('Reddet','Reject','拒绝'))+'</button></span></div>';};
+  var son=L.slice(5);
+  return '<div class="card" style="margin-bottom:16px"><div class="td-b"><h3 style="margin:0">🆕 '+esc(y3('Kayıt başvuruları','Applications to join','注册申请'))+' ('+L.length+')</h3>'+say+'</div>'+L.slice(0,5).map(sat).join('')
+    +(son.length?'<details id="uy_ob"'+(S._uyAc?' open':'')+'><summary>'+esc(y3('Öteki başvurular','Other applications','其他申请'))+' ('+son.length+')</summary>'+son.map(sat).join('')+'</details>':'')+'</div>';};
+/* sayfa kendini tazeleyince açılmış liste kapanmasın */
+document.addEventListener('toggle',function(e){if(e.target&&e.target.id==='uy_ob')S._uyAc=!!e.target.open;},true);
+(function(){
+  var e0=onEvents;onEvents=function(E){var r=e0.apply(this,arguments);try{if(S.role==='admin'&&(E||[]).some(function(e){return !!e&&/Yeni kayıt başvurusu/.test(String(e.title||''));}))uyTaze();}catch(x){}return r;};
+  var o0=ACT.uyOnay;ACT.uyOnay=function(){var r=o0.apply(this,arguments);try{
+    var b=S._uyR,s=document.getElementById('uo_s'),g=document.querySelector('#modal .grid'),N=[];if(!b||!s||!g)return r;
+    if(!b.shop&&!s.value){s.value=uyC(b.user,40);N.push(y3('Başvuruda mağaza adı yazmıyor; geçici ad olarak kullanıcı adı yazıldı. İstersen değiştir.','The application has no shop name; the username was filled in as a temporary name. Change it if you like.','申请中没有店铺名；已暂用用户名代替，可自行修改。'));}
+    if(b.k)N.push(y3('Nereden geldi','Where from','来源')+': '+uyKaynak(b.k));
+    if(N.length)g.insertAdjacentHTML('afterend',N.map(function(t){return '<p class="hint" data-dl0="1">'+esc(t)+'</p>';}).join(''));
+  }catch(e){}return r;};
+})();
+/* sayı tablosu: kaynak başına başvuru, mağaza adı yazan, onaylanan, reddedilen */
+function uySayacHTML(R){
+  var L=(R&&R.L)||[],T=[0,0,0,0];if(!L.length)return '<p class="hint" style="margin-top:12px">'+esc(y3('Bu dönemde başvuru yok.','No applications in this period.','该时段没有申请。'))+'</p>';
+  var tr=L.map(function(x){
+    var k=String(x.k||''),v=[+x.n||0,+x.m||0,+x.o||0,+x.r||0];v.forEach(function(y,i){T[i]+=y;});
+    return '<tr><td data-dl0="1">'+esc(k?uyKaynak(k):y3('Belirtilmemiş','Not given','未注明'))+(k?'<small>'+esc(k.indexOf('s-')===0?y3('formdaki cevap','answer in the form','表单中的回答'):y3('bağlantıdaki kısa ad','short name in the link','链接中的短名'))+'</small>':'')+'</td>'+v.map(function(y){return '<td class="num">'+y+'</td>';}).join('')+'</tr>';}).join('');
+  return eaTablo([y3('Nereden','From','来源'),y3('Başvuru','Applications','申请'),y3('Mağazası var','Has a shop','有店铺'),y3('Onay','Approved','已批准'),y3('Ret','Rejected','已拒绝')],tr,'<tfoot><tr><td>'+esc(y3('Toplam','Total','合计'))+'</td>'+T.map(function(y){return '<td class="num">'+y+'</td>';}).join('')+'</tr></tfoot>');}
+async function uySayacOku(g,odak){
+  var no=++S._uyN,yaz=function(h){
+    var e=document.getElementById('uy_sy');if(!e||no!==S._uyN)return;
+    e.innerHTML=kkSeg(y3('Dönem','Period','时间段'),'uySayG','g',String(g),[['7',y3('7 gün','7 days','7 天')],['30',y3('30 gün','30 days','30 天')],['90',y3('90 gün','90 days','90 天')],['365',y3('1 yıl','1 year','1 年')]])+h;
+    if(odak){var b=e.querySelector('.seg .on');if(b)b.focus();}};
+  yaz('<p class="hint" role="status" style="margin-top:12px">'+esc(y3('Yükleniyor…','Loading…','加载中…'))+'</p>');
+  try{yaz(uySayacHTML(await api('registerSayac',S.pass,g)));}catch(e){yaz('<p class="hint" role="alert" style="margin-top:12px">⚠ <span>'+esc(uyErr(e))+'</span></p>');}}
+ACT.uySayac=function(){if(S.role!=='admin')return;
+  modal('<h2>'+esc(y3('Başvurular nereden geldi?','Where did applications come from?','申请来自哪里？'))+'</h2><p class="hint">'+esc(y3('Reklam ve profil bağlantıları kısa adlarıyla, ötekiler formdaki “Bizi nerede gördün?” cevabıyla sayılır. Kişi bilgisi tutulmaz, yalnız sayı.','Ad and profile links are counted by their short names, the rest by the answer to “Where did you hear about us?” in the form. No personal data, only counts.','广告和主页链接按短名统计，其余按表单中“你从哪里了解到我们？”的回答统计。不保存个人信息，只记录数量。'))+'</p><div id="uy_sy"></div><div class="kv" style="justify-content:flex-end;margin-top:12px"><button type="button" data-a="close">'+esc(y3('Kapat','Close','关闭'))+'</button></div>');
+  uySayacOku(S._uyG);};
+ACT.uySayG=function(x){S._uyG=+x.dataset.g||30;uySayacOku(S._uyG,true);};
+try{if(OH_READ.indexOf('registerSayac')<0)OH_READ.push('registerSayac');}catch(e){}
+/* Düğmeye basılıyken sayfa yeniden çizilirse tarayıcı tıklamayı hiç göndermez (basış boşa gider). Arkadan gelen çizim düğme bırakılana kadar,
+   en çok 2 saniye bekler. Tıklamanın kendi işi beklemez: click geldiği anda bekletme biter. */
+(function(){
+  var tm=0,K=[];S._bas=false;
+  /* bekletilen çizim, az önceki basışla açılan başlığı (<details>) kapatmasın: açık olanlar çizimden sonra yine açılır */
+  var ac=function(){return [].slice.call(document.querySelectorAll('#app details'));},ad=function(x){var y=x.querySelector('summary');return y?y.textContent:'';};
+  var bos=function(){
+    clearTimeout(tm);S._bas=false;var L=K;K=[];if(!L.length)return;
+    var A=[];try{A=ac().map(function(x){return [ad(x),x.open];});}catch(e){}
+    Promise.all(L.map(function(f){try{return f();}catch(e){}})).then(function(){var B=ac();if(B.length===A.length&&B.every(function(x,i){return ad(x)===A[i][0];}))B.forEach(function(x,i){if(x.open!==A[i][1])x.open=A[i][1];});}).catch(function(){});};
+  var tut=function(e){
+    if(e.type==='keydown'?e.key!==' ':e.button!==0)return;
+    if(!(e.target&&e.target.closest&&e.target.closest('button,a[href],summary,label,input[type="checkbox"],input[type="radio"],[role="button"],[data-a],[data-v],[data-go]')))return;
+    S._bas=true;clearTimeout(tm);tm=setTimeout(bos,2000);};
+  var birak=function(e){if(!S._bas)return;clearTimeout(tm);tm=setTimeout(bos,e.pointerType&&e.pointerType!=='mouse'?350:30);};
+  ['pointerdown','keydown'].forEach(function(t){window.addEventListener(t,tut,true);});
+  ['pointerup','pointercancel','keyup'].forEach(function(t){window.addEventListener(t,birak,true);});
+  window.addEventListener('click',function(){if(S._bas){S._bas=false;clearTimeout(tm);tm=setTimeout(bos,0);}},true);
+  var sayfa=function(){return render();},takip=function(){return shtPaint();},ekle=function(f){if(K.indexOf(f)<0)K.push(f);};
+  var r0=render;render=function(){var b=this,a=arguments;if(!S._bas)return r0.apply(b,a);return new Promise(function(c,h){K.push(function(){return Promise.resolve(r0.apply(b,a)).then(c,h);});});};
+  /* çizim basıştan önce başlamış, içeriği basış sırasında geldiyse: o çizim atılır, bırakılınca yeniden çizilir */
+  var v0=viewHTML;viewHTML=async function(){var h=await v0.apply(this,arguments);if(S._bas){S._rs++;ekle(sayfa);}return h;};
+  var p0=shtPaint;shtPaint=function(){if(!S._bas)return p0.apply(this,arguments);ekle(takip);};
+})();
+/* Yeni üyenin ilk girişi: önce "Hoş geldin", o kapanınca bilgi tamamlama. v34'ün eski "yenilendi" penceresi artık çıkmaz: ondan birkaç saniye sonra
+   "Hoş geldin" onun üstüne biniyordu. "Hoş geldin" açık bir pencerenin (ilk şifre gibi) üstüne de binmez, sırasını bekler. */
+(function(){
+  var acik=function(){return $('#modal').classList.contains('on')||$('#dlg').classList.contains('on')||!!S._bas;},n=0;
+  var g0=stuGate;stuGate=function(){
+    try{store.set('oh_news34','1');
+      var id=S.role==='student'&&!S._pv?(me()||{}).id:'';
+      if(id&&store.get('oh_stu_welcome_'+id)!=='1'&&(acik()||n++<120)){clearTimeout(S._gateT);S._gateT=setTimeout(stuGate,1000);return;}
+    }catch(e){}
+    return g0.apply(this,arguments);};
+  var w0=stuWelcome;stuWelcome=function(){if(!acik())return w0.apply(this,arguments);clearTimeout(S._hosT);S._hosT=setTimeout(function(){if(S.role==='student')stuWelcome();},700);};
+})();
+/* "Eklenenler" penceresi: bu tarayıcıda ilk kez girene geçmişin tamamı (100'den çok satır) çıkmaz; uzun süre girmemiş olana en yeni 6 haber gösterilir. */
+(function(){var n0=ohNewsShow;ohNewsShow=function(){
+  var H=OH_NEWS,gor=+store.get('oh_news_v')||0;
+  if(!gor){if(S.role==='admin'||S.role==='student')store.set('oh_news_v',String(H.reduce(function(m,n){return Math.max(m,+n[0]||0);},0)));return;}
+  try{OH_NEWS=H.filter(function(n){return n[0]>gor&&bgNewsOk(n);}).slice(-6);return n0.apply(this,arguments);}finally{OH_NEWS=H;}
+};})();
+/* bölümün odak alan yeri: kendisi ya da başlığı */
+function tdOdak(e){return e.matches('[tabindex]')?e:e.querySelector('[tabindex="-1"]');}
+/* sayfa çizilince verilen bölüme iner (bölüm veri gelince çizildiği için en çok 8 saniye beklenir) */
+function tdKaydir(kim){
+  var son=Date.now()+8000,az='smooth';try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)az='auto';}catch(e){}
+  var git=function(e){e.scrollIntoView({block:'start',behavior:az});try{(tdOdak(e)||e).focus({preventScroll:true});}catch(x){}};
+  var bak=function(n){
+    var e=S.view==='shpTakip'?document.getElementById(kim):null;
+    if(!e){if(Date.now()<son)setTimeout(function(){bak(n);},200);return;}
+    git(e);if(n<2)setTimeout(function(){var y=document.getElementById(kim),r=y?y.getBoundingClientRect():null;if(!r||r.top<0||r.top>window.innerHeight-60)bak(n+1);},900);
+  };
+  setTimeout(function(){bak(0);},60);
+}
+
+/* ---------- öğrencinin kartı ---------- */
+/* tur: '' ödenecek ya da uyarılı · x ödenmeyecek · k ödemesi gönderildi */
+function tdSatirHTML(x,D,tur){
+  var m=D.mg[x.m]||{},ad=D.mg.length>1?String(m.a||''):'',n=x.k?tdNeden(x.k):'',not='';
+  if(tur==='k')not=esc(y3('ödemesi gönderildi, sonucu bekleniyor','payment sent, waiting for the result','付款已提交，等待结果'));
+  else if(n)not=tur?esc(y3('ödenmeyecek','will not be paid','不付款'))+': '+esc(n):'<i>'+esc(n)+'</i>';
+  return '<div class="td-r'+(tur?' x':'')+'"><span class="no">#'+esc(x.n)+'</span><span class="ma">'+(ad?'<span data-dl0="1">'+esc(ad)+'</span>':'')+(ad&&not?' · ':'')+not
+    +'</span><span class="gu">'+esc(tur?'':tpGun({by:x.g}))+'</span><span class="tu">'+(typeof x.t==='number'?esc(tucPara(x.t,x.c)):'')+'</span></div>';
+}
+function tdSonHTML(uy){
+  /* data-dl0: metin zaten seçili dilde yazılır; çeviri katmanı paneldeki düğmenin adını (Öde) değiştirmesin */
+  var Z=S._td,s=Z.son,p=function(t){return '<p data-dl0="1">'+esc(t)+'</p>';},h='';
+  if(Z.is){
+    h=Z.is==='sec'?y3('Tedarikçi paneli açılıyor ve siparişlerin işaretleniyor… Bu sekmeyi kapatma.','Opening the supplier panel and ticking your orders… Keep this tab open.','正在打开供应商面板并勾选你的订单… 请勿关闭此标签页。')
+      :Z.is==='panel'?y3('Tedarikçi paneli açılıyor…','Opening the supplier panel…','正在打开供应商面板…'):y3('Siparişlerinin paneldeki son durumu okunuyor…','Reading the latest status of your orders in the panel…','正在读取你的订单在面板中的最新状态…');
+    return '<div class="td-n" role="status">'+p(h)+'</div>';
+  }
+  if(Z.kod)return '<div class="td-n" role="alert">'+p('⚠ '+tpKodText(Z.kod))+(Z.kod==='giris'?p(y3('Panelin kullanıcı adını ve şifresini bilmiyorsan mentöründen iste.','If you do not know the panel user name and password, ask your mentor for them.','如果不知道面板的账号和密码，请向你的导师索取。')):'')+'</div>';
+  if(!s)return '';
+  if(s.od)return '<div class="td-n" role="status">'+p('✓ '+y3('Panelde ödendiği görüldü: {n} sipariş. Bu listeden çıktı.','Seen as paid in the panel: {n}. Removed from this list.','面板显示已付款：{n} 个订单。已从此列表移除。').replace('{n}',s.od))+'</div>';
+  if(!s.n)h=p(uy?y3('Uyarısı olan siparişler kendiliğinden işaretlenmez. Nedenine “Siparişleri göster”den bak; yine de ödeyeceksen panel sekmesindeki Orderhub kutusunda kendin işaretle.','Orders with a warning are not ticked automatically. See the reason under “Show the orders”; if you still want to pay, tick them yourself in the Orderhub box in the panel tab.','有提示的订单不会自动勾选。请在“显示订单”中查看原因；如仍要付款，请在面板标签页的 Orderhub 框中自行勾选。')
+    :y3('Panelde şu an ödenecek siparişin yok: ödenmiş ya da fiyatı daha girilmemiş olabilir.','You have no order to pay in the panel right now: they may already be paid or not priced yet.','面板中目前没有需要你付款的订单：可能已付款或尚未报价。'));
+  else{
+    h=p(y3('{n} siparişin işaretlendi, toplam {t}.','Ticked: {n} of your orders, total {t}.','已勾选你的 {n} 个订单，合计 {t}。').replace('{n}',s.n).replace('{t}',tucPara(s.t,s.c)));
+    if(!s.pen)h+=p(y3('Ödeme penceresi açılamadı: panel sekmesinde listenin üstündeki “Öde” düğmesine bas.','The payment window could not be opened: press “Öde” (Pay) above the list in the panel tab.','无法打开付款窗口：请在面板标签页点击列表上方的“Öde”（付款）。'));
+    else if(s.yeter===false&&s.bak!=null)h+=p('⚠ '+y3('Panelin ortak bakiyesi {b}, bu ödemeye yetmiyor. Orderhub’daki bakiyenden ayrıdır; yüklenmesi için mentörüne yaz.','The panel’s shared balance is {b}, not enough for this payment. It is separate from your Orderhub balance; ask your mentor to top it up.','面板的共用余额为 {b}，不足以支付。它与你的 Orderhub 余额分开；请联系导师充值。').replace('{b}',tucPara(s.bak,s.c)));
+    else h+=p(y3('Ödeme penceresi panel sekmesinde açıldı: listeyi orada kontrol et, son “Öde” düğmesine sen basarsın. Pencere kapandıysa buradaki düğmeye yeniden bas.','The payment window was opened in the panel tab: check the list there and press the final “Öde” (Pay) button yourself. If the window is closed, press the button here again.','付款窗口已在面板标签页打开：请在那里核对列表，并由你点击最后的“Öde”（付款）按钮。如果窗口已关闭，请再次点击此处的按钮。'));
+    if(s.haric)h+=p(y3('Kutuda işaretini kaldırdığın {n} sipariş seçilmedi.','Not selected because you unticked them in the box: {n}.','你在框中取消勾选的 {n} 个订单未被选择。').replace('{n}',s.haric));
+  }
+  if(s.kl)h+=p(y3('{n} siparişin ödemesi gönderilmiş, sonucu bekleniyor; iki kez ödenmesin diye seçilmedi.','Payment already sent for {n}, waiting for the result; not selected, so nothing is paid twice.','有 {n} 个订单已提交付款，正在等待结果；为避免重复付款未选择。').replace('{n}',s.kl));
+  if(s.sf)h+=p(y3('{n} siparişin panel listesinin başka sayfasında: bu ödemeden sonra düğmeye yeniden bas.','On another page of the panel list: {n}. Press the button again after this payment.','有 {n} 个订单在面板列表的其他页：本次付款后请再次点击按钮。').replace('{n}',s.sf));
+  return '<div class="td-n" role="status">'+h+'</div>';
+}
+function tdStuHTML(){
+  if(S.role!=='student')return '';
+  var D=tdD();if(!D||!D.acik.length)return '';
+  var Z=S._td,Q=tdOdenecek(D),n=Q.L.length,u=Q.U.length,v=tucVer(),yeni=tdYeni(),yok=!v&&tdKurulamaz(),bs=Z.is?' disabled':'',hep=n+u+Q.K.length+Q.X.length,p=function(t){return '<p data-dl0="1">'+esc(t)+'</p>';};
+  var an=Math.max(Date.parse(D.ucAt)||0,Z.pan&&Z.pan.tok===Z.tok?Z.pan.at:0),kap=Q.X.filter(function(x){return x.k==='kapali';}).length;
+  var h='<section class="td-k" id="td_kart" aria-labelledby="td_bas"><div class="td-b"><h3 id="td_bas" tabindex="-1">'+esc(y3('Tedarikçiye ödeme','Pay the supplier','向供应商付款'))+'</h3>'
+    +(an||yeni?'<span class="td-s">'+(an?esc(y3('panel {z} okundu','panel read {z}','面板读取于 {z}').replace('{z}',shpWhen(new Date(an).toISOString()))):'')
+      +(yeni?' <button type="button" class="td-lnk" data-a="tdYenile"'+(Z.is||Z.oku?' disabled':'')+'>'+esc(Z.oku||Z.is==='oku'?y3('Okunuyor…','Reading…','读取中…'):y3('Yenile','Refresh','刷新'))+'</button>':'')+'</span>':'')+'</div>';
+  if(n)h+='<div class="td-t"><b>'+esc(Q.tx||String(n))+'</b><span>'+esc(Q.tx?(n===1?y3('{n} siparişin ödeme bekliyor','{n} order awaits payment','{n} 个订单待付款'):y3('{n} siparişin ödeme bekliyor','{n} orders await payment','{n} 个订单待付款')).replace('{n}',n):n===1?y3('siparişin ödeme bekliyor','order awaits payment','个订单待付款'):y3('siparişin ödeme bekliyor','orders await payment','个订单待付款'))+'</span></div>';
+  else h+=p(u?y3('Şu an sorunsuz ödenecek siparişin yok.','No order is ready to be paid right now.','目前没有可直接付款的订单。'):y3('Şu an ödeme bekleyen siparişin görünmüyor. Tedarikçi siparişin fiyatını girince burada çıkar.','None of your orders awaits payment right now. An order appears here once the supplier enters its price.','目前没有待付款的订单。供应商填写价格后，订单会显示在这里。'));
+  var dg='';
+  if(yok)dg='';
+  else if(!yeni)dg+='<button type="button" class="td-go" data-a="tuckur">'+esc(v?y3('Ödeme eklentisini güncelle','Update the payment extension','更新付款扩展'):y3('Ödeme eklentisini kur','Install the payment extension','安装付款扩展'))+'</button>';
+  else if(n)dg+='<button type="button" class="td-go" data-a="tdSec"'+bs+'>'+esc(Z.is==='sec'?y3('Siparişlerin işaretleniyor…','Ticking your orders…','正在勾选你的订单…'):y3('Siparişlerimi seç ve ödemeye geç','Select my orders and go to payment','选择我的订单并前往付款'))+'</button>';
+  else dg+='<button type="button" class="td-go" data-a="tdPanel"'+bs+'>'+esc(y3('Tedarikçi panelini aç','Open the supplier panel','打开供应商面板'))+'</button>';
+  if(hep)dg+='<button type="button" class="td-iki" data-a="tdAc" aria-expanded="'+(Z.acik?'true':'false')+'">'+esc(Z.acik?y3('Siparişleri gizle','Hide the orders','收起订单'):y3('Siparişleri göster','Show the orders','显示订单'))+'</button>';
+  if(dg)h+='<div class="td-d">'+dg+'</div>';
+  if(yok)h+=p(y3('Ödeme bilgisayardaki Chrome’dan yapılır: Orderhub’ı orada aç. Ödeme eklentisi telefonda ve başka tarayıcılarda çalışmaz.','Payments are made from Chrome on a computer: open Orderhub there. The payment extension does not work on phones or in other browsers.','请在电脑版 Chrome 中付款：在那里打开 Orderhub。付款扩展无法在手机或其他浏览器中使用。'));
+  else if(!yeni)h+=p(v?y3('Bu tarayıcıdaki eklentinin sürümü eski ({v}); siparişlerini seçebilmesi için güncelle.','The extension in this browser is an old version ({v}); update it so it can select your orders.','此浏览器中的扩展版本较旧（{v}）；请更新后再选择订单。').replace('{v}',v)
+    :y3('Bir kez küçük bir Chrome eklentisi kurarsın. Sonra tek düğmeyle yalnız senin siparişlerin panelde işaretlenir ve ödeme penceresi açılır.','You install a small Chrome extension once. After that one button ticks only your own orders in the panel and opens the payment window.','只需安装一次小型 Chrome 扩展。之后一键即可在面板中只勾选你自己的订单并打开付款窗口。'));
+  else if(n&&!Z.is&&!Z.son&&!Z.kod)h+=p(y3('Panel açılır, yalnız senin siparişlerin işaretlenir ve ödeme penceresi gelir. Tutar panelin bakiyesinden düşer; son “Öde” düğmesine sen basarsın.','The panel opens, only your own orders are ticked and the payment window appears. The amount is taken from the panel balance; you press the final “Öde” (Pay) button.','面板打开后只会勾选你自己的订单并显示付款窗口。金额从面板余额扣除；最后的“Öde”（付款）按钮由你点击。'));
+  if(yeni&&n&&D.acik.length>1&&!kap&&!Z.is)h+=p(y3('Bütün mağazalarının siparişleri tek ödemede toplanır.','The orders of all your shops are paid together.','你所有店铺的订单会合并为一次付款。'));
+  h+=tdSonHTML(u);
+  if(u)h+=p('⚠ '+y3('Önce kontrol etmen gereken {n} siparişin var; kendiliğinden seçilmez.','Awaiting payment but need a check first: {n}. They are not selected automatically.','有 {n} 个订单需要先核对；不会自动选择。').replace('{n}',u)+(Q.utx?' ('+Q.utx+')':'')+' '+y3('Nedeni “Siparişleri göster”de yazar: Etsy’de değişiklik varsa aşağıdaki listede düzelt; aynı sipariş iki kez gönderilmişse yalnız birini öde, ötekinin iptali için mentörüne yaz.','See the reason under “Show the orders”: if something changed on Etsy, fix it in the list below; if the same order was sent twice, pay only one and ask your mentor to cancel the other.','原因见“显示订单”：如 Etsy 上有更改，请在下方列表中处理；如同一订单被提交两次，只付其中一个，并请导师取消另一个。'));
+  if(Q.K.length&&!(Z.son&&Z.son.kl))h+=p(y3('{n} siparişin ödemesi gönderildi; sonucu panelde bekleniyor.','Payment sent for {n}; waiting for the result in the panel.','{n} 个订单已提交付款；正在等待面板结果。').replace('{n}',Q.K.length));
+  if(Q.F)h+=p(y3('{n} siparişinin fiyatı bekleniyor; tedarikçi girince burada çıkar.','Waiting for the supplier’s price: {n}. They appear here once priced.','有 {n} 个订单等待供应商报价；报价后会显示在这里。').replace('{n}',Q.F));
+  if(kap)h+=p(y3('{n} siparişin ödemesi sana kapalı mağazada. Açılması için mentörüne yaz.','Your orders in a shop whose payments are closed to you: {n}. Ask your mentor to open it.','有 {n} 个订单所在店铺的付款未对你开放。请联系导师开启。').replace('{n}',kap));
+  if(yeni&&D.kopru&&tdSurum(D.kopru.v)>tdSurum(v))h+='<p>'+esc(y3('Eklentinin yeni sürümü var ({v}).','A new version of the extension is available ({v}).','扩展有新版本（{v}）。').replace('{v}',D.kopru.v))+' <button type="button" class="td-lnk" data-a="tuckur">'+esc(y3('Güncelle','Update','更新'))+'</button></p>';
+  if(Z.acik&&hep)h+='<div class="td-li">'+Q.K.map(function(x){return tdSatirHTML(x,D,'k');}).concat(Q.L.concat(Q.U).map(function(x){return tdSatirHTML(x,D,'');}),Q.X.map(function(x){return tdSatirHTML(x,D,'x');})).join('')+'</div>';
+  return h+'</section>';
+}
+ACT.tdAc=function(){S._td.acik=!S._td.acik;tdBoya();};
+/* Köprü paneli tanıyamadıysa tedarikçi paneli değişmiş olabilir: yönetici ana sayfadaki "yeni hata" satırından öğrenir */
+function tdBildir(k){try{if(k==='duzen'||k==='secim'||k==='fark')ohErrPush('KOPRU '+tucVer()+' '+k,'');}catch(e){}}
+function tdOnizleme(){if(!S._pv)return false;toast(y3('Öğrenci önizlemesinde ödeme düğmeleri çalışmaz','Payment buttons do not work in the student preview','学员预览中无法使用付款按钮'));return true;}
+/* köprünün yanıtından ekranda kullanılacak alanlar */
+function tdSonuc(m){
+  var M=Array.isArray(m.miss)?m.miss:[],say=function(n){return M.filter(function(x){return !!x&&x.n===n;}).length;},kl=say('kilit'),sf=say('sayfa');
+  return {n:Math.max(0,Math.round(+m.n)||0),t:tpSayi(m.t)||0,c:String(m.c||'USD').slice(0,3),pen:m.pen===true,bak:tpSayi(m.bak),tutar:tpSayi(m.tutar),kalan:tpSayi(m.kalan),
+    yeter:m.yeter===true?true:m.yeter===false?false:null,haric:Math.max(0,Math.round(+m.haric)||0),kl:kl,sf:sf,miss:M.length-kl-sf};
+}
+/* tek düğme: listeyi köprüye ver → panelde yalnız kendi siparişlerini işaretlet → ödeme penceresi. Son "Öde" kişinin. */
+ACT.tdSec=async function(){
+  var Z=S._td,bos=false;if(tdOnizleme()||!tdOk()||Z.is)return;
+  if(!tdYeni()){ACT.tuckur();return;}
+  Z.is='sec';Z.son=null;Z.kod='';tdBoya();
+  try{
+    Z.kod=await tdGonder(true);
+    if(!Z.kod){
+      var m=await tdSira({benim:1});
+      if(m&&m.ok===true){Z.son=tdSonuc(m);if(Z.son.n)Z.bekle=Date.now();else bos=true;}
+      else{Z.kod=TP_KOD[m&&m.kod]?m.kod:'ag';if(Z.kod==='giris')Z.bekle=Date.now();tdBildir(Z.kod);}
+    }
+  }catch(e){Z.kod='ag';}
+  finally{Z.is='';tdBoya();}
+  /* panelde seçilecek sipariş çıkmadıysa buradaki liste eskidir: son durum hemen okunur */
+  if(bos)tdPanelOku().then(tdBoya,tdBoya);
+};
+ACT.tdPanel=async function(){
+  var Z=S._td,adm=S.role==='admin',k='ag';if(tdOnizleme()||!shpRole()||Z.is||S._tp.busy)return;
+  if(!tdYeni()){ACT.tuckur();return;}
+  Z.is='panel';Z.kod='';Z.son=null;if(adm){S._tp.kod='';S._tp.son=null;}tdBoya();
+  tdGonder(false);                               /* liste arkada gider: panel onu beklemeden açılır, kutu listeyi gelince alır */
+  try{var m=await tdIleti('oh-panel-ac',{},'oh-panel-ac',15000);k=m&&m.ok===true?'':TP_KOD[m&&m.kod]?m.kod:'ag';}catch(e){}
+  Z.is='';if(k){if(adm)S._tp.kod=k;else Z.kod=k;}else if(adm)S._tp.bekle=Date.now();else Z.bekle=Date.now();
+  tdBoya();
+};
+/* karttaki "Yenile": önce Orderhub'daki liste, sonra paneldeki son durum */
+ACT.tdYenile=async function(){
+  var Z=S._td,k='ag';if(tdOnizleme()||Z.is||Z.oku||!tdD())return;
+  Z.is='oku';Z.kod='';Z.son=null;tdBoya();
+  try{try{await tdOku(true);}catch(e){}k=await tdPanelOku();}catch(e){}
+  Z.is='';if(k&&k!=='yok'&&k!=='mesgul')Z.kod=TP_KOD[k]?k:'ag';if(Z.kod==='giris')Z.bekle=Date.now();
+  tdBoya();
+};
+
+/* ---------- yöneticinin kartı: kendi mağazaları işaretli, öğrencilerinki ayrı ve işaretsiz ---------- */
+(function(){
+  /* paneldeki kutu ödendiğini gördüyse sipariş, ücretler yeniden okunana kadar da listeye girmez */
+  var a0=tpAday;tpAday=function(r){return a0(r)&&!tdOdendi(String(r.num),Date.parse((tucSon()||{}).at)||0);};
+  /* sunucunun bildiği nedenler (aynı Etsy siparişi iki kez gönderilmiş, stok yok, arşivde…) buradaki kartta da geçerlidir */
+  var n0=tpNeden;tpNeden=function(r){var t=n0(r),k=t?'':tdKod(String(r.num));return t||(k&&(TD_NEDEN[k]||[0])[0]?tdNeden(k):'');};
+  var u0=tpUyari;tpUyari=function(r){var t=u0(r),k=t?'':tdKod(String(r.num));return t||(k&&!(TD_NEDEN[k]||[0])[0]?tdNeden(k):r.hs==='outofstock'||r.hs==='problem'?tdNeden('bak'):r.arc?tdNeden('arsiv'):'');};
+  /* K: ödemesi gönderilmiş, sonucu beklenen */
+  var l0=tpListe;tpListe=function(){var Q=l0(),b=function(r){return !!S._td.od.K[String(r.num)];};return {L:Q.L.filter(function(r){return !b(r);}),X:Q.X.filter(function(x){return !b(x.r);}),K:Q.L.filter(b).concat(Q.X.map(function(x){return x.r;}).filter(b))};};
+})();
+/* kişinin işareti, konduğu andaki sahiplikle ve uyarıyla birlikte geçerlidir: mağaza bu arada öğrenciye geçtiyse ya da siparişe sonradan uyarı geldiyse
+   işaret düşer. Sahibi bilinmeyen sipariş seçilemez; uyarı listesi okunmadan hiçbir sipariş kendiliğinden işaretlenmez. */
+tpSecili=function(r){
+  var Z=S._tp,k=tdKendi(r.store),v=Z.sec[r.num],u=tpUyari(r)||'';if(k===null)return false;
+  if((v===true||v===false)&&(Z.kim||{})[r.num]===k&&(!v||!u||(Z.uy||{})[r.num]===u))return v;
+  return (!!tdD()||tdEskiSrv())&&!u&&k===1;
+};
+function tdIsaret(r,on){var Z=S._tp;Z.sec[r.num]=!!on;(Z.kim=Z.kim||{})[r.num]=tdKendi(r.store);(Z.uy=Z.uy||{})[r.num]=tpUyari(r)||'';}
+CHG.tpSec=function(x){
+  var n=String(x.dataset.n||''),r=S._tp.busy?null:tpListe().L.filter(function(q){return String(q.num)===n;})[0];if(!r)return;
+  tdIsaret(r,x.checked);S._tp.son=null;S._tp.kod='';tpPaint();
+};
+/* grubun toplu düğmesi yalnız uyarısız siparişleri işaretler (uyarılı olan tek tek işaretlenir); grupta yalnız uyarılılar varsa onları */
+function tdToplu(G){var A=G.filter(function(r){return !tpUyari(r);});return A.length?A:G;}
+ACT.tdGrup=function(x){
+  if(S._tp.busy)return;var on=x.dataset.on==='1',k=x.dataset.g==='0'?0:1,G=tpListe().L.filter(function(r){return tdKendi(r.store)===k;});
+  (on?tdToplu(G):G).forEach(function(r){tdIsaret(r,on);});S._tp.son=null;S._tp.kod='';tpPaint();
+};
+ACT.tpHepsi=function(){};
+tpAsk=function(ids){return tdSira({ids:ids});};
+tpSonHTML=function(){
+  var Z=S._tp,s=Z.son,h='',c=(s&&s.c)||'USD',p=function(t){return '<p data-dl0="1">'+esc(t)+'</p>';};
+  if(Z.busy)return '<div class="tp-son" role="status">'+esc(y3('Panel açılıyor ve siparişler işaretleniyor… Bu sekmeyi kapatma.','Opening the panel and ticking the orders… Keep this tab open.','正在打开面板并勾选订单… 请勿关闭此标签页。'))+'</div>';
+  if(S._td.is==='panel')return '<div class="tp-son" role="status">'+esc(y3('Tedarikçi paneli açılıyor…','Opening the supplier panel…','正在打开供应商面板…'))+'</div>';
+  if(Z.kod)return '<div class="tp-son" role="alert">⚠ '+esc(tpKodText(Z.kod))+'</div>';
+  if(!s)return '';
+  if(s.od)return '<div class="tp-son iyi" role="status">✓ '+esc(y3('Panelde ödendiği görüldü: {n} sipariş. Ücretler birazdan yeniden okunur.','Seen as paid in the panel: {n}. The fees will be read again shortly.','面板显示已付款：{n} 个订单。费用稍后会重新读取。').replace('{n}',s.od))+'</div>';
+  if(s.cik)h+=p('⚠ '+y3('Durumu az önce değişen {n} sipariş seçimden çıkarıldı.','Removed from the selection because the status has just changed: {n}.','有 {n} 个订单的状态刚刚变更，已从选择中移除。').replace('{n}',s.cik));
+  if(!s.n){if(!s.cik)h+=p(y3('Panelde ödenecek sipariş bulunamadı: durumları değişmiş olabilir. “↻ Ücretleri al” ile listeyi tazele.','No payable order was found in the panel: their status may have changed. Refresh the list with “↻ Get fees”.','面板中没有可付款的订单：状态可能已变更。请用“↻ 获取费用”刷新列表。'));}
+  else{
+    h+=p(y3('Panelde {n} sipariş işaretlendi, toplam {t}.','Ticked in the panel: {n}, total {t}.','已在面板中勾选 {n} 个订单，合计 {t}。').replace('{n}',s.n).replace('{t}',tucPara(s.t,c)));
+    if(s.hub!=null&&Math.abs(s.hub-s.t)>0.009)h+=p('⚠ '+y3('Paneldeki toplam buradaki listeden farklı ({a} yerine {b}). Ödemeden önce “↻ Ücretleri al” ile tazele.','The panel total differs from this list ({b} instead of {a}). Refresh with “↻ Get fees” before paying.','面板合计与此列表不同（应为 {a}，实际 {b}）。付款前请用“↻ 获取费用”刷新。').replace('{a}',tucPara(s.hub,c)).replace('{b}',tucPara(s.t,c)));
+    if(s.pen){
+      if(s.bak!=null&&s.yeter===false)h+=p('⚠ '+y3('Panel bakiyen {b}; bu ödeme için {e} eksik. Önce panele bakiye yükle.','Your panel balance is {b}; this payment is {e} short. Top up the panel first.','面板余额为 {b}；本次付款还差 {e}。请先向面板充值。').replace('{b}',tucPara(s.bak,c)).replace('{e}',tucPara(Math.max(0,(s.tutar!=null?s.tutar:s.t)-s.bak),c)));
+      else if(s.bak!=null)h+=p(y3('Panel bakiyen {b}; ödemeden sonra {k} kalır.','Your panel balance is {b}; {k} remains after the payment.','面板余额为 {b}；付款后剩余 {k}。').replace('{b}',tucPara(s.bak,c)).replace('{k}',tucPara(s.kalan!=null?s.kalan:s.bak-s.t,c)));
+      h+=p(y3('Ödeme penceresi panel sekmesinde açıldı: listeyi orada kontrol et, son “Öde” düğmesine sen basarsın. Pencere kapandıysa buradaki düğmeye yeniden bas.','The payment window was opened in the panel tab: check the list there and press the final “Öde” (Pay) button yourself. If the window is closed, press the button here again.','付款窗口已在面板标签页打开：请在那里核对列表，并由你点击最后的“Öde”（付款）按钮。如果窗口已关闭，请再次点击此处的按钮。'));
+    }else h+=p(y3('Ödeme penceresi açılamadı: panel sekmesinde listenin üstündeki “Öde” düğmesine bas; siparişler işaretli.','The payment window could not be opened: press “Öde” (Pay) above the list in the panel tab; the orders are ticked.','无法打开付款窗口：请在面板标签页点击列表上方的“Öde”（付款）；订单已勾选。'));
+  }
+  if(s.miss)h+=p(y3('{m} sipariş panelde bulunamadı ya da artık ödeme beklemiyor; işaretlenmedi.','Not ticked: {m} (not found in the panel or no longer awaiting payment).','{m} 个订单在面板中未找到或已不再待付款；未勾选。').replace('{m}',s.miss));
+  if(s.kl)h+=p(y3('{n} siparişin ödemesi gönderilmiş, sonucu bekleniyor; iki kez ödenmesin diye seçilmedi.','Payment already sent for {n}, waiting for the result; not selected, so nothing is paid twice.','有 {n} 个订单已提交付款，正在等待结果；为避免重复付款未选择。').replace('{n}',s.kl));
+  if(s.sf)h+=p(y3('{n} sipariş bu seferki seçime sığmadı: bu ödemeden sonra düğmeye yeniden bas.','Did not fit in this selection: {n}. Press the button again after this payment.','有 {n} 个订单未能纳入本次选择：付款后请再次点击按钮。').replace('{n}',s.sf));
+  return '<div class="tp-son'+(s.n&&s.pen&&s.yeter!==false&&!s.cik?' iyi':'')+'" role="status">'+h+'</div>';
+};
+tpHTML=function(){
+  if(!tpOk())return '';
+  var D=S.sht.D||{};if(!D.set||!tucSon())return '';
+  var Z=S._tp,Q=tpListe(),L=Q.L,X=Q.X,K=Q.K;
+  if(!L.length&&!X.length&&!K.length&&!Z.son&&!Z.kod&&S._td.is!=='panel')return '';
+  var grubu=function(k){return L.filter(function(r){return tdKendi(r.store)===k;});},B=grubu(1),O=grubu(0),N=grubu(null),bt=tpTutar(B),ot=tpTutar(O),sec=L.filter(tpSecili),st=tpTutar(sec),ver=tucVer(),me_=Z.busy||!!S._td.is,bs=me_?' disabled':'',P=tdD(),hep=L.length+X.length+K.length,yok=!ver&&tdKurulamaz();
+  var h='<div class="tp-kart" id="tp_kart"><div class="tp-bas"><span class="tl" tabindex="-1">💳 '+esc(y3('Ödenecekler','To pay','待付款'))+'</span>'
+    +(B.length?'<span><b>'+B.length+'</b> '+esc(y3('sipariş tedarikçi panelinde ödeme bekliyor · toplam','awaiting payment in the supplier panel · total','个订单在供应商面板中待付款 · 合计'))+' <b>'+esc(bt.tx)+'</b></span>'
+      :'<span>'+esc(N.length?y3('sipariş sahipleri okunuyor…','reading who owns the orders…','正在读取订单归属…'):O.length?y3('senin mağazalarında ödeme bekleyen sipariş yok','no order of your own shops awaits payment','你自己的店铺没有待付款订单'):y3('ödeme bekleyen sipariş yok','no order awaits payment','没有待付款订单'))+'</span>')
+    +(O.length?'<span class="hint">'+esc(y3('öğrenci mağazalarında {n} sipariş · {t}','student shops: {n} · {t}','学员店铺 {n} 个订单 · {t}').replace('{n}',O.length).replace('{t}',ot.tx))+'</span>':'')
+    +'<span class="sp"></span>'+(!Z.acik&&sec.length&&tpYeni()?'<button class="sm pri" data-a="tpGo"'+bs+'>'+esc(Z.busy?y3('Panelde işaretleniyor…','Ticking in the panel…','正在面板中勾选…'):y3('{n} siparişi seç ve ödemeye geç','Select {n} and go to payment','选择 {n} 个订单并前往付款').replace('{n}',sec.length))+'</button>':'')
+    +(hep?'<button class="sm" data-a="tpAc" aria-expanded="'+(Z.acik?'true':'false')+'">'+esc(Z.acik?y3('Listeyi kapat','Hide list','收起列表'):y3('Listeyi aç','Show list','展开列表'))+'</button>':'')+'</div>';
+  /* hub'daki bilgi köprünün son okumasıdır: köprülü tarayıcıda Orderhub açılmadıysa günlerce eski kalabilir; o zaman sayı doğruymuş gibi durmasın */
+  var okAt=Date.parse((tucSon()||{}).at)||0;
+  if(okAt&&Date.now()-okAt>3*36e5)h+='<p class="hint" style="margin:6px 0 0">⚠ '+esc(y3('Bu bilgi panelden {z} okundu; o zamandan beri fiyatı girilen ya da ödenen siparişler burada eski görünür.','Read from the panel {z}; orders priced or paid since then still look old here.','此信息于 {z} 从面板读取；之后定价或付款的订单在此仍显示旧状态。').replace('{z}',shpWhen(new Date(okAt).toISOString())))+' '
+    +esc(ver?y3('“↻ Ücretleri al” ile tazele.','Refresh it with “↻ Get fees”.','请用“↻ 获取费用”刷新。'):y3('Köprünün kurulu olduğu tarayıcıda Orderhub’ı açınca yenilenir.','It refreshes when you open Orderhub in the browser that has the bridge.','在装有桥接的浏览器中打开 Orderhub 即会刷新。'))+'</p>';
+  /* uyarı listesi okunamadıysa hangi siparişin sorunlu olduğu bilinmez: hiçbiri kendiliğinden işaretlenmez, nedeni yazar */
+  if(B.length&&!P&&!tdEskiSrv())h+='<p class="hint" style="margin:6px 0 0">'+(S._td._p?esc(y3('Siparişlerin uyarıları okunuyor…','Reading the order warnings…','正在读取订单提示…'))
+    :'⚠ '+esc(y3('Siparişlerin uyarıları okunamadı; bu yüzden hiçbiri kendiliğinden işaretlenmedi.','The order warnings could not be read, so none was ticked automatically.','无法读取订单提示，因此未自动勾选任何订单。'))+' <button class="td-lnk" data-a="tdListe"'+bs+'>'+esc(y3('Yeniden dene','Try again','重试'))+'</button>')+'</p>';
+  if(Z.acik&&hep){
+    var duz=function(r,t){return '<div class="tp-sat x"><span class="bo"></span><span class="no">'+esc(tpAd(r))+'</span><span class="ma">'+t+'</span><span class="gu"></span><span class="tu">'+esc(tucPara(r.uc.t,r.uc.c))+'</span></div>';};
+    var satir=function(r){var u=tpUyari(r);
+      return '<label class="tp-sat"><input type="checkbox" data-c="tpSec" data-n="'+esc(r.num)+'"'+(tpSecili(r)?' checked':'')+bs+'><span class="no">'+esc(tpAd(r))+'</span>'
+        +'<span class="ma"><span data-dl0="1">'+esc(r.store||'')+'</span>'+(u?' <span class="chip y">'+esc(u)+'</span>':'')+'</span><span class="gu">'+esc(tpGun(r))+'</span><b class="tu">'+esc(tucPara(r.uc.t,r.uc.c))+'</b></label>';};
+    var grup=function(G,g,ad){if(!G.length)return '';var tum=tdToplu(G).every(tpSecili);
+      return '<div class="td-g"><b>'+esc(ad)+'</b><span class="hint">'+G.length+' · '+esc(tpTutar(G).tx)+'</span><span class="sp"></span><button class="sm" data-a="tdGrup" data-g="'+g+'" data-on="'+(tum?'0':'1')+'"'+bs+'>'+esc(tum?y3('Hiçbirini seçme','Select none','全不选'):y3('Hepsini seç','Select all','全选'))+'</button></div>'+G.map(satir).join('');};
+    h+='<div class="tp-li">'+K.map(function(r){return duz(r,esc(y3('ödemesi gönderildi, sonucu bekleniyor','payment sent, waiting for the result','付款已提交，等待结果')));}).join('')
+      +grup(B,'1',y3('Senin mağazaların','Your shops','你的店铺'))+grup(O,'0',y3('Öğrenci mağazaları (işaretlersen sen ödersin)','Student shops (if you tick them, you pay)','学员店铺（勾选即由你付款）'))
+      +(N.length?'<div class="td-g"><b>'+esc(y3('Sahibi daha bilinmeyen siparişler','Orders whose owner is not known yet','归属未知的订单'))+'</b><span class="hint">'+esc(y3('Öğrencinin siparişini yanlışlıkla ödememen için seçim şimdilik kapalı.','Selection is closed for now so you do not pay a student’s order by mistake.','为避免误付学员订单，暂不可选择。'))+'</span><span class="sp"></span><button class="sm" data-a="tdListe"'+bs+'>'+esc(y3('Yeniden dene','Try again','重试'))+'</button></div>'+N.map(function(r){return duz(r,'<span data-dl0="1">'+esc(r.store||'')+'</span>');}).join(''):'')
+      +X.map(function(x){return duz(x.r,esc(y3('ödenmeyecek','will not be paid','不付款'))+': '+esc(x.n));}).join('')+'</div>';
+    if(L.length){
+      h+='<div class="tp-alt"><span>'+esc(y3('Seçili','Selected','已选'))+': <b>'+sec.length+'</b> · <b>'+esc(sec.length?st.tx:tucPara(0,tpTutar(L).tek||'USD'))+'</b></span><span class="sp"></span>'
+        +(tpYeni()?(tdYeni()?'<button class="sm" data-a="tdPanel"'+bs+'>'+esc(y3('Yalnız paneli aç','Just open the panel','仅打开面板'))+'</button>':'')
+          +'<button class="pri" data-a="tpGo"'+(me_||!sec.length?' disabled':'')+'>'+esc(Z.busy?y3('Panelde işaretleniyor…','Ticking in the panel…','正在面板中勾选…'):y3('Panelde seç ve ödeme penceresini aç','Tick in the panel and open the payment window','在面板中勾选并打开付款窗口'))+'</button>'
+          :yok?'<span class="hint">'+esc(y3('Panelde seçim ve ödeme bilgisayardaki Chrome’dan yapılır: Orderhub’ı orada aç.','Selecting and paying in the panel is done from Chrome on a computer: open Orderhub there.','请在电脑版 Chrome 中进行勾选和付款：在那里打开 Orderhub。'))+'</span>'
+          :'<span class="hint">'+esc(ver?y3('Panelde seçim için köprünün yeni sürümü gerekir (şimdiki: {v}).','Ticking in the panel needs the new bridge version (now: {v}).','在面板中勾选需要新版桥接（当前：{v}）。').replace('{v}',ver):y3('Bu tarayıcıda köprü yok.','No bridge in this browser.','此浏览器中没有桥接。'))+'</span><button class="sm" data-a="tuckur">'+esc(ver?y3('Nasıl güncellenir?','How to update?','如何更新？'):y3('Nasıl kurulur?','How to install?','如何安装？'))+'</button>')
+        +'</div>'+(yok?'':'<p class="hint" style="margin:8px 0 0">'+esc(y3('Düğme tedarikçi panelini açar, seçili siparişleri işaretler ve panelin ödeme onay penceresini getirir. Ödemeyi yazılım yapmaz: son düğmeye panelde sen basarsın.','The button opens the supplier panel, ticks the selected orders and brings up the panel’s payment confirmation. The software never pays: you press the final button in the panel.','此按钮会打开供应商面板、勾选所选订单并调出面板的付款确认窗口。软件不会付款：最后的按钮由你在面板中点击。'))
+        +(tdYeni()?' '+esc(y3('Siparişlerini panelin sağ altındaki Orderhub kutusundan da seçebilirsin.','You can also select your orders in the Orderhub box at the bottom right of the panel.','你也可以在面板右下角的 Orderhub 框中选择订单。')):'')+'</p>');
+    }
+  }
+  if(O.length&&S.ek>=30)h+='<p class="hint" style="margin:8px 0 0">'+esc(y3('Öğrencin kendi siparişlerini kendisi ödesin istersen:','If you want a student to pay their own orders:','如果希望学员自行支付自己的订单：'))+' <button class="td-lnk" data-a="tdAyar">'+esc(y3('öğrenci ödemelerini aç','open student payments','开启学员付款'))+'</button></p>';
+  h+=tpSonHTML();
+  if(ver&&!tdYeni()&&P&&P.kopru&&tdSurum(P.kopru.v)>tdSurum(ver))h+='<div class="tp-son" style="background:var(--surface-3)">'+esc(y3('Köprünün {v} sürümü hazır: tedarikçi panelinin içine ödeme kutusu ekler.','Bridge version {v} is ready: it adds a payment box inside the supplier panel.','桥接 {v} 版已就绪：会在供应商面板中加入付款框。').replace('{v}',P.kopru.v))+' <button class="td-lnk" data-a="tuckur">'+esc(y3('Nasıl güncellenir?','How to update?','如何更新？'))+'</button></div>';
+  return h+'</div>';
+};
+/* sahiplik ya da izin listesi okunamadıysa yeniden dene */
+ACT.tdListe=async function(){
+  var Z=S._td;if(Z.is||S.role!=='admin')return;Z.is='liste';tdBoya();
+  try{await tdOku(true);}catch(e){toast('⚠ '+tpKodText('ag'),'err');try{await loadMentor(true);}catch(e2){}}
+  Z.is='';tdBoya();
+};
+/* Seçimden önce köprü taze listeyi alır: paneldeki koruma kimin siparişi olduğunu bilsin.
+   Bu sırada iptal edilen ya da uyarı alan sipariş çıkarılır; tıklandığı anda seçili olmayan sipariş sonradan eklenmez. */
+ACT.tpGo=async function(){
+  var Z=S._tp;if(!tpOk()||Z.busy||S._td.is)return;
+  if(!tpYeni()){ACT.tuckur();return;}
+  var L=tpListe().L.filter(tpSecili);
+  if(!L.length){toast(y3('Önce en az bir sipariş seç','Select at least one order first','请先至少选择一个订单'));return;}
+  Z.busy=true;Z.kod='';Z.son=null;tpPaint();
+  try{
+    var y=tdOk()&&tdYeni()?await tdGonder(Date.now()-S._td.at>60000):'';if(y==='oturum'||(y==='liste'&&!tdD())){Z.kod=y;return;}
+    if(!tpOk())return;
+    var G=Object.create(null);tpListe().L.filter(tpSecili).forEach(function(r){G[r.num]=r;});
+    var A=L.filter(function(r){return G[r.num];}),cik=L.length-A.length,ilk=A.slice(0,300).map(function(r){return G[r.num];});
+    if(!ilk.length){Z.son={n:0,cik:cik};return;}
+    var hub=tpTutar(ilk),m=await tpAsk(ilk.map(function(r){return String(r.num);}));
+    if(!tpOk())return;
+    if(m&&m.ok===true){
+      Z.son=Object.assign(tdSonuc(m),{cik:cik,at:Date.now()});if(!m.c)Z.son.c=hub.tek||'USD';
+      Z.son.hub=hub.tek&&!(Array.isArray(m.miss)&&m.miss.length)?Math.round(hub.T[hub.tek]*100)/100:null;Z.son.sf+=A.length-ilk.length;
+      if(Z.son.n)Z.bekle=Date.now();
+    }else{Z.kod=TP_KOD[m&&m.kod]?m.kod:'ag';if(Z.kod==='giris')Z.bekle=Date.now();tdBildir(Z.kod);}
+  }catch(e){Z.kod='ag';}
+  finally{Z.busy=false;tpPaint();}
+};
+
+/* ---------- yönetici: öğrenci ödemeleri (mağaza mağaza, hepsi kapalı başlar) ---------- */
+/* arşivdeki öğrencinin mağazası listeye girmez: sunucu o mağazayı açmaz */
+function tdMagazalar(){
+  var M=Object.create(null),A=Object.create(null),L=[],D=tdD(),ekle=function(a,ad){a=String(a||'');if(!a||M[a])return;M[a]=1;L.push({a:a,ad:String(ad||'')});};
+  try{((S.mentor&&S.mentor.students)||[]).forEach(function(s){if(!s)return;[s.store].concat(s.stores||[]).forEach(function(a){if(s.status==='archived')A[String(a||'')]=1;else ekle(a,s.name||'');});});}catch(e){}
+  if(D){D.acik.forEach(function(a){ekle(a,'');});D.mg.forEach(function(m){if(m.b===0&&!A[m.a])ekle(m.a,'');});}
+  return L;
+}
+function tdAyarHTML(){
+  if(!tpOk()||!(S.ek>=30))return '';
+  var D=tdD(),M=tdMagazalar(),bas='<div class="td-ay" id="td_ay" tabindex="-1"><b>💳 '+esc(y3('Öğrenci ödemeleri','Student payments','学员付款'))+'</b>';
+  if(!D)return bas+'<p>'+esc(y3('Hangi mağazaların açık olduğu okunamadı.','It could not be read which shops are open.','无法读取哪些店铺已开启。'))+' <button class="td-lnk" data-a="tdListe"'+(S._td.is?' disabled':'')+'>'+esc(y3('Yeniden dene','Try again','重试'))+'</button></p></div>';
+  if(!M.length)return bas+'<p>'+esc(y3('Mağazası olan etkin öğrenci yok.','There is no active student with a shop.','没有拥有店铺的活跃学员。'))+'</p></div>';
+  var K=Object.create(null);D.acik.forEach(function(a){K[a]=1;});
+  return bas+'<p>'
+    +esc(y3('Açtığın mağazanın öğrencisi, siparişlerini tedarikçi panelinde kendisi öder: ödeme eklentisi yalnız onun siparişlerini seçer, son düğmeye öğrenci basar. Panelde bütün mağazalar tek hesabı ve tek bakiyeyi kullanır; öğrencinin panele giriş yapabilmesi gerekir ve orada tutarları görür.','For a shop you open, the student pays their own orders in the supplier panel: the payment extension selects only their orders and the student presses the final button. In the panel all shops share one account and one balance; the student must be able to sign in to it and sees the amounts there.','对于已开启的店铺，学员可在供应商面板中自行支付订单：付款扩展只会选择该学员的订单，最后的按钮由学员点击。面板中所有店铺共用一个账户和一份余额；学员需要能够登录面板，并会在那里看到金额。'))+'</p>'
+    +M.map(function(m){var a=!!K[m.a];return '<div class="td-mr"><span class="a"><span data-dl0="1">'+esc(m.a)+(m.ad?'<small>'+esc(m.ad)+'</small>':'')+'</span></span><span class="chip'+(a?' g':'')+'">'+esc(a?y3('açık','open','已开启'):y3('kapalı','closed','已关闭'))+'</span>'
+      +'<button class="sm" data-a="tdIzin" data-st="'+esc(m.a)+'" data-on="'+(a?'0':'1')+'"'+(S._td.izin?' disabled':'')+'>'+esc(a?y3('Kapat','Close','关闭'):y3('Aç','Open','开启'))+'</button></div>';}).join('')+'</div>';
+}
+/* ödenecek sipariş varken üst şerit "Senden beklenen bir şey yok" demez: iş, ödeme kartının kendisidir */
+function tdOdemeVar(){try{if(S.role==='student'){var D=tdD(),Q=D&&D.acik.length?tdOdenecek(D):null;return !!Q&&Q.L.length+Q.U.length>0;}return tpOk()&&!!(S.sht.D||{}).set&&!!tucSon()&&tpListe().L.length>0;}catch(e){return false;}}
+(function(){var d0=shtDoHTML;shtDoHTML=function(){var h=d0.apply(this,arguments);return String(h).indexOf('class="sht-do ok"')>=0&&tdOdemeVar()?'':h;};})();
+(function(){
+  var t0=shtTopHTML;shtTopHTML=function(){var h=t0.apply(this,arguments);try{h=tdStuHTML()+h;}catch(e){}return h;};
+  var d0=shtDetHTML;shtDetHTML=function(){var h=d0.apply(this,arguments);try{if(h&&S.sht.det){var e=tdAyarHTML();if(e)h=h.replace(/<\/div><\/div>$/,function(m){return e+m;});}}catch(e2){}return h;};
+})();
+ACT.tdAyar=function(){S.sht.det=true;shtPaint();tdKaydir('td_ay');};
+async function tdIzinYaz(st,on){
+  if(!tpOk()||S._td.izin)return;S._td.izin=1;shtPaint();
+  try{
+    var r=await api('odemeIzin',S.pass,{store:st,acik:!!on}),D=tdD();if(D&&r&&Array.isArray(r.acik))D.acik=r.acik;
+    toast(on?'💳 '+y3('Ödeme öğrenciye açıldı; bildirim gitti','Payments opened to the student; they were notified','已向学员开放付款并发送通知'):y3('Ödeme öğrenciye kapatıldı; bildirim gitti','Payments closed to the student; they were notified','已关闭学员付款并发送通知'));
+  }catch(e){oops(String((e&&e.message)||e));}
+  finally{S._td.izin=0;shtPaint();}
+}
+ACT.tdIzin=function(x){
+  if(!tpOk())return;var st=String(x.dataset.st||'');if(!st)return;
+  if(x.dataset.on!=='1'){tdIzinYaz(st,false);return;}
+  S._td.izinSt=st;
+  modal('<h2>'+esc(y3('Ödeme bu mağazanın öğrencisine açılsın mı?','Open payments to this shop’s student?','向该店铺的学员开放付款？'))+'</h2><p><b data-dl0="1">'+esc(st)+'</b></p>'
+    +'<p>'+esc(y3('Öğrenci bu mağazanın ödeme bekleyen siparişlerini panelin bakiyesinden kendisi öder. Eklenti yalnız onun siparişlerini seçer; ödeme penceresinde başka mağazanın siparişini görürse ödemeyi durdurur.','The student pays this shop’s orders from the panel balance. The extension selects only their orders and stops the payment if the window contains another shop’s order.','学员可用面板余额支付该店铺的待付款订单。扩展只会选择该学员的订单；若付款窗口中出现其他店铺的订单，会阻止付款。'))+'</p>'
+    +'<p>'+esc(y3('Bilmen gereken: panel tek hesaptır. Panele giriş yapabilen biri eklentiyi kapatırsa öteki siparişleri de görür ve ödeyebilir. Panel girişini yalnız güvendiğin öğrenciye ver.','What you should know: the panel is a single account. Someone who can sign in to it and turns the extension off can also see and pay the other orders. Give panel access only to a student you trust.','请注意：面板是同一个账户。能够登录面板的人若关闭扩展，也能看到并支付其他订单。只向你信任的学员提供面板登录。'))+'</p>'
+    +'<p class="hint">'+esc(y3('Öğrenciye bildirim gider; kurulum adımlarını kendi “Shopify › Sipariş takibi” sayfasında görür. İstediğin an kapatabilirsin.','The student is notified and sees the setup steps on their own “Shopify › Order tracking” page. You can close it at any time.','学员会收到通知，并在自己的“Shopify › 订单跟踪”页面看到安装步骤。你可以随时关闭。'))+'</p>'
+    +'<div class="kv td-son"><button class="pri" data-a="tdIzinGo">'+esc(y3('Öğrenciye aç','Open to the student','向学员开放'))+'</button><button data-a="close">'+esc(y3('Vazgeç','Cancel','取消'))+'</button></div>');
+};
+ACT.tdIzinGo=function(){var st=S._td.izinSt;S._td.izinSt='';try{closeModal(true);}catch(e){}if(st)tdIzinYaz(st,true);};
+/* silinen öğrencinin ödenmemiş siparişleri yöneticinin listesine geçer: silmeden önce bilinsin */
+(function(){var g0=genHTML;genHTML=function(s){var h=g0.apply(this,arguments);
+  try{if(S.role==='admin'&&S.ek>=30&&typeof h==='string')h=h.replace('<div class="kv"><button data-a="uySil"',function(m){return '<p class="hint">'+esc(y3('Tedarikçide ödeme bekleyen siparişleri senin “Ödenecekler” listene işaretsiz geçer.','Their orders awaiting payment at the supplier move to your “To pay” list, unticked.','其在供应商处待付款的订单会转入你的“待付款”列表，且默认不勾选。'))+'</p>'+m;});}catch(e){}
+  return h;};})();
+
+/* ---------- eklentinin kurulumu ve güncellenmesi (yönetici ve ödemesi açılmış öğrenci) ---------- */
+/* Paket açık depoda durmaz; sunucudan yalnız yetkili oturuma verilir. İnen dosyanın özeti sunucunun yazdığıyla aynı değilse kaydedilmez. */
+function tdBayt(b64){var b=atob(String(b64||'')),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+async function tdOzet(u){var h=new Uint8Array(await crypto.subtle.digest('SHA-256',u)),s='';for(var i=0;i<h.length;i++)s+=('0'+h[i].toString(16)).slice(-2);return s;}
+ACT.tdIndir=async function(x){
+  var Z=S._td;if(tdOnizleme()||Z.ind)return;Z.ind=1;if(x)x.disabled=true;
+  try{
+    var p=await api('kopruIndir',S.pass),u=tdBayt(p&&p.b64),s=await tdOzet(u);
+    if(!p||!p.sha||s!==String(p.sha).toLowerCase())throw new Error(y3('Dosya bozuk indi; yeniden dene','The file arrived damaged; try again','文件已损坏，请重试'));
+    var ad=/^[\w.-]{1,60}\.zip$/.test(String(p.ad||''))?String(p.ad):'orderhub-ucret-koprusu.zip';
+    ftDl(new Blob([u],{type:'application/zip'}),ad);
+    toast(y3('Kurulum paketi indirildi','Setup package downloaded','安装包已下载')+': '+ad);
+  }catch(e){oops(String((e&&e.message)||e));}
+  finally{Z.ind=0;try{if(x)x.disabled=false;}catch(e2){}}
+};
+ACT.tdKopya=function(){copyText('chrome://extensions');};
+/* Kurulum ve güncelleme aynı adımlardır: paketin kimliği değişmediği için yeni klasör yüklenince eski kartın yerine geçer. */
+ACT.tuckur=function(){
+  var D=tdD(),adm=S.role==='admin'&&!S._pv;if(!adm&&!(S.role==='student'&&D&&D.acik.length))return;
+  var v=tucVer(),pk=(D&&D.kopru&&D.kopru.v)||'',eski=!!v&&(!tdYeni()||(!!pk&&tdSurum(pk)>tdSurum(v))),guncel=!!v&&!eski,p=function(t){return '<p>'+esc(t)+'</p>';};
+  var IND='<div class="td-kop"><button class="pri" data-a="tdIndir">'+esc(y3('Kurulum paketini indir','Download the setup package','下载安装包'))+'</button><span class="hint">'+esc(y3('sürüm {v}','version {v}','版本 {v}').replace('{v}',pk))+'</span></div>';
+  var A=[y3('Paketi indir ve zip dosyasını <b>kalıcı bir yere taşı</b> (örneğin Belgeler). Orada <b>sağ tıkla, “Tümünü ayıkla”</b>yı seç, yolu değiştirmeden <b>Ayıkla</b>’ya bas: yanında <b>orderhub-ucret-koprusu</b> klasörü oluşur. Bu klasörü sonra silme: Chrome eklentiyi oradan çalıştırır.','Download the package and <b>move the zip file to a permanent place</b> (for example Documents). There, <b>right-click it, choose “Extract all”</b> and press <b>Extract</b> without changing the path: an <b>orderhub-ucret-koprusu</b> folder appears next to it. Do not delete that folder later: Chrome runs the extension from it.','下载安装包，并将 zip 文件<b>移动到固定位置</b>（例如“文档”）。在那里<b>右键点击，选择“全部解压缩”</b>，不要更改路径，直接点击<b>提取</b>：旁边会出现 <b>orderhub-ucret-koprusu</b> 文件夹。之后不要删除该文件夹：Chrome 从那里运行扩展。'),
+    y3('Tedarikçi panelini ve Orderhub’ı <b>aynı Chrome</b>’da kullan. Orada adres çubuğuna <b>chrome://extensions</b> yazıp aç.','Use the supplier panel and Orderhub in the <b>same Chrome</b>. There, type <b>chrome://extensions</b> in the address bar and open it.','请在<b>同一个 Chrome</b> 中使用供应商面板和 Orderhub。在其地址栏输入 <b>chrome://extensions</b> 并打开。')+' <button class="td-lnk" data-a="tdKopya">'+esc(y3('Adresi kopyala','Copy the address','复制地址'))+'</button>',
+    y3('Sağ üstte <b>Geliştirici modu</b>nu aç ve açık bırak. <b>Paketlenmemiş öğe yükle</b>’ye bas; içinde <b>manifest.json</b> dosyası duran <b>orderhub-ucret-koprusu</b> klasörünü seç.','Turn on <b>Developer mode</b> at the top right and leave it on. Press <b>Load unpacked</b> and choose the <b>orderhub-ucret-koprusu</b> folder that contains the <b>manifest.json</b> file.','开启右上角的<b>开发者模式</b>并保持开启。点击<b>加载已解压的扩展程序</b>，选择包含 <b>manifest.json</b> 文件的 <b>orderhub-ucret-koprusu</b> 文件夹。')];
+  if(eski||adm)A.push(y3('“Ücret Köprüsü” kartı <b>iki tane</b> görünüyorsa eski sürüm numaralı olanı <b>Kaldır</b>.','If you see <b>two</b> “Ücret Köprüsü” cards, <b>Remove</b> the one with the old version number.','如果出现<b>两张</b>“Ücret Köprüsü”卡片，请<b>移除</b>旧版本号的那张。'));
+  A.push(adm?y3('Açık Orderhub ve tedarikçi paneli sekmelerini yenile: Orderhub kutusu panelin sağ altında belirir.','Reload the open Orderhub and supplier panel tabs: the Orderhub box appears at the bottom right of the panel.','刷新已打开的 Orderhub 和供应商面板标签页：Orderhub 框会出现在面板右下角。')
+    :y3('Bu sayfayı yenile ve karttaki düğmeye bas: tedarikçi paneli kendisi açılır. Giriş isterse kullanıcı adını ve şifreyi mentöründen al.','Reload this page and press the button on the card: the supplier panel opens by itself. If it asks you to sign in, get the user name and password from your mentor.','刷新此页面并点击卡片上的按钮：供应商面板会自动打开。如需登录，请向你的导师索取账号和密码。'));
+  var ADIM='<ol class="tt-steps">'+A.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>';
+  modal('<h2>💳 '+esc(adm?y3('Tedarikçi köprüsü','Supplier bridge','供应商桥接'):y3('Ödeme eklentisi','Payment extension','付款扩展'))+'</h2>'
+    +p(adm?y3('Panele giriş yaptığın Chrome’da çalışan küçük bir eklentidir: sipariş ücretlerini Orderhub’a getirir, panelin içinde bir ödeme kutusu açar ve seçtiğin siparişleri işaretler. Ödemeyi kendisi yapmaz; son “Öde” düğmesine sen basarsın.','A small extension that runs in the Chrome where you are signed in to the panel: it brings the order fees to Orderhub, opens a payment box inside the panel and ticks the orders you choose. It never pays; you press the final “Öde” (Pay) button.','这是一个小型扩展，运行在已登录面板的 Chrome 中：把订单费用带到 Orderhub，在面板内打开付款框，并勾选你选择的订单。它不会付款；最后的“Öde”（付款）按钮由你点击。')
+      :y3('Tedarikçi panelinin içinde bir Orderhub kutusu açar, yalnız senin siparişlerini işaretler ve ödeme penceresini getirir. Ödeme yapmaz, şifre okumaz; son “Öde” düğmesine sen basarsın.','It opens an Orderhub box inside the supplier panel, ticks only your own orders and brings up the payment window. It never pays and never reads passwords; you press the final “Öde” (Pay) button.','它会在供应商面板中打开 Orderhub 框，只勾选你自己的订单并调出付款窗口。它不会付款，也不会读取密码；最后的“Öde”（付款）按钮由你点击。'))
+    +(v?'<p><b>'+esc((guncel?y3('Bu tarayıcıdaki sürüm {v}: güncel ✓','Version in this browser {v}: up to date ✓','此浏览器中的版本 {v}：已是最新 ✓'):y3('Bu tarayıcıdaki sürüm {v}: güncelleme gerekiyor','Version in this browser {v}: an update is needed','此浏览器中的版本 {v}：需要更新')).replace('{v}',v))+'</b></p>':'')
+    +(eski?'<p class="hint">'+esc(y3('Az önce güncellediysen bu sayfayı yenile: yeni sürüm ancak o zaman görünür.','If you have just updated it, reload this page: the new version shows only then.','如果刚刚更新过，请刷新此页面：刷新后才会显示新版本。'))+' <button class="td-lnk" data-a="xyenile">'+esc(y3('Sayfayı yenile','Reload the page','刷新页面'))+'</button></p>':'')
+    +(guncel?p(y3('Tedarikçi panelinin sipariş sayfasında kutu sağ altta durur; küçültürsen küçük düğmesinden yeniden açılır.','On the supplier panel’s order page the box sits at the bottom right; if you minimise it, its small button opens it again.','在供应商面板的订单页，付款框位于右下角；最小化后点击小按钮即可重新打开。'))
+        +(pk?'<p class="hint">'+esc(y3('Başka bir bilgisayara kuracaksan paketi buradan indir.','To install it on another computer, download the package here.','如需在另一台电脑上安装，可在此下载安装包。'))+' <button class="td-lnk" data-a="tdIndir">'+esc(y3('İndir','Download','下载'))+'</button></p>':'')
+      :pk?IND+'<h3>'+esc(eski?y3('Güncelleme','Update','更新'):y3('Kurulum (bir kez)','Setup (once)','安装（仅一次）'))+'</h3>'+ADIM
+      :p('⚠ '+(adm?y3('Kurulum paketi sunucudan alınamadı. Bu sayfayı yenileyip yeniden dene.','The setup package could not be fetched from the server. Reload this page and try again.','无法从服务器获取安装包。请刷新此页面后重试。'):y3('Kurulum paketi şu an alınamadı. Bu sayfayı yenileyip yeniden dene; sürerse mentörüne yaz.','The setup package is not available right now. Reload this page and try again; if it continues, write to your mentor.','暂时无法获取安装包。请刷新此页面后重试；如仍无效，请联系你的导师。'))))
+    +'<div class="kv td-son"><button data-a="close">'+esc(y3('Tamam','OK','好的'))+'</button></div>');
+};
+
+/* ---------- ödenmiş sipariş yeniden açılmaz; okunamayan kaydın üstüne yazılmaz ---------- */
+(function(){
+  var SOZ=function(){return y3('Bu siparişin ödemesi tedarikçi panelinde yapıldı; yeniden açılırsa ya da başkasına verilirse ikinci kez ödenir. Değişikliği tedarikçiye yazarak yaptır.','This order has been paid in the supplier panel; reopening it or giving it to someone else would mean paying twice. Ask the supplier to make the change.','该订单已在供应商面板付款；重新创建或转给他人会导致重复付款。请直接联系供应商修改。');};
+  var f0=ACT.shtfix;ACT.shtfix=function(x){
+    if(x&&(x.dataset||{}).act==='yenile'){var id=x.dataset.id,r=((S.sht.D||{}).rows||[]).filter(function(q){return q.id===id;})[0];if(tdOdemesiVar(r)){oops(SOZ());return;}}
+    return f0.apply(this,arguments);};
+  var r0=rt7Switch;rt7Switch=async function(o){
+    var r=((S.sht&&S.sht.D&&S.sht.D.rows)||[]).filter(function(q){return !!o&&q.id===o.id;})[0];if(tdOdemesiVar(r)){oops(SOZ());return;}
+    return r0.apply(this,arguments);};
+  /* Para verisi: önceki kayıt okunamadıysa yenisi onun üstüne yazılmaz (birikmiş reklam ve sipariş geçmişi silinirdi); sonraki eşitlemede yeniden denenir */
+  var a0=api;api=function(fn){
+    var a=arguments,ben=this,st=a[2];if(fn!=='saveFinance'||!st||!a[3]||typeof a[3]!=='object')return a0.apply(ben,a);
+    return (async function(){
+      var F=S.fin&&S.fin[st];if(!F||F.error){try{if(F)delete S.fin[st];F=await fxLoad(st);}catch(e){F={error:'1'};}}
+      if(F&&F.error){try{delete S.fin[st];}catch(e){}throw new Error(y3('Önceki para kaydı okunamadı; bu tur yazılmadı, sonraki eşitlemede yeniden denenir','The previous finance record could not be read; nothing was written this time, the next sync will try again','无法读取之前的财务记录；本次未写入，下次同步会重试'));}
+      return a0.apply(ben,a);})();};
+  /* Kaynaklar ve ders programı listenin tamamı olarak kaydedilir: açılışta okunamadıysa boş kopya eskisinin yerine geçerdi */
+  var m0=mSave;mSave=async function(a){
+    if(/^(resources|curriculum)\.save$/.test(String(a||''))&&!(S.mentor&&S.mentor.role)){oops(y3('Kayıtlar açılışta okunamadı; üstüne yazılmasın diye kaydedilmedi. Sayfayı yenileyip yeniden dene.','The records could not be read when the page opened, so nothing was saved over them. Reload the page and try again.','页面打开时未能读取记录，为避免覆盖，未保存。请刷新页面后重试。'));return false;}
+    return m0.apply(this,arguments);};
+})();
+
+/* ---------- öğrencinin günlük işi, arama, yardım, yenilikler ---------- */
+(function(){var b0=bgTasks;bgTasks=function(){var T=b0.apply(this,arguments);try{
+  var D=S.role==='student'?tdD():null,q=D&&D.acik.length?tdOdenecek(D):null,n=q?q.L.length:0,u=q?q.U.length:0;
+  if(n+u&&Array.isArray(T)){T=T.slice();T.push({k:'td-ode',ic:'💳',t:n?y3('{n} siparişin tedarikçiye ödenmeyi bekliyor','Awaiting payment to the supplier: {n}','你有 {n} 个订单等待向供应商付款').replace('{n}',n)+(q.tx?' · '+q.tx:'')
+      :y3('{n} siparişin ödeme bekliyor ama önce kontrol edilmeli','Awaiting payment but need a check first: {n}','你有 {n} 个待付款订单需要先核对').replace('{n}',u),
+    d:y3('Ödenmeyen siparişi tedarikçi hazırlamaz.','The supplier does not prepare unpaid orders.','供应商不会处理未付款的订单。'),pri:2,cls:'org',v:'shpTakip',b:n?y3('Ödemeye git','Go to payment','前往付款'):y3('Siparişlere bak','See the orders','查看订单'),lock:1});T.sort(function(a,b){return a.pri-b.pri;});}
+  }catch(e){}return T;};})();
+/* aramadan ya da yardımdan gelince sayfa doğrudan ilgili bölümde açılır */
+function tdGit(kim){if(kim==='td_ay')S.sht.det=true;else S._td.acik=true;goView('shpTakip');tdKaydir(kim);}
+ACT.tdHaber=function(){tdGit('td_ay');};
+(function(){var p0=palPages;palPages=function(){var P=p0.apply(this,arguments);try{
+  var D=tdD();if(S.role==='student'&&D&&D.acik.length)P.push({k:'page',ic:ic('wallet'),label:y3('Tedarikçiye ödeme','Pay the supplier','向供应商付款'),kw:'odeme ode tedarikci panel siparis ucret eklenti pay supplier 付款 供应商',run:function(){tdGit('td_kart');}});
+  if(S.role==='admin')P.push({k:'page',ic:ic('users'),label:y3('Başvurular nereden geldi?','Where did applications come from?','申请来自哪里？'),kw:'basvuru kayit reklam kaynak instagram uye application source ad 申请 来源 广告',run:function(){ACT.uySayac();}});
+  if(tpOk()&&S.ek>=30)P.push({k:'page',ic:ic('wallet'),label:y3('Öğrenci ödemeleri (aç / kapat)','Student payments (open / close)','学员付款（开启/关闭）'),kw:'ogrenci odeme izin tedarikci panel kopru student payment permission 学员 付款',run:function(){tdGit('td_ay');}});
+  }catch(e){}return P;};})();
+(function(){var h0=hrItems;hrItems=function(){var L=h0.apply(this,arguments);try{if(!Array.isArray(L))return L;var g=L.filter(function(x){return x&&x[0]==='Siparişler'&&Array.isArray(x[1]);})[0]||L[0];if(!g||!Array.isArray(g[1]))return L;
+  var D=tdD();
+  if(S.role==='admin'){
+    g[1].push(['🧩',y3('Tedarikçi panelindeki ödeme kutusu','The payment box inside the supplier panel','供应商面板中的付款框'),y3('Köprü eklentisi 1.2.0, tedarikçi panelinin sipariş sayfasında sağ altta bir Orderhub kutusu açar: ödeme bekleyen siparişlerini listeler, tek tıkla işaretler ve ödeme penceresini getirir. İptal edilmiş siparişi seçmez, aynı siparişin iki kez ödenmesini durdurur. Son “Öde” düğmesine sen basarsın.','Bridge extension 1.2.0 opens an Orderhub box at the bottom right of the supplier panel’s order page: it lists your orders awaiting payment, ticks them in one click and brings up the payment window. It never selects a cancelled order and stops the same order from being paid twice. You press the final “Öde” (Pay) button.','桥接扩展 1.2.0 会在供应商面板订单页右下角打开 Orderhub 框：列出你的待付款订单，一键勾选并调出付款窗口。不会选择已取消的订单，并阻止同一订单重复付款。最后的“Öde”（付款）按钮由你点击。'),function(){ACT.tuckur();},'kopru eklenti kutu odeme panel tedarikci bridge box']);
+    g[1].push(['💳',y3('Öğrenci kendi siparişini ödesin','Let a student pay their own orders','让学员自行支付订单'),y3('Shopify › Sipariş takibi › Kontroller ve ayarlar › Öğrenci ödemeleri: mağaza mağaza açılır, hepsi kapalı başlar. Açılan mağazanın öğrencisi kendi sayfasından eklentiyi kurar ve yalnız kendi siparişlerini öder.','Shopify › Order tracking › Checks and settings › Student payments: opened shop by shop, all closed at first. The student of an opened shop installs the extension from their own page and pays only their own orders.','Shopify › 订单跟踪 › 检查与设置 › 学员付款：按店铺逐个开启，默认全部关闭。已开启店铺的学员可在自己的页面安装扩展，并只支付自己的订单。'),function(){tdGit('td_ay');},'ogrenci odeme izin student pay permission']);
+    var gk=L.filter(function(x){return x&&x[0]==='Öğrenciler'&&Array.isArray(x[1]);})[0]||g;
+    gk[1].push(['📣',y3('Başvurular nereden geldi?','Where did applications come from?','申请来自哪里？'),y3('Hangi reklamın ya da bağlantının başvuru getirdiğini sayar: başvuru, mağazası olan, onaylanan, reddedilen. Reklam adresinin sonuna ?k=kısa-ad yazılır (orderhub.fun/?k=silik-tuslar).','Counts which ad or link brings applications: applied, with a shop, approved, rejected. Add ?k=short-name to the end of the ad address (orderhub.fun/?k=silik-tuslar).','统计哪个广告或链接带来申请：申请数、有店铺、已批准、已拒绝。在广告地址末尾加上 ?k=短名（orderhub.fun/?k=silik-tuslar）。'),function(){ACT.uySayac();},'basvuru kayit reklam kaynak uye application source']);
+  }else if(S.role==='student'&&D&&D.acik.length)
+    g[1].push(['💳',y3('Tedarikçiye ödeme','Pay the supplier','向供应商付款'),y3('Shopify takibi sayfasının üstündeki kart, tedarikçide ödeme bekleyen siparişlerini gösterir. Eklentiyi bir kez kur; sonra tek düğmeyle yalnız senin siparişlerin panelde işaretlenir. Son “Öde” düğmesine sen basarsın.','The card at the top of the Shopify tracking page shows your orders awaiting payment at the supplier. Install the extension once; then one button ticks only your orders in the panel. You press the final “Öde” (Pay) button.','Shopify 跟踪页顶部的卡片显示你在供应商处待付款的订单。安装一次扩展后，一键即可在面板中只勾选你的订单。最后的“Öde”（付款）按钮由你点击。'),function(){tdGit('td_kart');},'odeme tedarikci eklenti panel pay supplier']);
+  }catch(e){}return L;};})();
+try{OH_NEWS.push([160,'💳','Tedarikçiye ödeme: panelin içinde kutu, öğrenciye ayrı izin','Köprü eklentisinin 1.2.0 sürümü tedarikçi panelinin içine bir Orderhub kutusu ekler: ödeme bekleyen siparişlerini tek tıkla işaretler ve ödeme penceresini getirir; son “Öde” düğmesine sen basarsın. İstersen bir öğrenci mağazasına da açarsın: öğrenci yalnız kendi siparişlerini seçip öder (Shopify › Sipariş takibi › Kontroller ve ayarlar).','act:tdHaber','a']);}catch(e){}
+try{OH_NEWS.push([160,'📣','Başvurular nereden geldi?','Reklamdan ya da profil bağlantısından gelen başvuru artık kaynağıyla kaydediliyor. Başvuru kartında ve “Başvurular nereden geldi?” tablosunda hangi videonun kaç başvuru getirdiğini görürsün.','act:uySayac','a']);}catch(e){}
 </script>
 </body>
 </html>
