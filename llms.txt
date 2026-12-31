@@ -1,42 +1,36 @@
 # Orderhub
 
-> Orderhub (https://orderhub.fun) is a web panel and Chrome extension for people who sell on Etsy and ship through suppliers or agents. It is one tool with two sides: an Etsy assistant (net profit, estimated payout days, listing and ad performance) and a shipping and supply assistant (order transfer to the supplier, tracking numbers, fees per order).
+> Orderhub (https://orderhub.fun) helps people in Türkiye set up and run a dropshipping business on Etsy and Shopify. It offers six months of one-to-one mentoring, ready suppliers, worldwide shipping from China, support with setting up a company in the UK, marketing support, and its own web panel and Chrome extension for orders, tracking and net profit.
 
-Orderhub is an independent tool. It is not endorsed or sponsored by Etsy. Etsy is a registered trademark of Etsy, Inc.
+Orderhub is an independent business. It is not endorsed or sponsored by Etsy or Shopify. Etsy is a registered trademark of Etsy, Inc. Shopify is a registered trademark of Shopify Inc.
 
 ## What Orderhub does
 
-- Orders and shipping: one click pulls new Etsy orders into the panel, passes them to the supplier (an agent or a Shopify-based supply flow) and brings the tracking numbers back. Sellers can add their own supplier or start with the supplier Orderhub works with. Orders that are past their ship-by date or whose records do not match are flagged. Supplier and shipping fees are recorded per order. The day's orders sit in one list on the home page.
-- Money: net profit per shop after Etsy fees, ads, product cost and shipping and supply cost. An Etsy payout calendar shows the estimated day and amount of the next payouts. Shops can be compared side by side with charts. There is a yearly summary for the accountant and bank statement matching.
-- Listings and ads: an Etsy Ads page shows ad spend and the sales it brought, listing by listing. A listing performance page gathers the listings that get visits but no sales. A listing check compares the title, the 13 tags and the description with the rules while the seller writes, and a photo checker looks at listing photos before they are published. An ad candidates page shows products that get orders but are not advertised, and a Pinterest page builds a bulk pin file from the product photos. These pages only show figures; they change nothing on Etsy. Studio (product photos and short videos from the seller's own photo) is not open yet.
-- Mentoring: setup steps in order, homework and a weekly task list, ready product options and a question bank. The mentor sees each member's setup steps, homework and shop figures. People without a shop can apply. No earnings are promised.
-- Security: the seller signs in to Etsy in their own browser. The extension does not ask for the Etsy password and changes nothing on Etsy.
-- General: the panel works in Turkish, English and Chinese, has a light and a dark theme and is phone friendly. Members cannot see each other's shops.
+- Mentoring: six months, one to one, for dropshipping on Etsy and Shopify. It covers choosing what to sell, design and producer, opening the shop, writing listings, working out costs, sending orders, being found and running a Shopify store. Setup steps, homework and shop figures sit in the panel, and the mentor sees them. People without a shop can apply. No earnings are promised.
+- Etsy's rule: reselling ready-made goods as they are is not allowed on Etsy. Selling your own design made by a production partner is allowed when the partner is disclosed in the listing. The mentoring follows this route.
+- Supply and shipping: members start with ready suppliers or add their own. In "China blocked" shipping the product leaves the producer in China and is handed to a local carrier in the destination country. The listing always states the true place of dispatch. Customs duties are prepaid on shipments to the US; rules differ in other countries. No stock is kept.
+- UK company: support with the application steps for people who want a company in the UK. It is not needed by everyone and does not end tax duties in Türkiye.
+- Marketing support: listing text, search and AI answers (SEO and GEO), Pinterest and reading ad results. No ranking or sales figure is promised.
+- Orderhub panel: one click in the Chrome extension brings new Etsy orders into the panel, passes them to the supplier and brings tracking numbers back into the panel; the member copies the number and enters it on Etsy. Net profit is shown per shop after Etsy fees, ads, product and shipping. Estimated Etsy payout days, shop comparison, a yearly summary for the accountant, bank statement matching, listing and ad figures are in the same panel. The extension does not ask for the Etsy password and changes nothing on Etsy. The panel works in Turkish, English and Chinese and on a phone.
 
-## Who it is for
+## How to apply
 
-- Turkish Etsy sellers first, including people who are setting up their first shop in the mentoring programme.
-- Any Etsy seller who ships through a supplier or an agent.
-- Sellers with more than one shop, and mentors who follow members.
-
-## How it works
-
-1. One click in the Chrome extension pulls new Etsy orders into the panel.
-2. The panel passes each order to the supplier; product and shipping fees are recorded on the order.
-3. The supplier's tracking number comes back to the panel, late orders are flagged, and the recorded costs count towards the shop's net profit.
-
-## Before you apply
-
-- Before and after: without Orderhub a seller copies each order from Etsy to the supplier by hand, matches tracking numbers to orders by hand, notices a late order when the buyer writes, adds up profit in a spreadsheet at month end and works out payout days alone. With Orderhub one click brings new orders into the panel and passes them to the supplier, the same click brings tracking numbers back next to their orders, orders past their ship-by date are flagged, net profit shows shop by shop, and the estimated day and amount of the next payouts sit in a calendar.
-- Common concerns: no shop is needed to apply, because the mentoring programme starts with opening one. A seller without a supplier starts with the supplier Orderhub works with and can add their own later. No stock is kept: an order goes to the supplier only after it arrives from Etsy. Setup moves step by step and the mentor sees which step the member is on. Payout days and amounts shown in the panel are estimates; Etsy sets the final day and amount. The application form does not ask for card details, and the account opens once the application is approved.
+The application form is at https://orderhub.fun/basvur/ (Turkish): name, username, password and a phone number or e-mail address. No card details or identity number are asked for. The account opens once the application is approved. Fees and terms are sent in writing before the applicant decides.
 
 ## Pages
 
-- [Orderhub, Türkçe](https://orderhub.fun/): product overview, how it works, before and after comparison, features, who it is for, common concerns before starting, frequently asked questions (Turkish, main page)
-- [Orderhub, English](https://orderhub.fun/en/): the same page in English
-- [Orderhub, 简体中文](https://orderhub.fun/zh/): the same page in Simplified Chinese
+- [Orderhub](https://orderhub.fun/): what the company does, in one page (Turkish, main page)
+- [Mentorluk](https://orderhub.fun/mentorluk/): scope of the six-month mentoring, Etsy's rule, who it suits (Turkish)
+- [Hizmetler](https://orderhub.fun/hizmetler/): panel, supply and shipping, UK company, marketing support (Turkish)
+- [Hakkımızda](https://orderhub.fun/hakkimizda/): how Orderhub started, how it works, what it does not promise, company details (Turkish)
+- [Sık sorulan sorular](https://orderhub.fun/sss/): frequently asked questions (Turkish)
+- [İletişim](https://orderhub.fun/iletisim/): how to reach Orderhub (Turkish)
+- [Başvuru](https://orderhub.fun/basvur/): application form for the mentoring (Turkish)
+- [Orderhub, English](https://orderhub.fun/en/): services and the panel in English
+- [Orderhub, 简体中文](https://orderhub.fun/zh/): services and the panel in Simplified Chinese
 - [Kurumsal bilgiler](https://orderhub.fun/kurumsal.html): company information, KVKK notice, privacy, membership agreement and contact (Turkish)
+- [Instagram](https://www.instagram.com/orderhub.fun/)
 
 ## Türkçe özet
 
-Orderhub, Etsy'de satış yapan ve ürünlerini tedarikçi ya da ajan üzerinden gönderen satıcılar için bir web paneli ve Chrome eklentisidir. Yeni Etsy siparişlerini tek tıkla panele alır, tedarikçiye iletir ve takip numaralarını geri getirir. Her mağazanın Etsy kesintisi, reklam, ürün ve kargo sonrası net kârını ve sıradaki Etsy ödemelerinin tahmini gününü gösterir. Reklam harcamasını ve ilan performansını ilan ilan gösterir. Etsy şifresini istemez, Etsy'de bir şey değiştirmez. Mentorluk programı panelin içindedir: kurulum adımları, ödevler, ürün seçenekleri ve soru bankası. Mağazası olmayan da başvurabilir. Orderhub bağımsız bir araçtır; Etsy tarafından onaylanmış ya da desteklenen bir ürün değildir.
+Orderhub, Etsy ve Shopify'da dropshipping yapmak isteyenlere 6 ay birebir mentorluk verir. Hazır tedarikçi seçenekleri vardır, isteyen kendi tedarikçisini ekler. China blocked gönderimde ürün Çin'deki üreticiden çıkar, varış ülkesinde yerel kargoya geçer; ABD gönderilerinde gümrük önden ödenir ve ilandaki gönderim yeri doğru yazılır. İngiltere'de şirket kurulumuna ve pazarlamaya destek verir. Orderhub paneli siparişi, takip numarasını, masrafı ve net kârı tek ekranda gösterir. Etsy'de hazır ürünün aynen yeniden satışı yasaktır; mentorluk kendi tasarımını bir üretim ortağına yaptırma yoluyla ilerler. Kazanç sözü verilmez. Orderhub bağımsız bir işletmedir; Etsy ya da Shopify tarafından onaylanmış veya desteklenen bir hizmet değildir.

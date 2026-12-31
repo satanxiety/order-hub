@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://orderhub.fun/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="tr" href="https://orderhub.fun/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://orderhub.fun/en/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://orderhub.fun/zh/"/>
@@ -10,7 +10,7 @@
   </url>
   <url>
     <loc>https://orderhub.fun/en/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="tr" href="https://orderhub.fun/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://orderhub.fun/en/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://orderhub.fun/zh/"/>
@@ -18,10 +18,38 @@
   </url>
   <url>
     <loc>https://orderhub.fun/zh/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="tr" href="https://orderhub.fun/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://orderhub.fun/en/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://orderhub.fun/zh/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orderhub.fun/"/>
+  </url>
+  <url>
+    <loc>https://orderhub.fun/mentorluk/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://orderhub.fun/hizmetler/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://orderhub.fun/hakkimizda/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://orderhub.fun/sss/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://orderhub.fun/iletisim/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://orderhub.fun/basvur/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://orderhub.fun/kurumsal.html</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>

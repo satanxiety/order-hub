@@ -1,75 +1,126 @@
-<!DOCTYPE html>
-<html lang="tr">
+<!doctype html>
+<html lang="tr" data-panel="panel" data-oturum="kal">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Orderhub · Kurumsal bilgiler ve yasal metinler</title>
-<meta name="description" content="Orderhub: işletme bilgileri, KVKK aydınlatma metni, gizlilik ve çerezler, üyelik sözleşmesi, ön bilgilendirme formu, mesafeli satış sözleşmesi, iptal ve iade koşulları.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; script-src 'sha256-CgU5hJR01yIDU5/+NkGXMVZVGWAbIQBZdHFERux6qe0='; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
-<style>
-:root{--bg:#f4f4ef;--card:#fff;--ink:#15171a;--mut:#5b6068;--line:#dcdcd4;--acc:#1f6f43;--warn:#8a5a00;--warnbg:#fff4d6}
-@media (prefers-color-scheme:dark){:root{--bg:#0d0f11;--card:#16191d;--ink:#eceeef;--mut:#a3a9b1;--line:#2a2f36;--acc:#7fd8a4;--warn:#ffd27a;--warnbg:#3a2e12}}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--acc)}
-header{padding:28px 20px 8px;max-width:920px;margin:0 auto}
-header h1{margin:0 0 4px;font-size:28px;line-height:1.2}
-header p{margin:0;color:var(--mut)}
-nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
-nav div{max-width:920px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
-nav a{text-decoration:none;font-weight:600;padding:4px 0}
-nav a:hover,nav a:focus-visible{text-decoration:underline}
-main{max-width:920px;margin:0 auto;padding:8px 20px 60px}
-section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin:18px 0;scroll-margin-top:64px}
-h2{margin:0 0 10px;font-size:21px}
-h3{margin:18px 0 6px;font-size:16px;scroll-margin-top:64px}
-p,ul,ol{margin:8px 0}
-ul,ol{padding-left:22px}
-li{margin:4px 0}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
-th{width:34%;font-weight:600;color:var(--mut)}
-.eksik{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:1px 6px;font-weight:600}
-.not{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px}
-.surum{color:var(--mut);font-size:14px}
-footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:14px}
-@media (max-width:600px){section{padding:18px 16px}th{width:42%}}
-@media print{nav{display:none}section{border:0;padding:0;break-inside:auto}body{background:#fff;color:#000}}
-</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://script.google.com https://script.googleusercontent.com">
+<title>Kurumsal bilgiler ve yasal metinler | Orderhub</title>
+<meta name="description" content="Orderhub: işletme bilgileri, KVKK aydınlatma metni, gizlilik ve çerezler, üyelik sözleşmesi, mesafeli satış, iptal ve iade koşulları.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://orderhub.fun/kurumsal.html">
+<meta name="theme-color" content="#0f1e2a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Orderhub">
+<meta property="og:title" content="Kurumsal bilgiler ve yasal metinler | Orderhub">
+<meta property="og:description" content="Orderhub: işletme bilgileri, KVKK aydınlatma metni, gizlilik ve çerezler, üyelik sözleşmesi, mesafeli satış, iptal ve iade koşulları.">
+<meta property="og:url" content="https://orderhub.fun/kurumsal.html">
+<meta property="og:image" content="https://orderhub.fun/karsilama/og-tr.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Orderhub: Dropshipping işini birlikte kuruyoruz. Yanında örnek bir yol belgesi: çıkış Çin, varış ABD, gümrük önden ödendi.">
+<meta property="og:locale" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kurumsal bilgiler ve yasal metinler | Orderhub">
+<meta name="twitter:description" content="Orderhub: işletme bilgileri, KVKK aydınlatma metni, gizlilik ve çerezler, üyelik sözleşmesi, mesafeli satış, iptal ve iade koşulları.">
+<meta name="twitter:image" content="https://orderhub.fun/karsilama/og-tr.png">
+<meta name="twitter:image:alt" content="Orderhub: Dropshipping işini birlikte kuruyoruz. Yanında örnek bir yol belgesi: çıkış Çin, varış ABD, gümrük önden ödendi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2028%2028%22%3E%3Crect%20width=%2228%22%20height=%2228%22%20rx=%228%22%20fill=%22%23c6f24e%22/%3E%3Cg%20transform=%22translate%285%205%29%20scale%28.75%29%22%20fill=%22none%22%20stroke=%22%230f1e2a%22%20stroke-width=%222.4%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M21%208%2012%203%203%208v8l9%205%209-5z%22/%3E%3Cpath%20d=%22m3%208%209%205%209-5M12%2013v8%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="karsilama/simge-180.png">
+<link rel="preload" href="yazi/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="yazi/archivo-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="karsilama.css?v=5a026f5b">
+<script src="karsilama.js?v=fe6b52ab"></script>
+<script src="yasal.js?v=e082cd2a" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://orderhub.fun/#kurum","name":"Orderhub","url":"https://orderhub.fun/","logo":"https://orderhub.fun/karsilama/logo-512.png","sameAs":["https://www.instagram.com/orderhub.fun/"],"description":"Etsy ve Shopify'da dropshipping için mentorluk, tedarik ve sipariş paneli."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Orderhub","item":"https://orderhub.fun/"},{"@type":"ListItem","position":2,"name":"Kurumsal bilgiler","item":"https://orderhub.fun/kurumsal.html"}]}</script>
 </head>
 <body>
-<header>
-  <h1>Orderhub</h1>
-  <p>Furkan Şenol Şahıs Şirketi · kurumsal bilgiler ve yasal metinler</p>
-</header>
-<nav aria-label="Bölümler"><div>
-  <a href="#hakkimizda">Hakkımızda</a><a href="#kvkk">KVKK aydınlatma metni</a><a href="#gizlilik">Gizlilik ve çerezler</a><a href="#uyelik">Üyelik sözleşmesi</a><a href="#paketler">Paketler ve fiyatlar</a><a href="#mesafeli">Ön bilgilendirme ve mesafeli satış</a><a href="#iade">İptal ve iade</a><a href="#guvenlik">Güvenlik</a><a href="#iletisim">İletişim</a><a href="./" data-panel>Panele dön</a>
-</div></nav>
-<main>
+<a class="atla" href="#icerik">İçeriğe geç</a>
 
-<section id="hakkimizda">
-  <h2>Hakkımızda</h2>
-  <p>Orderhub, çevrim içi mağaza yürütenler için sipariş, tedarik, ürün, finans ve koçluk işlerini tek panelde toplayan bir yönetim aracıdır. Hizmet, Furkan Şenol Şahıs Şirketi tarafından sunulur.</p>
-  <p>“Etsy”, Etsy, Inc. şirketinin markasıdır. Bu hizmet Etsy, Inc. tarafından sunulmaz, onaylanmamış ve desteklenmemiştir; Etsy, Inc. ile bir ortaklığımız ya da bağlılığımız yoktur.</p>
+<header class="ust">
+  <div class="kap ust-ic">
+    <a class="marka" href="karsilama.html" data-k><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" fill="#c6f24e"/><g transform="translate(5 5) scale(.75)" fill="none" stroke="#0f1e2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></g></svg><span>Orderhub</span></a>
+    <nav class="ust-nav" aria-label="Ana menü">
+      <a href="mentorluk/" data-k>Mentorluk</a>
+      <a href="hizmetler/" data-k>Hizmetler</a>
+      <a href="hakkimizda/" data-k>Hakkımızda</a>
+      <a href="sss/" data-k>Sık sorulanlar</a>
+      <a href="iletisim/" data-k>İletişim</a>
+    </nav>
+    <nav class="dil" aria-label="Dil">
+      <a href="karsilama.html" data-k lang="tr" hreflang="tr" aria-current="true">TR</a>
+      <a href="en/" data-k lang="en" hreflang="en">EN</a>
+      <a href="zh/" data-k lang="zh-Hans" hreflang="zh-Hans">中文</a>
+    </nav>
+    <a class="ust-giris" href="panel" data-k>Giriş yap</a>
+    <a class="dugme ana kucuk" href="basvur/" data-k>Başvur</a>
+    <details class="menu">
+      <summary>Menü</summary>
+      <div class="menu-liste">
+        <nav aria-label="Ana menü">
+      <a href="mentorluk/" data-k>Mentorluk</a>
+      <a href="hizmetler/" data-k>Hizmetler</a>
+      <a href="hakkimizda/" data-k>Hakkımızda</a>
+      <a href="sss/" data-k>Sık sorulanlar</a>
+      <a href="iletisim/" data-k>İletişim</a>
+          <a href="panel" data-k>Giriş yap</a>
+        </nav>
+        <nav class="dil" aria-label="Dil">
+          <a href="karsilama.html" data-k lang="tr" hreflang="tr" aria-current="true">Türkçe</a>
+          <a href="en/" data-k lang="en" hreflang="en">English</a>
+          <a href="zh/" data-k lang="zh-Hans" hreflang="zh-Hans">中文</a>
+        </nav>
+      </div>
+    </details>
+  </div>
+</header>
+<main id="icerik">
+
+<section class="acilis-acik" aria-labelledby="acilis-baslik">
+  <div class="kap">
+    <nav class="kirinti" aria-label="Sayfa yolu"><a href="karsilama.html" data-k>Orderhub</a><span aria-hidden="true">/</span><span aria-current="page">Kurumsal bilgiler</span></nav>
+    <h1 id="acilis-baslik">Kurumsal bilgiler ve yasal metinler</h1>
+    <p class="giris">İşletme bilgileri, kişisel verilerin korunması, üyelik ve satış koşulları.</p>
+    <p class="surum">Son güncelleme: 31.12.2026</p>
+  </div>
+</section>
+
+<div class="kap dizinli yasal">
+  <nav class="dizin" aria-label="Bu sayfadaki bölümler">
+    <a href="#hakkimizda">Hakkımızda</a>
+    <a href="#kvkk">KVKK aydınlatma metni</a>
+    <a href="#gizlilik">Gizlilik ve çerezler</a>
+    <a href="#uyelik">Üyelik sözleşmesi</a>
+    <a href="#paketler">Paketler ve fiyatlar</a>
+    <a href="#mesafeli">Ön bilgilendirme ve mesafeli satış</a>
+    <a href="#iade">İptal ve iade</a>
+    <a href="#guvenlik">Güvenlik</a>
+    <a href="#iletisim">İletişim</a>
+  </nav>
+
+  <div class="dizin-govde">
+<section class="hizmet-bolum" id="hakkimizda" aria-labelledby="hakkimizda-baslik">
+  <h2 id="hakkimizda-baslik">Hakkımızda</h2>
+  <p>Orderhub, çevrim içi mağaza yürütenler için sipariş, tedarik, ürün, finans ve mentorluk işlerini tek panelde toplayan bir yönetim aracıdır. Orderhub adıyla ayrıca şu hizmetler verilir: Etsy ve Shopify’da dropshipping için 6 aylık birebir mentorluk, tedarikçi seçenekleri ve yurt dışına gönderim (ürün Çin’deki üreticiden çıkar, varış ülkesinde yerel kargoya geçer), İngiltere’de şirket kurulumuna destek ve pazarlama desteği. Kazanç sözü verilmez. Hizmet, <span data-f="unvan">Orderhub’ı işleten işletme</span> tarafından sunulur.</p>
+  <p>“Etsy”, Etsy, Inc. şirketinin; “Shopify”, Shopify Inc. şirketinin markasıdır. Orderhub bu şirketler tarafından sunulmaz, onaylanmamış ve desteklenmemiştir; onlarla bir ortaklığımız ya da bağlılığımız yoktur.</p>
+  <p class="durum" role="status">İşletme bilgileri yükleniyor…</p>
   <table>
-    <tr><th>İşletme sahibi / unvan</th><td data-f="unvan">Furkan Şenol Şahıs Şirketi <span class="eksik">vergi levhasındaki ad doğrulanacak</span></td></tr>
+    <tr hidden><th>İşletme sahibi / unvan</th><td data-f="unvan"></td></tr>
     <tr><th>Marka / uygulama adı</th><td>Orderhub</td></tr>
-    <tr><th>Vergi dairesi ve numarası</th><td data-f="vergi"><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>Merkez adresi</th><td data-f="adres"><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>Telefon</th><td data-f="telefon"><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>E-posta</th><td data-f="eposta"><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>KEP adresi</th><td data-f="kep"><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>MERSİS no</th><td data-f="mersis">Şahıs işletmesinde zorunlu değildir</td></tr>
-    <tr><th>Bağlı olunan meslek odası</th><td><span class="eksik">Bilgi eklenecek</span></td></tr>
+    <tr hidden><th>Vergi dairesi ve numarası</th><td data-f="vergi"></td></tr>
+    <tr hidden><th>Merkez adresi</th><td data-f="adres"></td></tr>
+    <tr hidden><th>Telefon</th><td data-f="telefon"></td></tr>
+    <tr hidden><th>E-posta</th><td data-f="eposta"></td></tr>
+    <tr hidden><th>KEP adresi</th><td data-f="kep"></td></tr>
+    <tr hidden><th>MERSİS no</th><td data-f="mersis"></td></tr>
+    <tr hidden><th>Bağlı olunan meslek odası</th><td data-f="oda"></td></tr>
     <tr><th>Web adresi</th><td>https://orderhub.fun (panel: https://orderhub.fun/panel)</td></tr>
   </table>
 </section>
 
-<section id="kvkk">
-  <h2>KVKK aydınlatma metni</h2>
-  <p>6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 10. maddesi uyarınca, veri sorumlusu sıfatıyla Furkan Şenol Şahıs Şirketi olarak kişisel verilerinizi nasıl işlediğimizi açıklıyoruz.</p>
+<section class="hizmet-bolum" id="kvkk" aria-labelledby="kvkk-baslik">
+  <h2 id="kvkk-baslik">KVKK aydınlatma metni</h2>
+  <p>6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 10. maddesi uyarınca, veri sorumlusu sıfatıyla <span data-f="unvan">Orderhub’ı işleten işletme</span> olarak kişisel verilerinizi nasıl işlediğimizi açıklıyoruz.</p>
   <h3>İşlenen veriler</h3>
   <ul>
     <li><b>Üye bilgileri:</b> ad soyad, kullanıcı adı, şifre (26.12.2026’dan itibaren yalnızca geri çevrilemeyen özeti yazılır), telefon, e-posta, mağaza adı ve mağaza bağlantısı.</li>
@@ -78,13 +129,14 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
     <li><b>Kullanım kayıtları:</b> giriş zamanı, oturum bilgisi, güvenlik kayıtları, panelde yapılan işlemler. Sayfayı yayınlayan GitHub ve alan adını yönlendiren Cloudflare, ziyaretçinin IP adresini kendi kayıtlarında tutar.</li>
     <li><b>Mağaza verileri:</b> üyenin mağazasından aktardığı ya da tarayıcı eklentisinin üyenin kendi mağaza panelinden okuduğu sipariş, ürün, maliyet ve finans kayıtları. Bu kayıtlar üyenin kendi alıcılarına ait ad, teslimat adresi ve sipariş içeriğini de içerir.</li>
     <li><b>Ödeme ve bakiye kayıtları:</b> paket siparişleri, bakiye yükleme bildirimleri (tutar, tarih, gönderen banka adı, referans kodu ve üyenin yazdığı not), bakiye hareketleri, tedarik ücreti borçları ve ödemeleri, verilen sözleşme onaylarının tarihi ve metin sürümü. Kart bilgisi alınmaz ve saklanmaz.</li>
-    <li><b>Koçluk kayıtları:</b> ödevler, haftalık raporlar, görüşme notları, sorular ve yanıtlar.</li>
+    <li><b>Mentorluk kayıtları:</b> ödevler, haftalık raporlar, görüşme notları, sorular ve yanıtlar.</li>
     <li><b>Stüdyo:</b> görsel ve video üretimi için yüklenen ürün fotoğrafları ile üretilen görsel ve videolar. Videoya çevrilmek üzere yüklenen fotoğraf sunucumuzda saklanmaz; yalnızca üretim için üretim servisine iletilir. İçinde tanınabilir kişi bulunan fotoğraf, o kişinin izni olmadan yüklenmemelidir.</li>
   </ul>
   <h3>Toplama yöntemi</h3>
   <p>Veriler; kayıt ve profil formlarını doldurmanızla, panele yazdığınız ya da yüklediğiniz kayıtlarla, mağazanızdan aktardığınız sipariş dosyaları, kurduysanız tarayıcı eklentisi, bağladığınız hizmetler ve geldiğiniz bağlantının adresiyle (elektronik ortamda, kısmen otomatik yollarla) toplanır. Giriş ve güvenlik kayıtları otomatik oluşur.</p>
   <h3>İşleme amaçları ve hukuki sebepler</h3>
   <ul>
+    <li><b>Mentorluk başvurusu:</b> başvurunun değerlendirilmesi ve başvurana bu başvuru hakkında ulaşılması (sözleşmenin kurulması, KVKK m.5/2-c). Telefon ve e-posta, ayrıca onay verilmedikçe tanıtım iletisi için kullanılmaz.</li>
     <li><b>Üye verileri:</b> üyelik hesabının açılması ve hizmetin sunulması (sözleşmenin kurulması ve ifası, KVKK m.5/2-c).</li>
     <li><b>Alıcı verileri:</b> siparişin hazırlanması, tedarikçiye iletilmesi ve kargo takibi. Alıcı verileri bakımından veri sorumlusu, mağazanın sahibi olan üyedir; işletmemiz bu verileri üye adına ve onun talimatıyla işler.</li>
     <li><b>Ödeme ve bakiye kayıtları:</b> siparişin ve ödemenin eşleştirilmesi, bakiyenin doğru tutulması, iade işlemleri (sözleşmenin ifası, m.5/2-c) ve fatura, muhasebe ile onay kayıtlarının saklanması (hukuki yükümlülük, m.5/2-ç).</li>
@@ -97,7 +149,7 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
     <li><b>GitHub</b>: sayfanın yayını (ziyaretçi IP adresi).</li>
     <li><b>Cloudflare</b>: alan adı ve yönlendirme (ziyaretçi IP adresi, bağlantı hatası bildirimleri).</li>
     <li><b>Tedarik ajanları</b>: yalnız kendilerine atanan siparişin içeriği ve teslimat bilgisi.</li>
-    <li><b>Shopify ve Dropsure</b>: üyenin bağladığı durumda sipariş ve kargo bilgisi.</li>
+    <li><b>Shopify</b> ve üyenin bağladığı kargo ya da tedarik hizmeti: üyenin bağladığı durumda sipariş ve kargo bilgisi.</li>
     <li><b>ntfy.sh</b>: bildirimleri açan kullanıcıya gönderilen bildirim metni.</li>
     <li><b>Anthropic</b> ve <b>fal.ai</b>: yapay zekâ özellikleri ve Stüdyo kullanıldığında gönderilen metin ve ürün fotoğrafı.</li>
     <li>Yasal zorunluluk hâlinde yetkili kurumlar.</li>
@@ -105,7 +157,7 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
   <p>Bu sağlayıcıların bir bölümünün sunucuları yurt dışındadır; bu nedenle veriler yurt dışına aktarılır. Yurt dışına aktarım KVKK m.9’a tabidir; bu madde uyarınca gereken güvencelerin (standart sözleşme) kurulmasına ilişkin çalışmamız sürmektedir.</p>
   <h3>Saklama süresi</h3>
   <ul>
-    <li>Üyelik ve koçluk kayıtları: üyelik süresince. Hesap silindiğinde giriş bilgileri hemen silinir; kaydın bir kopyası olası itiraz ve yasal yükümlülükler için yönetici arşivinde tutulur ve talebiniz üzerine silinir.</li>
+    <li>Üyelik ve mentorluk kayıtları: üyelik süresince. Hesap silindiğinde giriş bilgileri hemen silinir; kaydın bir kopyası olası itiraz ve yasal yükümlülükler için yönetici arşivinde tutulur ve talebiniz üzerine silinir.</li>
     <li>Onaylanmayan kayıt başvuruları: 30 gün.</li>
     <li>Oturum anahtarları: 30 gün.</li>
     <li>Yedekler: günlük yedekler 14 gün, aylık yedekler 6 aya kadar; silinen veri bu süre içinde yedeklerde kalabilir.</li>
@@ -116,24 +168,25 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
   <p>Başvurunuzu <a href="#iletisim">iletişim</a> bölümündeki adrese yazılı olarak, KEP adresimize, güvenli elektronik imza ya da mobil imzayla, ya da sistemimizde kayıtlı e-posta adresinizden iletebilirsiniz. Başvurular en geç 30 gün içinde ücretsiz yanıtlanır.</p>
 </section>
 
-<section id="gizlilik">
-  <h2>Gizlilik ve çerezler</h2>
+<section class="hizmet-bolum" id="gizlilik" aria-labelledby="gizlilik-baslik">
+  <h2 id="gizlilik-baslik">Gizlilik ve çerezler</h2>
   <ul>
     <li>Orderhub çerez kullanmaz. Reklam ya da izleme aracı, üçüncü taraf analiz betiği yüklemez; Cloudflare’in ziyaretçi istatistiği betiği de sayfalara eklenmez.</li>
     <li>Reklam bağlantılarımızın adresinde yalnızca reklamın kısa adı bulunur; bu ad sizi tanımlamaz. Reklamı gösteren platform adrese kendi işaretini ekleyebilir; Orderhub bu işareti okumaz ve saklamaz.</li>
     <li>Tarayıcınızın yerel depolamasında yalnızca hizmetin çalışması için gereken kayıtlar tutulur: oturum anahtarı (“beni hatırla” seçiliyse kalıcı), dil ve tema tercihi, son açık sayfa, hız için önbellek ve panelde yazdığınız taslaklar, hesaplayıcı ve liste tercihleri. Bu kayıtlar cihazınızda durur; çıkış yaptığınızda oturum anahtarı silinir. Tarayıcı ayarlarından site verilerini silerek hepsini temizleyebilirsiniz; bu durumda yeniden giriş yapmanız gerekir.</li>
     <li>Bu kayıtlar hizmetin çalışması için zorunlu olduğundan ayrıca onay istenmez; giriş ekranında bir kez kısa bir bilgilendirme gösterilir.</li>
     <li>Sayfa açıkken tarayıcınız şu adreslere bağlanabilir ve IP adresiniz onlara görünür: Google (sunucu), GitHub (sayfa), Cloudflare (alan adı ve yönlendirme; bağlantı hatası olursa tarayıcınız Cloudflare’e kısa bir hata bildirimi gönderebilir), ürün görselleri için Etsy ve Alibaba görsel sunucuları, döviz kuru servisleri ve bildirimleri açtıysanız ntfy.sh.</li>
-    <li>Öğrenci hesapları yalnızca kendi mağazalarının verisini görür; başka bir üyenin siparişi ya da alıcısı gösterilmez.</li>
+    <li>Üye hesapları yalnızca kendi mağazalarının verisini görür; başka bir üyenin siparişi ya da alıcısı gösterilmez.</li>
     <li>Tedarik ajanları yalnızca kendilerine atanan siparişleri ve o siparişin teslimat bilgisini görür.</li>
     <li>Alıcı bilgileri pazarlama amacıyla kullanılmaz ve üçüncü kişilere satılmaz.</li>
   </ul>
 </section>
 
-<section id="uyelik">
-  <h2>Üyelik sözleşmesi</h2>
+<section class="hizmet-bolum" id="uyelik" aria-labelledby="uyelik-baslik">
+  <h2 id="uyelik-baslik">Üyelik sözleşmesi</h2>
+  <p class="not">Bu sözleşme Orderhub paneline üyelik içindir. Mentorluğun ücreti ve koşulları, karar vermenizden önce ayrıca yazılı olarak iletilir.</p>
   <ol>
-    <li><b>Taraflar.</b> Bu sözleşme, Furkan Şenol Şahıs Şirketi (“işletme”) ile panele kayıt olan kişi (“üye”) arasındadır.</li>
+    <li><b>Taraflar.</b> Bu sözleşme, <span data-f="unvan">Orderhub’ı işleten işletme</span> (“işletme”) ile panele kayıt olan kişi (“üye”) arasındadır.</li>
     <li><b>Hesap.</b> Kayıt başvurusu işletmenin onayıyla hesaba dönüşür. Üye, verdiği bilgilerin doğru olduğunu kabul eder. Hesap kişiye aittir; başkasına devredilemez, ortak kullanılamaz. Bir mağazayı birlikte yürüten her kişinin kendi hesabı olmalıdır.</li>
     <li><b>Şifre.</b> Üye şifresini başkalarıyla paylaşmaz ve başka hizmetlerde kullandığı şifreyi seçmez. Hesabın izinsiz kullanıldığını fark ederse işletmeye hemen bildirir.</li>
     <li><b>Kullanım.</b> Panel yalnızca üyenin kendi mağazasını yürütmesi için kullanılır. Pazaryerinin satıcı kurallarına, fikrî mülkiyet haklarına ve yürürlükteki mevzuata uymak üyenin sorumluluğundadır.</li>
@@ -148,8 +201,8 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
   </ol>
 </section>
 
-<section id="paketler">
-  <h2>Paketler ve fiyatlar</h2>
+<section class="hizmet-bolum" id="paketler" aria-labelledby="paketler-baslik">
+  <h2 id="paketler-baslik">Paketler ve fiyatlar</h2>
   <p>Stüdyo kredileri aylık paketlerle sunulur. Bir üretimin kaç kredi harcayacağı her üretimden önce ekranda yazar; 28.12.2026 itibarıyla bir görsel 1, 5 saniyelik video 7, 10 saniyelik video 14, ilan metni 1, mağaza analizi 3 kredidir. Paketler kendiliğinden yenilenmez; yeni paketi üye kendisi alır.</p>
   <div id="paketler-liste"><p class="not">Paket satışı henüz açılmadı. Satış açıldığında paketler ve vergiler dahil TL fiyatları burada yayımlanır.</p></div>
   <h3>Nasıl satın alınır?</h3>
@@ -169,15 +222,16 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
   </ol>
 </section>
 
-<section id="mesafeli">
-  <h2>Ön bilgilendirme formu ve mesafeli satış sözleşmesi</h2>
+<section class="hizmet-bolum" id="mesafeli" aria-labelledby="mesafeli-baslik">
+  <h2 id="mesafeli-baslik">Ön bilgilendirme formu ve mesafeli satış sözleşmesi</h2>
+  <p class="not">Bu bölümdeki metinler Stüdyo paketi ve bakiye yükleme içindir. Mentorluğun ücreti ve koşulları, karar vermenizden önce ayrıca yazılı olarak iletilir.</p>
   <p class="not" id="not-satis">Bu sitede şu an çevrim içi satış kapalıdır; ödeme alınmaz. Aşağıdaki form ve sözleşme, satış açıldığında sipariş ekranında onayınıza sunulacak metinlerdir.</p>
   <p class="surum">Metin sürümü: 28.12.2026. Sipariş verirken onayladığınız metnin sürümü, onay tarihi ve sipariş özeti sipariş kaydınızla birlikte saklanır.</p>
 
   <h3 id="on-bilgi">Ön bilgilendirme formu</h3>
   <p>Bu form, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca, sözleşme kurulmadan önce sizi bilgilendirmek için hazırlanmıştır. Sipariş ekranında bu formu okuduğunuzu onaylamadan sipariş alınmaz.</p>
   <ol>
-    <li><b>Satıcı.</b> Furkan Şenol Şahıs Şirketi. Adres, telefon, e-posta, KEP ve vergi bilgileri bu sayfanın <a href="#iletisim">İletişim</a> bölümünde ve sipariş özetinde yazar.</li>
+    <li><b>Satıcı.</b> <span data-f="unvan">Orderhub’ı işleten işletme</span>. Adres, telefon, e-posta, KEP ve vergi bilgileri bu sayfanın <a href="#iletisim">İletişim</a> bölümünde ve sipariş özetinde yazar.</li>
     <li><b>Hizmetin temel nitelikleri.</b>
       <ul>
         <li><b>Stüdyo paketi:</b> paketin adında yazan sayıda üretim kredisi. Krediler, yapay zekâ ile ürün görseli, ürün videosu, ilan metni ve mağaza analizi üretmek için harcanır; her üretimin kaç kredi harcayacağı üretimden önce ekranda yazar. Paket bir aylık kullanım için satılır ve kendiliğinden yenilenmez.</li>
@@ -198,7 +252,7 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
 
   <h3 id="sozlesme">Mesafeli satış sözleşmesi</h3>
   <ol>
-    <li><b>Taraflar.</b> Satıcı: Furkan Şenol Şahıs Şirketi (bilgileri <a href="#iletisim">İletişim</a> bölümünde ve sipariş özetinde yazar). Alıcı: siparişi kendi Orderhub hesabıyla veren üye.</li>
+    <li><b>Taraflar.</b> Satıcı: <span data-f="unvan">Orderhub’ı işleten işletme</span> (bilgileri <a href="#iletisim">İletişim</a> bölümünde ve sipariş özetinde yazar). Alıcı: siparişi kendi Orderhub hesabıyla veren üye.</li>
     <li><b>Konu.</b> Bu sözleşmenin konusu, Alıcı’nın Orderhub üzerinden elektronik ortamda sipariş verdiği ve sipariş özetinde adı, kapsamı ve bedeli gösterilen hizmetin (Stüdyo paketi ya da bakiye yükleme) sunulmasına ilişkin olarak, 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca tarafların hak ve yükümlülükleridir.</li>
     <li><b>Hizmet, bedel ve ödeme.</b> Hizmetin adı, kapsamı ve vergiler dahil toplam bedeli, Alıcı’nın onayladığı sipariş özetinde yazılı olandır. Ödeme, sipariş sonrasında gösterilen talimata göre havale/EFT ile tek seferde yapılır. Satıcı kart bilgisi istemez ve saklamaz. Paket bir aylıktır ve kendiliğinden yenilenmez; Alıcı’dan kendiliğinden tahsilat yapılmaz. Her ödeme için mevzuata uygun fatura düzenlenir.</li>
     <li><b>İfa.</b> Satıcı, ödemenin hesabına ulaşmasından itibaren en geç 3 iş günü içinde krediyi ya da bakiyeyi Alıcı’nın hesabına tanımlar. İfa imkânsızlaşırsa Satıcı bunu öğrendiği tarihten itibaren 3 gün içinde Alıcı’ya bildirir ve tahsil ettiği tutarın tamamını en geç 14 gün içinde iade eder.</li>
@@ -211,8 +265,9 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
   </ol>
 </section>
 
-<section id="iade">
-  <h2>İptal ve iade</h2>
+<section class="hizmet-bolum" id="iade" aria-labelledby="iade-baslik">
+  <h2 id="iade-baslik">İptal ve iade</h2>
+  <p class="not">Bu bölüm Stüdyo paketi ve bakiye içindir. Mentorluğun ücreti ve koşulları, karar vermenizden önce ayrıca yazılı olarak iletilir.</p>
   <p class="not" id="not-iade">Şu an ücretli çevrim içi satış kapalıdır; aşağıdaki koşullar satış açıldığında uygulanır.</p>
   <ul>
     <li><b>Ödenmemiş sipariş.</b> Ödemesi yapılmamış sipariş her zaman, gerekçe göstermeden panelden iptal edilebilir.</li>
@@ -225,8 +280,8 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
   </ul>
 </section>
 
-<section id="guvenlik">
-  <h2>Güvenlik</h2>
+<section class="hizmet-bolum" id="guvenlik" aria-labelledby="guvenlik-baslik">
+  <h2 id="guvenlik-baslik">Güvenlik</h2>
   <ul>
     <li>Sayfa ve sunucu bağlantıları şifrelidir (HTTPS/TLS).</li>
     <li>Girişte kullanıcı adı, şifre ve robot kontrolü istenir; art arda hatalı denemelerde hesap ve giriş geçici olarak kilitlenir.</li>
@@ -239,30 +294,68 @@ footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-s
   <p>Bir güvenlik açığı fark ederseniz lütfen <a href="#iletisim">iletişim</a> adreslerinden bildirin.</p>
 </section>
 
-<section id="iletisim">
-  <h2>İletişim</h2>
+<section class="hizmet-bolum" id="iletisim" aria-labelledby="iletisim-baslik">
+  <h2 id="iletisim-baslik">İletişim</h2>
+  <p class="durum" role="status">İşletme bilgileri yükleniyor…</p>
   <table>
-    <tr><th>İşletme sahibi / unvan</th><td data-f="unvan">Furkan Şenol Şahıs Şirketi</td></tr>
-    <tr><th>Vergi dairesi ve numarası</th><td data-f="vergi"><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>Merkez adresi</th><td data-f="adres"><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>E-posta</th><td data-f="eposta"><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>Telefon</th><td data-f="telefon"><span class="eksik">Bilgi eklenecek</span></td></tr>
-    <tr><th>KEP adresi</th><td data-f="kep"><span class="eksik">Bilgi eklenecek</span></td></tr>
+    <tr hidden><th>İşletme sahibi / unvan</th><td data-f="unvan"></td></tr>
+    <tr hidden><th>Vergi dairesi ve numarası</th><td data-f="vergi"></td></tr>
+    <tr hidden><th>Merkez adresi</th><td data-f="adres"></td></tr>
+    <tr hidden><th>E-posta</th><td data-f="eposta"></td></tr>
+    <tr hidden><th>Telefon</th><td data-f="telefon"></td></tr>
+    <tr hidden><th>KEP adresi</th><td data-f="kep"></td></tr>
     <tr><th>KVKK başvuruları</th><td>Yukarıdaki posta adresine yazılı olarak, KEP adresine, güvenli elektronik imza ya da mobil imzayla, ya da sistemde kayıtlı e-posta adresinizden “KVKK başvurusu” konusuyla iletilir.</td></tr>
     <tr><th>Cayma ve iade bildirimleri</th><td>Panelde “Siparişlerim” bölümünden ya da yukarıdaki e-posta ve posta adresine “Cayma bildirimi” konusuyla iletilir.</td></tr>
   </table>
 </section>
-
+  </div>
+</div>
 </main>
-<footer>Son güncelleme: 30.12.2026 · “Etsy”, Etsy, Inc. şirketinin markasıdır; Orderhub, Etsy, Inc. tarafından onaylanmamış ve desteklenmemiştir.</footer>
-<script>(function(){var U='https://script.google.com/macros/s/AKfycbxcL7aDesUjUH22yMh18IZK9eL8J--DX0ts114PmPOQPyJvnAdNMuqTNJzMOdBmxBeb9A/exec';
-try{if(location.hostname==='orderhub.fun')[].forEach.call(document.querySelectorAll('a[data-panel]'),function(a){a.setAttribute('href','/panel');});}catch(e){}
-try{fetch(U,{method:'POST',credentials:'omit',redirect:'follow',body:JSON.stringify({fn:'odemeFirmaAcik',args:[]})}).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok||!j.data)return;var d=j.data;
-[].forEach.call(document.querySelectorAll('[data-f]'),function(td){var v=d[td.getAttribute('data-f')];v=typeof v==='string'?v.trim():'';if(v)td.textContent=v.slice(0,300);});
-var P=document.getElementById('paketler-liste');if(P&&d.satis===true&&Array.isArray(d.planlar)&&d.planlar.length){var t=document.createElement('table'),h=t.insertRow();
-['Paket','İçerik','Süre','Fiyat (KDV dahil)'].forEach(function(x){var c=document.createElement('th');c.textContent=x;c.style.width='auto';h.appendChild(c);});
-d.planlar.slice(0,12).forEach(function(p){var r=t.insertRow();[String(p.ad||''),(+p.kredi||0)+' kredi'+(p.not?' · '+String(p.not):''),'1 ay, kendiliğinden yenilenmez',(+p.tl||0).toLocaleString('tr-TR')+' TL'].forEach(function(x){r.insertCell().textContent=x.slice(0,160);});});
-P.textContent='';P.appendChild(t);}
-if(d.satis===true){var n1=document.getElementById('not-satis'),n2=document.getElementById('not-iade');if(n1)n1.textContent='Paket satışı açıktır. Sipariş, panelde “Paket ve kredi” ekranından verilir; aşağıdaki form ve sözleşme sipariş ekranında onayınıza sunulur. Ödeme, sipariş sonrasında gösterilen talimata göre yapılır; bu sitede kart bilgisi istenmez ve saklanmaz.';if(n2)n2.hidden=true;}}).catch(function(){});}catch(e){}})();</script>
+
+<footer class="alt">
+  <div class="kap">
+    <div class="alt-izgara">
+      <div class="alt-marka">
+        <a class="marka" href="karsilama.html" data-k><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" fill="#c6f24e"/><g transform="translate(5 5) scale(.75)" fill="none" stroke="#0f1e2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></g></svg><span>Orderhub</span></a>
+        <p>Etsy ve Shopify'da dropshipping için mentorluk, tedarik ve sipariş paneli.</p>
+        <p>Instagram: <a href="https://www.instagram.com/orderhub.fun/" rel="noopener">orderhub.fun</a></p>
+      </div>
+      <nav aria-label="Hizmetler">
+        <p class="alt-ad">Hizmetler</p>
+        <ul>
+          <li><a href="mentorluk/" data-k>Mentorluk</a></li>
+          <li><a href="hizmetler/#panel" data-k>Orderhub paneli</a></li>
+          <li><a href="hizmetler/#gonderim" data-k>Tedarik ve gönderim</a></li>
+          <li><a href="hizmetler/#sirket" data-k>İngiltere'de şirket</a></li>
+          <li><a href="hizmetler/#pazarlama" data-k>Pazarlama desteği</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Şirket">
+        <p class="alt-ad">Şirket</p>
+        <ul>
+          <li><a href="hakkimizda/" data-k>Hakkımızda</a></li>
+          <li><a href="sss/" data-k>Sık sorulanlar</a></li>
+          <li><a href="iletisim/" data-k>İletişim</a></li>
+          <li><a href="kurumsal.html#hakkimizda" data-k>Şirket bilgileri</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Yasal">
+        <p class="alt-ad">Yasal</p>
+        <ul>
+          <li><a href="kurumsal.html#kvkk" data-k>KVKK aydınlatma metni</a></li>
+          <li><a href="kurumsal.html#gizlilik" data-k>Gizlilik ve çerezler</a></li>
+          <li><a href="kurumsal.html#uyelik" data-k>Üyelik sözleşmesi</a></li>
+          <li><a href="kurumsal.html#mesafeli" data-k>Mesafeli satış</a></li>
+          <li><a href="kurumsal.html#iade" data-k>İptal ve iade</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="alt-son">
+      <p>Orderhub bağımsız bir işletmedir; Etsy ya da Shopify tarafından onaylanmış veya desteklenen bir hizmet değildir. Etsy, Etsy, Inc.'in; Shopify, Shopify Inc.'in tescilli markasıdır.</p>
+      <p>Kazanç sözü vermeyiz. Sonuç ürününe, ilanına ve ayırdığın emeğe göre değişir.</p>
+      <p>© 2026 Orderhub</p>
+    </div>
+  </div>
+</footer>
 </body>
 </html>
