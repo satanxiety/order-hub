@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Orderhub：面向 Etsy 卖家的订单、物流和利润面板</title>
-<meta name="description" content="Orderhub 一键拉取 Etsy 新订单，转给供应商，带回物流单号，并显示每家店铺的净利润。网页面板加 Chrome 扩展。">
+<title>Orderhub：代发货一对一辅导、供应商和订单面板</title>
+<meta name="description" content="为期 6 个月的一对一辅导，教你在 Etsy 和 Shopify 做代发货；提供现成供应商、全球发货，以及能看到每笔订单的面板。">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://orderhub.fun/zh/">
 <link rel="alternate" hreflang="tr" href="https://orderhub.fun/">
@@ -15,27 +15,28 @@
 <meta name="theme-color" content="#0f1e2a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Orderhub">
-<meta property="og:title" content="Orderhub：面向 Etsy 卖家的订单、物流和利润面板">
-<meta property="og:description" content="Etsy 订单、物流跟踪、净利润和打款日历，都在一个面板里。面向通过供应商发货的 Etsy 卖家。">
+<meta property="og:title" content="Orderhub：代发货一对一辅导、供应商和订单面板">
+<meta property="og:description" content="6 个月一对一辅导、现成供应商、全球发货，每笔订单都在一个面板里。">
 <meta property="og:url" content="https://orderhub.fun/zh/">
-<meta property="og:image" content="https://orderhub.fun/karsilama/og.png">
-<meta property="og:image:alt" content="Orderhub 面板：本月净利润、30 天图表和一笔订单的流转">
+<meta property="og:image" content="https://orderhub.fun/karsilama/og-zh.png">
+<meta property="og:image:alt" content="Orderhub 与一份示例运单：中国发出，目的地美国，关税已预付">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="tr_TR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Orderhub：面向 Etsy 卖家的订单、物流和利润面板">
-<meta name="twitter:description" content="Etsy 订单、物流跟踪、净利润和打款日历，都在一个面板里。面向通过供应商发货的 Etsy 卖家。">
-<meta name="twitter:image" content="https://orderhub.fun/karsilama/og.png">
-<meta name="twitter:image:alt" content="Orderhub 面板：本月净利润、30 天图表和一笔订单的流转">
+<meta name="twitter:title" content="Orderhub：代发货一对一辅导、供应商和订单面板">
+<meta name="twitter:description" content="6 个月一对一辅导、现成供应商、全球发货，每笔订单都在一个面板里。">
+<meta name="twitter:image" content="https://orderhub.fun/karsilama/og-zh.png">
+<meta name="twitter:image:alt" content="Orderhub 与一份示例运单：中国发出，目的地美国，关税已预付">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2028%2028%22%3E%3Crect%20width=%2228%22%20height=%2228%22%20rx=%228%22%20fill=%22%23c6f24e%22/%3E%3Cg%20transform=%22translate%285%205%29%20scale%28.75%29%22%20fill=%22none%22%20stroke=%22%230f1e2a%22%20stroke-width=%222.4%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M21%208%2012%203%203%208v8l9%205%209-5z%22/%3E%3Cpath%20d=%22m3%208%209%205%209-5M12%2013v8%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../karsilama/simge-180.png">
 <link rel="preload" href="../yazi/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../karsilama.css">
-<script src="../karsilama.js"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://orderhub.fun/#kurum","name":"Orderhub","url":"https://orderhub.fun/","description":"面向 Etsy 卖家的订单、物流和利润面板。"}</script>
+<link rel="stylesheet" href="../karsilama.css?v=5a026f5b">
+<script src="../karsilama.js?v=fe6b52ab"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://orderhub.fun/#kurum","name":"Orderhub","url":"https://orderhub.fun/","logo":"https://orderhub.fun/karsilama/logo-512.png","sameAs":["https://www.instagram.com/orderhub.fun/"],"description":"面向 Etsy 和 Shopify 代发货的辅导、供货和订单面板。"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://orderhub.fun/#site","name":"Orderhub","url":"https://orderhub.fun/","inLanguage":["tr","en","zh-Hans"],"publisher":{"@id":"https://orderhub.fun/#kurum"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://orderhub.fun/#uygulama","name":"Orderhub","url":"https://orderhub.fun/zh/","description":"Orderhub 一键拉取 Etsy 新订单，转给供应商，带回物流单号，并显示每家店铺的净利润。网页面板加 Chrome 扩展。","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"zh-Hans","featureList":["一键转交","物流单号","逾期订单提醒","按订单记费","今日订单","没有供应商？用我们的","按店铺看净利润","Etsy 打款日历","店铺对比","给会计的年度汇总","银行流水核对","Etsy 广告","刊登表现","刊登检查","图片检查","Studio（即将开放）","广告候选","Pinterest 图钉","一步一步开店","作业和本周任务","选品方案","题库"],"publisher":{"@id":"https://orderhub.fun/#kurum"}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://orderhub.fun/zh/#sss","inLanguage":"zh-Hans","mainEntity":[{"@type":"Question","name":"Orderhub 是什么？","acceptedAnswer":{"@type":"Answer","text":"Orderhub 是一个网页面板加 Chrome 扩展，面向在 Etsy 开店、通过供应商或代理发货的卖家。它把订单、物流跟踪、净利润、预计的 Etsy 打款日以及刊登和广告表现放在同一个地方。"}},{"@type":"Question","name":"Orderhub 是 Etsy 的官方产品吗？","acceptedAnswer":{"@type":"Answer","text":"不是。Orderhub 是独立工具，并非经 Etsy 认可或支持的产品。Etsy 是 Etsy, Inc. 的注册商标。"}},{"@type":"Question","name":"Orderhub 会要我的 Etsy 密码吗？","acceptedAnswer":{"@type":"Answer","text":"不会。你照常在自己的浏览器里登录 Etsy。扩展读取你已登录页面里的订单、款项、广告、刊登和统计信息，不索取密码，也不会改动 Etsy 上的任何内容。"}},{"@type":"Question","name":"Etsy 订单怎样转给供应商？","acceptedAnswer":{"@type":"Answer","text":"在 Chrome 扩展里点一下，新的 Etsy 订单就进入面板。面板把订单交给你合作的代理，或者交给基于 Shopify 的供货流程。供应商费用和运费记在这笔订单上。"}},{"@type":"Question","name":"物流单号怎样回到面板？","acceptedAnswer":{"@type":"Answer","text":"供应商给出的物流单号随同一次点击回到面板，显示在对应订单旁边。超过发货期限或记录对不上的订单，面板会单独标出。"}},{"@type":"Question","name":"Etsy 的净利润怎么算？","acceptedAnswer":{"@type":"Answer","text":"Orderhub 从销售额里减去 Etsy 费用、广告支出、货品成本以及运费和供货成本。剩下的就是净利润，按店铺分别显示。没有录入成本的订单按估算计入，面板会注明。"}},{"@type":"Question","name":"能看到 Etsy 打款哪天到账吗？","acceptedAnswer":{"@type":"Answer","text":"可以看到预计日期。Etsy 打款日历显示接下来几笔打款的预计日期和金额，最终金额以 Etsy 为准。银行流水核对再把银行到账金额和 Etsy 打款对照起来。"}},{"@type":"Question","name":"我还没有店铺，可以申请吗？","acceptedAnswer":{"@type":"Answer","text":"可以。辅导项目从开店开始：按顺序完成开店步骤，再用现成的供应商和选品方案往前走。我们不承诺收益，结果取决于你的商品、店面和投入。"}},{"@type":"Question","name":"可以用我自己的供应商吗？","acceptedAnswer":{"@type":"Answer","text":"可以。你自己的供应商会加入系统，订单直接发给他。没有供应商的话，先从与我们合作的供应商开始。"}},{"@type":"Question","name":"我的数据存在哪里？","acceptedAnswer":{"@type":"Answer","text":"存放在 Orderhub 位于 Google 基础设施上的记录里，归在你自己的账户下。其他成员看不到；导师能看到你的账户，供应商只看到发给他的订单。详情见页面底部的隐私和 KVKK 文本。"}},{"@type":"Question","name":"怎样开始使用 Orderhub？","acceptedAnswer":{"@type":"Answer","text":"本页的“申请”按钮会打开注册表单，用户名和密码在那里自己设定。申请通过后，点“登录”进入面板。面板支持土耳其语、英语和中文，手机上也能用。"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://orderhub.fun/#uygulama","name":"Orderhub","url":"https://orderhub.fun/zh/","description":"为期 6 个月的一对一辅导，教你在 Etsy 和 Shopify 做代发货；提供现成供应商、全球发货，以及能看到每笔订单的面板。","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"zh-Hans","featureList":["一键转交","物流单号","逾期订单提醒","按订单记费","今日订单","供应商","按店铺看净利润","Etsy 打款日历","店铺对比","给会计的年度汇总","银行流水核对","Etsy 广告","刊登表现","刊登检查","图片检查","Studio（即将开放）","广告候选","Pinterest 图钉","一步一步开店","作业和本周任务","选品方案","题库"],"publisher":{"@id":"https://orderhub.fun/#kurum"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://orderhub.fun/zh/#sss","inLanguage":"zh-Hans","mainEntity":[{"@type":"Question","name":"Orderhub 是什么？","acceptedAnswer":{"@type":"Answer","text":"Orderhub 帮你在 Etsy 和 Shopify 上把代发货生意做起来：6 个月一对一辅导（目前以土耳其语进行）、现成的供应商、全球发货、英国公司注册协助和营销支持，还有自己的网页面板和 Chrome 扩展，用来管理订单、物流和净利润。"}},{"@type":"Question","name":"Orderhub 是 Etsy 的官方产品吗？","acceptedAnswer":{"@type":"Answer","text":"不是。Orderhub 是独立经营的服务，并非经 Etsy 或 Shopify 认可或支持。Etsy 是 Etsy, Inc. 的注册商标。"}},{"@type":"Question","name":"Orderhub 会要我的 Etsy 密码吗？","acceptedAnswer":{"@type":"Answer","text":"不会。你照常在自己的浏览器里登录 Etsy。扩展读取你已登录页面里的订单、款项、广告、刊登和统计信息，不索取密码，也不会改动 Etsy 上的任何内容。"}},{"@type":"Question","name":"Etsy 订单怎样转给供应商？","acceptedAnswer":{"@type":"Answer","text":"在 Chrome 扩展里点一下，新的 Etsy 订单就进入面板。面板把订单交给你合作的代理，或者交给基于 Shopify 的供货流程。供应商费用和运费记在这笔订单上。"}},{"@type":"Question","name":"物流单号怎样回到面板？","acceptedAnswer":{"@type":"Answer","text":"供应商给出的物流单号随同一次点击回到面板，显示在对应订单旁边。你从那里复制，再自己填到 Etsy。超过发货期限或记录对不上的订单，面板会单独标出。"}},{"@type":"Question","name":"Etsy 的净利润怎么算？","acceptedAnswer":{"@type":"Answer","text":"Orderhub 从销售额里减去 Etsy 费用、广告支出、货品成本以及运费和供货成本。剩下的就是净利润，按店铺分别显示。没有录入成本的订单按估算计入，面板会注明。"}},{"@type":"Question","name":"能看到 Etsy 打款哪天到账吗？","acceptedAnswer":{"@type":"Answer","text":"可以看到预计日期。Etsy 打款日历显示接下来几笔打款的预计日期和金额，最终金额以 Etsy 为准。银行流水核对再把银行到账金额和 Etsy 打款对照起来。"}},{"@type":"Question","name":"我还没有店铺，可以申请吗？","acceptedAnswer":{"@type":"Answer","text":"可以。辅导项目（目前以土耳其语进行）从开店开始：按顺序完成开店步骤，用现成的供应商起步，商品用你自己的设计。我们不承诺收益，结果取决于你的商品、店面和投入。"}},{"@type":"Question","name":"辅导怎么收费？","acceptedAnswer":{"@type":"Answer","text":"费用和条款会在你申请之后、做决定之前以书面形式发给你。商品、运费、关税、Etsy 费用和广告预算由店主自己承担。"}},{"@type":"Question","name":"可以用我自己的供应商吗？","acceptedAnswer":{"@type":"Answer","text":"可以。你自己的供应商会加入系统，订单直接发给他。没有供应商的话，先从现成的供应商开始。"}},{"@type":"Question","name":"我的数据存在哪里？","acceptedAnswer":{"@type":"Answer","text":"存放在 Orderhub 位于 Google 基础设施上的记录里，归在你自己的账户下。其他成员看不到；导师能看到你的账户，供应商只看到发给他的订单。详情见页面底部的隐私和 KVKK 文本。"}},{"@type":"Question","name":"怎样开始使用 Orderhub？","acceptedAnswer":{"@type":"Answer","text":"本页的“申请”按钮会打开注册表单，用户名和密码在那里自己设定。申请通过后，点“登录”进入面板。面板支持土耳其语、英语和中文，手机上也能用。"}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","@id":"https://orderhub.fun/karsilama/tanitim-zh.mp4","name":"短视频：一笔订单在 Orderhub 里的流程","description":"一笔订单从 Etsy 到买家手里分三步。每一步都能在面板里看到。","thumbnailUrl":"https://orderhub.fun/karsilama/tanitim-kapak-zh.jpg","contentUrl":"https://orderhub.fun/karsilama/tanitim-zh.mp4","uploadDate":"2026-12-29T23:00:00+03:00","duration":"PT18S","inLanguage":"zh-Hans","transcript":"一笔订单的流程。新订单，一键进入面板。面板把订单转给供应商，并记录费用。物流单号，回到订单旁边。每家店铺的净利润，一屏看清。Orderhub。","publisher":{"@id":"https://orderhub.fun/#kurum"}}</script>
 </head>
 <body>
@@ -43,111 +44,120 @@
 
 <header class="ust">
   <div class="kap ust-ic">
-    <a class="marka" href="./">
-      <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" fill="#c6f24e"/><g transform="translate(5 5) scale(.75)" fill="none" stroke="#0f1e2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></g></svg>
-      <span>Orderhub</span>
-    </a>
-    <nav class="bolum-nav" aria-label="页面章节">
+    <a class="marka" href="./" data-k><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" fill="#c6f24e"/><g transform="translate(5 5) scale(.75)" fill="none" stroke="#0f1e2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></g></svg><span>Orderhub</span></a>
+    <nav class="ust-nav" aria-label="页面章节">
+      <a href="#hizmetler">服务</a>
       <a href="#nasil">如何运作</a>
       <a href="#ozellikler">功能</a>
       <a href="#kimler">适合谁</a>
       <a href="#sss">常见问题</a>
     </nav>
     <nav class="dil" aria-label="语言">
-      <a data-k href="../" lang="tr" hreflang="tr">TR</a>
+      <a data-k href="../karsilama.html" lang="tr" hreflang="tr">TR</a>
       <a data-k href="../en/" lang="en" hreflang="en">EN</a>
       <a data-k href="./" lang="zh-Hans" hreflang="zh-Hans" aria-current="page">中文</a>
     </nav>
-    <a class="ust-giris" href="../panel">登录</a>
-    <a class="dugme ana kucuk ust-basvur" href="../panel#v=kayit" data-k>申请</a>
+    <a class="ust-giris" href="../panel" data-k>登录</a>
+    <a class="dugme ana kucuk" href="../basvur/" data-k>申请</a>
+    <details class="menu">
+      <summary>菜单</summary>
+      <div class="menu-liste">
+        <nav aria-label="页面章节">
+      <a href="#hizmetler">服务</a>
+      <a href="#nasil">如何运作</a>
+      <a href="#ozellikler">功能</a>
+      <a href="#kimler">适合谁</a>
+      <a href="#sss">常见问题</a>
+          <a href="../panel" data-k>登录</a>
+        </nav>
+        <nav class="dil" aria-label="语言">
+      <a data-k href="../karsilama.html" lang="tr" hreflang="tr">Türkçe</a>
+      <a data-k href="../en/" lang="en" hreflang="en">English</a>
+      <a data-k href="./" lang="zh-Hans" hreflang="zh-Hans" aria-current="page">中文</a>
+        </nav>
+      </div>
+    </details>
   </div>
 </header>
 
 <main id="icerik">
 
-<section class="hero" aria-labelledby="hero-baslik">
-  <div class="kap hero-izgara">
-    <div class="hero-metin">
-      <h1 id="hero-baslik">Etsy 订单、物流和利润，一个面板全管好</h1>
-      <p class="hero-giris">Orderhub 是一个网页面板加 Chrome 扩展，面向通过供应商发货的 Etsy 卖家。它一键拉取新订单，转给你的供应商，带回物流单号，并显示每家店铺的净利润。</p>
-      <div class="dugmeler">
-        <a class="dugme ana" href="../panel#v=kayit" data-k>申请</a>
-        <a class="dugme hayalet" href="../panel">登录</a>
-      </div>
+<section class="acilis koyu" aria-labelledby="acilis-baslik">
+  <div class="kap acilis-izgara">
+    <div class="acilis-metin">
+      <h1 id="acilis-baslik">和你一起，把代发货生意做起来</h1>
+      <p class="giris">为期 6 个月的一对一辅导，目前以土耳其语进行。你会开好 Etsy 和 Shopify 店铺，把订单从生产商送到买家手里，并在一个面板里看清成本。</p>
+      <div class="dugmeler"><a class="dugme ana" href="../basvur/" data-k>申请</a></div>
       <ul class="guvence">
-        <li>不用填银行卡信息</li>
-        <li>申请通过后开通账户</li>
         <li>没有店铺也能申请</li>
+        <li>申请时不用填银行卡信息</li>
+        <li>我们不承诺任何收益</li>
       </ul>
-      <p class="hero-not">支持土耳其语、英语和中文，手机上也能用。</p>
     </div>
-
-    <div class="pano" aria-hidden="true">
-      <div class="pano-ust">
-        <span>本月净利润</span>
-        <span class="pano-magaza">示例店铺</span>
-      </div>
-      <p class="kar" id="kar" data-sayi="1830" data-onek="$" data-ayrac=",">$1,830</p>
-      <p class="kar-alt">已扣除 Etsy 费用、广告、货品和运费</p>
-      <p class="grafik-ad">最近 30 天销售额</p>
-      <svg class="grafik" viewBox="0 0 296 96" preserveAspectRatio="none" focusable="false"><rect x="0" y="66" width="6" height="30" rx="1.5" ry="2"/><rect x="10" y="58" width="6" height="38" rx="1.5" ry="2"/><rect x="20" y="62" width="6" height="34" rx="1.5" ry="2"/><rect x="30" y="50" width="6" height="46" rx="1.5" ry="2"/><rect x="40" y="54" width="6" height="42" rx="1.5" ry="2"/><rect x="50" y="44" width="6" height="52" rx="1.5" ry="2"/><rect x="60" y="60" width="6" height="36" rx="1.5" ry="2"/><rect x="70" y="52" width="6" height="44" rx="1.5" ry="2"/><rect x="80" y="38" width="6" height="58" rx="1.5" ry="2"/><rect x="90" y="46" width="6" height="50" rx="1.5" ry="2"/><rect x="100" y="34" width="6" height="62" rx="1.5" ry="2"/><rect x="110" y="48" width="6" height="48" rx="1.5" ry="2"/><rect x="120" y="40" width="6" height="56" rx="1.5" ry="2"/><rect x="130" y="26" width="6" height="70" rx="1.5" ry="2"/><rect x="140" y="36" width="6" height="60" rx="1.5" ry="2"/><rect x="150" y="42" width="6" height="54" rx="1.5" ry="2"/><rect x="160" y="30" width="6" height="66" rx="1.5" ry="2"/><rect x="170" y="22" width="6" height="74" rx="1.5" ry="2"/><rect x="180" y="38" width="6" height="58" rx="1.5" ry="2"/><rect x="190" y="28" width="6" height="68" rx="1.5" ry="2"/><rect x="200" y="16" width="6" height="80" rx="1.5" ry="2"/><rect x="210" y="32" width="6" height="64" rx="1.5" ry="2"/><rect x="220" y="24" width="6" height="72" rx="1.5" ry="2"/><rect x="230" y="12" width="6" height="84" rx="1.5" ry="2"/><rect x="240" y="26" width="6" height="70" rx="1.5" ry="2"/><rect x="250" y="18" width="6" height="78" rx="1.5" ry="2"/><rect x="260" y="6" width="6" height="90" rx="1.5" ry="2"/><rect x="270" y="20" width="6" height="76" rx="1.5" ry="2"/><rect x="280" y="10" width="6" height="86" rx="1.5" ry="2"/><rect class="bugun" x="290" y="2" width="6" height="94" rx="1.5" ry="2"/></svg>
-      <div class="grafik-eksen"><span>30 天前</span><span>今天</span></div>
-      <dl class="kirilim">
-        <div><dt>销售额</dt><dd>$5,480</dd></div>
-        <div><dt>Etsy 费用</dt><dd>−$880</dd></div>
-        <div><dt>广告</dt><dd>−$360</dd></div>
-        <div><dt>货品和运费</dt><dd>−$2,410</dd></div>
-      </dl>
-    </div>
-
-    <div class="yol" aria-hidden="true">
-      <div class="yol-bilgi">
-        <span class="yol-ad">示例订单</span>
-        <span class="yol-alt">1 件商品 · 德国</span>
-      </div>
-      <div class="yol-hat">
-        <div class="ray"><i class="dolu"></i><i class="koli"></i></div>
-        <ol class="durak">
-          <li class="d1"><i class="nokta"></i><span>Etsy 订单</span></li>
-          <li class="d2"><i class="nokta"></i><span>供应商处理中</span></li>
-          <li class="d3"><i class="nokta"></i><span>运输中</span></li>
-          <li class="d4"><i class="nokta"></i><span>已签收</span></li>
-        </ol>
-      </div>
-      <div class="yol-takip">
-        <span class="takip-etiket">物流单号</span>
-        <span class="takip-no">OH 2841 0067 93</span>
-      </div>
-    </div>
-
-    <p class="ornek">示例数据。面板里的本月净利润、最近 30 天销售额和一笔订单的流转就是这个样子。</p>
-  </div>
-</section>
-
-<section class="bolum" aria-labelledby="nedir-baslik">
-  <div class="kap iki">
-    <h2 id="nedir-baslik">Orderhub 是什么？</h2>
     <div>
-      <p class="buyuk">Orderhub 是给在 Etsy 开店、通过供应商或代理发货的卖家用的工作面板。它一边是 Etsy 助手：汇总利润、打款日和商品刊登。另一边是物流和供货助手：把订单交给供应商，再把物流单号带回来。</p>
-      <dl class="cift">
-        <div><dt>Etsy 助手</dt><dd>按店铺看净利润、预计的 Etsy 打款日、店铺对比、广告和刊登表现。</dd></div>
-        <div><dt>物流和供货助手</dt><dd>一键转交订单、按订单记录供应商费用和运费、物流单号和逾期订单提醒。</dd></div>
-      </dl>
+<div class="belge" aria-hidden="true">
+  <p class="kunye-ad">运单 <span class="ornek-yazi">示例</span></p>
+  <dl>
+    <div><dt>商品</dt><dd>1 件</dd></div>
+    <div><dt>发出</dt><dd>中国生产商</dd></div>
+    <div><dt>目的地</dt><dd>美国</dd></div>
+    <div><dt>关税</dt><dd>已预付</dd></div>
+    <div><dt>末段配送</dt><dd>当地快递</dd></div>
+    <div class="belge-takip"><dt>物流单号</dt><dd><svg class="barkod" viewBox="0 0 167 40" preserveAspectRatio="none" focusable="false"><path d="M0 0h2v40h-2zM3 0h1v40h-1zM6 0h1v40h-1zM11 0h1v40h-1zM15 0h3v40h-3zM19 0h2v40h-2zM22 0h2v40h-2zM27 0h1v40h-1zM29 0h1v40h-1zM33 0h2v40h-2zM37 0h3v40h-3zM42 0h1v40h-1zM44 0h3v40h-3zM48 0h1v40h-1zM51 0h2v40h-2zM55 0h2v40h-2zM59 0h1v40h-1zM62 0h3v40h-3zM66 0h1v40h-1zM69 0h3v40h-3zM74 0h2v40h-2zM77 0h1v40h-1zM80 0h3v40h-3zM84 0h2v40h-2zM88 0h1v40h-1zM91 0h3v40h-3zM95 0h2v40h-2zM99 0h2v40h-2zM103 0h3v40h-3zM107 0h1v40h-1zM110 0h3v40h-3zM114 0h2v40h-2zM117 0h3v40h-3zM121 0h3v40h-3zM126 0h1v40h-1zM128 0h2v40h-2zM132 0h2v40h-2zM136 0h1v40h-1zM138 0h3v40h-3zM143 0h1v40h-1zM146 0h1v40h-1zM149 0h2v40h-2zM154 0h2v40h-2zM159 0h3v40h-3zM163 0h1v40h-1zM165 0h2v40h-2z"/></svg><span>OH 2841 0067 93</span></dd></div>
+  </dl>
+  <div class="belge-yol">
+    <div class="hat"><i class="hat-dolu"></i><i class="hat-koli"></i></div>
+    <ol>
+      <li class="gecti">生产商</li>
+      <li class="gecti">仓库</li>
+      <li class="gecti">航班</li>
+      <li class="simdi">当地快递</li>
+      <li>已送达</li>
+    </ol>
+  </div>
+</div>
+      <p class="ornek">示例货件，不属于任何真实订单。</p>
     </div>
   </div>
 </section>
 
-<section class="bolum beyaz" id="nasil" aria-labelledby="nasil-baslik">
+<section class="bolum" id="hizmetler" aria-labelledby="hizmet-baslik">
   <div class="kap">
     <div class="bas">
-      <h2 id="nasil-baslik">Orderhub 如何运作？</h2>
+      <h2 id="hizmet-baslik">我们做什么</h2>
+      <p class="giris">核心是一对一辅导。其余四项服务，需要时再用。</p>
+    </div>
+    <div class="one">
+      <h3>一对一辅导</h3>
+      <div>
+        <p>6 个月里，你和导师围绕你自己的店铺和商品来做：选品、开店、刊登、成本、订单和广告。你的步骤、作业和数据，导师都能在面板里看到。辅导目前以土耳其语进行。</p>
+        <p class="devam"><a href="../mentorluk/" data-k hreflang="tr">查看辅导内容（土耳其语）</a></p>
+      </div>
+    </div>
+    <ul class="dortlu">
+      <li><h3>Orderhub 面板</h3><p>订单、物流单号、成本和净利润在同一个屏幕上。Chrome 扩展把新的 Etsy 订单带进面板。</p></li>
+      <li><h3>供货和发货</h3><p>可以先用现成的供应商，也可以加入你自己的。China blocked 发货方式下，商品从中国的生产商发出，到达目的国后转给当地快递。商品页始终如实写明发货地。</p></li>
+      <li><h3>在英国注册公司</h3><p>我们协助你完成申请步骤。先一起看清楚：你是否真的需要。</p></li>
+      <li><h3>营销支持</h3><p>刊登文案、在搜索和 AI 回答里被找到、Pinterest，以及看懂广告结果。</p></li>
+    </ul>
+    <p class="kaynak">费用和条款会在你申请之后、做决定之前以书面形式发给你。</p>
+  </div>
+</section>
+
+<section class="bolum ara" id="nasil" aria-labelledby="nasil-baslik">
+  <div class="kap">
+    <div class="bas">
+      <h2 id="nasil-baslik">订单在面板里怎么走？</h2>
       <p class="giris">一笔订单从 Etsy 到买家手里分三步。每一步都能在面板里看到。</p>
     </div>
 
-    <figure class="tanitim" id="tanitim" hidden>
-      <video muted playsinline loop preload="none" controls poster="../karsilama/tanitim-kapak-zh.jpg" aria-label="短视频：一笔订单在 Orderhub 里的流程">
-        <source src="../karsilama/tanitim-zh.mp4" type="video/mp4">
-      </video>
+    <figure class="tanitim" id="tanitim">
+      <div class="tanitim-cerceve">
+        <video muted playsinline loop preload="none" controls poster="../karsilama/tanitim-kapak-zh.jpg" width="1280" height="720" aria-label="短视频：一笔订单在 Orderhub 里的流程">
+          <source src="../karsilama/tanitim-zh.mp4" type="video/mp4">
+        </video>
+        <button class="film-oynat" type="button" aria-label="播放视频" hidden><svg viewBox="0 0 18 20" aria-hidden="true" focusable="false"><path d="M1 1.8v16.4L17 10z" fill="currentColor"/></svg></button>
+      </div>
       <figcaption>
         <button class="sesli" type="button"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.2a8.2 8.2 0 0 1 0 11.6"/></svg><span>打开声音观看</span></button>
         <span>短视频：一笔订单在 Orderhub 里的流程。旁白由 AI 生成。</span>
@@ -174,15 +184,15 @@
   </div>
 </section>
 
-<section class="bolum sakin" id="once-sonra" aria-labelledby="os-baslik">
+<section class="bolum" id="once-sonra" aria-labelledby="os-baslik">
   <div class="kap">
     <div class="bas">
-      <h2 id="os-baslik">用 Orderhub 之前和之后</h2>
+      <h2 id="os-baslik">用面板之前和之后</h2>
       <p class="giris">通过供应商发货的卖家要做的几件事：先看手工的做法，再看用 Orderhub 的做法。</p>
     </div>
     <table class="kiyas" role="table" aria-labelledby="os-baslik">
       <thead role="rowgroup">
-        <tr role="row"><th scope="col" role="columnheader">事项</th><th scope="col" role="columnheader">不用 Orderhub</th><th scope="col" role="columnheader"><span class="etiket">用 Orderhub</span></th></tr>
+        <tr role="row"><th scope="col" role="columnheader">事项</th><th scope="col" role="columnheader">不用 Orderhub</th><th scope="col" role="columnheader">用 Orderhub</th></tr>
       </thead>
       <tbody role="rowgroup">
         <tr role="row"><th scope="row" role="rowheader">新订单</th><td role="cell" data-etiket="不用 Orderhub">从 Etsy 复制下来，再手动发给供应商</td><td role="cell" data-etiket="用 Orderhub">一键进入面板，并转给你的供应商</td></tr>
@@ -195,10 +205,10 @@
   </div>
 </section>
 
-<section class="bolum" id="ozellikler" aria-labelledby="ozellik-baslik">
+<section class="bolum ara" id="ozellikler" aria-labelledby="ozellik-baslik">
   <div class="kap iki">
     <div class="yapisik">
-      <h2 id="ozellik-baslik">Orderhub 能做什么？</h2>
+      <h2 id="ozellik-baslik">面板能做什么？</h2>
       <p class="giris">一个面板做四件事：订单和物流、资金、刊登和广告、导师辅导。</p>
       <nav class="dizin" aria-label="功能分组">
         <a href="#siparis">订单和物流</a>
@@ -215,11 +225,11 @@
         <p class="grup-giris">点一下就行。扩展把新订单从 Etsy 拉进面板，面板把订单交给你的供应商，再把物流单号带回来。</p>
         <dl class="madde">
           <div><dt>一键转交</dt><dd>新的 Etsy 订单进入面板，然后交给代理或基于 Shopify 的供货流程。</dd></div>
-          <div><dt>物流单号</dt><dd>供应商给出的物流单号回到对应订单旁边。</dd></div>
+          <div><dt>物流单号</dt><dd>供应商给出的物流单号回到对应订单旁边。你从面板复制，再自己填到 Etsy。</dd></div>
           <div><dt>逾期订单提醒</dt><dd>标出超过发货期限或记录对不上的订单。</dd></div>
           <div><dt>按订单记费</dt><dd>每笔订单单独记录供应商费用和运费。</dd></div>
           <div><dt>今日订单</dt><dd>当天的订单在首页集中成一张列表：图片、规格、数量和状态。</dd></div>
-          <div><dt>没有供应商？用我们的</dt><dd>你自己的供应商可以加入系统；没有的话，先从与我们合作的供应商开始。</dd></div>
+          <div><dt>供应商</dt><dd>你自己的供应商可以加入系统；没有的话，先从现成的供应商开始。</dd></div>
         </dl>
       </article>
 
@@ -258,7 +268,7 @@
         <dl class="madde">
           <div><dt>一步一步开店</dt><dd>从开店到第一笔订单，要做的事按顺序排好。</dd></div>
           <div><dt>作业和本周任务</dt><dd>这周要做的事和作业集中在一张列表里。</dd></div>
-          <div><dt>选品方案</dt><dd>我们提供现成的选品方案，你也可以用自己的设计。</dd></div>
+          <div><dt>选品方案</dt><dd>我们提供现成的选品方案。在 Etsy 上，要用你自己的设计，并在商品页注明生产合作伙伴。</dd></div>
           <div><dt>题库</dt><dd>常见问题的现成答案。</dd></div>
         </dl>
       </article>
@@ -266,11 +276,11 @@
   </div>
 </section>
 
-<section class="bolum sakin" id="kimler" aria-labelledby="kim-baslik">
+<section class="bolum" id="kimler" aria-labelledby="kim-baslik">
   <div class="kap iki">
     <div>
       <h2 id="kim-baslik">Orderhub 适合谁？</h2>
-      <p class="giris">它首先是为在土耳其做 Etsy 的卖家做的。只要通过供应商发货，任何 Etsy 卖家都可以用。</p>
+      <p class="giris">它首先是为在土耳其做生意的卖家做的。只要通过供应商发货，任何卖家都可以用。</p>
     </div>
     <div>
       <ul class="kim">
@@ -284,14 +294,14 @@
   </div>
 </section>
 
-<section class="bolum beyaz" id="once" aria-labelledby="once-baslik">
+<section class="bolum ara" id="once" aria-labelledby="once-baslik">
   <div class="kap">
     <div class="bas">
       <h2 id="once-baslik">开始之前，你可能在想</h2>
     </div>
     <ul class="kaygi">
       <li><h3>“我没有店铺”</h3><p>辅导项目的第一步就是开店。之后直到第一笔订单的每一步，都在面板里按顺序排好。</p></li>
-      <li><h3>“我没有供应商”</h3><p>不用自己去找，先从与我们合作的供应商开始。以后找到了自己的供应商，也可以加入系统。</p></li>
+      <li><h3>“我没有供应商”</h3><p>不用自己去找，先从现成的供应商开始。以后找到了自己的供应商，也可以加入系统。</p></li>
       <li><h3>“需要囤货吗？”</h3><p>不需要。订单从 Etsy 进来之后才转给供应商，货品费用和运费记在这笔订单上。</p></li>
       <li><h3>“我不太会用电脑”</h3><p>开店一步一步来，当天要做的事都在一张列表里。导师能看到你进行到哪一步。</p></li>
       <li><h3>“钱什么时候到账？”</h3><p>钱由 Etsy 打给你，确切的日期和金额也由 Etsy 决定。面板对接下来几笔打款只给出估算。</p></li>
@@ -306,31 +316,29 @@
       <p class="giris">关于 Orderhub 是什么、怎么运作的简短回答。</p>
     </div>
     <div class="sorular">
-      <details class="soru"><summary><h3>Orderhub 是什么？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Orderhub 是一个网页面板加 Chrome 扩展，面向在 Etsy 开店、通过供应商或代理发货的卖家。它把订单、物流跟踪、净利润、预计的 Etsy 打款日以及刊登和广告表现放在同一个地方。</p></div></details>
-      <details class="soru"><summary><h3>Orderhub 是 Etsy 的官方产品吗？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>不是。Orderhub 是独立工具，并非经 Etsy 认可或支持的产品。Etsy 是 Etsy, Inc. 的注册商标。</p></div></details>
+      <details class="soru"><summary><h3>Orderhub 是什么？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Orderhub 帮你在 Etsy 和 Shopify 上把代发货生意做起来：6 个月一对一辅导（目前以土耳其语进行）、现成的供应商、全球发货、英国公司注册协助和营销支持，还有自己的网页面板和 Chrome 扩展，用来管理订单、物流和净利润。</p></div></details>
+      <details class="soru"><summary><h3>Orderhub 是 Etsy 的官方产品吗？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>不是。Orderhub 是独立经营的服务，并非经 Etsy 或 Shopify 认可或支持。Etsy 是 Etsy, Inc. 的注册商标。</p></div></details>
       <details class="soru"><summary><h3>Orderhub 会要我的 Etsy 密码吗？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>不会。你照常在自己的浏览器里登录 Etsy。扩展读取你已登录页面里的订单、款项、广告、刊登和统计信息，不索取密码，也不会改动 Etsy 上的任何内容。</p></div></details>
       <details class="soru"><summary><h3>Etsy 订单怎样转给供应商？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>在 Chrome 扩展里点一下，新的 Etsy 订单就进入面板。面板把订单交给你合作的代理，或者交给基于 Shopify 的供货流程。供应商费用和运费记在这笔订单上。</p></div></details>
-      <details class="soru"><summary><h3>物流单号怎样回到面板？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>供应商给出的物流单号随同一次点击回到面板，显示在对应订单旁边。超过发货期限或记录对不上的订单，面板会单独标出。</p></div></details>
+      <details class="soru"><summary><h3>物流单号怎样回到面板？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>供应商给出的物流单号随同一次点击回到面板，显示在对应订单旁边。你从那里复制，再自己填到 Etsy。超过发货期限或记录对不上的订单，面板会单独标出。</p></div></details>
       <details class="soru"><summary><h3>Etsy 的净利润怎么算？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>Orderhub 从销售额里减去 Etsy 费用、广告支出、货品成本以及运费和供货成本。剩下的就是净利润，按店铺分别显示。没有录入成本的订单按估算计入，面板会注明。</p></div></details>
       <details class="soru"><summary><h3>能看到 Etsy 打款哪天到账吗？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>可以看到预计日期。Etsy 打款日历显示接下来几笔打款的预计日期和金额，最终金额以 Etsy 为准。银行流水核对再把银行到账金额和 Etsy 打款对照起来。</p></div></details>
-      <details class="soru"><summary><h3>我还没有店铺，可以申请吗？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>可以。辅导项目从开店开始：按顺序完成开店步骤，再用现成的供应商和选品方案往前走。我们不承诺收益，结果取决于你的商品、店面和投入。</p></div></details>
-      <details class="soru"><summary><h3>可以用我自己的供应商吗？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>可以。你自己的供应商会加入系统，订单直接发给他。没有供应商的话，先从与我们合作的供应商开始。</p></div></details>
+      <details class="soru"><summary><h3>我还没有店铺，可以申请吗？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>可以。辅导项目（目前以土耳其语进行）从开店开始：按顺序完成开店步骤，用现成的供应商起步，商品用你自己的设计。我们不承诺收益，结果取决于你的商品、店面和投入。</p></div></details>
+      <details class="soru"><summary><h3>辅导怎么收费？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>费用和条款会在你申请之后、做决定之前以书面形式发给你。商品、运费、关税、Etsy 费用和广告预算由店主自己承担。</p></div></details>
+      <details class="soru"><summary><h3>可以用我自己的供应商吗？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>可以。你自己的供应商会加入系统，订单直接发给他。没有供应商的话，先从现成的供应商开始。</p></div></details>
       <details class="soru"><summary><h3>我的数据存在哪里？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>存放在 Orderhub 位于 Google 基础设施上的记录里，归在你自己的账户下。其他成员看不到；导师能看到你的账户，供应商只看到发给他的订单。详情见页面底部的隐私和 KVKK 文本。</p></div></details>
       <details class="soru"><summary><h3>怎样开始使用 Orderhub？</h3><span class="arti" aria-hidden="true"></span></summary><div class="yanit"><p>本页的“申请”按钮会打开注册表单，用户名和密码在那里自己设定。申请通过后，点“登录”进入面板。面板支持土耳其语、英语和中文，手机上也能用。</p></div></details>
     </div>
   </div>
 </section>
 
-<section class="son" aria-labelledby="son-baslik">
-  <div class="kap son-ic">
+<section class="bolum koyu kapanis" aria-labelledby="son-baslik">
+  <div class="kap kapanis-ic">
     <div>
-      <h2 id="son-baslik">下一笔订单，交给 Orderhub 来管</h2>
-      <p>填写表单即可申请；申请通过后账户开通。已有账户请直接登录。</p>
+      <h2 id="son-baslik">一起把你的店铺开起来</h2>
+      <p class="giris">没有店铺也可以申请。</p>
     </div>
-    <div class="dugmeler">
-      <a class="dugme ana" href="../panel#v=kayit" data-k>申请</a>
-      <a class="dugme hayalet" href="../panel">登录</a>
-    </div>
+    <a class="dugme ana" href="../basvur/" data-k>申请</a>
   </div>
 </section>
 
@@ -340,42 +348,54 @@
   <div class="kap">
     <div class="alt-izgara">
       <div class="alt-marka">
-        <a class="marka" href="./">
+        <a class="marka" href="./" data-k>
           <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="8" fill="#c6f24e"/><g transform="translate(5 5) scale(.75)" fill="none" stroke="#0f1e2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></g></svg>
           <span>Orderhub</span>
         </a>
-        <p>面向 Etsy 卖家的订单、物流和利润面板。</p>
+        <p>面向 Etsy 和 Shopify 代发货的辅导、供货和订单面板。</p>
+        <p>Instagram: <a href="https://www.instagram.com/orderhub.fun/" rel="noopener">orderhub.fun</a></p>
       </div>
       <nav aria-label="页面">
         <p class="alt-ad">页面</p>
         <ul>
+          <li><a href="#hizmetler">服务</a></li>
           <li><a href="#nasil">如何运作</a></li>
           <li><a href="#ozellikler">功能</a></li>
           <li><a href="#kimler">适合谁</a></li>
           <li><a href="#sss">常见问题</a></li>
         </ul>
       </nav>
+      <nav aria-label="公司信息（土耳其语）">
+        <p class="alt-ad">公司信息（土耳其语）</p>
+        <ul>
+          <li><a href="../mentorluk/" data-k hreflang="tr">一对一指导</a></li>
+          <li><a href="../hakkimizda/" data-k hreflang="tr">关于我们</a></li>
+          <li><a href="../iletisim/" data-k hreflang="tr">联系方式</a></li>
+          <li><a href="../kurumsal.html#hakkimizda" data-k hreflang="tr">公司详情</a></li>
+        </ul>
+      </nav>
       <nav aria-label="法律信息（土耳其语）">
         <p class="alt-ad">法律信息（土耳其语）</p>
         <ul>
-          <li><a href="../kurumsal.html#hakkimizda" hreflang="tr">关于我们</a></li>
-          <li><a href="../kurumsal.html#kvkk" hreflang="tr">KVKK 告知书</a></li>
-          <li><a href="../kurumsal.html#gizlilik" hreflang="tr">隐私和 Cookie</a></li>
-          <li><a href="../kurumsal.html#uyelik" hreflang="tr">会员协议</a></li>
-          <li><a href="../kurumsal.html#iletisim" hreflang="tr">联系方式</a></li>
+          <li><a href="../kurumsal.html#kvkk" data-k hreflang="tr">KVKK 告知书</a></li>
+          <li><a href="../kurumsal.html#gizlilik" data-k hreflang="tr">隐私和 Cookie</a></li>
+          <li><a href="../kurumsal.html#uyelik" data-k hreflang="tr">会员协议</a></li>
+          <li><a href="../kurumsal.html#mesafeli" data-k hreflang="tr">远程销售条款</a></li>
+          <li><a href="../kurumsal.html#iade" data-k hreflang="tr">取消与退款</a></li>
         </ul>
       </nav>
       <nav aria-label="语言">
         <p class="alt-ad">语言</p>
         <ul>
-          <li><a data-k href="../" lang="tr" hreflang="tr">Türkçe</a></li>
+          <li><a data-k href="../karsilama.html" lang="tr" hreflang="tr">Türkçe</a></li>
           <li><a data-k href="../en/" lang="en" hreflang="en">English</a></li>
           <li><a data-k href="./" lang="zh-Hans" hreflang="zh-Hans" aria-current="page">简体中文</a></li>
         </ul>
       </nav>
     </div>
     <div class="alt-son">
-      <p>Etsy 是 Etsy, Inc. 的注册商标。Orderhub 并非经 Etsy 认可或支持的产品。</p>
+      <p>Orderhub 是独立经营的服务，并非经 Etsy 或 Shopify 认可或支持。Etsy 是 Etsy, Inc. 的注册商标，Shopify 是 Shopify Inc. 的注册商标。</p>
+      <p>我们不承诺任何收益。</p>
       <p>© 2026 Orderhub</p>
     </div>
   </div>
