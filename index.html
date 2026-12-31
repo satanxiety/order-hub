@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9JEnzxpC//u0Chw3RVIGzLQAua/2CT0s9Pod0INhLw0=' 'sha256-AtHr/qQvMHInaHA1Yu7bdnAn2O3Nm24SUK4au2aGVco='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2402rALgjBbIWmRzr6J28HIbHVaTPmHHoHJEKKoUyfI=' 'sha256-dqGZTjjHkViujaqFK9Q9e5EczCezzXOj7Hjeif38myM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.etsystatic.com https://drive.google.com https://*.googleusercontent.com https://*.alicdn.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh https://api.frankfurter.dev https://open.er-api.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f2f2ed">
-<script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');}catch(e){}</script>
+<script>try{var th=localStorage.getItem('oh_theme'),ac=localStorage.getItem('oh_acc'),de=document.documentElement;if(th==='dark'||th==='light')de.setAttribute('data-theme',th);if(ac&&ac!=='lime')de.setAttribute('data-acc',ac);if(localStorage.getItem('oh_gorunum')!=='eski')de.classList.add('eb2');if(!localStorage.getItem('oh_pass')&&!sessionStorage.getItem('oh_pass'))de.classList.add('us-bk');}catch(e){}</script>
+<style>#us_bas{display:none}.us-bk #us_bas{display:grid;place-content:center;justify-items:center;gap:16px;position:fixed;inset:0;font:700 20px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f2f2ed;color:#17170f}#us_bas i{width:26px;height:26px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;opacity:.6;animation:usdon .9s linear infinite}@keyframes usdon{to{transform:rotate(1turn)}}@media(prefers-color-scheme:dark){.us-bk:not([data-theme=light]) #us_bas{background:#14140f;color:#f2f2ed}}.us-bk[data-theme=dark] #us_bas{background:#14140f;color:#f2f2ed}@media(prefers-reduced-motion:reduce){#us_bas i{animation:none}}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -769,6 +770,7 @@ body.dropping::after{content:'Bırak: tablo içe aktarılır, dosyalar ve klasö
 <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h12l-2 4 2 4H5"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></symbol>
 </defs></svg>
+<div id="us_bas" role="status" aria-label="Orderhub"><span>Orderhub</span><i></i></div>
 <div id="net"></div>
 <div id="login"></div>
 <div id="shell" class="shell">
@@ -2559,7 +2561,7 @@ async function boot(){
     return;}
   let st={configured:true};try{st=await api('status');S.srvV=+(st&&st.v)||24;}catch(e){}
   if(!st.configured){const lg=$('#login');lg.classList.add('on');lg.style.gridTemplateColumns='1fr';lg.innerHTML='<div class="splash"><div class="card">Setup: open the Apps Script link once to set the passwords.</div></div>';return;}
-  loginView();
+  if(!S._usErken||(!S.role&&!document.getElementById('lgf')))loginView();
 }
 ACT.boot=()=>boot();
 try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyTheme();if(S.role)drawShell();});}catch(e){}
@@ -21954,7 +21956,7 @@ async function tucRun(el){
   var now=Date.now(),r=null,kod='',err='';Z.busy=true;tucLs({at:now,next:now+TUC_ARA});tucPaint();
   try{
     if(!S.sht.D)await shtLoad(false);
-    var L=((S.sht.D&&S.sht.D.rows)||[]).filter(function(q){return q.st==='gonderildi'&&/^\d{8,20}$/.test(q.num||'');});
+    var L=((S.sht.D&&S.sht.D.rows)||[]).filter(function(q){return q.st==='gonderildi'&&!q.hes&&/^\d{8,20}$/.test(q.num||'');});
     if(L.length){
       var m=await tucAsk(L.filter(function(q){return !shtDone(q);}).map(function(q){return q.num;}));
       if(!tucOk())return null;
@@ -30277,6 +30279,708 @@ try{new MutationObserver(function(){clearTimeout(S._d61T);S._d61T=setTimeout(fun
 /* yenilik kaydı: ilki herkese (telefon ve pano), ikincisi yalnız yöneticiye (ana sayfa, sipariş paneli, Finans) */
 try{OH_NEWS.push([161,'🧹','Ekran düzeni toparlandı','Telefonda sekme şeritleri tek satıra indi; robot ile oyun rozeti yan yana durur ve aşağı kaydırırken çekilir. Para panosunun grafiği telefonda dokununca açılır. Ödeme günleri’nde “Sıradaki ödeme” en üste geldi, notlar tek satırlık özetin altında toplandı.','']);}catch(e){}
 try{OH_NEWS.push([161,'🧭','Asıl iş ilk ekranda','Ana sayfada “Sıradaki işler” göstergelerin üstüne çıktı. Açık sipariş panelinde Kaydet düğmesi artık oyun şeridinin altında kalmıyor; “Sıradaki adım” kutusuna basınca durum düğmelerine gidersin. Finans’ta verisi olmayan mağazalar tek satırda toplandı.','','a']);}catch(e){}
+/* ================= v162 (31.12.2026): 🏬 Üyenin kendi Shopify mağazası (kapalı gelir) · 📝 Başvuru ekranı iki kısa adım ================= */
+/* Kullanıcı: "ilerleyen süreçte Shopify mağazasını benim ana hesaptan çıkaracağız, herkesin kendi Shopify mağazası olacak … geçmek kolay olsun".
+   Tasarım: v162/tasarim.md (sunucu eki v31). Bu blok yalnız ön yüzdür:
+     A) Üye: "Kendi Shopify mağazam" kartı ve kurulum penceresi. Yalnız sunucu shopifyStatus yanıtında uye bildirirse çıkar; bildirmezse
+        hiçbir ek istek gitmez, sayfalar v161 ile aynıdır.
+     B) Yönetici: Shopify › Gönderim ve bağlantı sayfasında tek kart. Genel anahtar kapalıyken yalnız açıklama ve "Aç" düğmesi durur.
+     C) Siparişin açıldığı mağaza (satırdaki hes): bağlantı o mağazaya gider; ücret köprüsüne, ödeme listesine ve "ödendi" uyarısına girmez.
+     D) Başvuru ekranı: sunucu sözleşmesi (registerApply) ve bütün denetimler aynı; alanlar iki kısa adıma bölündü, hata alanın altında yazar.
+   Anahtar kutuları: type=text + CSS maskesi (parola yöneticisi başka bir şifreyi doldurmasın), değer S'ye, cihaza ya da kayda yazılmaz,
+   gönderimden sonra her durumda boşaltılır. */
+(function(){if(document.getElementById('uscss'))return;var st=document.createElement('style');st.id='uscss';st.textContent=`
+#us_k:empty,#us_adm:empty,#us_b[hidden]{display:none}
+.us-c h3{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+.us-c>p{margin:0 0 12px;line-height:1.5}
+.us-c .shp-kv{display:flex;gap:6px 16px;flex-wrap:wrap;color:var(--ink-2);font-size:var(--f-s);margin:0 0 10px}
+.us-c .shp-kv b{color:var(--ink)}
+.us-say{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.us-say div{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;min-width:0}
+.us-say b{display:block;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+.us-say span{font-size:var(--f-s);color:var(--ink-2)}
+.us-c .kv{gap:8px}
+.us-c .shp-msg.warn{display:block;white-space:normal;font-weight:400}
+.us-eski{margin:12px 0 0;padding:0;list-style:none;font-size:var(--f-s);color:var(--ink-2);line-height:1.5}
+.us-g{margin:0 0 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2)}
+.us-g>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;font-weight:650;list-style:none}
+.us-g>summary::-webkit-details-marker{display:none}
+.us-g>summary::after{content:'';flex:none;width:8px;height:8px;margin:0 4px 4px auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.us-g[open]>summary::after{margin-bottom:-4px;transform:rotate(-135deg)}
+.us-g>summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
+.us-g ol{margin:0;padding:4px 16px 14px 36px;display:grid;gap:12px;line-height:1.5;font-size:var(--f-m)}
+.us-g ol li::marker{font-weight:700}
+.us-g .n{padding:0 14px 14px;margin:0}
+.us-kop{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.us-kop code{flex:1 1 200px;min-width:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-s);padding:8px 10px;overflow-wrap:anywhere}
+.us-form{display:grid;gap:12px}
+.us-form label{display:grid;gap:4px;font-size:var(--f-s);font-weight:650}
+.us-lnk{border:0;background:none;padding:0 4px;min-height:44px;color:var(--ink);font:inherit;font-size:var(--f-s);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-content:flex-start;text-align:left}
+.us-u{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.us-u .a{flex:1 1 220px;min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.us-u .a b{display:block}
+.us-u .a small{display:block;font-size:var(--f-s);color:var(--ink-2)}
+.us-u .a small.er{color:var(--red)}
+.us-u .kv{margin:0;flex:0 1 auto}
+.us-et{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);font-size:12px;font-weight:600;overflow-wrap:anywhere}
+.us-not{flex:1 1 100%;font-size:var(--f-s);line-height:1.45;color:var(--ink-2);margin-top:4px}
+@media(max-width:760px){
+  .us-c button,.us-kop button,.us-form button,.us-u button,#modal .us-alt button{min-height:44px}
+  .us-c>.kv>button{flex:1 1 calc(50% - 4px)}
+  .us-u .kv{flex:1 1 100%}.us-u .kv button{flex:1 1 auto}
+  .us-say div{padding:8px 10px}
+}
+/* ---- başvuru ekranı ---- */
+.modal.us-m .sheet{max-width:520px}
+.us-marka{display:flex;align-items:center;gap:10px;font-weight:760;font-size:17px;letter-spacing:-.02em;margin:0 48px 16px 0;min-height:36px}
+.us-m .us-bas h2{margin:0 0 6px;font-size:26px;line-height:1.15;letter-spacing:-.03em}
+#us_h2:focus{outline:0!important;box-shadow:none!important}
+.us-m .us-bas p{margin:0;color:var(--ink-2);line-height:1.5;font-size:15px}
+.us-yol{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.us-yol li{font-size:13px;line-height:1.35;color:var(--ink-2);border-top:3px solid var(--line-3);padding-top:8px}
+.us-yol li.on{border-color:var(--ink);color:var(--ink);font-weight:650}
+.us-ad[hidden]{display:none!important}
+.us-m .us-ad{grid-template-columns:minmax(0,1fr);gap:14px}
+.us-f{min-width:0}
+.us-f label{display:block;font-size:14px;font-weight:650;color:var(--ink);margin:0 0 6px}
+.us-f label i{font-style:normal;font-weight:400;color:var(--mute)}
+.us-f .us-h{display:block;font-size:13px;line-height:1.45;color:var(--mute);margin-top:4px}
+.us-f .us-h:empty{display:none}
+.us-f.kotu .us-h{color:var(--red);font-weight:600}
+.us-f.kotu input{border-color:var(--red)}
+.us-f .pw button{min-height:44px;min-width:44px}
+.us-ikili{margin:-2px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
+.us-m .us-f .uy-chk{display:flex;gap:12px;font-size:14px;font-weight:400;color:var(--ink);margin:0;align-items:flex-start;padding:6px 0}
+.us-m .uy-chk input{width:24px;height:24px;margin:2px 0 0;flex:none}
+.us-m .uy-chk a{padding:4px 0}
+.us-alt{position:sticky;bottom:calc(-1 * var(--s6));margin:16px calc(-1 * var(--s6)) calc(-1 * var(--s6));padding:12px var(--s6) var(--s6);background:var(--surface);display:grid;gap:8px;z-index:2}
+.us-alt .pri{width:100%;min-height:52px;font-size:16px}
+.us-alt .us-iki{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.us-alt .us-iki>button{min-height:52px}
+.us-alt .err{min-height:0}.us-alt .err:empty{display:none}
+.us-kck{margin:14px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}
+.us-dil{display:flex;gap:2px;margin:12px 0 0}
+.us-dil button{border:0;background:none;min-height:44px;min-width:44px;padding:0 10px;font-size:13px;color:var(--ink-2)}
+.us-dil button[aria-pressed=true]{color:var(--ink);font-weight:750;text-decoration:underline;text-underline-offset:4px}
+.us-ok{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--green-bg);color:var(--green);margin:0 0 14px}
+.us-son{margin:18px 0 0;padding:0;list-style:none;counter-reset:us;display:grid;gap:14px}
+.us-son li{counter-increment:us;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;line-height:1.5;font-size:15px}
+.us-son li::before{content:counter(us);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface-3);font-weight:700;font-size:14px}
+.us-son b{display:block}
+.us-kut{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:16px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2)}
+.us-kut span{min-width:0;overflow-wrap:anywhere;font-size:13px;color:var(--ink-2)}
+.us-kut span b{display:block;color:var(--ink);font-size:16px}
+.us-kut button{min-height:44px}
+@media(max-width:760px){
+  .modal.us-m{padding:0}
+  .modal.us-m .sheet{min-height:100vh;min-height:100dvh;max-height:100vh;max-height:100dvh;border-radius:0;display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 20px 0}
+  .modal.us-m .sheet::before{display:none}
+  .modal.us-m .sheet-x{top:calc(12px + env(safe-area-inset-top));width:44px;min-height:44px}
+  .us-alt{bottom:0;margin:auto -20px 0;padding:12px 20px calc(16px + env(safe-area-inset-bottom))}
+  .us-m .us-bos{flex:1 0 12px}
+}
+@media(prefers-reduced-motion:reduce){.modal.us-m #sheet{animation:none!important}}
+/* yasal metin penceresi: başvuru formu arkada, yazılanlarla durur */
+#us_y{position:fixed;inset:0;z-index:94;background:var(--surface);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#us_y .us-yb{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px 8px 20px;border-bottom:1px solid var(--line)}
+#us_y .us-yb b{min-width:0}
+#us_y button,#us_y a.btnlink{min-height:44px}
+#us_y iframe{flex:1;width:100%;border:0;background:#fff}
+#us_y .us-yh{padding:20px;line-height:1.5}
+`;document.head.appendChild(st);})();
+
+/* D: üyenin yanıtı · tok: o yanıtı isteyen oturum · Y: yönetici listesi · tokMod: eski belirteçle bağlanma. Anahtar burada TUTULMAZ. */
+S.us={D:null,at:0,tok:'',_p:null,err:'',busy:'',tokMod:false,res:null,Y:null,yAt:0,yTok:'',yP:null,yErr:'',yYok:false,yBusy:''};
+try{if(OH_READ.indexOf('uyeShop')<0)OH_READ.push('uyeShop');}catch(e){}
+
+/* ---------- saf yardımcılar ---------- */
+/* "ornek", "ornek.myshopify.com", "https://admin.shopify.com/store/ornek/…" → "ornek"; tanınmazsa '' */
+function usAd(v){
+  v=String(v==null?'':v).trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'');
+  var m=/^admin\.shopify\.com\/store\/([^/?#]+)/.exec(v);v=m?m[1]:v.replace(/[/?#].*$/,'').replace(/\.myshopify\.com$/,'');
+  return /^[a-z0-9][a-z0-9-]{0,59}$/.test(v)?v:'';}
+function usUrl(shop,num){var s=usAd(shop),n=String(num==null?'':num);return s&&/^\d{5,20}$/.test(n)?'https://admin.shopify.com/store/'+s+'/orders/'+n:'';}
+/* sunucunun Türkçe iletileri: [Türkçe, English, 中文]; {1} değişen bölüm. Bileşik satırda sözlük katmanı çevirmediği için burada eşlenir. */
+var US_HATA=[
+  ['Bu bölüm hesabında açık değil.','This section is not open on your account.','你的账号尚未开启此功能。'],
+  ['Öğrenci görünümünde bağlantı değiştirilemez.','The connection cannot be changed in the student view.','学员视图中无法更改连接。'],
+  ['Mağaza adresini şu biçimde yaz: ornek-magaza.myshopify.com','Write the store address like this: ornek-magaza.myshopify.com','请按此格式填写店铺地址：ornek-magaza.myshopify.com'],
+  ['Client ID tanınmadı. Dev Dashboard › uygulaman › Settings sayfasından kopyala.','The Client ID was not recognised. Copy it from Dev Dashboard › your app › Settings.','无法识别 Client ID。请从 Dev Dashboard › 你的应用 › Settings 复制。'],
+  ['Client secret tanınmadı. Aynı sayfadaki “Client secret” satırından kopyala.','The Client secret was not recognised. Copy it from the “Client secret” row on the same page.','无法识别 Client secret。请从同一页面的“Client secret”一行复制。'],
+  ['Kalıcı belirteç shpat_ ile başlar.','A permanent token starts with shpat_.','永久令牌以 shpat_ 开头。'],
+  ['Uygulama ile mağaza aynı Shopify hesabında değil. Uygulamayı bu mağazanın sahibi olduğun hesapta kur.','The app and the store are not in the same Shopify account. Create the app in the account that owns this store.','应用与店铺不在同一个 Shopify 账户中。请在拥有该店铺的账户中创建应用。'],
+  ['Uygulama mağazana yüklenmemiş. Dev Dashboard’da uygulamayı aç, “Install app” ile mağazanı seç.','The app is not installed on your store. Open the app in Dev Dashboard and choose your store with “Install app”.','应用尚未安装到你的店铺。请在 Dev Dashboard 中打开应用，用“Install app”选择你的店铺。'],
+  ['Shopify bu iki kodu tanımadı. Client ID ve secret’ı yeniden kopyala.','Shopify did not recognise these two codes. Copy the Client ID and secret again.','Shopify 无法识别这两个代码。请重新复制 Client ID 和 secret。'],
+  ['Eksik izin: {1}. Uygulamada yeni sürüm çıkar, izinleri ekle, mağazanda onayla.','Missing permission: {1}. Release a new version of the app, add the permissions and approve them in your store.','缺少权限：{1}。请发布应用的新版本，添加权限，并在店铺中批准。'],
+  ['Shopify müşteri bilgisine izin vermedi. Rehberin “Müşteri verisi izni” adımını tamamla.','Shopify did not allow access to customer data. Complete the “Customer data permission” step in the guide.','Shopify 未允许访问客户数据。请完成指南中的“客户数据权限”步骤。'],
+  ['Shopify beklenen mağazadan farklı bir mağaza döndürdü; gönderim durduruldu.','Shopify returned a different store than expected; sending was stopped.','Shopify 返回的店铺与预期不符；已停止发送。'],
+  ['Bu mağaza bağlanamıyor. Yöneticine yaz.','This store cannot be connected. Write to your administrator.','无法连接此店铺。请联系你的管理员。'],
+  ['Az önce denedin; bir dakika sonra yeniden dene.','You just tried; try again in a minute.','你刚刚试过；请一分钟后重试。'],
+  ['Şu an gönderim sürüyor; yarım dakika sonra yeniden dene.','Orders are being sent right now; try again in half a minute.','正在发送订单；请半分钟后重试。'],
+  ['Shopify şu an yanıt vermiyor. Kayıt değişmedi, biraz sonra yeniden dene.','Shopify is not responding right now. Nothing was changed; try again shortly.','Shopify 目前没有响应。记录未更改，请稍后重试。'],
+  ['Shopify bağlantıyı kabul etmedi ({1}).','Shopify did not accept the connection ({1}).','Shopify 未接受连接（{1}）。'],
+  ['Kendi Shopify bağlantın yönetici tarafından kapatıldı; siparişin nereye gideceğini yönetici seçecek.','Your own Shopify connection was closed by the administrator, who will choose where the order goes.','管理员已关闭你自己的 Shopify 连接；订单去向将由管理员决定。'],
+  ['Üye arşivde; siparişin hangi Shopify’a gideceğini yönetici seçmeli.','The member is archived; the administrator must choose which Shopify store the order goes to.','该会员已归档；须由管理员选择订单进入哪个 Shopify 店铺。'],
+  ['Mağazanın sahibi şu an okunamadı; sipariş sıraya alınmadı, birazdan yeniden dene.','The owner of the shop could not be read right now; the order was not queued. Try again shortly.','目前无法读取店铺所有者；订单未加入队列，请稍后重试。'],
+  ['Kendi Shopify mağazana bağlanılamadı: {*}. Sipariş bekliyor; ana mağazada açılmadı.','Your own Shopify store could not be reached: {*}. The order is waiting; it was not opened in the main store.','无法连接你自己的 Shopify 店铺：{*}。订单正在等待；未在主店铺中创建。'],
+  ['Shopify mağazan kapalı ya da askıda görünüyor. Shopify’da mağazanın planını ve ödemesini kontrol et.','Your Shopify store looks closed or paused. Check the store’s plan and billing in Shopify.','你的 Shopify 店铺似乎已关闭或暂停。请在 Shopify 中检查店铺的套餐和账单。'],
+  ['Bu adreste açık bir Shopify mağazası bulunamadı. Mağaza adresini kontrol et.','No open Shopify store was found at this address. Check the store address.','在此地址未找到营业中的 Shopify 店铺。请检查店铺地址。'],
+  ['Siparişin bağlandığı Shopify mağazası değişti; siparişin nereye gideceğini yönetici seçecek.','The Shopify store this order was tied to has changed; the administrator will choose where the order goes.','该订单绑定的 Shopify 店铺已更换；订单去向将由管理员决定。'],
+  ['Mağaza artık bu Shopify hesabının sahibinde değil; siparişin nereye gideceğini yönetici seçecek.','The shop no longer belongs to the owner of this Shopify account; the administrator will choose where the order goes.','该店铺已不属于此 Shopify 账户的所有者；订单去向将由管理员决定。'],
+  ['Mağazanın sahibi şu an okunamadı; birazdan yeniden dene.','The owner of the shop could not be read right now; try again shortly.','目前无法读取店铺所有者；请稍后重试。'],
+  ['Sipariş Shopify’da açılmış bulundu; listeyi yenile.','The order was found already open in Shopify; refresh the list.','发现订单已在 Shopify 中创建；请刷新列表。'],
+  ['Hesap uyuşmuyor; işlem durduruldu.','The accounts do not match; the action was stopped.','账户不一致；操作已停止。'],
+  ['Bu mağaza bir üyenin hesabında bağlı; ana mağaza olarak kaydedilemez','This store is connected in a member’s account; it cannot be saved as the main store','此店铺已在某位会员的账户中连接；无法保存为主店铺'],
+  ['ana Shopify mağazası bağlı değil','the main Shopify store is not connected','主 Shopify 店铺未连接'],
+  ['süre yetmedi; yeniden dene','there was not enough time; try again','时间不足；请重试'],
+  ['Arşivde','Archived','已归档'],
+  ['Hedef seçilmedi.','No destination was chosen.','未选择目标。'],
+  ['Sipariş seçilmedi','No order was chosen','未选择订单'],
+  ['Tek seferde en çok 50 sipariş','At most 50 orders at a time','每次最多 50 个订单'],
+  ['Shopify hız sınırı; bir dakika sonra yeniden dene','Shopify speed limit; try again in a minute','Shopify 限速；请一分钟后重试'],
+  ['Shopify sipariş döndürmedi','Shopify did not return an order','Shopify 未返回订单'],
+  ['Deneme siparişi açılamadı: {*}','The test order could not be opened: {*}','无法创建测试订单：{*}'],
+  /* sırası önemli: yukarıdaki uzun biçim önce denenir */
+  ['Kendi Shopify mağazana bağlanılamadı: {*}','Your own Shopify store could not be reached: {*}','无法连接你自己的 Shopify 店铺：{*}'],
+  ['Shopify şu an yanıt vermiyor.','Shopify is not responding right now.','Shopify 目前没有响应。'],
+  ['Kendi Shopify bağlantın kaldırıldı; siparişin nereye gideceğini yönetici seçecek.','Your own Shopify connection was removed; the administrator will choose where the order goes.','你自己的 Shopify 连接已移除；订单去向将由管理员决定。'],
+  ['Bağlantı değişirken bu siparişin eski mağazada açılıp açılmadığı görülemedi; siparişin nereye gideceğini yönetici seçecek.','While the connection was changing, it could not be seen whether this order was opened in the old store; the administrator will choose where it goes.','更换连接时无法确认该订单是否已在旧店铺创建；订单去向将由管理员决定。'],
+  ['Bu sipariş “{1}” mağazasında açıldı; bağlantı kaldırıldığı için takip ve iptal buradan yapılamıyor.','This order was opened in the store “{1}”; since the connection was removed, it cannot be tracked or cancelled from here.','此订单在店铺“{1}”中创建；由于连接已移除，无法在此跟踪或取消。'],
+  ['Bu sipariş önceki hesabın mağazasında; yönetici ilgilenecek.','This order is in the previous account’s store; the administrator will handle it.','此订单在原账户的店铺中；将由管理员处理。'],
+  ['Bu sipariş önceki hesabın mağazasında; değişikliği yalnız yönetici yapabilir.','This order is in the previous account’s store; only the administrator can change it.','此订单在原账户的店铺中；只有管理员可以更改。'],
+  ['Shopify müşteri kaydı açılmasına izin vermedi; siparişler müşteri kaydı olmadan açılıyor.','Shopify did not allow a customer record; orders are opened without one.','Shopify 不允许创建客户记录；订单将在没有客户记录的情况下创建。'],
+  ['Bağlantı kaydı okunamadı; anahtarları yeniden gir.','The connection record could not be read; enter the keys again.','无法读取连接记录；请重新输入密钥。'],
+  ['Üye bağlantıları okunamadı; birazdan yeniden dene.','The member connections could not be read; try again shortly.','无法读取会员连接；请稍后重试。'],
+  ['Önce mağazanı bağla.','Connect your shop first.','请先关联你的店铺。'],
+  ['Bağlı mağazan yok.','You have no connected store.','你没有已连接的店铺。'],
+  ['Bağlantı bu arada değişti; sayfayı yenile.','The connection has changed in the meantime; refresh the page.','连接已在此期间更改；请刷新页面。'],
+  ['Bağlantı sayısı doldu; sistem yöneticisine yaz.','The number of connections is full; write to the system administrator.','连接数量已满；请联系系统管理员。'],
+  ['Deneme siparişi on dakikada bir açılabilir; biraz sonra yeniden dene.','A test order can be opened once every ten minutes; try again shortly.','每十分钟只能创建一个测试订单；请稍后重试。'],
+  ['Üye bulunamadı.','Member not found.','未找到会员。'],
+  ['Shopify sırasında değil','Not in the Shopify queue','不在 Shopify 队列中'],
+  ['Shopify’da zaten açık','Already open in Shopify','已在 Shopify 中创建'],
+  ['Etsy’de iptal','Cancelled on Etsy','已在 Etsy 取消'],
+  ['Ana mağaza bağlı değil','The main store is not connected','主店铺未连接'],
+  ['Zaten ana mağazada','Already in the main store','已在主店铺中'],
+  ['Üyenin bağlı mağazası yok ya da izni kapalı','The member has no connected store or no permission','该会员没有已连接的店铺，或许可已关闭'],
+  ['Önceki mağazanın bağlantısı kaldırılmış; siparişin orada açılmadığından emin ol.','The connection to the previous store was removed; make sure the order was not opened there.','与之前店铺的连接已移除；请确认订单未在那里创建。'],
+  ['Süre yetmedi; yeniden dene','There was not enough time; try again','时间不足；请重试'],
+  ['Satır bu arada değişti; listeyi yenile','Row changed in the meantime; refresh list','行已更改；刷新列表'],
+  ['Az önce denendi; iki dakika sonra yeniden dene.','It was tried just now; try again in two minutes.','刚刚尝试过；请两分钟后重试。'],
+  ['Siparişin önceki mağazada açılıp açılmadığına bakılamadı: {*}','Could not check whether the order was opened in the previous store: {*}','无法确认订单是否已在之前的店铺创建：{*}'],
+  ['Bir üyenin Shopify mağazasına bağlanılamadı: {*}','A member’s Shopify store could not be reached: {*}','无法连接某位会员的 Shopify 店铺：{*}']
+].map(function(a){return {r:new RegExp('^'+a[0].replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{(?:1|\\\*)\}/,'([\\s\\S]+?)').replace(/\\\.$/,'\\.?')+'$'),a:a,ic:a[0].indexOf('{*}')>=0};});
+function usHata(e){
+  var m=String((e&&e.message)||e||'').replace(/^Error:\s*/,'').trim();
+  if(m===t('timeout')||/^timeout$/i.test(m))return y3('Yanıt gecikti. İşlem yapılmış olabilir; durum yenileniyor.','The answer is late. The action may have gone through; the status is being refreshed.','响应延迟。操作可能已完成；正在刷新状态。');
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return y3('Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.','No connection. Check your internet and try again.','无法连接。请检查网络后重试。');
+  if(/Unknown function/i.test(m))return y3('Sunucu henüz güncel değil. Birkaç dakika sonra yeniden dene.','The server is not up to date yet. Try again in a few minutes.','服务器尚未更新。请几分钟后重试。');
+  if(S.lang!=='en'&&S.lang!=='zh')return m;
+  for(var i=0;i<US_HATA.length;i++){var x=US_HATA[i].r.exec(m);if(!x)continue;var v=x[1]||'';if(US_HATA[i].ic)v=usHata(v).replace(/[.。]$/,'')+(/\{\*\}$/.test(US_HATA[i].a[0])?(S.lang==='en'?'.':'。'):'');
+    return US_HATA[i].a[S.lang==='en'?1:2].replace(/\{[1*]\}/,function(){return v;});}
+  return m;}
+/* iç içe iletiler ("Kendi Shopify mağazana bağlanılamadı: <neden>…") sayfa çeviricisinden geçtiği yerlerde de (bildirim, kısa bildirim) bütünüyle çevrilsin */
+(function(){if(typeof agTr!=='function')return;var g0=agTr;agTr=function(s){
+  if(/^\s*(?:Kendi Shopify mağazana bağlanılamadı|Bir üyenin Shopify mağazasına bağlanılamadı|Siparişin önceki mağazada açılıp|Deneme siparişi açılamadı): /.test(String(s))){var r=usHata(s);if(r!==String(s).trim())return r;}
+  return g0.apply(this,arguments);};})();
+function usSatirHes(r){var h=r&&r.hes;return h&&typeof h==='object'?h:null;}
+
+/* ---------- C) siparişin açıldığı mağaza ---------- */
+/* Satır üye hesabındaysa bağlantı yalnız o mağazaya kurulur; mağaza bilinmiyorsa bağlantı çizilmez. Satır, çizim süresince usSat'ta durur
+   (shpAdminUrl eski çağrılarda satırı almıyor); çizim eşzamanlıdır, araya başka satır giremez. */
+var usSat=null;
+(function(){
+  var u0=shpAdminUrl;shpAdminUrl=function(num,r){var h=usSatirHes(r||usSat);return h?usUrl(h.shop,num):u0.apply(this,arguments);};
+  function etiket(h){return '<span class="us-et"'+(h.baska?'>'+esc(y3('önceki hesabın mağazasında','in the previous account’s store','在原账户的店铺中')):' data-dl0="1" title="'+esc(y3('Siparişin açıldığı Shopify mağazası','The Shopify store where the order was opened','创建该订单的 Shopify 店铺'))+'">🏬 '+esc(h.ad||usAd(h.shop)))+'</span>';}
+  /* ajanda ve yeni sahipte mağaza bilinmez: numara ana mağazanın adresine takılmasın */
+  function temiz(r){var h=usSatirHes(r);if(!h)return r;var y=Object.assign({},r);if(h.baska||!usAd(h.shop))y.num='';
+    if(h.baska&&!y.name&&y.st==='gonderildi')y.name=y3('siparişi açık','order opened','订单已创建');if(y.err)y.err=usHata(y.err);return y;}
+  var c0=shtCardHTML;shtCardHTML=function(r){
+    var h=usSatirHes(r);if(!h)return c0.apply(this,arguments);
+    var y=temiz(r),k;usSat=y;try{k=c0.call(this,y);}finally{usSat=null;}
+    try{
+      var ek=etiket(h),u=k.indexOf('class="sht-op"')<0?usUrl(h.baska?'':h.shop,y.num):'';
+      if(h.not)ek+='<div class="us-not">'+esc(usHata(h.not))+'</div>';
+      k=k.replace(/(<(button|span)[^>]*class="sht-sn[^"]*"[^>]*>[^<]*<\/\2>)(<a class="sht-op"[\s\S]*?<\/a>)?/,function(m){return m+(u&&y.name?shpOpA(u):'')+ek;});
+    }catch(e){}
+    return k;};
+  var r0=shpRowHTML;shpRowHTML=function(x){
+    var h=usSatirHes(x&&x.r);if(!h)return r0.apply(this,arguments);
+    var y=Object.assign({},x,{r:temiz(x.r)}),k;usSat=y.r;try{k=r0.call(this,y);}finally{usSat=null;}
+    try{
+      k=k.replace('<div class="shp-s">',function(m){return m+etiket(h)+(h.not?'<div class="us-not">'+esc(usHata(h.not))+'</div>':'');});
+      if(S.role==='admin'&&S.ek>=31&&(x.g==='sirada'||x.g==='hata')&&(x.o.status||'')!=='cancelled'){
+        var id=esc(x.o.id),b='<button data-a="usTasi" data-h="ana" data-id="'+id+'">'+esc(y3('Ana mağazaya al','Move to the main store','移至主店铺'))+'</button>';
+        /* üye hesabındaki hatada "Yeniden dene" sırayı da açar (kapatılmış izinle durdurulan satır kendiliğinden gitmez) */
+        if(x.g==='hata')k=k.replace(/<button class="pri" data-a="shprun"[^>]*>[^<]*<\/button>/,'<button class="pri" data-a="usTasi" data-h="kendi" data-id="'+id+'">'+esc(y3('Üyenin mağazasında yeniden dene','Try again in the member’s store','在会员店铺中重试'))+'</button>');
+        k=k.replace('<div class="shp-a">',function(m){return m+b;});}
+    }catch(e){}
+    return k;};
+  /* ücret ve ödeme: üye hesabındaki sipariş tedarikçi panelindeki ana mağaza siparişi değildir; numarası (#1114 gibi) aynı olabilir */
+  var a0=tpAday;tpAday=function(r){return !usSatirHes(r)&&a0.apply(this,arguments);};
+  var w0=tucWait;tucWait=function(r){return !usSatirHes(r)&&w0.apply(this,arguments);};
+  var o0=tdOdemesiVar;tdOdemesiVar=function(r){return !usSatirHes(r)&&o0.apply(this,arguments);};
+})();
+
+/* ---------- A) üye: veri ---------- */
+/* sunucu uye bildirir; izin kapandıysa bildirmez, ama siparişi kendi mağazasında olan üye anahtarını yine silebilmelidir */
+function usUye(){return S.role==='student'&&S.ek>=31&&(!!(S.shp.st&&S.shp.st.uye)||((S.shp.L||{}).rows||[]).some(function(r){return !!(r.hes&&r.hes.benim);}));}
+function usD(){var Z=S.us;return Z.D&&Z.tok===S.pass?Z.D:null;}
+function usYaz(){var D=usD();return usUye()&&!S._pv&&!!D&&!D.pv&&!S._authDead;}
+function usYukle(force){
+  if(!usUye())return Promise.resolve(null);
+  var Z=S.us,tok=S.pass;
+  if(!force&&usD()&&Date.now()-Z.at<60000)return Promise.resolve(Z.D);
+  if(Z._p&&Z._pTok===tok)return Z._p;
+  var p=api('uyeShop',tok).then(function(d){if(S.pass!==tok)return null;Z.D=d&&typeof d==='object'?d:null;Z.tok=tok;Z.at=Date.now();Z.err='';return Z.D;},
+    function(e){if(S.pass===tok)Z.err=usHata(e);return null;}).then(function(d){if(Z._p===p)Z._p=null;usBoya();return d;});
+  Z._p=p;Z._pTok=tok;return p;}
+function usDurum(b){return b.durum==='calisiyor'?['g',y3('çalışıyor','working','运行正常')]:b.durum==='bozuk'?['r',y3('bağlantı bozuk','connection broken','连接异常')]:['y',y3('sınanmadı','not tested','未测试')];}
+function usResHTML(){
+  var R=S.us.res;if(!R)return '';
+  return '<div class="shp-msg '+(R.ok?'ok':'bad')+'" role="status"><b>'+esc(R.b)+'</b>'+(R.L&&R.L.length?'<ul>'+R.L.map(function(x){return '<li>'+(x.ok===false?'✗ ':x.ok?'✓ ':'')+'<span>'+esc(x.t)+'</span>'+(x.n?': <span>'+esc(x.n)+'</span>':'')+'</li>';}).join('')+'</ul>':'')
+    +(R.u?'<div style="margin-top:6px"><a href="'+su(R.u)+'" target="_blank" rel="noopener">'+esc(y3('Shopify’da aç','Open in Shopify','在 Shopify 打开'))+' '+ic('ext','sm')+'</a></div>':'')+'</div>';}
+function usKartHTML(){
+  var Z=S.us,D=usD(),kap='<div class="card us-c">',bas='<h3>🏬 '+esc(y3('Kendi Shopify mağazam','My own Shopify store','我自己的 Shopify 店铺'));
+  if(!D)return Z.err?kap+bas+'</h3><div class="shp-msg bad" role="alert">'+esc(Z.err)+'</div><div class="kv" style="margin-top:12px"><button data-a="usYenile">'+esc(y3('Yeniden dene','Try again','重试'))+'</button></div></div>'
+    :kap+bas+'</h3><p class="hint" role="status" style="margin:0">'+esc(y3('Bağlantı bilgisi okunuyor…','Reading the connection…','正在读取连接信息…'))+'</p></div>';
+  var kilit=Z.busy||!usYaz()?' disabled':'';
+  if(!D.acik)return D.kaldirabilir?kap+bas+' <span class="chip">'+esc(y3('kapalı','off','已关闭'))+'</span></h3><p>'
+    +esc(y3('Kendi mağazana gönderim kapatıldı. {1} için verdiğin anahtar hâlâ kayıtlı; istersen silebilirsin.','Sending to your own store was turned off. The key you gave for {1} is still stored; you can delete it.','已关闭向你自己店铺的发送。你为 {1} 提供的密钥仍被保存；你可以将其删除。').replace('{1}',D.ad||y3('mağazan','your store','你的店铺')))
+    +'</p><div class="kv"><button class="danger" data-a="usKaldir"'+kilit+'>'+esc(y3('Bağlantımı sil','Delete my connection','删除我的连接'))+'</button></div>'+usResHTML()+'</div>':'';
+  var pv=S._pv||D.pv?'<p class="hint" style="margin:12px 0 0">'+esc(y3('Öğrenci görünümünde bağlantı değiştirilemez.','The connection cannot be changed in the student view.','学员视图中无法更改连接。'))+'</p>':'';
+  var eski=(D.eski||[]).length?'<ul class="us-eski">'+D.eski.map(function(x){var n=+x.acikSiparis||0;
+    return '<li>'+esc((x.durum==='eski'
+      ?y3('Önceki mağazan {1}: {2} açık sipariş oradan izleniyor.','Your previous store {1}: open orders still tracked there: {2}.','你之前的店铺 {1}：仍在那里跟踪的未完成订单 {2} 个。')
+      :y3('Kaldırılan mağazan {1}: {2} açık siparişin takibi ve iptali buradan yapılamıyor. Aynı mağazayı yeniden bağlarsan düzelir.','Your removed store {1}: open orders that cannot be tracked or cancelled from here: {2}. Connecting the same store again fixes this.','你已移除的店铺 {1}：有 {2} 个未完成订单无法在此跟踪或取消。重新连接同一店铺即可恢复。')).replace('{1}',String(x.ad||'')).replace('{2}',n))+'</li>';}).join('')+'</ul>':'';
+  var b=D.bag;
+  if(!b)return kap+bas+' <span class="chip">'+esc(y3('bağlı değil','not connected','未连接'))+'</span></h3><p>'
+    +esc(y3('Mağazanı bağlayınca yeni siparişlerin kendi Shopify mağazanda açılır. Bağlayana kadar siparişlerin bugünkü gibi mentörünün mağazasından gider.','Once you connect your store, your new orders are opened in your own Shopify store. Until then they go through your mentor’s store as they do today.','连接店铺后，你的新订单会在你自己的 Shopify 店铺中创建。在此之前，订单仍像现在一样通过导师的店铺发送。'))
+    +'</p><div class="kv"><button class="pri" data-a="usKur"'+kilit+'>'+esc(y3('Kuruluma başla','Start the setup','开始设置'))+'</button></div>'+usResHTML()+eski+pv+'</div>';
+  var d=usDurum(b),s=D.say||{},boz=b.durum==='bozuk',ad=b.ad||usAd(b.shop),n=(+s.bekliyor||0)+(+s.hata||0);
+  var h=kap+bas+' <span class="chip '+d[0]+'">'+esc(d[1])+'</span></h3><div class="shp-kv"><span>'+esc(y3('Mağaza','Store','店铺'))+' <b data-dl0="1">'+esc(ad)+'</b></span>'
+    +(b.cur?'<span>'+esc(y3('Para birimi','Currency','货币'))+' <b>'+esc(b.cur)+'</b></span>':'')
+    +(b.sonOkuma?'<span>'+esc(y3('Son okuma','Last read','上次读取'))+' <b>'+esc(shpWhen(b.sonOkuma))+'</b></span>':'')+'</div>';
+  /* yapılacak iş hatanın türüne göre öne çıkar: anahtarla ilgiliyse yeniden girilir, ötekilerde Shopify'da düzeltilip sınanır */
+  var anh=boz&&/bu iki kodu tanımadı|kabul etmedi \(|Bağlantı kaydı okunamadı|aynı Shopify hesabında değil|Bu adreste açık/.test(String(b.hata||''));
+  if(boz)h+='<div class="shp-msg bad" role="alert"><b>'+esc(usHata(b.hata||y3('Mağazana bağlanılamıyor.','Your store cannot be reached.','无法连接你的店铺。')))+'</b>'
+    +(/kabul etmedi \(/.test(String(b.hata||''))?'<div>'+esc(y3('Uygulamanın mağazanda yüklü olduğuna bak, sonra anahtarları yeniden gir.','Check that the app is installed on your store, then enter the keys again.','请确认应用已安装在你的店铺，然后重新输入密钥。'))+'</div>':'')
+    +(n?'<div>'+esc(y3('{1} siparişin bekliyor. Bağlantı düzelince kendiliğinden gider; ana mağazada açılmaz.','Orders waiting: {1}. They go by themselves once the connection is fixed; they are not opened in the main store.','有 {1} 个订单在等待。连接修复后会自动发送；不会在主店铺中创建。').replace('{1}',n))+'</div>':'')+'</div>';
+  h+=(b.uyari||[]).map(function(x){return '<div class="shp-msg warn">'+esc(usHata(x))+'</div>';}).join('');
+  if(!boz&&!b.deneme)h+='<div class="shp-msg warn">'+esc(y3('Bağlantı kuruldu. Sipariş açabildiğini görmek için bir deneme siparişi gönder.','The connection is set up. Send a test order to see that orders can be opened.','连接已建立。请发送一个测试订单，确认可以创建订单。'))+'</div>';
+  h+='<div class="us-say">'+[[s.gonderildi,y3('açıldı','opened','已创建')],[s.bekliyor,y3('bekliyor','waiting','等待中')],[s.hata,y3('gönderilemedi','not sent','未发送')]].map(function(x){return '<div><b>'+(+x[0]||0)+'</b><span>'+esc(x[1])+'</span></div>';}).join('')+'</div>';
+  var sina=['usSina',boz&&!anh?'pri':'',y3('Bağlantıyı sına','Test connection','测试连接')],gir=['usKur',anh?'pri':'',y3('Anahtarları yeniden gir','Enter the keys again','重新输入密钥')];
+  var A=(boz?(anh?[gir,sina]:[sina,gir]):[['usDeneme',b.deneme?'':'pri',y3('Deneme siparişi','Test order','测试订单')],sina]).concat(boz?[]:[['usKur','',y3('Değiştir','Change','更改')]]).concat([['usKaldir','danger',y3('Kaldır','Remove','移除')]]);
+  return h+'<div class="kv">'+A.map(function(x){return '<button data-a="'+x[0]+'"'+(x[1]?' class="'+x[1]+'"':'')+kilit+'>'+esc(x[2])+'</button>';}).join('')+'</div>'
+    +(Z.busy?'<p class="hint" role="status" style="margin:8px 0 0">'+esc(y3('Shopify ile konuşuluyor…','Talking to Shopify…','正在与 Shopify 通信…'))+'</p>':'')+usResHTML()+eski+pv+'</div>';}
+/* bağlı üyede "mentörünün mağazasına açılır" kartı (#us_b) artık doğru değildir, gizlenir */
+function usBagli(){if(!usUye())return false;var D=usD();return D?!!(D.acik&&D.bag):!!(S.shp.st&&S.shp.st.bagli);}
+/* bağlı üyede "mentörünün / tedarikçinin gördüğü mağazaya açılır" cümleleri de doğru değildir: aynı yerde kendi mağazası yazar */
+function usMetin(h){if(typeof h!=='string'||!usBagli())return h;
+  return h.replace('Yeni siparişler 🚀 Tek tık bitince kendiliğinden tedarikçinin gördüğü Shopify mağazasına açılır (%100 indirimli sipariş). Başka ajan hazırlayacaksa siparişte onun adını seç.',function(){return esc(y3('Yeni siparişlerin 🚀 Tek tık bitince kendi Shopify mağazanda açılır. Başka ajan hazırlayacaksa siparişte onun adını seç.','When 🚀 One click finishes, your new orders open in your own Shopify store. If another agent will prepare one, pick their name on the order.','🚀 一键完成后，你的新订单会在你自己的 Shopify 店铺中创建。如果由其他代理备货，请在订单上选择其名称。'));})
+    .replace(/(<p class="hint"[^>]*>)Buradaki siparişlerin varsayılan tedariki [\s\S]*?<\/p>/,function(m,a){return a+esc(y3('Buradaki siparişler 🚀 Tek tık bitince kendi Shopify mağazanda açılır; beklemeden göndermek için 🛍️ düğmesine bas. Başka ajan hazırlayacaksa adına bas. Kargoya verilene kadar ajanı sipariş ayrıntısından değiştirebilirsin. Emin değilsen önce “Önizle”.','Orders here open in your own Shopify store when 🚀 One click finishes; press 🛍️ to send without waiting. If another agent will prepare one, press their name. Until it ships you can change the agent from the order details. If you are not sure, use “Preview” first.','此处的订单会在 🚀 一键完成后在你自己的 Shopify 店铺中创建；如需立即发送，请点击 🛍️。如果由其他代理备货，请点击其名称。发货前可在订单详情中更换代理。不确定时请先“预览”。'))+'</p>';})
+    .replace('“Hepsini geçir” deyince hazır siparişlerin mentörünün Shopify mağazasına, senin adın ve mağazanın adıyla açılır. Alıcıya e-posta gitmez.',function(){return esc(y3('“Hepsini geçir” deyince hazır siparişlerin kendi Shopify mağazanda açılır. Alıcıya e-posta gitmez.','When you press “Move all”, your ready orders open in your own Shopify store. No email goes to the buyer.','点击“全部转移”后，已就绪的订单会在你自己的 Shopify 店铺中创建。不会向买家发送邮件。'));})
+    .replace('Tedarikçinin gördüğü Shopify mağazasına hemen açılır. Kargoya verilene kadar sipariş ayrıntısından başka ajana çevrilebilir.',function(){return y3('Kendi Shopify mağazanda hemen açılır. Kargoya verilene kadar sipariş ayrıntısından başka ajana çevrilebilir.','It opens in your own Shopify store right away. Until it ships you can switch it to another agent from the order details.','会立即在你自己的 Shopify 店铺中创建。发货前可在订单详情中转给其他代理。');});}
+(function(){var b0=bkHTML,l0=shpListHTML;bkHTML=function(){return usMetin(b0.apply(this,arguments));};shpListHTML=function(){return usMetin(l0.apply(this,arguments));};
+  var a0=ask;ask=function(q,o){return a0.call(this,q,o&&typeof o.hint==='string'?Object.assign({},o,{hint:usMetin(o.hint)}):o);};})();
+function usBoya(){
+  var b=document.getElementById('us_b');if(b)b.hidden=usBagli();
+  var k=document.getElementById('us_k'),a=document.getElementById('us_adm');
+  if(k){var h=usUye()?usKartHTML():'';if(k.__h!==h){k.innerHTML=h;k.__h=h;}}
+  if(a){var g=usYonHTML();if(a.__h!==g){a.innerHTML=g;a.__h=g;}}}
+
+/* ---------- A) üye: kurulum penceresi ---------- */
+var US_IZIN='write_orders,read_orders,write_products,read_products,write_customers,read_customers';
+function usRehberHTML(acik){
+  var iz=String((usD()||{}).izinler||'')||US_IZIN,L=[
+    y3('<b>dev.shopify.com/dashboard</b> adresini mağazanın sahibi olduğun hesapla aç. Birden çok hesabın varsa sol üstten doğru olanı seç.','Open <b>dev.shopify.com/dashboard</b> with the account that owns the store. If you have more than one account, choose the right one at the top left.','用拥有店铺的账户打开 <b>dev.shopify.com/dashboard</b>。如果你有多个账户，请在左上角选择正确的账户。'),
+    y3('<b>Create app</b> › <b>Start from Dev Dashboard</b> › ad olarak <b>Orderhub</b> yaz › <b>Create</b>.','<b>Create app</b> › <b>Start from Dev Dashboard</b> › type <b>Orderhub</b> as the name › <b>Create</b>.','<b>Create app</b> › <b>Start from Dev Dashboard</b> › 名称填写 <b>Orderhub</b> › <b>Create</b>。'),
+    y3('<b>Versions</b> sayfasında App URL’i olduğu gibi bırak, <b>Scopes</b> kutusuna şunu yapıştır, sonra <b>Release</b>:','On the <b>Versions</b> page leave the App URL as it is, paste this into the <b>Scopes</b> box, then press <b>Release</b>:','在 <b>Versions</b> 页面保持 App URL 不变，将以下内容粘贴到 <b>Scopes</b> 框，然后点击 <b>Release</b>：')
+      +'<div class="us-kop"><code data-dl0="1">'+esc(iz)+'</code><button type="button" data-copy="'+esc(iz)+'">'+ic('copy','sm')+' '+esc(y3('Kopyala','Copy','复制'))+'</button></div>',
+    y3('<b>Müşteri verisi izni:</b> Settings › Access requests › Protected customer data access › <b>Manage</b>. Ad, e-posta, telefon ve adresi seç, <b>Request access</b>. “Included by default” yazıyorsa bu adım tamamdır.','<b>Customer data permission:</b> Settings › Access requests › Protected customer data access › <b>Manage</b>. Select name, email, phone and address, then <b>Request access</b>. If it says “Included by default”, this step is done.','<b>客户数据权限：</b>Settings › Access requests › Protected customer data access › <b>Manage</b>。选择姓名、电子邮件、电话和地址，然后点击 <b>Request access</b>。如果显示“Included by default”，则此步骤已完成。'),
+    y3('<b>Install app</b> › mağazanı seç › <b>Install</b>.','<b>Install app</b> › choose your store › <b>Install</b>.','<b>Install app</b> › 选择你的店铺 › <b>Install</b>。'),
+    y3('Mağazanın para birimi <b>USD</b> olmalı: Shopify › Settings › Store details.','The store currency must be <b>USD</b>: Shopify › Settings › Store details.','店铺货币必须为 <b>USD</b>：Shopify › Settings › Store details。'),
+    y3('Uygulamanın <b>Settings</b> sayfasından Client ID ve Client secret’ı kopyala, aşağıya yapıştır.','Copy the Client ID and Client secret from the app’s <b>Settings</b> page and paste them below.','从应用的 <b>Settings</b> 页面复制 Client ID 和 Client secret，粘贴到下方。')];
+  return '<details class="us-g"'+(acik?' open':'')+'><summary>'+esc(y3('Shopify’da yapılacaklar ({1} adım)','What to do in Shopify ({1} steps)','在 Shopify 中的操作（{1} 步）').replace('{1}',L.length))+'</summary><ol>'+L.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>'
+    +'<p class="hint n">'+esc(y3('Shopify’ın yardım sayfası bazı planlarda müşteri verisi iznini kısıtlıyor. Deneme siparişi hata verirse metni yöneticine gönder.','Shopify’s help page limits the customer data permission on some plans. If the test order fails, send the message to your administrator.','Shopify 帮助页面说明某些套餐会限制客户数据权限。如果测试订单出错，请将提示信息发送给管理员。'))+'</p></details>';}
+/* parola yöneticileri kutuyu şifre alanı sanıp başka bir şifreyi doldurmasın diye type=text; maske .shp-gz sınıfında */
+function usKutu(id,ad,yer,gizli){return '<label>'+esc(ad)+'<input id="'+id+'" type="text"'+(gizli?' class="shp-gz"':'')+' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="'+esc(yer)+'"></label>';}
+function usFormIc(){
+  var T=S.us.tokMod;
+  return (T?usKutu('us_tok',y3('Kalıcı belirteç','Permanent token','永久令牌'),'shpat_…',true)
+      :usKutu('us_cid','Client ID',y3('Settings sayfasından','From the Settings page','来自 Settings 页面'),false)+usKutu('us_sec','Client secret',y3('Settings sayfasından','From the Settings page','来自 Settings 页面'),true))
+    +'<div id="us_err" role="alert"></div>'
+    +'<div class="kv" style="justify-content:flex-end"><button type="button" data-a="close">'+esc(y3('Vazgeç','Cancel','取消'))+'</button><button type="button" class="pri" data-a="usKaydet" id="us_go">'+esc(y3('Bağla','Connect','连接'))+'</button></div>'
+    +'<button type="button" class="us-lnk" data-a="usMod">'+esc(T?y3('Client ID ve secret ile bağlan','Connect with Client ID and secret','使用 Client ID 和 secret 连接'):y3('Eskiden kalma shpat_ belirtecim var','I have an older shpat_ token','我有旧的 shpat_ 令牌'))+'</button>'
+    +'<p class="hint" style="margin:0">'+esc(y3('Anahtar yalnız sunucuda saklanır; bu ekranda ve cihazında tutulmaz, yöneticin de göremez.','The key is stored only on the server; it is not kept on this screen or your device, and your administrator cannot see it.','密钥仅保存在服务器上；不会保留在此页面或你的设备上，管理员也看不到。'))+'</p>';}
+ACT.usKur=function(){
+  if(!usYaz()||S.us.busy)return;var b=usD().bag;S.us.tokMod=false;S.us.res=null;
+  modal('<h2>'+esc(b?y3('Shopify bağlantını yenile','Renew your Shopify connection','更新你的 Shopify 连接'):y3('Shopify mağazanı bağla','Connect your Shopify store','连接你的 Shopify 店铺'))+'</h2>'+usRehberHTML(!b)
+    +'<div class="us-form" data-us-koru="1"><label>'+esc(y3('Mağaza adresi','Store address','店铺地址'))+'<input id="us_shop" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ornek-magaza.myshopify.com" value="'+esc(b?usAd(b.shop)+'.myshopify.com':'')+'"></label>'
+    +'<div class="us-form" id="us_fi">'+usFormIc()+'</div></div>');};
+ACT.usMod=function(){if(S.us.busy)return;S.us.tokMod=!S.us.tokMod;var f=document.getElementById('us_fi');if(f){f.innerHTML=usFormIc();var i=f.querySelector('input');if(i)i.focus();}};
+function usBosalt(){['us_cid','us_sec','us_tok'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});}
+function usFormHata(m){var e=document.getElementById('us_err');if(e)e.innerHTML=m?'<div class="shp-msg bad">'+esc(m)+'</div>':'';else if(m)oops(m);}
+/* biçim denetimi: anahtara benzemeyen değer (yanlış kopyalanan başka bir şey) sunucuya hiç gitmez. → hata metni ya da '' */
+function usBicim(p,tok){
+  if(!usAd(p.shop))return usHata('Mağaza adresini şu biçimde yaz: ornek-magaza.myshopify.com');
+  if(tok)return /^shpat_[A-Za-z0-9]{16,120}$/.test(p.tok)?'':usHata('Kalıcı belirteç shpat_ ile başlar.');
+  if(!/^[A-Za-z0-9_-]{16,100}$/.test(p.cid)||/^shp/i.test(p.cid))return usHata('Client ID tanınmadı. Dev Dashboard › uygulaman › Settings sayfasından kopyala.');
+  if(!/^[A-Za-z0-9_-]{16,160}$/.test(p.sec)||p.sec===p.cid)return usHata('Client secret tanınmadı. Aynı sayfadaki “Client secret” satırından kopyala.');
+  return '';}
+function usAnahtarsiz(b){if(!b||typeof b!=='object')return null;var o={};['shop','ad','cur','tur','at','durum','hata','uyari','sonOkuma','deneme'].forEach(function(k){if(k in b)o[k]=b[k];});return o;}
+ACT.usKaydet=async function(){
+  var Z=S.us,T=Z.tokMod,g=function(id){var e=document.getElementById(id);return e?String(e.value||'').trim():'';};if(!usYaz()||Z.busy)return;
+  var p=T?{shop:g('us_shop'),tok:g('us_tok')}:{shop:g('us_shop'),cid:g('us_cid'),sec:g('us_sec')},m=usBicim(p,T);
+  usFormHata('');if(m){p=null;usFormHata(m);return;}
+  p.shop=usAd(p.shop)+'.myshopify.com';
+  var go=document.getElementById('us_go'),mb=document.querySelector('#us_fi [data-a="usMod"]'),r=null,tok=S.pass;Z.busy='kaydet';if(mb)mb.disabled=true;if(go){go.disabled=true;go.textContent=y3('Bağlanıyor…','Connecting…','正在连接…');}
+  try{
+    r=await api('uyeShopKaydet',tok,p);
+    if(r&&r.onay==='DEGISTIR'){
+      var ok=await ask(y3('Bağlı mağazan değişsin mi?','Change your connected store?','更换已连接的店铺？'),{yes:y3('Değiştir','Change','更改'),no:y3('Vazgeç','Cancel','取消'),
+        hint:y3('Şu an {1} bağlı. {2} açık sipariş oradan izlenmeye devam eder; bekleyen {3} sipariş yeni mağazaya geçer.','{1} is connected now. Open orders that stay tracked there: {2}. Waiting orders that move to the new store: {3}.','当前已连接 {1}。{2} 个未完成订单继续在那里跟踪；{3} 个等待中的订单将转到新店铺。').replace('{1}',r.eskiAd||'').replace('{2}',+r.acikSiparis||0).replace('{3}',+r.bekliyor||0)});
+      r=ok?await api('uyeShopKaydet',tok,Object.assign({},p,{onay:'DEGISTIR'})):null;
+      if(!ok)usFormHata(y3('Değişiklik yapılmadı.','Nothing was changed.','未做任何更改。'));}
+    if(r&&r.ok&&S.pass===tok){
+      if(Z.D)Z.D.bag=usAnahtarsiz(r.bag);
+      Z.res={ok:true,b:y3('Mağazan bağlandı.','Your store is connected.','你的店铺已连接。')};
+    }else if(r){r=null;usFormHata(y3('Bağlantı kurulamadı. Biraz sonra yeniden dene.','The connection could not be set up. Try again shortly.','无法建立连接。请稍后重试。'));}
+  }catch(e){r=null;usFormHata(usHata(e));if(String((e&&e.message)||e)===t('timeout'))usYukle(true);}
+  finally{p=null;usBosalt();Z.busy='';if(mb)mb.disabled=false;if(go){go.disabled=false;go.textContent=y3('Bağla','Connect','连接');}}
+  if(r){closeModal(true);usBoya();toast(y3('Mağazan bağlandı ✓','Your store is connected ✓','店铺已连接 ✓'));usSonra();}};
+/* bağlantı değişti: durum, liste ve kart taze okunur */
+function usSonra(){S.shp.at=0;return Promise.all([usYukle(true),shpLoad(true)]).then(function(){if(S.view==='shopify'&&!busy())render();}).catch(function(){});}
+async function usIs(ad,fn){
+  var Z=S.us;if(Z.busy)return;Z.busy=ad;Z.res=null;usBoya();
+  try{await fn();}catch(e){Z.res={ok:false,b:usHata(e)};if(String((e&&e.message)||e)===t('timeout'))setTimeout(function(){usYukle(true);},50);}
+  finally{Z.busy='';usBoya();}}
+ACT.usYenile=function(){S.us.err='';usBoya();usYukle(true);};
+ACT.usSina=function(){if(!usYaz())return;return usIs('sina',async function(){
+  var r=await api('uyeShopSina',S.pass),Z=S.us;if(r&&r.bag&&Z.D)Z.D.bag=usAnahtarsiz(r.bag);
+  /* neden zaten kartın kırmızı kutusunda yazıyorsa ikinci kez yazılmaz */
+  if(r&&r.ok)Z.res={ok:true,b:y3('Shopify yanıt verdi.','Shopify answered.','Shopify 已响应。')};
+  else if(!(r&&r.bag&&r.bag.durum==='bozuk'))Z.res={ok:false,b:usHata((r&&r.bag&&r.bag.hata)||'')||y3('Shopify yanıt vermedi.','Shopify did not answer.','Shopify 没有响应。')};});};
+ACT.usDeneme=async function(){
+  if(!usYaz()||S.us.busy)return;
+  if(!(await ask(y3('Mağazanda bir deneme siparişi açılsın mı?','Open a test order in your store?','在你的店铺中创建一个测试订单？'),{yes:y3('Deneme siparişi aç','Open a test order','创建测试订单'),no:y3('Vazgeç','Cancel','取消'),
+    hint:y3('Sahte bir alıcı kullanılır, sipariş “test” işaretlidir. Sonra Shopify’dan silebilirsin.','A made-up buyer is used and the order is marked “test”. You can delete it in Shopify afterwards.','使用虚构的买家，订单会标记为“test”。之后你可以在 Shopify 中删除。')})))return;
+  return usIs('deneme',async function(){
+    var r=await api('uyeShopDeneme',S.pass)||{},L=(Array.isArray(r.adimlar)?r.adimlar:[]).slice(0,12).map(function(x){return {ok:x.ok?true:r.ok&&!x.not?null:false,t:String(x.ad||''),n:x.not?usHata(x.not):''};});
+    S.us.res=r.ok?{ok:true,b:y3('Deneme siparişi mağazanda açıldı: {1}','The test order was opened in your store: {1}','测试订单已在你的店铺中创建：{1}').replace('{1}',r.name||''),L:L,u:usUrl(r.shop,r.num)}
+      :{ok:false,b:y3('Deneme siparişi açılamadı.','The test order could not be opened.','无法创建测试订单。'),L:L};
+    await usYukle(true);});};
+ACT.usKaldir=async function(){
+  var D=usD();if(!D||S._pv||D.pv||S.us.busy||S.role!=='student')return;
+  return usIs('kaldir',async function(){
+    var tok=S.pass,r=await api('uyeShopKaldir',tok,{});
+    if(!r||r.onay!=='KALDIR')throw new Error(y3('Yanıt alınamadı; yeniden dene.','No answer; try again.','未收到响应；请重试。'));
+    var b=+r.bekliyor||0,a=+r.acikSiparis||0;
+    if(!(await ask(y3('{1} bağlantısı kaldırılsın mı?','Remove the connection to {1}?','移除与 {1} 的连接？').replace('{1}',r.ad||''),{danger:true,yes:y3('Kaldır','Remove','移除'),no:y3('Vazgeç','Cancel','取消'),
+      hint:y3('Anahtarın hemen silinir.','Your key is deleted at once.','你的密钥会立即删除。')+(b?' '+y3('Bekleyen {1} sipariş durur; nereye gideceğini yöneticin seçer.','Waiting orders that stop: {1}; your administrator chooses where they go.','{1} 个等待中的订单会暂停；由管理员决定去向。').replace('{1}',b):'')
+        +(a?' '+y3('Mağazanda açık {1} siparişin takibi ve iptali buradan yapılamaz.','Open orders in your store that can no longer be tracked or cancelled from here: {1}.','你店铺中 {1} 个未完成订单将无法在此跟踪或取消。').replace('{1}',a):'')})))return;
+    r=await api('uyeShopKaldir',tok,{onay:'KALDIR'});
+    if(!r||!r.ok)throw new Error(y3('Bağlantı kaldırılamadı; yeniden dene.','The connection could not be removed; try again.','无法移除连接；请重试。'));
+    S.us.res={ok:true,b:y3('Bağlantı kaldırıldı, anahtarın silindi.','The connection was removed and your key was deleted.','连接已移除，密钥已删除。')};
+    setTimeout(usSonra,50);});};
+
+/* ---------- B) yönetici ---------- */
+function usYonVar(){return S.role==='admin'&&!S._pv&&S.ek>=31&&!S.us.yYok;}
+function usY(){var Z=S.us;return Z.Y&&Z.yTok===S.pass?Z.Y:null;}
+function usYonAl(r){if(r&&Array.isArray(r.uyeler)){var Z=S.us;Z.Y=r;Z.yTok=S.pass;Z.yAt=Date.now();Z.yErr='';return true;}return false;}
+function usYonOku(force){
+  if(!usYonVar())return Promise.resolve(null);
+  var Z=S.us,tok=S.pass;if(!force&&usY()&&Date.now()-Z.yAt<60000)return Promise.resolve(Z.Y);
+  if(Z.yP&&Z.yPTok===tok)return Z.yP;
+  var p=api('uyeShopYonet',tok).then(function(r){if(S.pass===tok&&!usYonAl(r))Z.yErr=y3('Yanıt okunamadı.','The answer could not be read.','无法读取响应。');},
+    function(e){if(S.pass!==tok)return;if(/Unknown function/i.test(String((e&&e.message)||e)))Z.yYok=true;else Z.yErr=usHata(e);}).then(function(){if(Z.yP===p)Z.yP=null;usBoya();return usY();});
+  Z.yP=p;Z.yPTok=tok;return p;}
+/* üyenin mağazasında bekleyen siparişler (seçim listesinden; en çok 50) */
+function usBekleyen(u){
+  var st={},M=(u.magazalar||[]).map(String),by=S.shp._by||{};(S.orders||[]).forEach(function(o){st[o.id]=o.store;});
+  return Object.keys(by).filter(function(id){var r=by[id];return r&&r.sec==='shopify'&&(r.st==='bekliyor'||r.st==='hata')&&!!usSatirHes(r)&&M.indexOf(String(r.store||st[id]||''))>=0;}).slice(0,50);}
+function usYonHTML(){
+  if(!usYonVar())return '';
+  var Z=S.us,Y=usY(),bas='<div class="card us-c"><h3>🏬 '+esc(y3('Üyelerin Shopify mağazaları','Members’ Shopify stores','会员的 Shopify 店铺')),kilit=Z.yBusy?' disabled':'';
+  if(!Y)return bas+'</h3>'+(Z.yErr?'<div class="shp-msg bad" role="alert">'+esc(Z.yErr)+'</div><div class="kv" style="margin-top:12px"><button data-a="usYonYenile">'+esc(y3('Yeniden dene','Try again','重试'))+'</button></div>'
+    :'<p class="hint" role="status" style="margin:0">'+esc(y3('Okunuyor…','Reading…','正在读取…'))+'</p>')+'</div>';
+  var h=bas+' <span class="chip'+(Y.genel?' g':'')+'">'+esc(Y.genel?y3('açık','on','已开启'):y3('kapalı','off','已关闭'))+'</span></h3><p>'
+    +esc(Y.genel?y3('İzin verdiğin üye kendi mağazasını bağlar; yeni siparişleri orada açılır. İzni olmayan ya da bağlanmamış üyenin siparişleri senin mağazandan gider.','A member you allow connects their own store and their new orders are opened there. Orders of members without permission or a connection go through your store.','获得许可的会员可连接自己的店铺，其新订单会在那里创建。没有许可或未连接的会员，订单仍通过你的店铺发送。')
+      :y3('Kapalıyken bütün siparişler bugünkü gibi senin Shopify mağazandan gider. Açınca izinleri üye üye verirsin.','While this is off, all orders go through your Shopify store as they do today. Once it is on, you give permission member by member.','关闭时，所有订单仍像现在一样通过你的 Shopify 店铺发送。开启后，你可以逐个会员授予许可。'))
+    +'</p><div class="kv"><button data-a="usGenel" data-on="'+(Y.genel?'0':'1')+'"'+(Y.genel?'':' class="pri"')+kilit+'>'+esc(Y.genel?y3('Hepsini kapat','Turn off for everyone','全部关闭'):y3('Aç','Turn on','开启'))+'</button></div>';
+  if(Z.yRes)h+='<div class="shp-msg '+(Z.yRes.ok?'ok':'bad')+'" role="status">'+esc(Z.yRes.b)+(Z.yRes.L&&Z.yRes.L.length?'<ul>'+Z.yRes.L.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')
+    +(Z.yRes.zor?'<div class="kv" style="margin-top:8px"><button data-a="usZorla">'+esc(y3('O mağazada açılmadığından eminim, ana mağazaya al','I am sure it was not opened there; move to the main store','我确定未在该店铺创建，移至主店铺'))+'</button></div>':'')+'</div>';
+  /* kapalıyken de bağlı kalmış ya da siparişi bekleyen üye görünür; bekleyen sipariş gizli kalmasın */
+  var U=Y.uyeler.filter(function(u){return Y.genel||(u.say&&(+u.say.bekliyor||0)+(+u.say.hata||0)>0);});
+  if(Y.genel&&!U.length)h+='<p class="hint" style="margin:12px 0 0">'+esc(y3('Henüz üye yok.','There are no members yet.','还没有会员。'))+'</p>';
+  h+=(U.length?'<div style="margin-top:12px">':'')+U.map(function(u){
+    var b=u.bag,s=u.say||{},n=(+s.bekliyor||0)+(+s.hata||0),d=b?usDurum(b):null,ids=n?usBekleyen(u):[];
+    var alt=(u.magazalar||[]).join(', ')||y3('mağazası yok','no shop','没有店铺');
+    var dur=b?y3('Bağlı: {1}','Connected: {1}','已连接：{1}').replace('{1}',b.ad||usAd(b.shop)):u.izin?y3('Henüz bağlanmadı','Not yet connected','尚未连接'):'';
+    if(+s.gonderildi)dur+=(dur?' · ':'')+y3('açılan {1}','opened {1}','已创建 {1}').replace('{1}',+s.gonderildi);
+    if(n)dur+=(dur?' · ':'')+y3('bekleyen {1}','waiting {1}','等待 {1}').replace('{1}',n);
+    return '<div class="us-u"><span class="a"><b data-dl0="1">'+esc(u.ad||'')+'</b><small data-dl0="1">'+esc(alt)+'</small>'+(dur?'<small data-dl0="1">'+esc(dur)+'</small>':'')+(b&&b.hata?'<small class="er">'+esc(usHata(b.hata))+'</small>':'')+'</span>'
+      +(u.arsiv?'<span class="chip">'+esc(y3('arşivde','archived','已归档'))+'</span>':'')+(d?'<span class="chip '+d[0]+'">'+esc(d[1])+'</span>':'')
+      +'<span class="chip'+(u.izin?' g':'')+'">'+esc(u.izin?y3('izinli','allowed','已许可'):y3('izin yok','not allowed','未许可'))+'</span>'
+      +'<span class="kv">'+(ids.length?'<button class="sm" data-a="usTasi" data-h="ana" data-sid="'+esc(u.sid)+'"'+kilit+'>'+esc(y3('Bekleyenleri ana mağazaya al','Move waiting orders to the main store','将等待中的订单移至主店铺'))+'</button>':'')
+      +(Y.genel&&(u.izin||!u.arsiv)?'<button class="sm" data-a="usIzin" data-sid="'+esc(u.sid)+'" data-on="'+(u.izin?'0':'1')+'"'+kilit+' aria-label="'+esc((u.ad||'')+': '+(u.izin?y3('izni kapat','remove permission','关闭许可'):y3('izin ver','give permission','授予许可')))+'">'+esc(u.izin?y3('Kapat','Turn off','关闭'):y3('İzin ver','Allow','许可'))+'</button>':'')+'</span></div>';}).join('')+(U.length?'</div>':'');
+  return h+'</div>';}
+async function usYonYaz(p){
+  var Z=S.us;if(!usYonVar()||Z.yBusy)return false;Z.yBusy='yaz';Z.yRes=null;usBoya();
+  try{
+    var tok=S.pass,r=await api('uyeShopYonet',tok,p);
+    if(r&&r.onay==='KAPAT'){
+      if(!(await ask(y3('Kapatılsın mı? Üyenin mağazasında bekleyen {1} sipariş var.','Turn it off? Orders waiting for the member’s store: {1}.','确定关闭？会员店铺有 {1} 个等待中的订单。').replace('{1}',+r.bekliyor||0),{danger:true,yes:y3('Kapat','Turn off','关闭'),no:y3('Vazgeç','Cancel','取消'),
+        hint:y3('Bu siparişler durur, kendiliğinden senin mağazana geçmez. Kapattıktan sonra “Ana mağazaya al” ile taşırsın.','These orders stop and do not move to your store by themselves. After turning it off, move them with “Move to the main store”.','这些订单会暂停，不会自动转到你的店铺。关闭后请用“移至主店铺”转移。')})))return false;
+      r=await api('uyeShopYonet',tok,Object.assign({},p,{onay:'KAPAT'}));}
+    if(!usYonAl(r))throw new Error(y3('Yanıt okunamadı.','The answer could not be read.','无法读取响应。'));
+    return true;
+  }catch(e){Z.yRes={ok:false,b:usHata(e)};setTimeout(function(){usYonOku(true);},50);return false;}
+  finally{Z.yBusy='';usBoya();}}
+ACT.usYonYenile=function(){S.us.yErr='';usBoya();usYonOku(true);};
+ACT.usGenel=async function(x){
+  if(!usYonVar()||S.us.yBusy)return;var on=x.dataset.on==='1';
+  if(await usYonYaz({genel:on})){toast(on?y3('Açıldı. Şimdi üye üye izin verebilirsin.','Turned on. You can now give permission member by member.','已开启。现在可以逐个会员授予许可。'):y3('Kapatıldı ✓','Turned off ✓','已关闭 ✓'));S.shp.at=0;}};
+ACT.usIzin=async function(x){
+  if(!usYonVar()||S.us.yBusy)return;var sid=String(x.dataset.sid||''),Y=usY(),u=Y&&Y.uyeler.filter(function(q){return String(q.sid)===sid;})[0];if(!u)return;
+  if(x.dataset.on!=='1'){if(await usYonYaz({sid:sid,izin:false}))toast(y3('İzin kapatıldı ✓','Permission removed ✓','许可已关闭 ✓'));return;}
+  modal('<h2>'+esc(y3('Kendi Shopify mağazasına izin ver','Allow their own Shopify store','允许使用自己的 Shopify 店铺'))+'</h2><p data-dl0="1"><b>'+esc(u.ad||'')+'</b></p><ul style="margin:0 0 12px;padding-left:20px;display:grid;gap:8px;line-height:1.5">'
+    +[y3('Üye mağazasını bağladığında yeni siparişleri orada açılır. O ana kadar sıraya girenler senin mağazanda kalır.','Once the member connects a store, their new orders are opened there. Orders queued before that stay in your store.','会员连接店铺后，新订单会在那里创建。此前已排队的订单仍留在你的店铺。'),
+      y3('Tedarikçi o mağazayı görmüyorsa siparişi hazırlayamaz. Önce tedarikçiyle konuş.','If the supplier cannot see that store, the orders are not prepared. Talk to the supplier first.','如果供应商看不到该店铺，就无法备货。请先与供应商沟通。'),
+      y3('Ürün kartındaki tedarikçi bağlantısı ve SKU üyenin mağazasında görünür.','The supplier link and SKU on the product card are visible in the member’s store.','产品卡上的供应商链接和 SKU 会显示在会员的店铺中。'),
+      y3('Bu siparişlerin ücreti ve ödemesi buradaki ücret listesine girmez.','The fees and payments of these orders do not appear in the fee list here.','这些订单的费用和付款不会出现在这里的费用列表中。')].map(function(m){return '<li>'+esc(m)+'</li>';}).join('')
+    +'</ul><div class="kv us-alt2" style="justify-content:flex-end"><button data-a="close">'+esc(y3('Vazgeç','Cancel','取消'))+'</button><button class="pri" data-a="usIzinGo" data-sid="'+esc(sid)+'">'+esc(y3('İzin ver','Allow','许可'))+'</button></div>');};
+ACT.usIzinGo=async function(x){var sid=String(x.dataset.sid||'');closeModal(true);if(await usYonYaz({sid:sid,izin:true}))toast(y3('İzin verildi; üyeye bildirim gitti ✓','Permission given; the member was notified ✓','已授予许可；已通知会员 ✓'));};
+async function usTasiYap(ids,hedef,zorla){
+  var Z=S.us;if(!usYonVar()||Z.yBusy||!ids.length)return;Z.yBusy='tasi';Z.yRes=null;usBoya();
+  try{
+    var p={ids:ids.slice(0,50),hedef:hedef};if(zorla)p.zorla=true;
+    var r=await api('uyeShopTasi',S.pass,p)||{},A=Array.isArray(r.atlanan)?r.atlanan:[],by={},T=[];(S.orders||[]).forEach(function(o){by[o.id]=o.etsyOrderId;});
+    if(+r.tasinan)T.push(hedef==='ana'?y3('Ana mağaza sırasına alınan: {1}','Queued for the main store: {1}','已排入主店铺队列：{1}').replace('{1}',+r.tasinan):y3('Yeniden sıraya alınan: {1}','Queued again: {1}','已重新排队：{1}').replace('{1}',+r.tasinan));
+    if(+r.baglanan)T.push(y3('Üyenin mağazasında zaten açılmış bulunan: {1}','Already opened in the member’s store: {1}','已在会员店铺中创建：{1}').replace('{1}',+r.baglanan));
+    if(A.length)T.push(y3('Taşınmayan: {1}','Not moved: {1}','未移动：{1}').replace('{1}',A.length));
+    Z.yRes={ok:!A.length,b:T.join(' · ')||y3('Taşınacak sipariş yok.','There is no order to move.','没有可移动的订单。'),L:A.slice(0,10).map(function(a){return '#'+(by[a.id]||'?')+': '+usHata(a.neden);}),zor:hedef==='ana'&&!zorla&&A.some(function(a){return a.zorla;})?A.filter(function(a){return a.zorla;}).map(function(a){return a.id;}):null};
+    toast(Z.yRes.b,A.length?'err':'');
+  }catch(e){Z.yRes={ok:false,b:usHata(e)};oops(Z.yRes.b);}
+  finally{Z.yBusy='';}
+  await Promise.all([shpLoad(true,false,true),usYonOku(true)]).catch(function(){});
+  if(S.view==='shopify')render();}
+ACT.usTasi=async function(x){
+  if(!usYonVar()||S.us.yBusy||S.shp.busy)return;
+  var ana=x.dataset.h==='ana',u=x.dataset.sid?((usY()||{}).uyeler||[]).filter(function(q){return String(q.sid)===x.dataset.sid;})[0]:null,ids=u?usBekleyen(u):x.dataset.id?[x.dataset.id]:[];if(!ids.length)return;
+  if(ana&&!(await ask(y3('{1} sipariş senin Shopify mağazanda açılsın mı?','Open these orders in your Shopify store? Count: {1}','在你的 Shopify 店铺中创建 {1} 个订单？').replace('{1}',ids.length),{yes:y3('Ana mağazaya al','Move to the main store','移至主店铺'),no:y3('Vazgeç','Cancel','取消'),
+    hint:y3('Daha önce denenmişse sunucu önce üyenin mağazasına bakar; orada açılmışsa ikinci kez açmaz.','If it was tried before, the server checks the member’s store first; if it was opened there, it is not opened again.','如果之前尝试过，服务器会先检查会员的店铺；若已在那里创建，则不会重复创建。')})))return;
+  return usTasiYap(ids,ana?'ana':'kendi',false);};
+ACT.usZorla=async function(){
+  var R=S.us.yRes,ids=(R&&R.zor)||[];if(!ids.length||!usYonVar())return;
+  if(!(await ask(y3('Üyenin mağazasında bu siparişlerin açılmadığına baktın mı?','Have you checked that these orders were not opened in the member’s store?','你是否已确认这些订单未在会员店铺中创建？'),{danger:true,yes:y3('Baktım, ana mağazaya al','Checked; move to the main store','已确认，移至主店铺'),no:y3('Vazgeç','Cancel','取消'),
+    hint:y3('Açılmışsa sipariş iki kez hazırlanır. Yalnız anahtarı silinmiş mağazada geçerlidir.','If it was opened there, the order is prepared twice. This works only for a store whose key was deleted.','如果已创建，订单会被重复备货。仅适用于密钥已删除的店铺。')})))return;
+  return usTasiYap(ids,'ana',true);};
+
+/* ---------- sayfaya yerleşim ---------- */
+(function(){
+  var v0=VIEW.shopify;VIEW.shopify=async function(){
+    var h=await v0.apply(this,arguments);
+    try{
+      if(typeof h!=='string'||!S.shp.L||S.shp.old)return h;
+      var i=h.indexOf('<div class="card shp-conn">');if(i<0)return h;
+      if(usUye()){
+        var D=usD();if(!D||Date.now()-S.us.at>60000)usYukle(false);
+        var j=h.indexOf('</p></div>',i);
+        h=h.slice(0,i)+'<div id="us_k">'+usKartHTML()+'</div>'+(j>0?'<div id="us_b"'+(usBagli()?' hidden':'')+'>'+h.slice(i,j+10)+'</div>'+h.slice(j+10):h.slice(i));
+        h=usMetin(h);
+      }else if(usYonVar()){
+        /* bağlantı kartının hemen altı (sonraki karttan önce) */
+        usYonOku(false);var k=[h.indexOf('<div class="card',i+10),h.indexOf('<div class="shp-top">',i)].filter(function(x){return x>0;}).sort(function(x,y){return x-y;})[0];
+        if(k>0)h=h.slice(0,k)+'<div id="us_adm">'+usYonHTML()+'</div>'+h.slice(k);}
+      /* yanıt, sayfa ekrana konmadan gelmiş olabilir */
+      setTimeout(usBoya,0);setTimeout(usBoya,400);
+    }catch(e){}
+    return h;};
+  /* üyenin ana sayfası: bağlantı bozuksa tek satır */
+  var s0=VIEW.student;VIEW.student=async function(){
+    var h=await s0.apply(this,arguments);
+    try{var D=S.view==='sHome'&&usUye()?usD():null,b=D&&D.acik&&D.bag;
+      if(b&&b.durum==='bozuk'&&typeof h==='string'){var n=D.say?(+D.say.bekliyor||0)+(+D.say.hata||0):0;
+        h='<div class="card" id="us_ev" style="margin-bottom:16px">'+actRow('red','alert',esc(y3('Shopify mağazana bağlanılamıyor','Your Shopify store cannot be reached','无法连接你的 Shopify 店铺')),
+          esc(n?y3('{1} sipariş bekliyor. Nedenini gör ve düzelt.','Orders waiting: {1}. See why and fix it.','{1} 个订单在等待。查看原因并修复。').replace('{1}',n):y3('Nedenini gör ve düzelt.','See why and fix it.','查看原因并修复。')),'data-v="shopify"')+'</div>'+h;}
+    }catch(e){}
+    return h;};
+  /* üyelik ayrıntısı yalnız sunucu "uye" bildirdiyse, arka planda ve en çok 10 dakikada bir okunur */
+  var a0=applyLoad;applyLoad=function(){var r=a0.apply(this,arguments);
+    try{clearTimeout(S._usT);if(S.role==='student')S._usT=setTimeout(function(){try{
+      if(!usUye()||(usD()&&Date.now()-S.us.at<600000))return;
+      usYukle(true).then(function(D){if(D&&D.bag&&D.bag.durum==='bozuk'&&S.view==='sHome'&&!busy())render();});}catch(e){}},7000);}catch(e){}
+    return r;};
+  /* çıkış ya da başka oturum: önceki kişinin bilgisi ekranda kalmaz */
+  var l0=loginView;loginView=function(){var r=l0.apply(this,arguments);try{var Z=S.us;Z.D=Z.Y=Z.res=Z.yRes=null;Z.tok=Z.yTok='';Z.busy=Z.yBusy='';Z.err=Z.yErr='';Z.yYok=false;}catch(e){}return r;};
+  var p0=palPages;palPages=function(){var P=p0.apply(this,arguments);try{
+    if(usYonVar())P.push({k:'page',ic:ic('users'),label:y3('Üyelerin Shopify mağazaları (izin ver / kapat)','Members’ Shopify stores (allow / turn off)','会员的 Shopify 店铺（许可/关闭）'),kw:'uye ogrenci kendi shopify magaza baglanti izin member store permission',run:function(){goView('shopify');}});
+    else if(usUye())P.push({k:'page',ic:ic('bag'),label:y3('Kendi Shopify mağazam','My own Shopify store','我自己的 Shopify 店铺'),kw:'kendi shopify magaza bagla baglanti my store connect',run:function(){goView('shopify');}});}catch(e){}return P;};
+})();
+/* doldurulmuş formda yanlış dokunuş: pencerenin dışına basmak ve Escape yazılanları silmez; ✕ ve Vazgeç kapatır */
+(function(){
+  var dolu=function(){var k=document.querySelector('#modal.on [data-us-koru]');return !!k&&[].slice.call(k.querySelectorAll('input:not([type=checkbox])')).some(function(i){return i.value!==i.defaultValue;});};
+  window.addEventListener('mousedown',function(e){if(e.target&&e.target.id==='modal'&&dolu())e.stopPropagation();},true);
+  window.addEventListener('keydown',function(e){if(e.key!=='Escape')return;
+    if(document.getElementById('us_y')){e.stopPropagation();usYasalKapat();return;}
+    if(!document.querySelector('#dlg.on')&&dolu())e.stopPropagation();},true);
+})();
+
+/* ================= D) başvuru ekranı ================= */
+/* Reklamdan gelen kişi telefonda, çoğu zaman bir uygulamanın iç tarayıcısındadır. Değişen: (1) form sunucu yanıtı beklenmeden açılır; (2) önce yalnız
+   iletişim bilgisi, sonra giriş bilgisi sorulur; (3) hata ilgili alanın altında yazar ve oraya gidilir; (4) klavye kendiliğinden açılıp başlığı
+   örtmez; (5) yasal metin aynı sayfada açılır, yazılanlar silinmez; (6) gönderince ne olacağı yazar. Alan kimlikleri (uk_*), denetimler, yasal
+   onay metni, robot kontrolü ve registerApply sözleşmesi aynıdır. Yazılanlar yalnız bu sekmenin belleğinde durur (şifre hiç tutulmaz). */
+S._usT0=null;S._usPow=null;
+function usTr(v){return String(v||'').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+/* "Örnek Kişi" → "ornek.kisi" (yalnız öneri; kişi değiştirebilir) */
+function usOneri(ad){return usTr(ad).replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'').slice(0,28).replace(/\.+$/,'');}
+/* 0532 123 45 67 · 532 123 45 67 · 0090… → +90532…; başka biçim aynen kalır. Sonuç kutuda görünür, kişi düzeltebilir. */
+function usTel(v){v=String(v||'').replace(/[^0-9+]/g,'');var m=/^(?:0090|90|0)?(5\d{9})$/.exec(v);return m&&(S.lang==='tr'||v.length>10)?'+90'+m[1]:v.indexOf('00')===0?'+'+v.slice(2):v;}
+function usV(id){var e=document.getElementById(id);return e?String(e.value||''):'';}
+function usBasvuru(){return {name:uyC(usV('uk_n'),60),user:uyC(usV('uk_u'),32),shop:uyC(usV('uk_s'),40),phone:usV('uk_t').replace(/[^0-9+]/g,'').slice(0,16),email:uyC(usV('uk_e'),80),pw:usV('uk_p')};}
+/* tek alanın hatası ('' = sorun yok). Sıra ve kurallar v133 ile aynı; şifrenin kullanıcı adıyla aynı olması da burada yakalanır (sunucu zaten reddediyor). */
+function usDenet(id,f){
+  if(id==='uk_n')return f.name.length<3||f.name.indexOf(' ')<0?y3('Adını ve soyadını yaz','Write your first and last name','请填写名字和姓氏'):'';
+  if(id==='uk_e')return f.email&&!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(f.email)?y3('E-posta adresi geçerli değil','The email address is not valid','电子邮箱地址无效'):!f.phone&&!f.email?y3('Telefon ya da e-postadan en az birini yaz','Enter at least one of the phone number or email address','请输入电话号码或电子邮件地址（至少输入一个）'):'';
+  if(id==='uk_t')return f.phone&&!/^\+?[0-9]{10,15}$/.test(f.phone)?y3('Telefonu ülke koduyla yaz, ör. +905321234567','Write the phone with its country code, e.g. +905321234567','请填写带国家代码的电话，例如 +905321234567'):'';
+  if(id==='uk_s')return f.shop&&!/^[A-Za-z0-9 ._&'-]{3,40}$/.test(f.shop)?y3('Mağaza adı 3–40 karakter olmalı: İngilizce harf, rakam, boşluk','The shop name must be 3–40 characters: English letters, digits, spaces','店铺名称须为 3–40 个字符：英文字母、数字、空格'):'';
+  if(id==='uk_u')return !/^[A-Za-z0-9._-]{3,32}$/.test(f.user)?y3('Kullanıcı adı 3–32 karakter olmalı: İngilizce harf, rakam, nokta, alt çizgi ya da tire','Username must be 3–32 characters: English letters, numbers, periods, underscores, or hyphens','用户名必须为 3-32 个字符：英文字母、数字、句点、下划线或连字符'):'';
+  if(id==='uk_p')return f.pw.length<8?y3('Şifre en az 8 karakter olmalı','Password must be at least 8 characters','密码长度必须至少为 8 个字符'):/^\d+$/.test(f.pw)?y3('Şifre yalnız rakam olamaz; harf de ekle','The password cannot be only digits; add letters','密码不能只有数字；请加入字母'):f.pw.toLowerCase()===f.user.toLowerCase()?y3('Şifre kullanıcı adıyla aynı olamaz','The password cannot be the same as the username','密码不能与用户名相同'):'';
+  if(id==='uk_p2')return f.pw!==usV('uk_p2')?y3('İki şifre aynı değil','The two passwords are not the same','两次输入的密码不一致'):'';
+  if(id==='uk_ok')return !(document.getElementById('uk_ok')||{}).checked?y3('Devam etmek için aydınlatma metnini okuyup üyelik sözleşmesini kabul etmen gerekiyor','To continue you need to read the privacy notice and accept the membership agreement','若要继续，请阅读隐私声明并接受会员协议'):'';
+  return '';}
+var US_AD={1:['uk_n','uk_e','uk_t','uk_s'],2:['uk_u','uk_p','uk_p2','uk_ok']};
+function usIsaret(id,m){
+  var e=document.getElementById(id);if(!e)return;var k=e.closest('.us-f'),h=document.getElementById(id+'_h');
+  if(k)k.classList.toggle('kotu',!!m);if(m)e.setAttribute('aria-invalid','true');else e.removeAttribute('aria-invalid');
+  if(h)h.textContent=m||h.getAttribute('data-ip')||'';}
+/* adımın alanlarını denetler; ilk hataya gider. → sorun yoksa true */
+function usAdimTamam(n){
+  var f=usBasvuru(),ilk=null;US_AD[n].forEach(function(id){var m=usDenet(id,f);usIsaret(id,m);if(m&&!ilk)ilk=id;});
+  if(ilk){var e=document.getElementById(ilk);try{e.focus({preventScroll:true});e.scrollIntoView({block:'center'});}catch(x){}}
+  return !ilk;}
+function usAlan(id,ad,oz,ip,iste){
+  return '<div class="us-f"><label for="'+id+'">'+esc(ad)+(iste?' <i>'+esc(y3('isteğe bağlı','optional','可选'))+'</i>':'')+'</label>'+(oz.indexOf('type="password"')>=0
+    ?'<div class="pw"><input id="'+id+'" '+oz+' aria-describedby="'+id+'_h"><button type="button" data-a="usGoz" data-al="'+id+'" aria-pressed="false" aria-label="'+esc(y3('Şifreyi göster','Show password','显示密码'))+'">'+ic('eye')+'</button></div>'
+    :'<input id="'+id+'" '+oz+' aria-describedby="'+id+'_h">')+'<span class="us-h" id="'+id+'_h" data-ip="'+esc(ip||'')+'">'+esc(ip||'')+'</span></div>';}
+function usYolHTML(n){return '<ol class="us-yol">'+[y3('1. İletişim','1. Contact','1. 联系方式'),y3('2. Giriş bilgisi','2. Sign-in details','2. 登录信息'),y3('3. İnceleme ve onay','3. Review and approval','3. 审核与批准')].map(function(x,i){return '<li'+(i<n?' class="on"':'')+(i===n-1?' aria-current="step"':'')+'>'+esc(x)+'</li>';}).join('')+'</ol>';}
+function usMarka(){return '<div class="us-marka" data-dl0="1"><span class="brand-mark">'+ic('box')+'</span>Orderhub</div>';}
+ACT.uyKayit=function(){
+  var T=S._usT0||{},k=typeof uyKod==='function'?uyKod():'',v=function(x){return ' value="'+esc(x||'')+'"';},y=esc(typeof czYasal==='function'?czYasal():UY_YASAL);
+  modal('<form id="us_f" novalidate autocomplete="on" style="display:contents" data-us-koru="1">'+usMarka()
+    +'<div class="us-bas"><h2 id="us_h2" tabindex="-1">'+esc(y3('Orderhub’a başvur','Apply to Orderhub','申请加入 Orderhub'))+'</h2><p>'+esc(y3('Başvurunu yönetici inceler. Onaylanınca seçtiğin kullanıcı adı ve şifreyle giriş yaparsın; onaydan önce hesap açılmaz.','The administrator reviews your application. Once it is approved you sign in with the username and password you chose; no account is opened before approval.','管理员会审核你的申请。批准后，用你选择的用户名和密码登录；批准之前不会开设账号。'))+'</p></div><div id="us_yol">'+usYolHTML(1)+'</div>'
+    +'<div class="grid us-ad" data-ad="1">'
+      +usAlan('uk_n',y3('Ad soyad','Full name','姓名'),'maxlength="60" autocomplete="name" autocapitalize="words" enterkeyhint="next"'+v(T.n),'')
+      +usAlan('uk_e',y3('E-posta','Email','电子邮箱'),'type="email" inputmode="email" autocomplete="email" autocapitalize="none" enterkeyhint="next" placeholder="'+esc(y3('ad@eposta.com','name@example.com','name@example.com'))+'"'+v(T.e),'')
+      +usAlan('uk_t',y3('Telefon','Phone','电话'),'type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="+905321234567"'+v(T.t),y3('E-posta ya da telefondan biri yeter.','Either email or phone is enough.','电子邮箱或电话填写一项即可。'))
+      +usAlan('uk_s',y3('Etsy mağaza adın','Your Etsy shop name','你的 Etsy 店铺名称'),'maxlength="40" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="'+esc(y3('Etsy’de göründüğü gibi','As shown on Etsy','与 Etsy 上显示的一致'))+'"'+v(T.s),y3('Mağazan yoksa boş bırak.','Leave it empty if you have no shop.','没有店铺可留空。'),true)
+    +'</div>'
+    +'<div class="grid us-ad" data-ad="2" hidden>'
+      +usAlan('uk_u',y3('Kullanıcı adı','Username','用户名'),'maxlength="32" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="'+esc(y3('ör. aylin.studio','e.g. aylin.studio','例如 aylin.studio'))+'"'+v(T.u),y3('Adından önerdik; değiştirebilirsin.','Suggested from your name; you can change it.','根据你的姓名建议；可以修改。'))
+      +usAlan('uk_p',y3('Şifre','Password','密码'),'type="password" maxlength="64" autocomplete="new-password" enterkeyhint="next"',y3('En az 8 karakter, harf ve rakam. Başka yerde kullandığın şifreyi seçme.','At least 8 characters, letters and digits. Do not choose a password you use elsewhere.','至少 8 个字符，包含字母和数字。不要使用你在其他地方用过的密码。'))
+      +usAlan('uk_p2',y3('Şifre (tekrar)','Password (again)','密码（再次输入）'),'type="password" maxlength="64" autocomplete="new-password" enterkeyhint="done"',y3('Şifren okunur hâlde saklanmaz; yönetici göremez.','Your password is not stored in readable form; the administrator cannot see it.','密码不以可读形式保存；管理员看不到。'))
+      +(k||typeof uySoru!=='function'?'':'<div class="us-f"><label for="uk_k">'+esc(y3('Bizi nerede gördün?','Where did you hear about us?','你从哪里了解到我们？'))+' <i>'+esc(y3('isteğe bağlı','optional','可选'))+'</i></label><select id="uk_k" data-dl0="1"><option value="">'+esc(y3('Seç…','Choose…','请选择…'))+'</option>'+uySoru().map(function(x){return '<option value="'+x[0]+'"'+(T.k===x[0]?' selected':'')+'>'+esc(x[1])+'</option>';}).join('')+'</select></div>')
+      +'<div class="us-f"><label class="uy-chk us-yas"><input type="checkbox" id="uk_ok" aria-describedby="uk_ok_h"> <span><a href="'+y+'#kvkk" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> okudum; <a href="'+y+'#uyelik" target="_blank" rel="noopener">üyelik sözleşmesini</a> kabul ediyorum.</span></label><span class="us-h" id="uk_ok_h" data-ip=""></span></div>'
+      +(k?'<p class="us-kck" id="uk_kn" data-dl0="1" style="margin:0">'+esc(y3('Buraya bir bağlantımızdan geldin ({k}). Bu kısa ad başvurunla birlikte saklanır; yalnız hangi bağlantının başvuru getirdiğini saymak için kullanılır.','You came here from one of our links ({k}). This short name is stored with your application; it is used only to count which link brings applications.','你是通过我们的链接（{k}）来到这里的。该短名会与你的申请一起保存，仅用于统计哪个链接带来申请。').replace('{k}',k))+'</p>':'')
+    +'</div>'
+    +'<div class="us-dil" role="group" aria-label="'+esc(y3('Dil','Language','语言'))+'" data-dl0="1">'+[['tr','TR'],['en','EN'],['zh','中文']].map(function(x){return '<button type="button" data-a="usDil" data-l="'+x[0]+'" aria-pressed="'+(S.lang===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>'
+    +'<div class="us-bos"></div><div class="us-alt"><div class="err" id="uk_err" role="alert"></div><div id="us_dg">'+usDugme(1)+'</div></div></form>',{cls:'us-m',onClose:function(){S._usPow=null;}});
+  var f=document.getElementById('us_f'),m=document.getElementById('sheet');if(m){m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','us_h2');}
+  f.addEventListener('submit',function(e){e.preventDefault();});
+  f.addEventListener('input',function(e){var i=e.target;if(!i||!i.id)return;if(i.closest('.kotu'))usIsaret(i.id,'');if(i.id==='uk_e'||i.id==='uk_t')usIsaret('uk_e','');if(i.id==='uk_u')i.dataset.el='1';
+    var x=document.getElementById('uk_err');if(x)x.textContent='';usTaslak();});
+  f.addEventListener('change',function(e){var i=e.target;if(!i)return;
+    if(i.id==='uk_t'&&i.value){var t2=usTel(i.value);if(t2!==i.value){i.value=t2;usTaslak();}}
+    /* robot kontrolü onay kutusu işaretlenince arkada başlar: Gönder'e basınca beklenmez (kanıt 10 dakika geçerli, bir kez kullanılır) */
+    if(i.id==='uk_ok'&&i.checked){usIsaret('uk_ok','');usPowHazirla();}});
+  f.addEventListener('focusout',function(e){var i=e.target;if(i&&i.value&&/^uk_(n|e|t|s|u)$/.test(i.id||'')&&i.id!=='uk_n'){var h=usDenet(i.id,usBasvuru());if(h)usIsaret(i.id,h);}});
+  f.addEventListener('keydown',function(e){if(e.key!=='Enter'||!e.target||e.target.tagName!=='INPUT'||e.target.type==='checkbox'||e.isComposing)return;e.preventDefault();
+    var L=[].slice.call(f.querySelectorAll('.us-ad:not([hidden]) input:not([type=checkbox])')),j=L.indexOf(e.target);if(j>=0&&j<L.length-1){L[j+1].focus();return;}
+    if(usAdimNo()===1)ACT.usDevam();else ACT.uyKayitGo();});
+  f.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('.us-yas a');if(!a)return;e.preventDefault();e.stopPropagation();usYasalAc(a.getAttribute('href'),a.textContent);});
+  if(T.u&&T.el)document.getElementById('uk_u').dataset.el='1';
+  /* telefonda klavye kendiliğinden açılmaz: önce başlık ve ne olacağı görünsün */
+  try{(isMobile()?document.getElementById('us_h2'):document.getElementById('uk_n')).focus({preventScroll:true});}catch(e){}};
+function usDugme(n){return n===1?'<button type="button" class="pri" data-a="usDevam">'+esc(y3('Devam et','Continue','继续'))+' '+ic('arrow')+'</button>'
+  :'<div class="us-iki"><button type="button" data-a="usGeri">'+esc(y3('Geri','Back','返回'))+'</button><button type="button" class="pri" data-a="uyKayitGo">'+esc(y3('Başvuruyu gönder','Send application','提交申请'))+'</button></div>';}
+function usAdimNo(){var a=document.querySelector('#us_f .us-ad:not([hidden])');return a?+a.dataset.ad:0;}
+function usAdim(n){
+  var f=document.getElementById('us_f');if(!f)return;
+  [].slice.call(f.querySelectorAll('.us-ad')).forEach(function(a){a.hidden=+a.dataset.ad!==n;});
+  document.getElementById('us_yol').innerHTML=usYolHTML(n);document.getElementById('us_dg').innerHTML=usDugme(n);document.getElementById('uk_err').textContent='';
+  var u=document.getElementById('uk_u');if(n===2&&u&&!u.dataset.el){var o=usOneri(usV('uk_n'));u.value=o.length>=3?o:'';usTaslak();}
+  var s=document.getElementById('sheet');if(s)s.scrollTop=0;
+  try{(isMobile()?document.getElementById('us_h2'):f.querySelector('.us-ad:not([hidden]) input')).focus({preventScroll:true});}catch(e){}}
+function usTaslak(){var u=document.getElementById('uk_u');S._usT0={n:usV('uk_n'),e:usV('uk_e'),t:usV('uk_t'),s:usV('uk_s'),u:usV('uk_u'),k:usV('uk_k'),el:!!(u&&u.dataset.el)};}
+ACT.usDevam=function(){var i=document.getElementById('uk_t');if(i)i.value=usTel(i.value);if(usAdimTamam(1))usAdim(2);};
+ACT.usGeri=function(){usAdim(1);};
+ACT.usDil=function(x){var n=usAdimNo();usTaslak();setLang(x.dataset.l);ACT.uyKayit();if(n===2)usAdim(2);};
+ACT.usGoz=function(x){var g=x.getAttribute('aria-pressed')!=='true',i=document.getElementById(x.dataset.al);if(!i)return;i.type=g?'text':'password';x.setAttribute('aria-pressed',g?'true':'false');x.setAttribute('aria-label',g?y3('Şifreyi gizle','Hide password','隐藏密码'):y3('Şifreyi göster','Show password','显示密码'));};
+function usPowHazirla(){
+  var u=uyC(usV('uk_u'),32),P=S._usPow;if(usDenet('uk_u',{user:u})||(P&&P.u===u&&Date.now()-P.at<480000))return;
+  var y={u:u,at:Date.now()};y.p=powSolve(u);y.p.catch(function(){});S._usPow=y;}
+function usPowAl(u){var P=S._usPow;S._usPow=null;return P&&P.u===u&&Date.now()-P.at<480000?P.p:powSolve(u);}
+ACT.uyKayitGo=async function(x){
+  x=x&&x.dataset?x:document.querySelector('#modal [data-a="uyKayitGo"]')||{};var er=document.getElementById('uk_err'),de=function(m){if(er)er.textContent=m;};
+  if(S._usGid)return;de('');
+  if(typeof FAKE_HOST!=='undefined'&&FAKE_HOST){de(y3('Bu sayfa resmi adres değil; kayıt yalnız resmi adresten yapılır.','This page is not the official address; you can apply only from the official address.','此页面不是官方网址；只能通过官方网址申请。'));return;}
+  if(!usAdimTamam(1)){usAdim(1);usAdimTamam(1);return;}
+  if(!usAdimTamam(2))return;
+  var f=usBasvuru(),g=document.querySelector('#modal [data-a="usGeri"]');S._usGid=1;x.disabled=true;if(g)g.disabled=true;x.textContent=y3('Kontrol ediliyor…','Checking…','正在检查…');
+  try{f.pow=await usPowAl(f.user);x.textContent=y3('Gönderiliyor…','Sending…','正在提交…');await api('registerApply',f);}
+  catch(e){
+    S._usGid=0;x.disabled=false;if(g)g.disabled=false;x.textContent=y3('Başvuruyu gönder','Send application','提交申请');
+    var h=String((e&&e.message)||e);
+    /* kullanıcı adı alınmış: hata o kutunun altında yazar */
+    if(/kullanıcı adı kullanılıyor/i.test(h)){usIsaret('uk_u',y3('Bu kullanıcı adı kullanılıyor, başka bir ad seç','This username is taken; choose another','该用户名已被使用，请选择其他用户名'));var u=document.getElementById('uk_u');if(u){u.focus();u.select();}return;}
+    de(h===t('timeout')?y3('Yanıt gecikti. Başvurun ulaşmış olabilir; bir dakika sonra aynı bilgilerle yeniden dene. “Bu kullanıcı adı kullanılıyor” yazarsa başvurun alınmıştır.','The answer is late. Your application may have arrived; try again in a minute with the same details. If it says the username is taken, your application was received.','响应延迟。你的申请可能已送达；请一分钟后用相同信息重试。如果提示用户名已被使用，说明申请已收到。'):uyErr(e));return;}
+  f.pw='';S._usGid=0;S._usT0=null;closeModal(true);usTamam(f);
+  try{var i=$('#un');if(i)i.value=f.user;}catch(e){}};
+function usIcTarayici(){return /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview/i.test(navigator.userAgent||'');}
+function usTamam(f){
+  var ad=HUB_URL.replace(/^https?:\/\//,'').replace(/\/$/,''),y=esc(typeof czYasal==='function'?czYasal():UY_YASAL),nere=[f.email,f.phone].filter(Boolean).join(' · ');
+  modal(usMarka()+'<div class="us-ok">'+ic('check','lg')+'</div><div class="us-bas"><h2 id="us_h2" tabindex="-1">'+esc(y3('Başvurun alındı, teşekkürler','Thank you, your application was received','谢谢，已收到你的申请'))+'</h2><p>'+esc(y3('Yapman gereken başka bir şey yok. Aşağıdaki iki bilgiyi sakla.','There is nothing else you need to do. Keep the two details below.','你无需再做任何操作。请保存以下两项信息。'))+'</p></div>'
+    +'<div class="us-kut"><span>'+esc(y3('Kullanıcı adın','Your username','你的用户名'))+'<b data-dl0="1">'+esc(f.user)+'</b></span><button type="button" data-copy="'+esc(f.user)+'">'+ic('copy','sm')+' '+esc(y3('Kopyala','Copy','复制'))+'</button></div>'
+    +'<div class="us-kut"><span>'+esc(y3('Giriş adresi','Sign-in address','登录网址'))+'<b data-dl0="1">'+esc(ad)+'</b></span><button type="button" data-copy="'+esc(HUB_URL)+'">'+ic('copy','sm')+' '+esc(y3('Kopyala','Copy','复制'))+'</button></div>'
+    +'<ol class="us-son"><li><span><b>'+esc(y3('Başvurun incelenir','Your application is reviewed','审核你的申请'))+'</b>'+esc(y3('Onay genellikle aynı gün içinde verilir.','Approval is usually given the same day.','通常当天批准。'))+'</span></li>'
+    +'<li><span><b>'+esc(y3('Gerekirse sana ulaşırız','We contact you if needed','如有需要我们会联系你'))+'</b><span data-dl0="1">'+esc(nere)+'</span></span></li>'
+    +'<li><span><b>'+esc(y3('Giriş yaparsın','You sign in','登录'))+'</b>'+esc(y3('Onaydan sonra bu kullanıcı adı ve seçtiğin şifreyle.','After approval, with this username and the password you chose.','批准后，使用此用户名和你设置的密码。'))
+    +(usIcTarayici()?' '+esc(y3('Girişi telefonunun kendi tarayıcısında (Safari ya da Chrome) yap.','Sign in with your phone’s own browser (Safari or Chrome).','请使用手机自带的浏览器（Safari 或 Chrome）登录。')):'')+'</span></li></ol>'
+    +'<p class="us-kck">'+esc(y3('Sorun mu var?','Any trouble?','有问题吗？'))+' <a href="'+y+'#iletisim" target="_blank" rel="noopener" style="color:inherit;font-weight:600">'+esc(y3('İletişim bilgileri','Contact details','联系方式'))+'</a></p>'
+    +'<div class="us-bos"></div><div class="us-alt"><button type="button" class="pri" data-a="close">'+esc(y3('Tamam','OK','确定'))+'</button></div>',{cls:'us-m'});
+  try{document.getElementById('us_h2').focus({preventScroll:true});}catch(e){}}
+
+/* yasal metin aynı sayfada açılır: iç tarayıcıda yeni sekme aynı pencereyi değiştirip formu silebilir. Çerçeve açılamazsa bağlantı gösterilir. */
+var usYasalOdak=null;
+function usYasalAc(url,ad){
+  if(document.getElementById('us_y'))return;usYasalOdak=document.activeElement;
+  var d=document.createElement('div');d.id='us_y';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',ad);
+  d.innerHTML='<div class="us-yb"><b>'+esc(y3('Yasal metin','Legal text (in Turkish)','法律文本（土耳其语）'))+'</b><button type="button" data-a="usYasalKapat">'+esc(y3('Forma dön','Back to the form','返回表单'))+'</button></div><iframe title="'+esc(ad)+'"></iframe>';
+  document.body.appendChild(d);
+  var c=d.querySelector('iframe'),yok=function(){if(!c.isConnected)return;var p=document.createElement('div');p.className='us-yh';p.innerHTML='<p>'+esc(y3('Metin burada açılamadı.','The text could not be opened here.','无法在此打开文本。'))+'</p><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(y3('Yeni sekmede aç','Open in a new tab','在新标签页中打开'))+'</a>';c.replaceWith(p);},say=setTimeout(yok,15000);
+  c.addEventListener('load',function(){clearTimeout(say);var b=null;try{b=c.contentDocument.getElementById(url.split('#')[1]);}catch(e){}if(!b)yok();});
+  c.src=url;d.querySelector('button').focus();}
+function usYasalKapat(){var d=document.getElementById('us_y');if(d)d.remove();try{if(usYasalOdak)usYasalOdak.focus({preventScroll:true});}catch(e){}usYasalOdak=null;}
+ACT.usYasalKapat=usYasalKapat;
+
+/* ---------- açılış: oturumu olmayan kişi sunucu yanıtını beklemez ---------- */
+/* boot() giriş ekranını çizmeden önce "status" yanıtını bekliyordu (ölçülen 2,4-3,5 sn, boş ekran). Ekran hemen çizilir; boot'un gecikmeli çağrısı
+   aynı ekranı ikinci kez çizip yazılanları silmesin diye atlanır. Giriş düğmesi sunucu sürümünü gerekirse kendisi sorar. */
+(function(){
+  try{
+    if(!S.role&&!savedPass()&&!document.getElementById('lgf')){
+      var m=/[?&#]l=(tr|en|zh)(?:&|#|$)/.exec(String(location.search||'')+String(location.hash||''));   /* bağlantı dili söyleyebilir (karşılama sayfasının dili); cihaza yazılmaz */
+      if(m&&!store.get('oh_lang')&&m[1]!==S.lang){S.lang=m[1];applyLang();dlKur();}
+      loginView();S._usErken=true;}   /* boot() bunu görünce aynı ekranı ikinci kez çizmez (yama.json) */
+  }catch(e){}
+  var b=document.getElementById('us_bas');if(b)b.remove();document.documentElement.classList.remove('us-bk');
+})();
+
+/* ---------- yenilikler (yalnız yönetici) ---------- */
+try{OH_NEWS.push([162,'🏬','Üyelerin kendi Shopify mağazası hazır, kapalı duruyor','Shopify › Gönderim ve bağlantı sayfasında yeni bir kart var. Sen açıp üye üye izin verene kadar bütün siparişler bugünkü gibi senin mağazandan gider; üyeler bir değişiklik görmez.','shopify','a']);}catch(e){}
+try{OH_NEWS.push([162,'📝','Başvuru ekranı iki kısa adım oldu','Reklamdan gelen kişi formu beklemeden görür, önce iletişim bilgisini sonra giriş bilgisini yazar; gönderince ne olacağını okur.','home','a']);}catch(e){}
 </script>
 </body>
 </html>
